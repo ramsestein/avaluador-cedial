@@ -1,0 +1,11 @@
+{
+  "modul": "M18",
+  "versio": "0.1.0",
+  "estat": "prototip_no_aprovat",
+  "preguntes": [
+    {"id": "M18-Q01", "camp": "condicions", "tipus": "llista", "pregunta": "Quines condicions i terminis resten oberts?"},
+    {"id": "M18-Q02", "camp": "incidents", "tipus": "llista", "pregunta": "S’han produït incidents que requereixen revisió?"},
+    {"id": "M18-Q03", "camp": "canvis", "tipus": "llista", "pregunta": "Quins canvis de versió, ús o arquitectura s’han produït?"},
+    {"id": "M18-Q04", "camp": "fonts_noves", "tipus": "llista", "pregunta": "Quines fonts o paquets normatius han canviat?"}
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "REF-DOC-007": {
+    "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+    "apartats": "Article 3(1), verificat literalment a REF-DOC-008, p. 3; còpia legal local pendent.",
+    "data_lectura": "2026-09-17",
+    "estat": "verificacio_parcial_no_aprovada"
+  },
+  "REF-DOC-008": {
+    "fitxer": "01_documents/ai-act/commission-guidelines-ai-system-definition-2025-02.pdf",
+    "sha256": "fe39f41d061184a913c32f1f92aaaa30a096858fa168c6053e22a19eef58910e",
+    "versio": "C(2025) 5053 final, 29/07/2025",
+    "apartats": "Pàgines 2–13, paràgrafs 1–64.",
+    "data_lectura": "2026-09-17",
+    "estat": "verificacio_parcial_no_aprovada"
+  }
+}

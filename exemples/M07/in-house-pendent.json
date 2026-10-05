@@ -1,0 +1,734 @@
+{
+  "schema_version": "M07-1.0",
+  "expedient": "M07-SINTETIC-SINTETIC",
+  "data_avaluacio": "2026-09-17",
+  "unitat": {
+    "id": "M07-SINTETIC-UNITAT",
+    "solucio": "EXEMPLE SINTÈTIC",
+    "versio": "demo-1",
+    "funcio": "Producte fictici M07",
+    "finalitat": "Hipòtesi sintètica M07-SINTETIC: Producte fictici M07. Règim de prova MDR; relació independent.",
+    "context_us": "Simulació tècnica; cap ús assistencial."
+  },
+  "entrada_m06": {
+    "schema_version": "M06-1.0",
+    "expedient": "M07-SINTETIC-SINTETIC",
+    "data_avaluacio": "2026-09-17",
+    "unitat": {
+      "id": "M07-SINTETIC-UNITAT",
+      "solucio": "EXEMPLE SINTÈTIC",
+      "versio": "demo-1",
+      "funcio": "Producte fictici M07",
+      "finalitat": "Hipòtesi sintètica M07-SINTETIC: Producte fictici M07. Règim de prova MDR; relació independent.",
+      "context_us": "Simulació tècnica; cap ús assistencial."
+    },
+    "entrada_m05": {
+      "schema_version": "1.0",
+      "data_avaluacio": "2026-09-17",
+      "unitat": {
+        "id": "M07-SINTETIC-UNITAT",
+        "solucio": "EXEMPLE SINTÈTIC",
+        "versio": "demo-1",
+        "funcio": "Producte fictici M07",
+        "finalitat": "Hipòtesi sintètica M07-SINTETIC: Producte fictici M07. Règim de prova MDR; relació independent.",
+        "context_us": "Simulació tècnica; cap ús assistencial."
+      },
+      "evidencies": [
+        {
+          "id": "E-SINTETICA",
+          "referencia": "Document fictici incorporat al cas de prova",
+          "localitzador": "Hipòtesis del cas; no representa cap document real."
+        }
+      ],
+      "context": {
+        "fase": "consulta"
+      },
+      "fets": {
+        "unitat_delimitada": {
+          "valor": true,
+          "estat": "verificat",
+          "evidencies": [
+            "E-SINTETICA"
+          ],
+          "revisor": "REVISOR FICTICI — prova tècnica",
+          "data_revisio": "2026-09-17",
+          "justificacio": "Hipòtesi sintètica per validar el flux; no és una validació clínica ni institucional."
+        },
+        "finalitat_coherent": {
+          "valor": true,
+          "estat": "verificat",
+          "evidencies": [
+            "E-SINTETICA"
+          ],
+          "revisor": "REVISOR FICTICI — prova tècnica",
+          "data_revisio": "2026-09-17",
+          "justificacio": "Hipòtesi sintètica per validar el flux; no és una validació clínica ni institucional."
+        },
+        "es_software": {
+          "valor": true,
+          "estat": "verificat",
+          "evidencies": [
+            "E-SINTETICA"
+          ],
+          "revisor": "REVISOR FICTICI — prova tècnica",
+          "data_revisio": "2026-09-17",
+          "justificacio": "Hipòtesi sintètica per validar el flux; no és una validació clínica ni institucional."
+        },
+        "cas_especial": {
+          "valor": false,
+          "estat": "verificat",
+          "evidencies": [
+            "E-SINTETICA"
+          ],
+          "revisor": "REVISOR FICTICI — prova tècnica",
+          "data_revisio": "2026-09-17",
+          "justificacio": "Hipòtesi sintètica per validar el flux; no és una validació clínica ni institucional."
+        },
+        "ruo_conflictiu": {
+          "valor": false,
+          "estat": "verificat",
+          "evidencies": [
+            "E-SINTETICA"
+          ],
+          "revisor": "REVISOR FICTICI — prova tècnica",
+          "data_revisio": "2026-09-17",
+          "justificacio": "Hipòtesi sintètica per validar el flux; no és una validació clínica ni institucional."
+        },
+        "finalitat_medica_propia": {
+          "valor": true,
+          "estat": "verificat",
+          "evidencies": [
+            "E-SINTETICA"
+          ],
+          "revisor": "REVISOR FICTICI — prova tècnica",
+          "data_revisio": "2026-09-17",
+          "justificacio": "Hipòtesi sintètica per validar el flux; no és una validació clínica ni institucional."
+        },
+        "control_dispositiu": {
+          "valor": false,
+          "estat": "verificat",
+          "evidencies": [
+            "E-SINTETICA"
+          ],
+          "revisor": "REVISOR FICTICI — prova tècnica",
+          "data_revisio": "2026-09-17",
+          "justificacio": "Hipòtesi sintètica per validar el flux; no és una validació clínica ni institucional."
+        },
+        "accessori": {
+          "valor": false,
+          "estat": "verificat",
+          "evidencies": [
+            "E-SINTETICA"
+          ],
+          "revisor": "REVISOR FICTICI — prova tècnica",
+          "data_revisio": "2026-09-17",
+          "justificacio": "Hipòtesi sintètica per validar el flux; no és una validació clínica ni institucional."
+        },
+        "accio_mes_enlla": {
+          "valor": true,
+          "estat": "verificat",
+          "evidencies": [
+            "E-SINTETICA"
+          ],
+          "revisor": "REVISOR FICTICI — prova tècnica",
+          "data_revisio": "2026-09-17",
+          "justificacio": "Hipòtesi sintètica per validar el flux; no és una validació clínica ni institucional."
+        },
+        "benefici_individual": {
+          "valor": true,
+          "estat": "verificat",
+          "evidencies": [
+            "E-SINTETICA"
+          ],
+          "revisor": "REVISOR FICTICI — prova tècnica",
+          "data_revisio": "2026-09-17",
+          "justificacio": "Hipòtesi sintètica per validar el flux; no és una validació clínica ni institucional."
+        },
+        "finalitat_ivd": {
+          "valor": false,
+          "estat": "verificat",
+          "evidencies": [
+            "E-SINTETICA"
+          ],
+          "revisor": "REVISOR FICTICI — prova tècnica",
+          "data_revisio": "2026-09-17",
+          "justificacio": "Hipòtesi sintètica per validar el flux; no és una validació clínica ni institucional."
+        },
+        "finalitat_mdr": {
+          "valor": true,
+          "estat": "verificat",
+          "evidencies": [
+            "E-SINTETICA"
+          ],
+          "revisor": "REVISOR FICTICI — prova tècnica",
+          "data_revisio": "2026-09-17",
+          "justificacio": "Hipòtesi sintètica per validar el flux; no és una validació clínica ni institucional."
+        }
+      }
+    },
+    "resultat_m05_sha256": "e88bab0b0f4aafd54cab422268ac7758bcf1bdcfb4a21c23f5ea51645cff0883",
+    "evidencies": [
+      {
+        "id": "E-SINTETICA",
+        "referencia": "Document fictici incorporat al cas de prova",
+        "localitzador": "Hipòtesis del cas; no representa cap document real."
+      }
+    ],
+    "fets": {
+      "decisio_diagnostic_terapia": {
+        "valor": false,
+        "estat": "verificat",
+        "evidencies": [
+          "E-SINTETICA"
+        ],
+        "revisor": "REVISOR FICTICI — prova tècnica",
+        "data_revisio": "2026-09-17",
+        "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+      },
+      "impacte_mort_irreversible": {
+        "valor": false,
+        "estat": "verificat",
+        "evidencies": [
+          "E-SINTETICA"
+        ],
+        "revisor": "REVISOR FICTICI — prova tècnica",
+        "data_revisio": "2026-09-17",
+        "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+      },
+      "impacte_greu_cirurgia": {
+        "valor": false,
+        "estat": "verificat",
+        "evidencies": [
+          "E-SINTETICA"
+        ],
+        "revisor": "REVISOR FICTICI — prova tècnica",
+        "data_revisio": "2026-09-17",
+        "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+      },
+      "monitoratge_fisiologic": {
+        "valor": false,
+        "estat": "verificat",
+        "evidencies": [
+          "E-SINTETICA"
+        ],
+        "revisor": "REVISOR FICTICI — prova tècnica",
+        "data_revisio": "2026-09-17",
+        "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+      },
+      "monitoratge_vital_perill_immediat": {
+        "valor": false,
+        "estat": "verificat",
+        "evidencies": [
+          "E-SINTETICA"
+        ],
+        "revisor": "REVISOR FICTICI — prova tècnica",
+        "data_revisio": "2026-09-17",
+        "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+      },
+      "contracepcio": {
+        "valor": false,
+        "estat": "verificat",
+        "evidencies": [
+          "E-SINTETICA"
+        ],
+        "revisor": "REVISOR FICTICI — prova tècnica",
+        "data_revisio": "2026-09-17",
+        "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+      },
+      "bucle_tancat": {
+        "valor": false,
+        "estat": "verificat",
+        "evidencies": [
+          "E-SINTETICA"
+        ],
+        "revisor": "REVISOR FICTICI — prova tècnica",
+        "data_revisio": "2026-09-17",
+        "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+      },
+      "mateixa_unitat": {
+        "valor": true,
+        "estat": "verificat",
+        "evidencies": [
+          "E-SINTETICA"
+        ],
+        "revisor": "REVISOR FICTICI — prova tècnica",
+        "data_revisio": "2026-09-17",
+        "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+      },
+      "relacio": {
+        "valor": "independent",
+        "estat": "verificat",
+        "evidencies": [
+          "E-SINTETICA"
+        ],
+        "revisor": "REVISOR FICTICI — prova tècnica",
+        "data_revisio": "2026-09-17",
+        "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+      }
+    },
+    "cribratge": {
+      "MDR": {
+        "1": {
+          "valor": "no_aplicable",
+          "estat": "verificat",
+          "evidencies": [
+            "E-SINTETICA"
+          ],
+          "revisor": "REVISOR FICTICI — prova tècnica",
+          "data_revisio": "2026-09-17",
+          "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+        },
+        "2": {
+          "valor": "no_aplicable",
+          "estat": "verificat",
+          "evidencies": [
+            "E-SINTETICA"
+          ],
+          "revisor": "REVISOR FICTICI — prova tècnica",
+          "data_revisio": "2026-09-17",
+          "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+        },
+        "3": {
+          "valor": "no_aplicable",
+          "estat": "verificat",
+          "evidencies": [
+            "E-SINTETICA"
+          ],
+          "revisor": "REVISOR FICTICI — prova tècnica",
+          "data_revisio": "2026-09-17",
+          "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+        },
+        "4": {
+          "valor": "no_aplicable",
+          "estat": "verificat",
+          "evidencies": [
+            "E-SINTETICA"
+          ],
+          "revisor": "REVISOR FICTICI — prova tècnica",
+          "data_revisio": "2026-09-17",
+          "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+        },
+        "5": {
+          "valor": "no_aplicable",
+          "estat": "verificat",
+          "evidencies": [
+            "E-SINTETICA"
+          ],
+          "revisor": "REVISOR FICTICI — prova tècnica",
+          "data_revisio": "2026-09-17",
+          "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+        },
+        "6": {
+          "valor": "no_aplicable",
+          "estat": "verificat",
+          "evidencies": [
+            "E-SINTETICA"
+          ],
+          "revisor": "REVISOR FICTICI — prova tècnica",
+          "data_revisio": "2026-09-17",
+          "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+        },
+        "7": {
+          "valor": "no_aplicable",
+          "estat": "verificat",
+          "evidencies": [
+            "E-SINTETICA"
+          ],
+          "revisor": "REVISOR FICTICI — prova tècnica",
+          "data_revisio": "2026-09-17",
+          "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+        },
+        "8": {
+          "valor": "no_aplicable",
+          "estat": "verificat",
+          "evidencies": [
+            "E-SINTETICA"
+          ],
+          "revisor": "REVISOR FICTICI — prova tècnica",
+          "data_revisio": "2026-09-17",
+          "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+        },
+        "9": {
+          "valor": "no_aplicable",
+          "estat": "verificat",
+          "evidencies": [
+            "E-SINTETICA"
+          ],
+          "revisor": "REVISOR FICTICI — prova tècnica",
+          "data_revisio": "2026-09-17",
+          "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+        },
+        "10": {
+          "valor": "no_aplicable",
+          "estat": "verificat",
+          "evidencies": [
+            "E-SINTETICA"
+          ],
+          "revisor": "REVISOR FICTICI — prova tècnica",
+          "data_revisio": "2026-09-17",
+          "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+        },
+        "12": {
+          "valor": "no_aplicable",
+          "estat": "verificat",
+          "evidencies": [
+            "E-SINTETICA"
+          ],
+          "revisor": "REVISOR FICTICI — prova tècnica",
+          "data_revisio": "2026-09-17",
+          "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+        },
+        "13": {
+          "valor": "aplicable",
+          "estat": "verificat",
+          "evidencies": [
+            "E-SINTETICA"
+          ],
+          "revisor": "REVISOR FICTICI — prova tècnica",
+          "data_revisio": "2026-09-17",
+          "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+        },
+        "14": {
+          "valor": "no_aplicable",
+          "estat": "verificat",
+          "evidencies": [
+            "E-SINTETICA"
+          ],
+          "revisor": "REVISOR FICTICI — prova tècnica",
+          "data_revisio": "2026-09-17",
+          "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+        },
+        "15": {
+          "valor": "no_aplicable",
+          "estat": "verificat",
+          "evidencies": [
+            "E-SINTETICA"
+          ],
+          "revisor": "REVISOR FICTICI — prova tècnica",
+          "data_revisio": "2026-09-17",
+          "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+        },
+        "16": {
+          "valor": "no_aplicable",
+          "estat": "verificat",
+          "evidencies": [
+            "E-SINTETICA"
+          ],
+          "revisor": "REVISOR FICTICI — prova tècnica",
+          "data_revisio": "2026-09-17",
+          "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+        },
+        "17": {
+          "valor": "no_aplicable",
+          "estat": "verificat",
+          "evidencies": [
+            "E-SINTETICA"
+          ],
+          "revisor": "REVISOR FICTICI — prova tècnica",
+          "data_revisio": "2026-09-17",
+          "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+        },
+        "18": {
+          "valor": "no_aplicable",
+          "estat": "verificat",
+          "evidencies": [
+            "E-SINTETICA"
+          ],
+          "revisor": "REVISOR FICTICI — prova tècnica",
+          "data_revisio": "2026-09-17",
+          "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+        },
+        "19": {
+          "valor": "no_aplicable",
+          "estat": "verificat",
+          "evidencies": [
+            "E-SINTETICA"
+          ],
+          "revisor": "REVISOR FICTICI — prova tècnica",
+          "data_revisio": "2026-09-17",
+          "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+        },
+        "20": {
+          "valor": "no_aplicable",
+          "estat": "verificat",
+          "evidencies": [
+            "E-SINTETICA"
+          ],
+          "revisor": "REVISOR FICTICI — prova tècnica",
+          "data_revisio": "2026-09-17",
+          "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+        },
+        "21": {
+          "valor": "no_aplicable",
+          "estat": "verificat",
+          "evidencies": [
+            "E-SINTETICA"
+          ],
+          "revisor": "REVISOR FICTICI — prova tècnica",
+          "data_revisio": "2026-09-17",
+          "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+        },
+        "22": {
+          "valor": "no_aplicable",
+          "estat": "verificat",
+          "evidencies": [
+            "E-SINTETICA"
+          ],
+          "revisor": "REVISOR FICTICI — prova tècnica",
+          "data_revisio": "2026-09-17",
+          "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+        },
+        "11a": {
+          "valor": "no_aplicable",
+          "estat": "verificat",
+          "evidencies": [
+            "E-SINTETICA"
+          ],
+          "revisor": "REVISOR FICTICI — prova tècnica",
+          "data_revisio": "2026-09-17",
+          "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+        },
+        "11b": {
+          "valor": "no_aplicable",
+          "estat": "verificat",
+          "evidencies": [
+            "E-SINTETICA"
+          ],
+          "revisor": "REVISOR FICTICI — prova tècnica",
+          "data_revisio": "2026-09-17",
+          "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+        },
+        "11c": {
+          "valor": "aplicable",
+          "estat": "verificat",
+          "evidencies": [
+            "E-SINTETICA"
+          ],
+          "revisor": "REVISOR FICTICI — prova tècnica",
+          "data_revisio": "2026-09-17",
+          "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+        }
+      }
+    }
+  },
+  "resultat_m06_sha256": "692d4dba38ddabb5b6d1091a8c494eaa365d49563fbc9eb687b0c8fb64804550",
+  "evidencies": [
+    {
+      "id": "E-SINTETICA",
+      "referencia": "Document fictici incorporat al cas de prova",
+      "localitzador": "Hipòtesis del cas; no representa cap document real."
+    }
+  ],
+  "fets": {
+    "mateixa_unitat": {
+      "valor": true,
+      "estat": "verificat",
+      "evidencies": [
+        "E-SINTETICA"
+      ],
+      "revisor": "REVISOR FICTICI — prova tècnica",
+      "data_revisio": "2026-09-17",
+      "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+    },
+    "rol_revisat": {
+      "valor": true,
+      "estat": "verificat",
+      "evidencies": [
+        "E-SINTETICA"
+      ],
+      "revisor": "REVISOR FICTICI — prova tècnica",
+      "data_revisio": "2026-09-17",
+      "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+    },
+    "via_solicitada": {
+      "valor": "in_house",
+      "estat": "verificat",
+      "evidencies": [
+        "E-SINTETICA"
+      ],
+      "revisor": "REVISOR FICTICI — prova tècnica",
+      "data_revisio": "2026-09-17",
+      "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+    },
+    "via_especial": {
+      "valor": false,
+      "estat": "verificat",
+      "evidencies": [
+        "E-SINTETICA"
+      ],
+      "revisor": "REVISOR FICTICI — prova tècnica",
+      "data_revisio": "2026-09-17",
+      "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+    },
+    "esteril": {
+      "valor": false,
+      "estat": "verificat",
+      "evidencies": [
+        "E-SINTETICA"
+      ],
+      "revisor": "REVISOR FICTICI — prova tècnica",
+      "data_revisio": "2026-09-17",
+      "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+    },
+    "funcio_mesura": {
+      "valor": false,
+      "estat": "verificat",
+      "evidencies": [
+        "E-SINTETICA"
+      ],
+      "revisor": "REVISOR FICTICI — prova tècnica",
+      "data_revisio": "2026-09-17",
+      "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+    },
+    "quirurgic_reutilitzable": {
+      "valor": false,
+      "estat": "verificat",
+      "evidencies": [
+        "E-SINTETICA"
+      ],
+      "revisor": "REVISOR FICTICI — prova tècnica",
+      "data_revisio": "2026-09-17",
+      "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+    },
+    "extensio_documentacio_nacional": {
+      "valor": false,
+      "estat": "verificat",
+      "evidencies": [
+        "E-SINTETICA"
+      ],
+      "revisor": "REVISOR FICTICI — prova tècnica",
+      "data_revisio": "2026-09-17",
+      "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+    },
+    "institucio_ue": {
+      "valor": true,
+      "estat": "verificat",
+      "evidencies": [
+        "E-SINTETICA"
+      ],
+      "revisor": "REVISOR FICTICI — prova tècnica",
+      "data_revisio": "2026-09-17",
+      "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+    },
+    "fabricacio_us_intern": {
+      "valor": true,
+      "estat": "verificat",
+      "evidencies": [
+        "E-SINTETICA"
+      ],
+      "revisor": "REVISOR FICTICI — prova tècnica",
+      "data_revisio": "2026-09-17",
+      "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+    },
+    "sense_transferencia": {
+      "valor": true,
+      "estat": "verificat",
+      "evidencies": [
+        "E-SINTETICA"
+      ],
+      "revisor": "REVISOR FICTICI — prova tècnica",
+      "data_revisio": "2026-09-17",
+      "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+    },
+    "escala_no_industrial": {
+      "valor": true,
+      "estat": "verificat",
+      "evidencies": [
+        "E-SINTETICA"
+      ],
+      "revisor": "REVISOR FICTICI — prova tècnica",
+      "data_revisio": "2026-09-17",
+      "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+    },
+    "annex_i": {
+      "valor": true,
+      "estat": "verificat",
+      "evidencies": [
+        "E-SINTETICA"
+      ],
+      "revisor": "REVISOR FICTICI — prova tècnica",
+      "data_revisio": "2026-09-17",
+      "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+    },
+    "qualitat": {
+      "valor": true,
+      "estat": "verificat",
+      "evidencies": [
+        "E-SINTETICA"
+      ],
+      "revisor": "REVISOR FICTICI — prova tècnica",
+      "data_revisio": "2026-09-17",
+      "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+    },
+    "equivalent": {
+      "valor": true,
+      "estat": "verificat",
+      "evidencies": [
+        "E-SINTETICA"
+      ],
+      "revisor": "REVISOR FICTICI — prova tècnica",
+      "data_revisio": "2026-09-17",
+      "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+    },
+    "autoritat": {
+      "valor": true,
+      "estat": "verificat",
+      "evidencies": [
+        "E-SINTETICA"
+      ],
+      "revisor": "REVISOR FICTICI — prova tècnica",
+      "data_revisio": "2026-09-17",
+      "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+    },
+    "declaracio_publica": {
+      "valor": true,
+      "estat": "verificat",
+      "evidencies": [
+        "E-SINTETICA"
+      ],
+      "revisor": "REVISOR FICTICI — prova tècnica",
+      "data_revisio": "2026-09-17",
+      "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+    },
+    "documentacio": {
+      "valor": true,
+      "estat": "verificat",
+      "evidencies": [
+        "E-SINTETICA"
+      ],
+      "revisor": "REVISOR FICTICI — prova tècnica",
+      "data_revisio": "2026-09-17",
+      "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+    },
+    "fabricacio_documentada": {
+      "valor": true,
+      "estat": "verificat",
+      "evidencies": [
+        "E-SINTETICA"
+      ],
+      "revisor": "REVISOR FICTICI — prova tècnica",
+      "data_revisio": "2026-09-17",
+      "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+    },
+    "seguiment": {
+      "valor": true,
+      "estat": "verificat",
+      "evidencies": [
+        "E-SINTETICA"
+      ],
+      "revisor": "REVISOR FICTICI — prova tècnica",
+      "data_revisio": "2026-09-17",
+      "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+    },
+    "laboratori": {
+      "valor": true,
+      "estat": "verificat",
+      "evidencies": [
+        "E-SINTETICA"
+      ],
+      "revisor": "REVISOR FICTICI — prova tècnica",
+      "data_revisio": "2026-09-17",
+      "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
+    }
+  }
+}

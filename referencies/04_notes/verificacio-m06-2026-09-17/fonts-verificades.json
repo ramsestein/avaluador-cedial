@@ -1,0 +1,99 @@
+{
+  "S01": {
+    "ref": "REF-DOC-001",
+    "titol": "MDR — text consolidat",
+    "versio": "02017R0745-20260719 · 007.001",
+    "fitxer": "01_documents/mdr-ivdr/02017R0745-20260719.pdf",
+    "url": "https://publications.europa.eu/resource/cellar/e56fc708-95ab-11f1-9262-01aa75ed71a1.0004.03/DOC_1",
+    "apartats": "Annex VIII, 3.1–3.5, regles 9–13, 15 i 22; lectura contextual de les pàgines indicades",
+    "pagines": [
+      190,
+      193,
+      194,
+      195,
+      196
+    ],
+    "data_verificacio": "2026-09-17",
+    "sha256": "a8cca6f45159c678e2562ad5ad9140f4d1caad9b074ed97d78bc2b2347f912d0",
+    "estat": "verificat_documentalment_per_M06",
+    "limit": "Verificació dels apartats indicats; no aprovació institucional ni auditoria íntegra del document."
+  },
+  "S02": {
+    "ref": "REF-DOC-002",
+    "titol": "IVDR — text consolidat",
+    "versio": "02017R0746-20250110 · 005.001",
+    "fitxer": "01_documents/mdr-ivdr/02017R0746-20250110.pdf",
+    "url": "https://publications.europa.eu/resource/cellar/bb7d3f94-cd06-11ef-be2a-01aa75ed71a1.0007.03/DOC_1",
+    "apartats": "Annex VIII íntegre: disposicions 1.1–1.10 i regles 1–7",
+    "pagines": [
+      174,
+      175,
+      176
+    ],
+    "data_verificacio": "2026-09-17",
+    "sha256": "c090a9ca8f2bd477a65a433dfb8a4589f00491462294306ede65b5943c5e0613",
+    "estat": "verificat_documentalment_per_M06",
+    "limit": "Verificació dels apartats indicats; no aprovació institucional ni auditoria íntegra del document."
+  },
+  "S03": {
+    "ref": "REF-DOC-003",
+    "titol": "MDCG 2019-11 rev.1",
+    "versio": "Juny 2025 · rev.1",
+    "fitxer": "01_documents/mdr-ivdr/mdcg_2019_11_rev1_2025-06.pdf",
+    "url": "https://health.ec.europa.eu/document/download/b45335c5-1679-4c71-a91c-fc7a4d37f12b_en?filename=mdcg_2019_11_en.pdf",
+    "apartats": "Seccions 4–5, classificació MDR i IVDR",
+    "pagines": [
+      17,
+      18,
+      19,
+      20,
+      21
+    ],
+    "data_verificacio": "2026-09-17",
+    "sha256": "ed60b2084a91648bf483eb6c33641e0635e51bfb9712f889124c279b1885f38d",
+    "estat": "verificat_documentalment_per_M06",
+    "limit": "Verificació dels apartats indicats; no aprovació institucional ni auditoria íntegra del document."
+  },
+  "S04": {
+    "ref": "REF-DOC-004",
+    "titol": "MDCG 2021-24 rev.1 · abril 2026",
+    "versio": "MDCG 2021-24 rev.1 · abril 2026",
+    "fitxer": "01_documents/mdr-ivdr/mdcg_2021_24_rev1_2026-04.pdf",
+    "url": "https://health.ec.europa.eu/document/download/cbb19821-a517-4e13-bf87-fdc6ddd1782e_en?filename=mdcg_2021-24_en.pdf",
+    "pagines": [
+      1,
+      13,
+      46,
+      47
+    ],
+    "apartats": "Portada, software com a dispositiu actiu i Regla 11",
+    "data_verificacio": "2026-09-17",
+    "sha256": "6bd1d1f4f6733ba38d5e9e904fe0cc2d1be60b6a30a1c1750a28e555e7fa2541",
+    "estat": "verificat_documentalment_per_M06",
+    "limit": "Lectura parcial; no aprovació institucional ni auditoria íntegra de la guia."
+  },
+  "S05": {
+    "ref": "REF-DOC-005",
+    "titol": "MDCG 2020-16 rev.5 · setembre 2026",
+    "versio": "MDCG 2020-16 rev.5 · setembre 2026",
+    "fitxer": "01_documents/mdr-ivdr/mdcg_2020_16_rev5_2026-09.pdf",
+    "url": "https://health.ec.europa.eu/document/download/12f9756a-1e0d-4aed-9783-d948553f1705_en?filename=md_mdcg_2020_guidance_classification_ivd-md_en.pdf",
+    "pagines": [
+      1,
+      2,
+      10,
+      11,
+      12,
+      44,
+      45,
+      46,
+      48,
+      50
+    ],
+    "apartats": "Portada i canvis; secció 3; regles 4(b), 5, 6 i 7, només pàgines indicades",
+    "data_verificacio": "2026-09-17",
+    "sha256": "dda56c14cfa2d9de85592762e38f69918de24781830a52e6a01efed52409e449",
+    "estat": "verificat_documentalment_per_M06",
+    "limit": "Lectura parcial; no aprovació institucional ni auditoria íntegra de la guia."
+  }
+}

@@ -1,0 +1,1259 @@
+EXTRACTES DE LECTURA M05 — derivats dels PDF locals; comprovar el PDF per al format i els diagrames.
+
+
+=== S01 | 01_documents/mdr-ivdr/02017R0745-20260719.pdf | PÀGINA PDF 2 ===
+02017R0745 — EN — 19.07.2026 — 007.001 — 2  
+REGULATION (EU) 2017/745 OF THE EUROPEAN 
+PARLIAMENT AND OF THE COUNCIL  
+of 5 April 2017 
+on medical devices, amending Directive 2001/83/EC, 
+Regulation (EC) No 178/2002 and Regulation (EC) No 1223/2009 
+and repealing Council Directives 90/385/EEC and 93/42/EEC  
+(Text with EEA relevance)  
+CHAPTER I 
+SCOPE AND DEFINITIONS  
+Article 1  
+Subject matter and scope 
+1. This Regulation lays down rules concerning the placing on the 
+market, making available on the market or putting into service of 
+medical devices for human use and accessories for such devices in 
+the Union. This Regulation also applies to clinical investigations 
+concerning such medical devices and accessories conducted in the 
+Union. 
+2. This Regulation shall also apply, as from the date of application 
+of common specifications adopted pursuant to Article 9, to the groups 
+of products without an intended medical purpose that are listed in 
+Annex XVI, taking into account the state of the art, and in particular 
+existing harmonised standards for analogous devices with a medical 
+purpose, based on similar technology. The common specifications for 
+each of the groups of products listed in Annex XVI shall address, at 
+least, application of risk management as set out in Annex I for the 
+group of products in question and, where necessary, clinical evaluation 
+regarding safety.  
+The necessary common specifications shall be adopted by  
+►M1 26 May 2021 ◄. They shall apply as from six months after 
+the date of their entry into force or from  ►M1 26 May 2021 ◄, 
+whichever is the latest.  
+Notwithstanding Article 122, Member States' measures regarding the 
+qualification of the products covered by Annex XVI as medical devices 
+pursuant to Directive 93/42/EEC shall remain valid until the date of 
+application, as referred to in the first subparagraph, of the relevant 
+common specifications for that group of products.  
+This Regulation also applies to clinical investigations conducted in the 
+Union concerning the products referred to in the first subparagraph. 
+3. Devices with both a medical and a non-medical intended purpose 
+shall fulfil cumulatively the requirements applicable to devices with an 
+intended medical purpose and those applicable to devices without an 
+intended medical purpose.  
+4. For the purposes of this Regulation, medical devices, accessories 
+for medical devices, and products listed in Annex XVI to which this 
+Regulation applies pursuant to paragraph 2 shall hereinafter be referred 
+to as ‘devices’.  
+▼B
+
+=== S01 | 01_documents/mdr-ivdr/02017R0745-20260719.pdf | PÀGINA PDF 3 ===
+ 
+02017R0745 — EN — 19.07.2026 — 007.001 — 3  
+5. Where justified on account of the similarity between a devic e 
+with an intended medical purpose placed on the market and a 
+product without an intended medical purpose in respect of their  charac­
+teristics and risks, the Commission is empowered to adopt deleg ated 
+acts in accordance with Article 115 to amend the list in Annex XVI, by 
+adding new groups of products, in order to protect the health a nd safety 
+of users or other persons or other aspects of public health.  
+6. This Regulation does not apply to:  
+(a) in vitro  diagnostic medical devices covered by Regu­
+lation (EU) 2017/746;  
+(b) medicinal products as defined in point 2 of Article 1 of 
+Directive 2001/83/EC. In deciding whether a product falls under  
+Directive 2001/83/EC or under this Regulation, particular accou nt 
+shall be taken of the principal mode of action of the product;  
+(c) advanced therapy medicinal products covered by Regu­
+lation (EC) No 1394/2007;  
+(d) human blood, blood products, plasma or blood cells of human  
+origin or devices which incorporate, when placed on the market 
+or put into service, such blood products, plasma or cells, exce pt for 
+devices referred to in paragraph 8 of this Article;  
+(e) cosmetic products covered by Regulation (EC) No 1223/2009;  
+(f) transplants, tissues or cells of animal origin, or their de rivatives, or 
+products containing or consisting of them; however this Regulat ion 
+does apply to devices manufactured utilising tissues or cells o f 
+animal origin, or their derivatives, which are non-viable or ar e 
+rendered non-viable;  
+(g) transplants, tissues or cells of human origin, or their der ivatives, 
+covered by Directive 2004/23/EC, or products containing or 
+consisting of them; however this Regulation does apply to 
+devices manufactured utilising derivatives of tissues or cells of 
+human origin which are non-viable or are rendered non-viable;  
+(h) products, other than those referred to in points (d), (f) a nd (g), that 
+contain or consist of viable biological material or viable orga nisms, 
+including living micro-organisms, bacteria, fungi or viruses in  order 
+to achieve or support the intended purpose of the product;  
+(i) food covered by Regulation (EC) No 178/2002.  
+7. Any device which, when placed on the market or put into serv ice, 
+incorporates as an integral part an  in vitro  diagnostic medical device as 
+defined in point 2 of Article 2 of Regulation (EU) 2017/746, sh all be 
+governed by this Regulation. The requirements of Regu­
+lation (EU) 2017/746 shall apply to the  in vitro  diagnostic medical 
+device part of the device.  
+▼B
+
+=== S01 | 01_documents/mdr-ivdr/02017R0745-20260719.pdf | PÀGINA PDF 5 ===
+ 
+02017R0745 — EN — 19.07.2026 — 007.001 — 5  
+12. Devices that are also machinery within the meaning of point  (a) 
+of the second paragraph of Article 2 of Directive 2006/42/EC of  the 
+European Parliament and of the Council (  1 ) shall, where a hazard 
+relevant under that Directive exists, also meet the essential h ealth 
+and safety requirements set out in Annex I to that Directive to  the 
+extent to which those requirements are more specific than the g eneral 
+safety and performance requirements set out in Chapter II of An nex I to 
+this Regulation.  
+13. This Regulation shall not affect the application of 
+Directive 2013/59/Euratom.  
+14. This Regulation shall not affect the right of a Member Stat e to 
+restrict the use of any specific type of device in relation to aspects not 
+covered by this Regulation.  
+15. This Regulation shall not affect national law concerning th e 
+organisation, delivery or financing of health services and medi cal 
+care, such as the requirement that certain devices may only be 
+supplied on a medical prescription, the requirement that only c ertain 
+health professionals or healthcare institutions may dispense or  use 
+certain devices or that their use be accompanied by specific pr ofes­
+sional counselling.  
+16. Nothing in this Regulation shall restrict the freedom of th e press 
+or the freedom of expression in the media in so far as those fr eedoms 
+are guaranteed in the Union and in the Member States, in partic ular 
+under Article 11 of the Charter of Fundamental Rights of the Eu ropean 
+Union. 
+Article 2  
+Definitions 
+For the purposes of this Regulation, the following definitions apply: 
+(1) ‘medical device’ means any instrument, apparatus, appliance , 
+software, implant, reagent, material or other article intended by 
+the manufacturer to be used, alone or in combination, for human  
+beings for one or more of the following specific medical purpos es: 
+— diagnosis, prevention, monitoring, prediction, prognosis, 
+treatment or alleviation of disease,  
+— diagnosis, monitoring, treatment, alleviation of, or compen­
+sation for, an injury or disability,  
+— investigation, replacement or modification of the anatomy or 
+of a physiological or pathological process or state,  
+— providing information by means of  in vitro  examination of 
+specimens derived from the human body, including organ, 
+blood and tissue donations,  
+▼B 
+( 1 ) Directive 2006/42/EC of the European Parliament and of the Co uncil of 
+17 May 2006 on machinery, and amending Directive 95/16/EC (OJ L  157, 
+9.6.2006, p. 24).
+
+=== S01 | 01_documents/mdr-ivdr/02017R0745-20260719.pdf | PÀGINA PDF 6 ===
+ 
+02017R0745 — EN — 19.07.2026 — 007.001 — 6  
+and which does not achieve its principal intended action by pha r­
+macological, immunological or metabolic means, in or on the 
+human body, but which may be assisted in its function by such 
+means. 
+The following products shall also be deemed to be medical 
+devices: 
+— devices for the control or support of conception;  
+— products specifically intended for the cleaning, disinfection  or 
+sterilisation of devices as referred to in Article 1(4) and of 
+those referred to in the first paragraph of this point.  
+(2) ‘accessory for a medical device’ means an article which, wh ilst 
+not being itself a medical device, is intended by its manufactu rer 
+to be used together with one or several particular medical devi ce 
+(s) to specifically enable the medical device(s) to be used in 
+accordance with its/their intended purpose(s) or to specificall y 
+and directly assist the medical functionality of the medical 
+device(s) in terms of its/their intended purpose(s);  
+(3) ‘custom-made device’ means any device specifically made in 
+accordance with a written prescription of any person authorised  
+by national law by virtue of that person's professional qualifi ­
+cations which gives, under that person's responsibility, specif ic 
+design characteristics, and is intended for the sole use of a 
+particular patient exclusively to meet their individual conditi ons 
+and needs.  
+However, mass-produced devices which need to be adapted to 
+meet the specific requirements of any professional user and 
+devices which are mass-produced by means of industrial manu­
+facturing processes in accordance with the written prescription s of 
+any authorised person shall not be considered to be custom-made  
+devices; 
+(4) ‘active device’ means any device, the operation of which de pends 
+on a source of energy other than that generated by the human 
+body for that purpose, or by gravity, and which acts by changin g 
+the density of or converting that energy. Devices intended to 
+transmit energy, substances or other elements between an active  
+device and the patient, without any significant change, shall n ot be 
+deemed to be active devices.  
+Software shall also be deemed to be an active device;  
+(5) ‘implantable device’ means any device, including those that  are 
+partially or wholly absorbed, which is intended:  
+— to be totally introduced into the human body, or  
+— to replace an epithelial surface or the surface of the eye,  
+by clinical intervention and which is intended to remain in pla ce 
+after the procedure.  
+▼B
+
+=== S01 | 01_documents/mdr-ivdr/02017R0745-20260719.pdf | PÀGINA PDF 7 ===
+ 
+02017R0745 — EN — 19.07.2026 — 007.001 — 7  
+Any device intended to be partially introduced into the human 
+body by clinical intervention and intended to remain in place 
+after the procedure for at least 30 days shall also be deemed t o 
+be an implantable device;  
+(6) ‘invasive device’ means any device which, in whole or in pa rt, 
+penetrates inside the body, either through a body orifice or 
+through the surface of the body;  
+(7) ‘generic device group’ means a set of devices having the sa me or 
+similar intended purposes or a commonality of technology 
+allowing them to be classified in a generic manner not reflecti ng 
+specific characteristics;  
+(8) ‘single-use device’ means a device that is intended to be u sed on 
+one individual during a single procedure;  
+(9) ‘falsified device’ means any device with a false presentati on of its 
+identity and/or of its source and/or its CE marking certificate s or 
+documents relating to CE marking procedures. This definition 
+does not include unintentional non-compliance and is without 
+prejudice to infringements of intellectual property rights;  
+(10) ‘procedure pack’ means a combination of products packaged 
+together and placed on the market with the purpose of being 
+used for a specific medical purpose;  
+(11) ‘system’ means a combination of products, either packaged 
+together or not, which are intended to be inter-connected or 
+combined to achieve a specific medical purpose;  
+(12) ‘intended purpose’ means the use for which a device is int ended 
+according to the data supplied by the manufacturer on the label , in 
+the instructions for use or in promotional or sales materials o r 
+statements and as specified by the manufacturer in the clinical  
+evaluation; 
+(13) ‘label’ means the written, printed or graphic information 
+appearing either on the device itself, or on the packaging of 
+each unit or on the packaging of multiple devices;  
+(14) ‘instructions for use’ means the information provided by t he 
+manufacturer to inform the user of a device's intended purpose 
+and proper use and of any precautions to be taken;  
+(15) ‘Unique Device Identifier’ (‘UDI’) means a series of numer ic or 
+alphanumeric characters that is created through internationally  
+accepted device identification and coding standards and that 
+allows unambiguous identification of specific devices on the 
+market; 
+(16) ‘non-viable’ means having no potential for metabolism or m ulti­
+plication; 
+(17) ‘derivative’ means a ‘non-cellular substance’ extracted fr om 
+human or animal tissue or cells through a manufacturing 
+process. The final substance used for manufacturing of the 
+device in this case does not contain any cells or tissues;  
+▼B
+
+=== S01 | 01_documents/mdr-ivdr/02017R0745-20260719.pdf | PÀGINA PDF 14 ===
+ 
+02017R0745 — EN — 19.07.2026 — 007.001 — 14  
+4. When deliberating on the possible regulatory status as a dev ice of 
+products involving medicinal products, human tissues and cells,  
+biocides or food products, the Commission shall ensure an appro priate 
+level of consultation of the European Medicines Agency (EMA), t he 
+European Chemicals Agency (ECHA) and the European Food Safety 
+Authority (EFSA), as relevant.  
+CHAPTER II  
+MAKING AVAILABLE ON THE MARKET AND PUTTING INTO 
+SERVICE OF DEVICES, OBLIGATIONS OF ECONOMIC 
+OPERATORS, REPROCESSING, CE MARKING, FREE MOVEMENT  
+Article 5  
+Placing on the market and putting into service  
+1. A device may be placed on the market or put into service onl y if 
+it complies with this Regulation when duly supplied and properl y 
+installed, maintained and used in accordance with its intended purpose. 
+2. A device shall meet the general safety and performance 
+requirements set out in Annex I which apply to it, taking into 
+account its intended purpose.  
+3. Demonstration of conformity with the general safety and 
+performance requirements shall include a clinical evaluation in  
+accordance with Article 61.  
+4. Devices that are manufactured and used within health institu tions 
+shall be considered as having been put into service.  
+5. With the exception of the relevant general safety and perfor mance 
+requirements set out in Annex I, the requirements of this Regul ation 
+shall not apply to devices, manufactured and used only within h ealth 
+institutions established in the Union, provided that all of the  following 
+conditions are met:  
+(a) the devices are not transferred to another legal entity,  
+(b) manufacture and use of the devices occur under appropriate quality 
+management systems,  
+(c) the health institution justifies in its documentation that the target 
+patient group's specific needs cannot be met, or cannot be met at 
+the appropriate level of performance by an equivalent device 
+available on the market,  
+(d) the health institution provides information upon request on  the use 
+of such devices to its competent authority, which shall include  a  
+justification of their manufacturing, modification and use;  
+(e) the health institution draws up a declaration which it shal l make 
+publicly available, including:  
+(i) the name and address of the manufacturing health institutio n; 
+▼B
+
+=== S01 | 01_documents/mdr-ivdr/02017R0745-20260719.pdf | PÀGINA PDF 15 ===
+ 
+02017R0745 — EN — 19.07.2026 — 007.001 — 15  
+(ii) the details necessary to identify the devices;  
+(iii) a declaration that the devices meet the general safety an d 
+performance requirements set out in Annex I to this Regu­
+lation and, where applicable, information on which 
+requirements are not fully met with a reasoned justification 
+therefor, 
+(f) the health institution draws up documentation that makes it  possible 
+to have an understanding of the manufacturing facility, the man u­
+facturing process, the design and performance data of the devic es, 
+including the intended purpose, and that is sufficiently detail ed to 
+enable the competent authority to ascertain that the general sa fety 
+and performance requirements set out in Annex I to this Regulat ion 
+are met;  
+(g) the health institution takes all necessary measures to ensu re that all 
+devices are manufactured in accordance with the documentation 
+referred to in point (f), and  
+(h) the health institution reviews experience gained from clini cal use of 
+the devices and takes all necessary corrective actions.  
+Member States may require that such health institutions submit to the 
+competent authority any further relevant information about such  
+devices which have been manufactured and used on their territor y. 
+Member States shall retain the right to restrict the manufactur e and 
+the use of any specific type of such devices and shall be permi tted 
+access to inspect the activities of the health institutions.  
+This paragraph shall not apply to devices that are manufactured  on an 
+industrial scale.  
+6. In order to ensure the uniform application of Annex I, the 
+Commission may adopt implementing acts to the extent necessary to 
+resolve issues of divergent interpretation and of practical app lication. 
+Those implementing acts shall be adopted in accordance with the  exa­
+mination procedure referred to in Article 114(3).  
+Article 6  
+Distance sales  
+1. A device offered by means of information society services, a s 
+defined in point (b) of Article 1(1) of Directive (EU) 2015/153 5, to 
+a natural or legal person established in the Union shall comply  with this 
+Regulation. 
+2. Without prejudice to national law regarding the exercise of the 
+medical profession, a device that is not placed on the market b ut used 
+in the context of a commercial activity, whether in return for payment 
+or free of charge, for the provision of a diagnostic or therape utic 
+service offered by means of information society services as def ined 
+in point (b) of Article 1(1) of Directive (EU) 2015/1535 or by other 
+means of communication, directly or through intermediaries, to a 
+natural or legal person established in the Union shall comply w ith 
+this Regulation.  
+▼B
+
+=== S02 | 01_documents/mdr-ivdr/02017R0746-20250110.pdf | PÀGINA PDF 2 ===
+02017R0746 — EN — 10.01.2025 — 005.001 — 2  
+REGULATION (EU) 2017/746 OF THE EUROPEAN 
+PARLIAMENT AND OF THE COUNCIL  
+of 5 April 2017  
+on in vitro  diagnostic medical devices and repealing Directive 
+98/79/EC and Commission Decision 2010/227/EU  
+(Text with EEA relevance)  
+CHAPTER I  
+INTRODUCTORY PROVISIONS  
+S e c t i o n 1 
+S c o p e a n d d e f i n i t i o n s 
+Article 1  
+Subject matter and scope  
+1. This Regulation lays down rules concerning the placing on th e 
+market, making available on the market or putting into service of in 
+vitro diagnostic medical devices for human use and accessories for s uch 
+devices in the Union. This Regulation also applies to performan ce 
+studies concerning such  in vitro  diagnostic medical devices and acces­
+sories conducted in the Union.  
+2. For the purposes of this Regulation,  in vitro  diagnostic medical 
+devices and accessories for  in vitro  diagnostic medical devices shall 
+hereinafter be referred to as ‘devices’.  
+3. This Regulation does not apply to:  
+(a) products for general laboratory use or research-use only pr oducts, 
+unless such products, in view of their characteristics, are 
+specifically intended by their manufacturer to be used for  in vitro  
+diagnostic examination;  
+(b) invasive sampling products or products which are directly a pplied 
+to the human body for the purpose of obtaining a specimen;  
+(c) internationally certified reference materials;  
+(d) materials used for external quality assessment schemes.  
+4. Any device which, when placed on the market or put into serv ice, 
+incorporates, as an integral part, a medical device as defined in point 1 
+of Article 2 of Regulation (EU) 2017/745 shall be governed by t hat 
+Regulation. The requirements of this Regulation shall apply to the in 
+vitro diagnostic medical device part.  
+5. This Regulation is specific Union legislation within the mea ning 
+of Article 2(3) of Directive 2014/30/EU.  
+▼B
+
+=== S02 | 01_documents/mdr-ivdr/02017R0746-20250110.pdf | PÀGINA PDF 3 ===
+ 
+02017R0746 — EN — 10.01.2025 — 005.001 — 3  
+6. Devices which are also machinery within the meaning of point  (a) 
+of the second paragraph of Article 2 of Directive 2006/42/EC of  the 
+European Parliament and of the Council (  1 ) shall, where a hazard 
+relevant under that Directive exists, also meet the essential h ealth 
+and safety requirements set out in Annex I to that Directive to  the 
+extent to which those requirements are more specific than the g eneral 
+safety and performance requirements set out in Chapter II of An nex I to 
+this Regulation.  
+7. This Regulation shall not affect the application of Directiv e 
+2013/59/Euratom. 
+8. This Regulation shall not affect the right of a Member State  to 
+restrict the use of any specific type of device in relation to aspects not 
+covered by this Regulation.  
+9. This Regulation shall not affect national law concerning the  
+organisation, delivery or financing of health services and medi cal 
+care, such as the requirement that certain devices may only be 
+supplied on a medical prescription, the requirement that only c ertain 
+health professionals or health care institutions may dispense o r use 
+certain devices or that their use be accompanied by specific pr ofes­
+sional counselling.  
+10. Nothing in this Regulation shall restrict the freedom of th e press 
+or the freedom of expression in the media in so far as those fr eedoms 
+are guaranteed in the Union and in the Member States, in partic ular 
+under Article 11 of the Charter of Fundamental Rights of the Eu ropean 
+Union. 
+Article 2  
+Definitions 
+For the purposes of this Regulation, the following definitions apply: 
+(1) ‘medical device’ means ‘medical device’ as defined in point  (1) of 
+Article 2 of Regulation (EU) 2017/745;  
+(2) ‘ in vitro  diagnostic medical device’ means any medical device 
+which is a reagent, reagent product, calibrator, control materi al, 
+kit, instrument, apparatus, piece of equipment, software or sys tem, 
+whether used alone or in combination, intended by the manu­
+facturer to be used  in vitro  for the examination of specimens, 
+including blood and tissue donations, derived from the human 
+body, solely or principally for the purpose of providing 
+information on one or more of the following:  
+(a) concerning a physiological or pathological process or state ; 
+(b) concerning congenital physical or mental impairments;  
+(c) concerning the predisposition to a medical condition or a 
+disease; 
+▼B 
+( 1 ) Directive 2006/42/EC of the European Parliament and of the Co uncil of 
+17 May 2006 on machinery (OJ L 157, 9.6.2006, p. 24).
+
+=== S02 | 01_documents/mdr-ivdr/02017R0746-20250110.pdf | PÀGINA PDF 4 ===
+ 
+02017R0746 — EN — 10.01.2025 — 005.001 — 4  
+(d) to determine the safety and compatibility with potential 
+recipients; 
+(e) to predict treatment response or reactions;  
+(f) to define or monitoring therapeutic measures.  
+Specimen receptacles shall also be deemed to be  in vitro  diag­
+nostic medical devices;  
+(3) ‘specimen receptacle’ means a device, whether of a vacuum-t ype 
+or not, specifically intended by its manufacturer for the prima ry 
+containment and preservation of specimens derived from the 
+human body for the purpose of  in vitro  diagnostic examination;  
+(4) ‘accessory for an  in vitro  diagnostic medical device’ means an 
+article which, whilst not being itself an  in vitro  diagnostic medical 
+device, is intended by its manufacturer to be used together wit h 
+one or several particular  in vitro  diagnostic medical device(s) to 
+specifically enable the  in vitro  diagnostic medical device(s) to be 
+used in accordance with its/their intended purpose(s) or to 
+specifically and directly assist the medical functionality of t he 
+in vitro  diagnostic medical device(s) in terms of its/their 
+intended purpose(s);  
+(5) ‘device for self-testing’ means any device intended by the manu­
+facturer to be used by lay persons, including devices used for 
+testing services offered to lay persons by means of information  
+society services;  
+(6) ‘device for near-patient testing’ means any device that is not 
+intended for self-testing but is intended to perform testing 
+outside a laboratory environment, generally near to, or at the 
+side of, the patient by a health professional;  
+(7) ‘companion diagnostic’ means a device which is essential fo r the 
+safe and effective use of a corresponding medicinal product to:  
+(a) identify, before and/or during treatment, patients who are 
+most likely to benefit from the corresponding medicinal 
+product; or  
+(b) identify, before and/or during treatment, patients likely t o be 
+at increased risk of serious adverse reactions as a result of 
+treatment with the corresponding medicinal product;  
+(8) ‘generic device group’ means a set of devices having the sa me or 
+similar intended purposes or a commonality of technology 
+allowing them to be classified in a generic manner not reflecti ng 
+specific characteristics;  
+(9) ‘single-use device’ means a device that is intended to be u sed 
+during a single procedure;  
+▼B
+
+=== S02 | 01_documents/mdr-ivdr/02017R0746-20250110.pdf | PÀGINA PDF 5 ===
+ 
+02017R0746 — EN — 10.01.2025 — 005.001 — 5  
+(10) ‘falsified device’ means any device with a false presentat ion of its 
+identity and/or of its source and/or its CE marking certificate s or 
+documents relating to CE marking procedures. This definition 
+does not include unintentional non-compliance and is without 
+prejudice to infringements of intellectual property rights;  
+(11) ‘kit’ means a set of components that are packaged together  and 
+intended to be used to perform a specific  in vitro  diagnostic 
+examination, or a part thereof;  
+(12) ‘intended purpose’ means the use for which a device is int ended 
+according to the data supplied by the manufacturer on the label , in 
+the instructions for use or in promotional or sales materials o r 
+statements or as specified by the manufacturer in the performan ce 
+evaluation; 
+(13) ‘label’ means the written, printed or graphic information 
+appearing either on the device itself, or on the packaging of 
+each unit or on the packaging of multiple devices;  
+(14) ‘instructions for use’ means the information provided by t he 
+manufacturer to inform the user of a device's intended purpose 
+and proper use and of any precautions to be taken;  
+(15) ‘Unique Device Identifier’ (‘UDI’) means a series of numer ic or 
+alphanumeric characters that is created through internationally  
+accepted device identification and coding standards and that 
+allows unambiguous identification of specific devices on the 
+market; 
+(16) ‘risk’ means the combination of the probability of occurre nce of 
+harm and the severity of that harm;  
+(17) ‘benefit-risk determination’ means the analysis of all ass essments 
+of benefit and risk of possible relevance for the use of the de vice 
+for the intended purpose, when used in accordance with the 
+intended purpose given by the manufacturer;  
+(18) ‘compatibility’ is the ability of a device, including soft ware, when 
+used together with one or more other devices in accordance with  
+its intended purpose, to:  
+(a) perform without losing or compromising the ability to 
+perform as intended, and/or  
+(b) integrate and/or operate without the need for modification or 
+adaption of any part of the combined devices, and/or  
+(c) be used together without conflict/interference or adverse 
+reaction; 
+▼B
+
+=== S02 | 01_documents/mdr-ivdr/02017R0746-20250110.pdf | PÀGINA PDF 13 ===
+ 
+02017R0746 — EN — 10.01.2025 — 005.001 — 13  
+2. A device shall meet the general safety and performance 
+requirements set out in Annex I which apply to it, taking into 
+account its intended purpose.  
+3. Demonstration of conformity with the general safety and 
+performance requirements shall include a performance evaluation  in 
+accordance with Article 56.  
+4. Devices that are manufactured and used within health institu tions, 
+with the exception of devices for performance studies, shall be  
+considered as having been put into service.  
+5. With the exception of the relevant general safety and perfor mance 
+requirements set out in Annex I, the requirements of this Regul ation 
+shall not apply to devices manufactured and used only within he alth 
+institutions established in the Union, provided that all of the  following 
+conditions are met:  
+(a) the devices are not transferred to another legal entity;  
+(b) manufacture and use of the devices occur under appropriate quality 
+management systems;  
+(c) the laboratory of the health institution is compliant with standard 
+EN ISO 15189 or where applicable national provisions, including  
+national provisions regarding accreditation;  
+(d) the health institution justifies in its documentation that the target 
+patient group's specific needs cannot be met, or cannot be met at 
+the appropriate level of performance by an equivalent device 
+available on the market;  
+(e) the health institution provides information upon request on  the use 
+of such devices to its competent authority, which shall include  a  
+justification of their manufacturing, modification and use;  
+(f) the health institution draws up a declaration which it shal l make 
+publicly available, including:  
+(i) the name and address of the manufacturing health institutio n, 
+(ii) the details necessary to identify the devices,  
+(iii) a declaration that the devices meet the general safety an d 
+performance requirements set out in Annex I to this Regu­
+lation and, where applicable, information on which 
+requirements are not fully met with a reasoned justification 
+therefor; 
+▼B
+
+=== S02 | 01_documents/mdr-ivdr/02017R0746-20250110.pdf | PÀGINA PDF 14 ===
+ 
+02017R0746 — EN — 10.01.2025 — 005.001 — 14  
+(g) as regards class D devices in accordance with the rules set  out in 
+Annex VIII, the health institution draws up documentation that 
+makes it possible to have an understanding of the manufacturing  
+facility, the manufacturing process, the design and performance  
+data of the devices, including the intended purpose, and that i s 
+sufficiently detailed to enable the competent authority to asce rtain 
+that the general safety and performance requirements set out in  
+Annex I to this Regulation are met. Member States may apply 
+this provision also to class A, B or C devices in accordance wi th 
+the rules set out in Annex VIII;  
+(h) the health institution takes all necessary measures to ensu re that all 
+devices are manufactured in accordance with the documentation 
+referred to in point (g); and  
+(i) the health institution reviews experience gained from clini cal use of 
+the devices and takes all necessary corrective actions.  
+Member States may require that such health institutions submit to the 
+competent authority any further relevant information about such  
+devices which have been manufactured and used on their territor y. 
+Member States shall retain the right to restrict the manufactur e and 
+use of any specific type of such devices and shall be permitted  
+access to inspect the activities of the health institutions.  
+This paragraph shall not apply to devices that are manufactured  on an 
+industrial scale.  
+6. In order to ensure the uniform application of Annex I, the 
+Commission may adopt implementing acts to the extent necessary to 
+resolve issues of divergent interpretation and of practical app lication. 
+Those implementing acts shall be adopted in accordance with the  exa­
+mination procedure referred to in Article 107(3).  
+Article 6  
+Distance sales  
+1. A device offered by means of information society services, a s 
+defined in point (b) of Article 1(1) of Directive (EU) 2015/153 5, to 
+a natural or legal person established in the Union shall comply  with this 
+Regulation. 
+2. Without prejudice to national law regarding the exercise of the 
+medical profession, a device that is not placed on the market b ut used 
+in the context of a commercial activity, whether in return for payment 
+or free of charge, for the provision of a diagnostic or therape utic 
+service offered by means of information society services, as de fined 
+in point (b) of Article 1(1) of Directive (EU) 2015/1535, or by  other 
+means of communication, directly or through intermediaries, to a 
+natural or legal person established in the Union shall comply w ith 
+this Regulation.  
+▼B
+
+=== S03 | 01_documents/mdr-ivdr/mdcg_2019_11_rev1_2025-06.pdf | PÀGINA PDF 5 ===
+ 
+4 
+ 
+1. Scope and purpose of this document 
+This document, which primarily targets Medical D evice Software (MDSW) manufacturers, 
+provides guidance on: 
+• the criteria for the qualification of software falling within the scope of the Medical 
+Device Regulations1, including Medical Device Artificial Intelligence (MDAI)2,  
+• the application of the classification criteria under those regulations3 to MDSW and  
+• information related to placing on the market MDSW.  
+The criteria specified in this document also applies  to applications (commonly referred to as 
+‘apps’), regardless of their location  i.e. may they be operating on a mobile phone, on the 
+cloud or on other platforms. 
+Note:  the term “standalone software” which was used under the Medical Devices 
+Directives4, is no longer used in the context of the Medical Device Regulations. The rationale 
+of the change is that software should be qualified and classified depending on its intended 
+purpose uniquely, regardless of its location (i.e. embedded, operating on a platform, on the 
+cloud, etc.). 
+2. Definitions and abbreviations 
+Intended purpose: 
+According to Regulation (EU) 2017/745 – MDR, “Intended purpose” means the use for which 
+a device is intended according to the data supplied by the manufacturer on the label, in the 
+instructions for use or in promotional or sales materials or statements and as specified by the 
+manufacturer in the clinical evaluation;5 
+According to Regulation (EU) 2017/746 – IVDR, “Intended purpose” means the use for which 
+a device is intended according to the data supplied by the manufacturer on the label, in the 
+instructions for use or in promotional or sales materials or statements or as specified by the 
+manufacturer in the performance evaluation;
+6 
+Accessory: 
+According to Regulation (EU) 2017/745 –  MDR, “Accessory for a medical device” means an 
+article which, whilst not being itself a medical device, is intended by its manufacturer to be 
+used together with one or several particular medical device(s) to specifically enable the 
+medical device(s) to be used in accordance with its/their intended purpose(s) or to 
+specifically and directly assist the medical functionality of the medical device(s) in terms of 
+its/their intended purpose(s);7 
+ 
+1 The use of the term “Medical Devices Regulations” in this document refers to both Regulation (EU) 2017/745 on 
+medical devices – MDR and Regulation (EU) 2017/746 on in vitro diagnostic medical devices – IVDR. 
+2 See MDCG/AIB Guidance on Interplay between the Medical Devices Regulation (MDR)  & In vitro Diagnostic 
+Medical Devices Regulation (IVDR)  and the Artificial Intelligence Act (AIA) 
+3 Annex VIII of the Medical Devices Regulation (EU) 2017/745 (MDR) and Annex VIII of the In vitro Diagnostic 
+Medical Devices Regulation (EU) 2017/746 (IVDR). 
+4 Council Directive 93/42/EEC of 14 June 1993 concerning medical devices (MDD), Council Directive 90/385/EEC 
+of 20 June 1990 concerning active implantable medical devices (AIMDD), Directive 98/79/EC of the European 
+Parliament and of the Council of 27 October 1998 on in vitro diagnostic medical devices (IVDD).  
+5 Article 2(12) of Regulation (EU) 2017/745 – MDR  
+6 Article 2(12) of Regulation (EU) 2017/746 – IVDR  
+7 Article 2(2) of Regulation (EU) 2017/745 – MDR 
+
+=== S03 | 01_documents/mdr-ivdr/mdcg_2019_11_rev1_2025-06.pdf | PÀGINA PDF 6 ===
+ 
+5 
+ 
+According to Regulation (EU) 2017/746 – IVDR, “Accessory for an in vitro diagnostic medical 
+device” means an article which, whilst not being itself an in vitro diagnostic medical device, is 
+intended by its manufacturer to be used together with one or several particular in vitro 
+diagnostic medical device(s) to specifically enable the in vitro diagnostic medical device(s) to 
+be used in accordance with its/their intended purpose(s) or to specifically and directly assist 
+the medical functionality of the in vitro diagnostic medical device(s) in terms of its/their 
+intended purpose(s);8  
+Note: Software accessory may be driving or influencing the use of a medical device.  
+Note: Manufacturers must describe in the technical documentation accessories of a medical 
+device or an in vitro diagnostic medical device which are intended to be used in combination 
+with it; and in case of medical devices they must include in the instructions for use 
+information allowing the selection of the corresponding software and accessories.9 
+ 
+Placing on the market: 
+According to Regulation (EU) 2017/745 –  MDR, “Placing on the market” means the first 
+making available of a device, other than an investigational device, on the Union market;10 
+ 
+According to Regulation (EU) 2017/746 –  IVDR, “Placing on the market” means the first 
+making available of a device, other than a device for performance study, on the Union 
+market;
+11 
+Putting into service: 
+According to Regulation (EU) 2017/745 –  MDR, “Putting into service” means the stage at 
+which a device, other than an investigational device, has been made available to the final 
+user as being ready for use on the Union market for the first time for its intended purpose;12 
+ 
+According to Regulation (EU) 2017/746 –  IVDR, “Putting into service” means the stage at 
+which a device, other than a device for performance study, has been made available to the 
+final user as being ready for use on the Union market for the first time for its intended 
+purpose;
+13 
+Medical device: 
+“medical device” means any instrument, apparatus, appliance, software , implant, reagent, 
+material or other article intended by the manufacturer to be used, alone or in combination, for 
+human beings for one or more of the following specific medical purposes: 
+- diagnosis, prevention, monitoring, prediction, prognosis, treatment or alleviation of 
+disease,  
+- diagnosis, monitoring, treatment, alleviation of, or compensation for, an injury or 
+disability, 
+- investigation, replacement or modification of the anatomy or of a physiological or 
+pathological process or state,  
+- providing information by means of in vitro examination of specimens derived from the 
+human body, including organ, blood and tissue donations,  
+ 
+8 Article 2(4) of Regulation (EU) 2017/746 – IVDR 
+9 Article 32.2(c), Annex I, Chapter III Section 23.4(f), Annex II Section 1.1(h) of Regulation (EU) 2017/745 –  
+MDRArticle 29.2(c) and Annex II Section 1.1(m) of Regulation (EU) 2017/746 – IVDR  
+10 Article 2(28) of Regulation (EU) 2017/745 – MDR 
+11 Article 2(21) of Regulation (EU) 2017/746 – IVDR 
+12 Article 2(29) of Regulation (EU) 2017/745 – MDR 
+13 Article 2(22) of Regulation (EU) 2017/746 – IVDR 
+
+=== S03 | 01_documents/mdr-ivdr/mdcg_2019_11_rev1_2025-06.pdf | PÀGINA PDF 7 ===
+ 
+6 
+ 
+and which does not achieve its principal intended action by pharmacological, immunological 
+or metabolic means, in or on the human body, but which may be assisted in its function by 
+such means.  
+The following products shall also be deemed to be medical devices:  
+- devices for the control or support of conception;  
+- products specifically intended for the cleaning, disinfection or sterilisation of devices 
+as referred to in Article 1(4) and of those referred to in the first paragraph of this 
+point.
+14 
+Active medical device: 
+“active device” means any device, the operation of which depends on a source of energy 
+other than that generated by the human body for that purpose, or by gravity, and which acts 
+by changing the density of or converting that energy. Devices intended to transmit energy, 
+substances or other elements between an active device and the patient, without any 
+significant change, shall not be deemed to be active devices. Software shall also be deemed 
+to be an active device;15 
+In vitro diagnostic medical device: 
+“In vitro diagnostic medical device” means any medical device which is a reagent, reagent 
+product, calibrator, control material, kit, instrument, apparatus, piece of equipment, software 
+or system, whether used alone or in combination, intended by the manufacturer to be used in 
+vitro for the examination of specimens, including blood and tissue donations, derived from 
+the human body, solely or principally for the purpose of providing information on one or more 
+of the following:  
+- concerning a physiological or pathological process or state;  
+- concerning congenital physical or mental impairments;  
+- concerning the predisposition to a medical condition or a disease;  
+- to determine the safety and compatibility with potential recipients;  
+- to predict treatment response or reactions;  
+- to define or monitoring therapeutic measures.  
+Specimen receptacles shall also be deemed to be in vitro diagnostic medical devices;16 
+ 
+Software: 
+For the purpose of this guidance, “software” is defined as a set of instructions that processes 
+input data and creates output data. 
+Input data: 
+Any data provided to software in order to obtain output data after computation of this data 
+can be considered as input data. Input data examples (non-exhaustive): 
+- Data given through the use of a human data -input device such as a keyboard, 
+mouse, stylus, camera or touch screen; 
+- Data given through speech recognition; 
+- Digital document: formatted for general purpose such as Word file or pdf file or jpeg 
+image, formatted for medical purpose such as DICOM file or ECG records or 
+Electronic Health Record, unformatted document. Note that digital documents have to 
+be differentiated from software able to read such documents; 
+- Data received from/transmitted by devices. 
+Output data: 
+ 
+14 Article 2(1) of Regulation (EU) 2017/745 – MDR 
+15 Article 2(4) of Regulation (EU) 2017/745 – MDR 
+16 Article 2(2) of Regulation (EU) 2017/746 – IVDR 
+
+=== S03 | 01_documents/mdr-ivdr/mdcg_2019_11_rev1_2025-06.pdf | PÀGINA PDF 8 ===
+ 
+7 
+ 
+Any data produced by a software can be considered as an output data. Output data 
+examples (non-exhaustive): 
+- Screen display data (such as layout with number, characters, picture, graphics, etc.); 
+- Print data (such as layout with number, characters, picture, graphics, etc.); 
+- Audio data; 
+- Digital document (formatted for a general purpose such as Word file or pdf file or jpeg 
+image, or formatted for medical purpose such as DICOM file or ECG records or 
+Electronic Health Record, unformatted document); 
+- Haptic buzzing as an alternative to audio sound; 
+- Alarms (Haptic buzzing as an alternative to audio sound or a warning in a free text 
+form); 
+- Digital or analogue signal controlling another medical device. 
+Software driving or influencing the use of a device  
+Software which is intended to drive or influence the use of a (hardware) medical device and 
+does not have or perform a medical purpose on its own , nor does it create information on its 
+own for one or more of the medical purposes described in the definition of a medical device 
+or an in vitro diagnostic medical device. This software can, but is not limited to:  
+(a) operate, modify the state of, or control the device either through an interface (e.g., 
+software, hardware) or via the operator of this device 
+(b)  or supply output related to the (hardware) functioning of that device 
+Note: Software driving or influencing the use of a (hardware) medical device may be 
+qualified as an accessory for a (hardware) medical device. 
+Medical Device Software (MDSW) 
+MDSW is software that is intended to be used, alone or in combination, for a  purpose as 
+specified in the definition of a “medical device” in the medical devices regulation17 or in vitro 
+diagnostic medical devices regulation.18 
+3. Qualification 
+Crafting a well- defined and clear intended purpose is paramount for the regulatory 
+compliance and safe use of MDSW. The intended purpose must comprehensively describe 
+all functionalities of the MDSW that serve a medical purpose, leaving no ambiguity regarding 
+its scope and use. A precise intended purpose statement ensures that the MDSW aligns with 
+the appropriate qualification and classification rules and meets all relevant regulatory 
+requirements. Ambiguities can lead to misclassification, resulting in non- compliance and 
+potential market access issues.  Manufacturers must ensure that all regulatory requirements 
+for placing on the market and conformity assessment have been fulfilled. As set out in Article 
+7 of MDR and IVDR, this also entails that any claims, relating to the intended medical 
+purpose of their MDSW are supported by appropriate level of clinical evidence. If this is not 
+the case, the software would not meet the requirements of the regulations and therefore may 
+not be CE marked as a medical device, nor present said claims.  
+In the context of modular MDSW  (see section 7 of this guidance) , additional considerations 
+are necessary. Each module must independently meet regulatory standards, and the 
+collective functionality of all components should align with the declared intended purpose. 
+Therefore, manufacturers must ensure that the intended purpose of each module is clearly 
+defined and that any dependencies are transparently communicated and justified.  See also 
+section 4.1 and Appendix A N81 from the International Medical Device Regulators Forum 
+ 
+17 Article 2(1) of Regulation (EU) 2017/745 – MDR 
+18 Article 2(2) of Regulation (EU) 2017/746 – IVDR 
+
+=== S03 | 01_documents/mdr-ivdr/mdcg_2019_11_rev1_2025-06.pdf | PÀGINA PDF 9 ===
+ 
+8 
+ 
+(IMDRF) guidance on ‘Characterization Considerations for Medical Device Software and 
+Software-Specific Risk’.19 
+3.1. Introduction to qualification criteria 
+The purpose of this section is to clarify what software is subject to the medical device 
+regulations.  
+Software must have a medical purpose on its own to be qualified as a MDSW (MDSW). It 
+should be noted that the intended purpose, as described by the manufacturer of the software 
+is relevant for the qualification and classification of any device.  
+In order to be qualified as MDSW, the product must first  fulfil the definition of software 
+according to this guidance and the definition of a medical device according to  Article 2(1) of 
+Regulation (EU) 2017/745 –  MDR. T o be qualified as an i n vitro  diagnostic MDSW (IVD 
+MDW), the product must additionally fulfil the definition of an i n vitro  diagnostic medical 
+device according to Article 2(2) of Regulation (EU) 2017/746 – IVDR.  
+Where a given product does not fall under the definition of a medical device or is excluded by 
+the scope of the Medical Devices Regulations, other Community and/or national legislation 
+may be applicable. Software that does not meet the definition of a medical device or an in 
+vitro diagnostic medical device (i.e.  software that is  not MDSW) but is intended by the 
+manufacturer to be an accessory for a medical device, or an i n vitro  diagnostic medical 
+device, falls respectively under the scope of the Regulation (EU) 2017/745 –  MDR or 
+Regulation (EU) 2017/746 – IVDR. 
+Software can directly control a (hardware)  medical device (e.g. radiotherapy treatment 
+software), can provide immediate decision- triggering information (e.g. blood glucose meter 
+software), or can provide support for healthcare professionals (e.g. ECG interpretation 
+software).  
+It is important to clarify that not all software used within healthcare is qualified as a medical 
+device. For example, “Simple search”, which refers to the retrieval of records by matching 
+record metadata against record search criteria or to the retrieval of information does not 
+qualify as MDSW  (e.g. library functions ). However, software would not be considered as 
+conducting ‘Simple search’ if it contributes to achieving a medical purpose. E.g. User 
+Interface ( UI) search feature or a software that performs search using Natural Language 
+Processing (NLP) where those actions contribute to achieving a medical purpose.  
+However, s oftware which is intended to process, analyse,  interpret, calculate,  create or 
+modify medical information may be qualified as a MDSW if the creation or modification of that 
+information is governed by a medical intended purpose. For example:  
+- software which alters the representation of data for a medical purpose, 
+- software which searches medical images for findings that support a clinical 
+hypothesis as to the diagnosis or evolution of therapy, 
+- software which locally amplifies the contrast of the finding on an image display , 
+performs contrast stretching, edge enhancement, gray scale manipulation, smoothing 
+and or sharpening so that it serves as a decision support or suggests an action to be 
+taken by the user.  
+ 
+ 
+19 IMDRF/SaMD WG/N81 FINAL: 2025 Characterization Considerations for Medical Device Software and 
+SoftwareSpecific Risk 
+
+=== S03 | 01_documents/mdr-ivdr/mdcg_2019_11_rev1_2025-06.pdf | PÀGINA PDF 10 ===
+ 
+9 
+ 
+However, altering the representation of data for embellishment/cosmetic or compatibility 
+purposes does not readily qualify the software as MDSW.  
+In addition, s oftware only intended for non -medical purposes (excluding MDR Annex XVI 
+devices), such as invoicing, staff planning, e-mailing, web or voice messaging, data parsing, 
+word processing, and back-up, wellness or fitness apps, do not qualify as MDSW.  
+It’s important to note that software may run on different operating systems , as  a server 
+services or in virtual environments. These operating systems , servers,  or virtual 
+environments do not impact the qualification of a software. 
+It must be highlighted that the risk of harm to patients, users of the software, or any other 
+person, related to the use of the software within healthcare, including a possible malfunction 
+is not a criterion on whether the software qualifies as a medical device.  
+The principles outlined in this document to MDSW shall be understood to also apply to MDR 
+Annex XVI products.  
+3.2. Medical Device Software (MDSW)  
+MDSW is software that is intended to be used, alone or in combination, for a purpose as 
+specified in the definition of a “medical device  or ‘in vitro diagnostic medical device’ in the 
+MDR or IVDR, regardless of whether the software is independent or driving or influencing the 
+use of a device. 
+Note 1: MDSW may be independent, by having its own intended medical purpose and 
+meets the definition of a medical device or in vitro diagnostic medical device on its 
+own. 
+MDSW that uses maternal parameters such as age, concentration of serum markers and 
+information obtained through foetal ultrasound examination for evaluating the risk of trisomy 
+21. 
+MDSW that receives measurements from transrectal ultrasound findings, age, and in vitro 
+diagnostic instruments and calculates a patient’s risk of developing prostate cancer. 
+Mass Spectrometry MDSW intended to analyse LC -MS/MS data to be used for 
+microorganism identification and detection of antibiotic resistance. 
+MDSW smartwatch app, which is intended to send alarm notifications to the user and /or 
+health practitioner when it recognises irregular heartbeats  for the purpose of detecting 
+cardiac arrhythmia. 
+MDSW intended to alleviate certain eating disorder behaviours such as bulimia and anorexia.
+ 
+The MDSW reacts on different patient inputs related of the disease (diet, physical activity, 
+body image, etc.) via personalized psycho-educational interactive and immersive workshops. 
+The MDSW offers video game simulations (VR) with an overall narrative scenario, in which 
+specific activities are intended to alleviate the symptoms associated with the eating 
+disorder.
+20 
+ 
+20 For further information on MDSW intended to work in combination with a hardware or hardware component 
+please refer to MDCG 2023-4: Medical Device Software (MDSW) – Hardware combinations Guidance on MDSW 
+intended to work in combination with hardware or hardware components. 
+
+=== S03 | 01_documents/mdr-ivdr/mdcg_2019_11_rev1_2025-06.pdf | PÀGINA PDF 11 ===
+ 
+10 
+ 
+MDSW intended to treat children with dyslexia by improving the child’s visio- orthographic 
+analysis of written words so the child can recognize words faster while reading. The software 
+increases the number of distinct visual elements a child can process simultaneously during 
+fixation.  
+MDSW intended to aid in the treatment of schizophrenia by enabling patients to monitor their 
+symptoms and receive personalised medical interventions based on their response to daily 
+surveys. Patients may choose different modules focusing on medication adherence, mood 
+regulation, sleep, social functioning, and coping with auditory hallucinations.  
+MDSW that uses the data of a patient with a specific musculoskeletal pathology (e.g. X -rays, 
+range of motion, weight, age, etc.) and is intended to alleviate pain associated with the 
+musculoskeletal pathology by recommending personalised rehabilitation exercises to be 
+performed. 
+MDSW intended to work in combination with a virtual reality headset as an aid in the 
+rehabilitation of persons with amputations by alleviating phantom limb -related phenomena. 
+The software creates an avatar of the patient’s amputated limb and simulates its 
+movements.
+21  
+Note 2:  If the  software has a medical purpose and  also drives or influences a 
+(hardware) medical device or its use, then it is qualified as a MDSW. 
+Melanoma image analysis software intended to drive a near-infrared laser light scanner. 
+MDSW intended to measure and transmit blood glucose levels, calculate insulin dose 
+required and drive the insulin pump to administer the calculated dosage (closed loop insulin 
+delivery system). 
+MDSW intended to monitor medication adherence (e.g. to inhaled medication), allows patient 
+control of asthma and influences the use of the medical device (e.g. inhaler). The MDSW, 
+based on input received from a sensor embedded in the medical device (e.g. inhaler)  
+provides information to the patient regarding the quantity and/or concentration of the inhaled 
+dose and provides recommendations for adjustments of the treatment plan (e.g. next doses, 
+next timing of doses). 
+MDAI intended to work in combination with a Computed Tomography (CT) scanner which 
+performs auto -contouring for the delineation between cancer lesions and healthy tissue 
+during radiotherapy simulation, to prevent radiation of surrounding tissues and secondary 
+cancer development. 
+MDSW for viewing and analysis of data from a monitoring device (e.g. Maternal ECG 
+(MECG) and foetal ECG (FECG) device ), providing additional features to the monitoring 
+device such as indicators or analyses relevant to patient condition or patient management.  
+MDSW intended for self -monitoring of blood pressure where the hardware medical device  
+(e.g. electronic blood pressure measurement device) is required for the use of the device. 
+The MDSW controls the hardware medical device, the collection of measurements, analyses 
+and interprets data. 
+ 
+21 For further information on MDSW intended to work in combination with a hardware or hardware component 
+please refer to MDCG 2023-4: Medical Device Software (MDSW) – Hardware combinations Guidance on MDSW 
+intended to work in combination with hardware or hardware components. 
+
+=== S03 | 01_documents/mdr-ivdr/mdcg_2019_11_rev1_2025-06.pdf | PÀGINA PDF 12 ===
+ 
+11 
+ 
+Note 3: Software may be qualified as MDSW regardless of its location (e.g. operating 
+in the cloud, on a computer, on a mobile phone, or as an additional functionality on a 
+hardware medical device). 
+MDSW that is intended to operate a point of care test from a remote location. 
+MDSW intended to provide therapy for  patients with Post Traumatic Stress Disorder ( PTSD) 
+through Virtual Reality Exposure Therapy (VRET) software. The MDSW provides therapy to 
+PTSD patients by immersing them in a computer -generated virtual environment, either 
+through a head- mounted display device or entry into a computer -automated room with 
+surrounding images. A therapist may configure the virtual environment to help the patient 
+directly confront situations or locations that would be too stressful for the patient to encounter 
+in real life.  
+MDSW intended to add new functionalit ies to existing products (medical devices and non -
+medical devices), such as:  
+- image recognition capabilities to a hardware medical device (e.g., CT, X -ray, 
+Ultrasound, Endoscope or MRI devices) already on the market so it can identify and 
+highlight potentially malignant lesions and other clinical abnormalities during 
+diagnostic procedures. 
+- a software extension to enhance assay analysis or multiplexing capabilities to an in 
+vitro diagnostic device (e.g., PCR instrument) already on the market to support the 
+device in the detection of multiple assays in a single run, laboratory professionals in 
+diagnosing a wider range of conditions or pathogens during testing procedures. 
+- a software extension that adds dementia detection functionality to non- medical 
+purpose voice recording system already on the market. 
+Note 4: MDSW may be intended to be used by healthcare professionals or laypersons 
+(e.g. patients or other users).
+22, 23 
+MDSW that provides insulin dose recommendations to a patient regardless of the method of 
+delivery of the prescribed dose, whether via an insulin pump, insulin pen or insulin syringe. 
+MDSW intended to assess, monitor, and manage depression . The MDSW provides patients 
+with questionnaires to track their mood, symptoms, and activities. It also offers exercises and 
+videos, which are individually chosen based on the patient’s input to reduce depression -
+related symptoms.  
+MDSW app intended to enhance the functionality of a self -testing in vitro diagnostic device  
+(e.g. a home-use blood glucose meter ), by providing additional analytical features like trend 
+analysis, personalized risk assessments, or health condition monitoring. 
+MDSW for a blood gas analyser for measurement and further analysis of parameters such as 
+pH, blood gas, metabolites, electrolytes to be used by healthcare professionals.  
+MDSW for a blood glucose reader intended to read test strips for blood glucose/ketones, 
+trend indication, dose logging and guide for insulin to be used by laypersons for self-test. 
+ 
+22 Where MDSW is intended to be used by a lay person, the manufacturer shall apply safety and performance 
+requirements outlined in MDR Annex I. 22 and 23.4 (w); or IVDR Annex I. 9.4 and 20.4.2. 
+23 MDSW which can be considered as an IVD for self -testing shall be considered as a device intended to be used 
+by laypersons. 
+
+=== S03 | 01_documents/mdr-ivdr/mdcg_2019_11_rev1_2025-06.pdf | PÀGINA PDF 13 ===
+ 
+12 
+ 
+MDSW integrated into an electronic health record (EHR) platform, designed to analy se 
+patient-specific clinical data, such as diagnostic results, medical history, and current 
+symptoms, to provide therapy recommendations and/or  alerts for potential adverse drug 
+interactions. This software assists healthcare professionals in making therapeutic decisions 
+and managing clinical patient care, such as adjusting treatment plans or flagging high- risk 
+scenarios for prompt intervention. 
+3.3. ‘Software driving or influencing the use of a medical device’  
+The software is intended to drive or influence the use of a (hardware)  medical device and 
+does not have or perform a medical purpose on its own , nor does it create information on its 
+own for one or more of the medical purposes described in the definition of a medical device 
+or an in vitro diagnostic medical device. This software can, but is not limited to:  
+a) operate, modify the state of, or control the device either through an interface (e.g., 
+software, hardware) or via the operator of this device 
+b)  or supply output related to the (hardware) functioning of that device 
+Note: Software that is driving or influencing the use of a medical device is covered by the 
+medical devices regulations either as a part/component of a device or as an accessory for a 
+medical device. (refer to Figure 2, box 2).  
+Software that is intended to be used to operate a clinical chemistry analyser. 
+Software with built -in electronic controls for IVD quality control procedures. These quality 
+control procedures are intended to provide users with assurance that the device is 
+performing within specifications. 
+Decision steps for deciding if a software is covered by Medical Device 
+Regulations (Figure 1) 
+Decision step 1 : if the product is software according to Section 2 ( Definitions and 
+Abbreviations) of this guidance, then it may be a MDSW, proceed to decision step 2; if the 
+product is not software according to the definition of this guidance, then it is not covered by 
+this guidance but may still be covered by the Medical Devices Regulations. 
+Decision step 2 : if the product is an MDR Annex XVI device, or is an accessory for a 
+medical device 24, or is software driving or influencing the use of a medical device, then it 
+must be considered as part of that device in its regulatory process or independently if it is an 
+accessory. If it is not, proceed to decision step 3. 
+Decision step 3: if the software does perform an action on data, or performs an action 
+beyond storage, archival, communication25, simple search, lossless compression (i.e. using a 
+compression procedure that allows the exact reconstruction of the original data) then it may 
+be a MDSW (Refer to section 3.1 for more guidance on these software functions) proceed to 
+step 4. 
+ 
+Decision step 4: is the action for the benefit of individual patients?  
+Examples of software which are not considered as being for the benefit of individual patients 
+are those which are intended only to aggregate population data, provide generic diagnostic 
+or treatment pathways (not directed to individual patients), scientific literature, medical 
+ 
+24 According to Article 2(2) of the Medical Devices Regulation or Article 2(4) of the In Vitro Diagnostic Medical 
+Devices Regulation. 
+25 Communication: The flow of information from one point, known as the source, to another, the receiver; Source: 
+IEEE 610.10-1994. 
+
+=== S03 | 01_documents/mdr-ivdr/mdcg_2019_11_rev1_2025-06.pdf | PÀGINA PDF 14 ===
+ 
+13 
+ 
+atlases, models and templates as well as software intended only for epidemiological studies 
+or registers. 
+ 
+Decision step 5: Is the software medical device software (MDSW) according to the definition 
+of this guidance? 
+ 
+ 
+ 
+
+=== S03 | 01_documents/mdr-ivdr/mdcg_2019_11_rev1_2025-06.pdf | PÀGINA PDF 15 ===
+ 
+14 
+ 
+3.4. Qualification criteria of MDSW as an in vitro diagnostic medical 
+device 
+MDSW fulfilling the definition of an i n vitro diagnostic medical device falls under the i n vitro 
+diagnostic medical devices Regulation (EU) 2017/746. Provided that MDSW is intended 
+specifically by its manufacturer to be used together with an i n vitro diagnostic medical device 
+to enable it to be used in accordance with its intended purpose, this MDSW falls under the 
+scope of the in vitro diagnostic medical devices regulation and shall be treated as an I n Vitro 
+Diagnostic MDSW (IVD MDSW) in its own right.  
+In cases when software is driving or influencing the use of a (hardware) device, the software 
+should be considered as falling under the respective regulation of the driven or influenced 
+(hardware) device.  
+Software that analyses and interprets the optical density delivered by an ELISA reader, line 
+or spot pattern of a blot. Such software takes raw data outputs and use clinical algorithms for 
+diagnostic and/or prognostic purposes, in which case it qualifies as IVD MDSW. 
+ 
+ 
+Decision steps for qualification of MDSW as either a medical device or an in 
+vitro diagnostic medical device (Figure 2) 
+Decision Step 1: Does the  MDSW provide information within the scope of the i n vitro 
+diagnostic medical device definition? 
+MDSW which provides information according to Regulation (EU) 2017/746 –  IVDR Article 
+2(2) (a) to (f) should qualify as In Vitro Diagnostic MDSW (IVD MDSW) 
+(a) concerning a physiological or pathological process or state (by investigation of this 
+process or state); or 
+(b) concerning congenital physical or mental impairments  
+(c) concerning the predisposition to a medical condition or a disease;  
+(d) to determine the safety and compatibility with potential recipients;  
+(e) to predict treatment response or reactions;  
+(f) to define or monitoring therapeutic measures. 
+A MDSW which falls under the definition set out in EU Article 2 (1) of Regulation (EU) 
+2017/745 – MDR should qualify as MD MDSW. The following specific considerations should 
+apply on the provision of information by software on: 
+(g) diagnosis, prevention, monitoring, prediction, prognosis, treatment or alleviation of 
+disease 
+(h) diagnosis, monitoring, treatment, alleviation of, or compensation for, an injury or 
+disability, 
+(i) investigation, replacement or modification of the anatomy or of a physiological or 
+pathological process or state, 
+(j) control or support of conception; 
+(k) products specifically intended for the cleaning, disinfection or sterilization of devices 
+as referred to in Article 1(4) and Annex XVI products. 
+Decision Step 2 : Does the MDSW create information based on data obtained by i n vitro 
+diagnostic medical devices only?  
+If the information provided is based on data obtained solely from  in vitro diagnostic medical 
+devices, then the software is an i n vitro diagnostic medical device and is therefore an IVD 
+MDSW. 
+
+=== S03 | 01_documents/mdr-ivdr/mdcg_2019_11_rev1_2025-06.pdf | PÀGINA PDF 16 ===
+ 
+15 
+ 
+If the data analysed is obtained from a combination of both i n vitro  diagnostic medical 
+devices and medical devices, proceed to step 3.    
+Decision Step 3: Is the intended purpose substantially driven by data sources coming from 
+in vitro diagnostic medical devices? If yes, then the applicable legislation is Regulation (EU) 
+2017/746. If the intended purpose is substantially driven by data sources coming from 
+medical devices, then the applicable legislation is Regulation (EU) 2017/745.  
+ 
+In the condition where the intended purpose of the MDSW output data fulfils both the medical 
+device and in vitro diagnostic medical device definitions set out in the MDR and IVDR (refer 
+to Decision Step 2), a weighting of the data sources based on the significance of the 
+information26 in relation to fulfilling the intended purpose should be conducted to aid the 
+manufacturer in determining which regulation to apply. 
+ 
+Annex II of this guidance offers some examples of how such a weighting may be performed. 
+ 
+ 
+ 
+ 
+26 A qualitative approach is intended to drive the weighting of data. The weighing aims to assess the contribution 
+of each data towards achieving the result.  
+
+=== S03 | 01_documents/mdr-ivdr/mdcg_2019_11_rev1_2025-06.pdf | PÀGINA PDF 23 ===
+ 
+22 
+ 
+Conformity assessment: 
+MDSW that is placed on the market or put into service solely as an integral component/part 
+of a (hardware) device may not have to undergo its own regulatory process .31 In this case, 
+the MDSW shall be assessed through the regulatory process applied to the device as a 
+whole, as it is placed on the market. 
+Applying the classification rules to these hardware devices , which is de-facto a combination 
+of the hardware device and the MDSW , requires careful consideration of the intended 
+purpose of the MDSW. This must also be analysed when later changes to the MDSW are 
+done. 
+Note: MDSW could be independent under  both scenarios described in 6 .1 and 6 .2, despite 
+the presentation in which it is placed on the market. 
+MDCG 2023 -4 provides further guidance on regulatory considerations for placing on the 
+market MDSW- hardware combinations.  
+7. Modules 
+ 
+Some products may be segregated into a number of modules, where one or a combination of 
+modules may serve a medical or non- medical purpose.  For example, software used in 
+healthcare may include both medical device and non- medical device modules. Some of 
+these modules serve a medical purpose, while others do not.  
+In addition, software may be designed to enhance existing medical devices through modular 
+functionalities that allow the integration of new features, which can be activated or 
+deactivated based on user needs. This modular approach enables the inclusion of higher-risk 
+class software functions —such as advanced diagnostic algorithms, enhanced image 
+analysis, or complex data interpretation—on devices already placed on the market. Where 
+such modules meet the definition of a medical device under the Medical Devices Regulation 
+(MDR) or In Vitro Diagnostic Regulation (IVDR), they are considered MDSW and are subject 
+to conformity assessment based on their individual risk classification. 
+Modules may serve a variety of purposes, for instance: 
+• Collect and maintain administrative patient data (non-MDSW); 
+• Store patient medical history (non-MDSW); 
+• Perform invoicing and other accounting functions (non-MDSW); 
+• Connect to the social security system for reimbursement (non-MDSW); 
+• Link to drug prescription and dispensing systems (non-MDSW); 
+• Provide expert assistance for clinical decision- making (e.g. radiotherapy dose 
+planning) (MDSW). 
+Modules that claim a medical purpose fall within the scope of the Medical Devices 
+Regulations and must comply with the applicable requirements (see Figures 1 and 2). 
+Modules without a medical purpose are not subject to these requirements. However, where 
+medical device modules are designed to function in combination with other modules, whether 
+ 
+31 Note: MDSW that is intended specifically to replace a part or component of a device and that significantly 
+changes the performance or safety characteristics or the intended purpose of the device shall be considered to be 
+a device and shall meet the requirements laid down in this Regulation (see Article 23.2 (2)). 
+
+=== S03 | 01_documents/mdr-ivdr/mdcg_2019_11_rev1_2025-06.pdf | PÀGINA PDF 24 ===
+ 
+23 
+ 
+part of the same software application or through interfacing with other devices or platforms , 
+the overall configuration, including the connection system and interoperability aspects, must 
+be demonstrably safe and must not impair the intended performance of the MDSW.. 
+It is the responsibility of the manufacturer to clearly delineate the boundaries and interfaces 
+of the various modules. Modules subject to MDR or IVDR must be explicitly identified (see 
+figure 2 of this document). This delineation must be communicated in a manner that ensures 
+clarity for users, including: 
+• Exactly which modules constitute the product; 
+• Whether the product or any of its modules are subject to the MDR/IVDR or under 
+other applicable legislation (e.g. European Health Data Space Regulation). 
+Manufacturers must assess the entire MDSW’s architecture and functionality , including its 
+boundary interfaces . In addition to assessing individual modules against medical device 
+qualification criteria, the following must be considered: 
+• How the software acquires input data; 
+• How output data is presented to the user; 
+• Whether features that contribute to the usability or operation of the device (even if not 
+directly medical) could impact safety or performance. 
+Excluding such usability-related functionalities from the scope of assessment may introduce 
+safety risks. Therefore, all features that influence the safe and effective performance of the 
+MDSW must be considered. 
+Where not all modules serve a direct medical purpose (e.g., patient record management, 
+scheduling, or communications), but these non -medical functionalities are essential to the 
+medical purpose of an MDSW, the following applies: 
+• Non-medical functionalities should not be excluded from the MDSW description if they 
+are necessary for the operation of the MDSW; 
+• Manufacturers must evaluate how these functionalities affect the safety and 
+performance of the device as a whole; 
+• Adequate documentation must demonstrate how medical and non- medical 
+functionalities interact and contribute to the overall medical intended purpose. 
+For example, a manufacturer develops an MDSW extension that operates through the user 
+interface of a host module or platform that itself does not meet the definition of a medical 
+device. Even though the host module is not regulated under Medical Devices Regulations , 
+the MDSW relies on its interface for user interaction. Therefore, the manufacturer must 
+assess the host module’s interface as part of the MDSW's usability and clinical performance 
+evaluations. 
+Accordingly, manufacturers must clearly define and document the boundaries and 
+interdependencies of each module. A comprehensive safety and performance assessment of 
+the MDSW, including relevant non -medical functionalities should be conducted. To ensure 
+appropriate use and regulatory compliance, manufacturers must provide users with clear 
+information regarding the scope, regulatory status and coverage of each module. 
+ 

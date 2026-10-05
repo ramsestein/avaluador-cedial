@@ -1,0 +1,7 @@
+{"modul":"M01","versio":"0.1.0","estat":"disseny_pendent","preguntes":[
+{"id":"M01-Q01","camp":"fase","tipus":"enum","opcions":["idea","recerca","desenvolupament","pilot","validacio","us_assistencial","canvi_substancial"],"pregunta":"En quina fase es troba la unitat que es vol avaluar?"},
+{"id":"M01-Q02","camp":"objecte","tipus":"text","pregunta":"Delimita solució, versió, funció, finalitat i context d’ús que formen l’objecte de l’expedient."},
+{"id":"M01-Q03","camp":"sollicitant_i_responsable","tipus":"text","pregunta":"Identifica persona o equip sol·licitant, responsable funcional i responsable tècnic."},
+{"id":"M01-Q04","camp":"conflictes_interes","tipus":"text","pregunta":"Declara possibles conflictes d’interès, vinculacions comercials o absències de conflicte conegudes."},
+{"id":"M01-Q05","camp":"derivacions_inicials","tipus":"llista","pregunta":"Indica si ja s’ha identificat necessitat de derivació a privacitat, CEIm, seguretat, arquitectura, compres o jurídic."}
+]}

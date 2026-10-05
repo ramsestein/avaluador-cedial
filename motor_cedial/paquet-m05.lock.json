@@ -1,0 +1,31 @@
+{
+  "versio": "M05-0.1.0-prototip",
+  "politica": "P-M05-001",
+  "estat": "no_aprovat",
+  "fitxers": [
+    {
+      "ruta": "disseny/M05-qualificacio-mdr-ivdr/taules-decisio.json",
+      "sha256": "b1a031172905d4902085d991593b584a4a6d04c0f5c06c78d6e6ad8c247f56b2"
+    },
+    {
+      "ruta": "disseny/M05-qualificacio-mdr-ivdr/formulari.json",
+      "sha256": "95698a95a2d07fd3ff24e6da3f7db90f0f9d2ba882c398b86d064a131f094cfb"
+    },
+    {
+      "ruta": "referencies/04_notes/verificacio-m05-2026-09-17/fonts-verificades.json",
+      "sha256": "a49d6fe9d816532587c355d367c9ce3c1b55231218fb4b119e7bdb0aaa50cffc"
+    },
+    {
+      "ruta": "referencies/01_documents/mdr-ivdr/02017R0745-20260719.pdf",
+      "sha256": "a8cca6f45159c678e2562ad5ad9140f4d1caad9b074ed97d78bc2b2347f912d0"
+    },
+    {
+      "ruta": "referencies/01_documents/mdr-ivdr/02017R0746-20250110.pdf",
+      "sha256": "c090a9ca8f2bd477a65a433dfb8a4589f00491462294306ede65b5943c5e0613"
+    },
+    {
+      "ruta": "referencies/01_documents/mdr-ivdr/mdcg_2019_11_rev1_2025-06.pdf",
+      "sha256": "ed60b2084a91648bf483eb6c33641e0635e51bfb9712f889124c279b1885f38d"
+    }
+  ]
+}

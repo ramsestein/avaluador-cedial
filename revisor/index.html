@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Revisor CEDIAL</title>
+  <style>
+    :root{font:16px system-ui,sans-serif;color:#17202a;background:#f5f7fa}body{max-width:1180px;margin:0 auto;padding:24px}header,.panel{background:white;border:1px solid #d8dee8;border-radius:12px;padding:20px;margin-bottom:16px}h1{margin:0 0 6px}.muted{color:#5d6b7a}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}button,.file{border:1px solid #62748a;background:#fff;border-radius:7px;padding:9px 13px;cursor:pointer}button.primary{background:#185abc;color:#fff;border-color:#185abc}.file input{display:none}label{display:block;font-weight:600;margin-top:12px}input,textarea,select{box-sizing:border-box;width:100%;padding:8px;border:1px solid #b8c4d2;border-radius:6px;font:inherit}textarea{min-height:70px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.fact{border-top:1px solid #e3e8ef;padding:16px 0}.fact:first-child{border-top:0}.fact-head{display:flex;justify-content:space-between;gap:12px;align-items:center}.fact code{color:#174a8b}.badge{font-size:.82rem;padding:3px 8px;border-radius:12px;background:#edf2f7}.declaracio{background:#f7f9fb;padding:10px;border-radius:6px;margin:10px 0}.notice{padding:12px;background:#fff8df;border-left:4px solid #d59b00;border-radius:5px}.success{padding:12px;background:#e8f6ed;border-left:4px solid #218739;border-radius:5px}.hidden{display:none}.identity-inherited{grid-column:1/-1;background:#eef6f6;border:1px solid #b8d9d9;border-radius:7px;padding:10px;font-weight:400}.identity-inherited label{max-width:320px}.matrix{margin-top:8px;border:1px solid #d8dee8;border-radius:7px;padding:10px;background:#fbfcfe}.matrix summary{cursor:pointer;font-weight:600}.matrix-help{margin:8px 0 2px;font-weight:400}.matrix-row{display:grid;grid-template-columns:110px 180px minmax(160px,1fr) minmax(200px,1fr);gap:8px;align-items:end;border-top:1px solid #e3e8ef;padding:10px 0}.matrix-row label{font-size:.86rem;margin:0}.matrix-row textarea{min-height:48px}.matrix-context,.matrix-declaration{grid-column:1/-1;padding:8px;border-radius:5px;font-size:.9rem}.matrix-context{background:#eef6f6}.matrix-declaration{background:#f7f9fb}.matrix-declaration:empty{display:none}@media(max-width:700px){.grid,.matrix-row{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Revisor CEDIAL</h1>
+    <div class="muted">Supervisió humana entre el formulari de preparació i el motor determinista.</div>
+    <div class="toolbar">
+      <label class="file">Carrega JSON <input id="file" type="file" accept="application/json"></label>
+      <button id="save">Desa supervisió</button>
+      <button id="export" class="primary">Exporta tots els fets revisats</button>
+      <button id="exportM05">Exporta entrada del motor M05</button>
+      <button id="exportM04">Exporta actors i rols per a M04</button>
+    </div>
+    <p id="status" class="muted">Carrega una preparació o un resultat de qualsevol mòdul. L’original no es modifica.</p>
+  </header>
+
+  <section class="panel">
+    <h2>1. Identificació de la revisió</h2>
+    <div class="grid">
+      <div><label>Revisor<input id="reviewer" placeholder="Identificador real del revisor"></label></div>
+      <div><label>Data de revisió<input id="reviewDate" type="date"></label></div>
+    </div>
+    <div class="notice" style="margin-top:14px">Una declaració del peticionari no és una dada verificada. Llegeix «Què has de determinar», extreu la informació indicada i contrasta-la amb evidències. «Sí» i «No» responen a la condició del fet, no a si el text és correcte. La manca d’informació és «desconegut», mai «No» per defecte. «Verificat» exigeix evidència, revisor, data i justificació; «declarat» conserva una afirmació pendent de contrast.</div>
+  </section>
+
+  <section class="panel">
+    <h2>2. Identitat de la unitat</h2>
+    <p class="muted">Extreu la solució, versió i funció exactes, la finalitat prevista i el context d’ús. Es conserven com a textos identificatius per comprovar que cada mòdul avalua la mateixa unitat; no són respostes Sí/No. Un canvi de versió o finalitat pot invalidar la reutilització d’un resultat.</p>
+    <div class="grid">
+      <div><label>ID<input id="u-id"></label></div><div><label>Solució<input id="u-solucio"></label></div>
+      <div><label>Versió<input id="u-versio"></label></div><div><label>Funció<input id="u-funcio"></label></div>
+      <div><label>Finalitat<input id="u-finalitat"></label></div><div><label>Context d’ús<input id="u-context"></label></div>
+    </div>
+  </section>
+
+  <section class="panel"><h2>3. Evidències</h2><p class="muted">Registra cada document amb ID únic, títol/versió i pàgina o apartat concret. Enllaça aquests IDs als fets que sustenten; afegir un document aquí no verifica automàticament cap fet. No cal incloure dades identificatives de pacients.</p><div id="evidences"></div><button id="addEvidence">+ Afegeix evidència</button></section>
+  <section class="panel"><h2>4. Fets revisats <span id="factCount" class="badge">0 carregats</span></h2><p class="muted">La llista es genera a partir dels fets del JSON carregat. Si és una preparació del formulari, les respostes es mostren com a declaracions pendents de contrast.</p><div id="facts"><p class="muted">Carrega un expedient per començar.</p></div></section>
+  <section class="panel"><h2>5. Notes i sortides</h2><textarea id="notes" placeholder="Observacions generals de la revisió"></textarea><div id="out" style="margin-top:12px"></div></section>
+
+<script src="cataleg-fets.js"></script>
+<script src="m06-cribratge.js"></script>
+<script src="criteris-rols.js"></script>
+<script src="actors-rols.js"></script>
+<script src="guia-extraccio.js"></script>
+<script>
+(() => {
+  const $=id=>document.getElementById(id); let source=null, facts={};
+  const names=['id','solucio','versio','funcio','finalitat','context_us'];
+  const qFact={
+    'M05-Q03':'finalitat_medica_propia','M05-Q04':'es_software','M05-Q05':'benefici_individual',
+    'M05-Q08':'accio_mes_enlla','M05-Q09':'accio_mes_enlla','M05-Q10':'benefici_individual',
+    'M05-Q11':'finalitat_mdr','M05-Q12':'relacio_dispositiu','M05-Q13':'accessori',
+    'M05-Q14':'regim_combinacio_clar','M05-Q15':'finalitat_ivd','M05-Q16':'finalitat_ivd',
+    'M05-Q17':'fonts_en_us','M05-Q18':'predomini_qualitatiu','M05-Q21':'previ_comparable',
+    'M05-Q22':'previ_comparable','M05-Q24':'finalitat_coherent'
+  };
+  const m06Fields=['unitat','relacio','dispositiu_controlat','decisions_context','decisio_diagnostic_terapia','impacte_mort_irreversible','impacte_greu_cirurgia','monitoratge_fisiologic','monitoratge_vital_perill_immediat','contracepcio','bucle_tancat','cribratge_mdr','ivd_r1_donacions','ivd_r1_propagacio','ivd_r1_carrega','ivd_r2_compatibilitat','ivd_r2_marcador_d','ivd_r3_a','ivd_r3_b','ivd_r3_c','ivd_r3_d','ivd_r3_e','ivd_r3_f','ivd_r3_g','ivd_r3_h','ivd_r3_i','ivd_r3_j','ivd_r3_k','ivd_r3_l','ivd_r3_m','autodiagnostic','excepcio_autodiagnostic','prop_pacient','ivd_r5','ivd_controls','cribratge_ivdr','classe_previa','revisio'];
+  const m06Questions=['M06-Q01','M06-Q02','M06-Q03','M06-Q04','M06-Q05','M06-Q06','M06-Q07','M06-Q08','M06-Q09','M06-Q10','M06-Q11','M06-Q12','M06-Q13','M06-Q14','M06-Q15','M06-Q16','M06-Q17','M06-Q18','M06-Q19','M06-Q20','M06-Q21','M06-Q22','M06-Q23','M06-Q24','M06-Q25','M06-Q26','M06-Q27','M06-Q28','M06-Q29','M06-Q30','M06-Q31','M06-Q32','M06-Q33','M06-Q34','M06-Q35','M06-Q36','M06-Q37','M06-Q38'];
+  m06Questions.forEach((q,i)=>{if(!qFact[q])qFact[q]=m06Fields[i]});
+  const m08Fields=['unitat_delimitada','arquitectura_descrita','sistema_maquina','autonomia','adaptabilitat','objectius','inferencia','tecnica','sortida','influencia_entorn','models_integrats','models','classificacio_previa'];
+  const m08Questions=['M08-Q01','M08-Q02','M08-Q03','M08-Q04','M08-Q05','M08-Q06','M08-Q07','M08-Q08','M08-Q09','M08-Q10','M08-Q11','M08-Q12','M08-Q13'];
+  const m05QuestionFact={Q01:'unitat_delimitada',Q03:'finalitat_medica_propia',Q04:'es_software',Q05:'benefici_individual',Q06:'finalitat_coherent',Q07:'unitat_delimitada',Q08:'accio_mes_enlla',Q09:'accio_mes_enlla',Q10:'benefici_individual',Q11:'finalitat_mdr',Q12:'relacio_dispositiu',Q13:'accessori',Q14:'regim_combinacio_clar',Q15:'finalitat_ivd',Q16:'finalitat_ivd',Q17:'fonts_en_us',Q18:'predomini_qualitatiu',Q21:'previ_comparable',Q22:'previ_comparable',Q23:'cas_especial',Q24:'finalitat_coherent'};
+  Object.assign(qFact,m05QuestionFact);
+  // Q01 carries the structured identity. The boolean delimiter is reviewed
+  // separately; Q01 prose is never used as a boolean value.
+  qFact.Q01='unitat';
+  const questionText={
+    Q01:'Quina solució, versió i funció concreta vols avaluar?',
+    Q02:'Qui ha definit la finalitat de la solució i qui la desenvolupa o subministra?',
+    Q03:'Descriu què pretén aconseguir aquesta funció, per a quina població i en quin context.',
+    Q04:'Quina informació rep, què fa amb aquesta informació i quin resultat produeix?',
+    Q05:'Qui utilitza el resultat i quina decisió o actuació canvia?',
+    Q06:'L’ús previst per l’Hospital coincideix amb el descrit als documents de la solució?',
+    Q07:'Hi ha diverses funcions o mòduls? Indica quins s’activen, com es connecten i quins són necessaris per al funcionament.',
+    Q08:'Quines operacions fa la funció avaluada?',
+    Q09:'Si cerca, resumeix o modifica informació, com contribueix el resultat a l’actuació clínica?',
+    Q10:'El resultat s’utilitza per actuar sobre una persona concreta o només per a informació agregada/general?',
+    Q11:'Quina funció prevista descriu millor el que fa? Explica la relació amb una malaltia, lesió o procés concret.',
+    Q12:'La funció opera, ajusta, controla o influeix un equip o dispositiu? Quin i de quina manera?',
+    Q13:'Està dissenyada específicament per permetre o ajudar directament la funció mèdica d’un dispositiu concret?',
+    Q14:'Forma part d’un producte combinat? Inclou alhora components mèdics i de diagnòstic in vitro, o altres components regulats?',
+    Q15:'Utilitza dades d’anàlisi de mostres humanes? Identifica mostres, proves i dispositius d’origen.',
+    Q16:'Per a què serveix la informació obtinguda d’aquestes dades?',
+    Q17:'El resultat es basa només en dades obtingudes de dispositius IVD o també en altres fonts? Detalla-les.',
+    Q18:'Si combina fonts, quina aportació fa cadascuna per assolir la finalitat? Què passaria si no s’utilitzés?',
+    Q19:'És consulta, desenvolupament, recerca, pilot o ús assistencial? Els resultats poden influir decisions sobre persones?',
+    Q20:'Es desenvolupa i s’utilitza dins la mateixa entitat jurídica? Es comparteix o es preveu transferir a tercers?',
+    Q21:'Existeix una qualificació MDR/IVDR anterior? Aporta qui la va emetre, la justificació, la versió i la finalitat cobertes.',
+    Q22:'Què ha canviat respecte de la versió o finalitat avaluada anteriorment?',
+    Q23:'Hi ha dubtes o circumstàncies no descrites: ús exclusiu de recerca, equip sense finalitat mèdica, producte combinat o desacord amb el fabricant?',
+    Q24:'Quins documents sustenten les respostes i on es troba la informació rellevant?',
+    'Q-M07-mateixa_unitat':'La unitat, versió, finalitat i context coincideixen amb M06?',
+    'Q-M07-rol_revisat':'S’han documentat i revisat el fabricant, les entitats i els rols rellevants per a aquesta via?',
+    'Q-M07-via_solicitada':'Quina via es demana avaluar?',
+    'Q-M07-via_especial':'Hi ha règim transitori, producte a mida, derogació o una altra via especial al·legada?',
+    'Q-M07-esteril':'El producte es posa al mercat en condicions estèrils?',
+    'Q-M07-funcio_mesura':'Té funció de mesura reguladora?',
+    'Q-M07-quirurgic_reutilitzable':'És un instrument quirúrgic reutilitzable?',
+    'Q-M07-extensio_documentacio_nacional':'L’Estat exigeix la documentació de 5(5)(g) també per a aquesta classe A/B/C?',
+    'M08-Q01':'La solució, versió, funció, finalitat i context d’ús avaluats estan delimitats i coincideixen amb els documents revisats?',
+    'M08-Q02':'Hi ha una descripció revisada de components, entrades, tractament, sortides, persones i altres sistemes que hi intervenen?',
+    'M08-Q03':'El component avaluat és un sistema basat en màquina que processa informació?',
+    'M08-Q04':'Genera una sortida amb algun grau d’independència d’acció, sense que una persona especifiqui manualment i exactament aquella sortida?',
+    'M08-Q05':'Canvia el comportament després del desplegament mitjançant autoaprenentatge o identificació automàtica de patrons o relacions?',
+    'M08-Q06':'Té objectius explícits o implícits que orienten el seu funcionament?',
+    'M08-Q07':'A partir de les entrades, infereix com generar la sortida mitjançant una tècnica d’IA, en lloc d’executar només regles explícites definides per persones?',
+    'M08-Q08':'Quin enfocament és el que genera la sortida?',
+    'M08-Q09':'Genera prediccions, contingut, recomanacions o decisions?',
+    'M08-Q10':'Aquestes sortides poden influir un entorn físic o virtual, incloent dades, fluxos de treball o altres sistemes?',
+    'M08-Q11':'La unitat integra algun model propi, extern, local, d’API o d’un altre component que contribueixi a generar la sortida?',
+    'M08-Q12':'Per a cada model integrat, indica identificador, nom, versió, proveïdor o procedència, tipus, funció i document que ho sustenta.',
+    'M08-Q13':'Hi ha una qualificació prèvia d’IA per a la mateixa unitat, versió, finalitat i context? Indica autor, data, document i justificació.'
+  };
+  Object.keys(questionText).forEach(q=>{if(!qFact[q])qFact[q]=q});
+  m08Questions.forEach((q,i)=>{qFact[q]=m08Fields[i]});
+  const questionFields={
+    M09:['mateixa_unitat','actors_i_territori_revisats','proveidor_o_posada_mercat_ue','desplegador_ue','sortida_uses_ue','importador_o_distribuidor_ue','fabricant_producte_ue','persones_afectades_ue','finalitat_exclusiva_militar_defensa_seguretat','finalitat_mixta_o_no_exclosa','cooperacio_tercer_pais','garanties_drets_fonamentals','recerca_desenvolupament_premercat','prova_condicions_reals','recerca_cientifica_exclusiva','desplegador_persona_activitat_personal_no_professional'],
+    M10:['mateixa_unitat','manipulacio_o_engany_danyificatiu','explotacio_vulnerabilitats_danyificativa','puntuacio_social_perjudicial','prediccio_delicte_només_perfilat','raspallat_facial_no_dirigit','inferència_emocio_feina_educacio','emocio_finalitat_medica_o_seguretat','categoritzacio_biometrica_atributs_sensibles','biometria_etiquetatge_filtratge_licit','rbi_temps_real_espai_public_aplicacio_llei','rbi_excepcio_i_autoritzacio_revisades'],
+    M11:['mateixa_unitat','cobert_annex_i','sistema_o_component_seguretat','avaluacio_tercer_requerida'],
+    M12:['mateixa_unitat','cas_annex_iii','filtre_art_6_3_documentat','perfilat_persones_fisiques'],
+    M13:['mateixa_unitat','interaccio_directa_persona','origen_artificial_obvi','sortida_sintetica','edicio_estandard_sense_canvi_semantic','deteccio_emocio_o_categoritzacio_biometrica','contingut_deepfake','text_interes_public_generat','revisio_editorial_humana','model_gpai_integrat','model_gpai_risc_sistemic_declarat']
+  };
+  Object.entries(questionFields).forEach(([module,fields])=>fields.forEach((field,i)=>{qFact[`${module}-Q${String(i+1).padStart(2,'0')}`]=field}));
+  const inHouseQuestions=['Q-M07-H01','Q-M07-H02','Q-M07-H03','Q-M07-H04','Q-M07-H05','Q-M07-H06','Q-M07-H07','Q-M07-H08','Q-M07-H09','Q-M07-H10','Q-M07-H11','Q-M07-H12','Q-M07-H13','Q-M07-H14'];
+  const inHouseFields=['institucio_ue','fabricacio_us_intern','sense_transferencia','escala_no_industrial','annex_i','qualitat','equivalent','autoritat','declaracio_publica','documentacio','fabricacio_documentada','seguiment','laboratori','marc_nacional'];
+  inHouseQuestions.forEach((q,i)=>{qFact[q]=inHouseFields[i]});
+  Object.assign(qFact,{'Q-M07-mateixa_unitat':'mateixa_unitat','Q-M07-rol_revisat':'rol_revisat','Q-M07-via_solicitada':'via_solicitada','Q-M07-via_especial':'via_especial','Q-M07-esteril':'esteril','Q-M07-funcio_mesura':'funcio_mesura','Q-M07-quirurgic_reutilitzable':'quirurgic_reutilitzable','Q-M07-extensio_documentacio_nacional':'extensio_documentacio_nacional'});
+  const labels={unitat_delimitada:'La unitat està prou delimitada?',finalitat_coherent:'La finalitat és coherent amb la documentació?',es_software:'És software?',cas_especial:'Hi ha un cas especial?',ruo_conflictiu:'Hi ha conflicte RUO/finalitat?',finalitat_medica_propia:'Té finalitat mèdica pròpia?',accessori:'És un accessori?',control_dispositiu:'Controla un dispositiu?',regim_dispositiu:'Règim del dispositiu',relacio_dispositiu:'Relació amb el dispositiu',regim_combinacio_clar:'La combinació és clara?',accio_mes_enlla:'Fa una acció més enllà de l’emmagatzematge/comunicació?',benefici_individual:'Hi ha benefici individual?',finalitat_ivd:'Té finalitat IVD?',finalitat_mdr:'Té finalitat MDR?',fonts_en_us:'Fonts en ús',predomini_qualitatiu:'Predomini qualitatiu',previ_comparable:'La classificació prèvia és comparable?',arquitectura_descrita:'L’arquitectura està descrita?',sistema_maquina:'És un sistema/màquina?',autonomia:'Té autonomia?',adaptabilitat:'És adaptable?',objectius:'Té objectius definits?',inferencia:'Fa inferència?',sortida:'Genera una sortida?',influencia_entorn:'Influeix en l’entorn?',models_integrats:'Integra models?'};
+  const booleanFacts=new Set(['unitat_delimitada','finalitat_coherent','es_software','cas_especial','ruo_conflictiu','finalitat_medica_propia','accessori','control_dispositiu','regim_combinacio_clar','accio_mes_enlla','benefici_individual','finalitat_ivd','finalitat_mdr','previ_comparable','arquitectura_descrita','sistema_maquina','autonomia','adaptabilitat','objectius','inferencia','sortida','influencia_entorn','models_integrats','mateixa_unitat','rol_revisat','extensio_documentacio_nacional','equivalent','cobert_annex_i','sistema_o_component_seguretat','avaluacio_tercer_requerida','perfilat','contingut_deepfake','interaccio_maquina','decisio_automatitzada','finalitat_publica','connexio_unio','exclusio_acreditada']);
+  const enumFacts={regim_dispositiu:['MDR','IVDR'],relacio_dispositiu:['independent','nomes_control','control_i_finalitat_propia','accessori'],fonts_en_us:['nomes_ivd','mixtes','no_ivd','altres'],predomini_qualitatiu:['ivd','no_ivd','indeterminat'],tecnica:['aprenentatge_automatic','logica_coneixement','model_fundacional','altre','desconegut'],via_solicitada:['ordinaria','in_house','recerca','altra'],excepcio_autodiagnostic:['cap','embaras','fertilitat','colesterol','glucosa_orina','eritrocits_orina','leucocits_orina','bacteris_orina'],ivd_r5:['descartada','allegada'],ivd_controls:['descartats','allegat'],cas_annex_iii:['cap','serveis_publics','ocupacio','educacio','migracio','justicia','democracia','infraestructures','seguretat','salut','altres'],fase:['consulta','recerca','pilot','desenvolupament','implantacio','seguiment'],estat:['verificat','declarat','desconegut','contradictori']};
+  const factHelp={
+    unitat_delimitada:['La unitat, versió, funció i finalitat estan prou delimitades?','Fitxa de la solució i memòria versionada.'],
+    finalitat_coherent:['La finalitat declarada coincideix amb la documentació i l’ús previst?','Manual, memòria, contracte o materials del proveïdor.'],
+    es_software:['La funció avaluada és software o un component de software?','Descripció funcional i arquitectura.'],
+    finalitat_medica_propia:['La funció té una finalitat mèdica pròpia?','Finalitat prevista, població i context d’ús.'],
+    accio_mes_enlla:['La funció fa alguna operació més enllà d’emmagatzemar, arxivar o comunicar?','Descripció d’entrades, processament i sortides.'],
+    benefici_individual:['El resultat s’aplica a una persona concreta o només a informació agregada?','Flux d’ús i exemples de sortida.'],
+    finalitat_mdr:['La finalitat encaixa amb una finalitat mèdica MDR?','Finalitat prevista i relació amb diagnòstic, prevenció, monitoratge o tractament.'],
+    finalitat_ivd:['La finalitat és informació obtinguda in vitro?','Tipus de mostra, analit i finalitat IVD.'],
+    regim_dispositiu:['Quin règim de producte sanitari és pertinent?','Identificació del dispositiu i finalitat prevista.'],
+    relacio_dispositiu:['Quina relació té el software amb el dispositiu?','Arquitectura, integracions i funció del dispositiu.'],
+    via_solicitada:['Quina via reguladora se sol·licita per al projecte?','Ús intern, recerca, pilot, comercialització i actors responsables.'],
+    rol_revisat:['Els actors i les responsabilitats han estat identificats i revisats?','Actors, contractes, fabricant, desplegador i responsabilitats.'],
+    arquitectura_descrita:['L’arquitectura del sistema està documentada?','Diagrama, components, entrades, sortides i interfícies.'],
+    sistema_maquina:['El sistema processa entrades mitjançant una màquina o software?','Descripció tècnica del sistema.'],
+    autonomia:['El sistema pot generar una sortida sense instrucció manual específica per a cada cas?','Flux operatiu i nivell d’intervenció humana.'],
+    adaptabilitat:['El sistema pot canviar després del desplegament?','Gestió de versions, reentrenament i actualitzacions.'],
+    objectius:['El sistema té objectius explícits o implícits que orienten el resultat?','Especificació funcional o documentació del model.'],
+    inferencia:['El sistema infereix resultats a partir de dades d’entrada?','Descripció de l’algoritme, model i exemple entrada/sortida.'],
+    tecnica:['Quina tècnica utilitza el sistema o model?','Documentació tècnica i model utilitzat.'],
+    sortida:['El sistema genera una predicció, recomanació, classificació o altre resultat?','Exemple de sortida i flux d’ús.'],
+    influencia_entorn:['La sortida influeix en persones, processos o decisions de l’entorn?','Flux de treball i destinataris del resultat.'],
+    models_integrats:['El sistema integra un o més models?','Inventari de models, versions i procedència.'],
+    connexio_unio:['Hi ha una connexió territorial o activitat rellevant a la Unió?','Actors, desplegament, usuaris i persones afectades.'],
+    cas_annex_iii:['El cas d’ús correspon a una categoria de l’Annex III?','Finalitat, sector, població i ús concret.'],
+    cobert_annex_i:['La funció està vinculada a un producte regulat de l’Annex I?','Producte, règim, certificació i funció del software.'],
+    sistema_o_component_seguretat:['El sistema o component té funció de seguretat?','Funció, dispositiu o procés que protegeix persones o infraestructura.'],
+    avaluacio_tercer_requerida:['Es requereix l’avaluació d’un tercer?','Via reguladora, règim, classe i excepcions aplicables.']
+  };
+  const matrixContext=window.CEDIAL_M06_SCREEN_CONTEXT||{};
+  const matrixRules={
+    cribratge_mdr:[...Array.from({length:22},(_,i)=>String(i+1)).filter(x=>x!=='11'),'11a','11b','11c'],
+    cribratge_ivdr:['1.1','1.2','1.3','2','2D',...'abcdefghijklm'.split('').map(x=>'3'+x),'4a','4b','5','6','7',...Array.from({length:10},(_,i)=>'IR1.'+(i+1))]
+  };
+  const catalog=window.CEDIAL_FACT_CATALOG||{};
+  const reviewGuide=window.CEDIAL_REVIEW_GUIDE||{preguntes:{},fets_addicionals:{}};
+  reviewGuide.preguntes['M06-Q01']={modul:'M06',camp:'unitat',pregunta_peticionari:'Quin producte, versió, mòdul i finalitat exacta s’avaluen?',pregunta_revisor:'La identitat declarada a M06 és la mateixa unitat que la identitat heretada de M05?',extreu:'Compara ID/solució, versió, funció, finalitat i context d’ús. Ignora diferències merament de redacció, accents o formats; tracta com a materials els canvis de versió, funció, finalitat, població o context.',valor:'Coincident si tots els camps rellevants descriuen la mateixa unitat. Discrepància si canvia algun element material. Pendent si falta informació per comparar.',destinacio:'Activa o bloqueja la continuació de M06. Si és coincident, M06 pot reutilitzar la identitat de M05; si hi ha discrepància, cal revisar M05 o obrir una nova unitat d’avaluació.',traça:'M06-Q01 comprova la identitat, no classifica el dispositiu. El fet executable relacionat és unitat_delimitada; la identitat continua sent l’objecte unitat.',fonts:[]};
+  // Additional questionnaire IDs keep their module-qualified identity. Never merge
+  // same-named facts from different modules just to attach a help label.
+  Object.entries(reviewGuide.preguntes).forEach(([q,g])=>{if(!qFact[q])catalog[q]={modul:g.modul,pregunta:g.pregunta_peticionari,tipus:g.tipus,opcions:g.opcions}});
+  catalog.Q02={modul:'M04',tipus:'objecte',pregunta:questionText.Q02,evidencia:'Contracte, entitat jurídica, país, nom/marca de posada al mercat o servei, activitats i autoritat d’ús. Cada rol té evidència, justificació i definició legal pròpies.'};
+  const m05ExecutableFacts=new Set(['unitat_delimitada','finalitat_coherent','es_software','cas_especial','ruo_conflictiu','finalitat_medica_propia','accessori','control_dispositiu','regim_dispositiu','relacio_dispositiu','regim_combinacio_clar','accio_mes_enlla','benefici_individual','finalitat_ivd','finalitat_mdr','fonts_en_us','predomini_qualitatiu','previ_comparable']);
+  function readValue(k,row){if(k==='Q02')return window.CEDIAL_ACTORS.read(row,$('reviewer').value.trim(),$('reviewDate').value);return matrixRules[k]?matrixValue(row):parseVal(row.querySelector('.fval').value)}
+  Object.entries(catalog).forEach(([k,m])=>{if(m.pregunta)factHelp[k]=[m.pregunta,m.evidencia||'Consultar el formulari i el contracte del mòdul.'];if(!labels[k]&&m.pregunta)labels[k]=m.pregunta;if(m.tipus==='enum'&&m.opcions?.length)enumFacts[k]=m.opcions;if(m.tipus==='boolea'||m.tipus==='fet_boolea')booleanFacts.add(k)});
+  // M05 component/accessory is distinct from M06 independent/control relationship.
+  enumFacts.relacio_dispositiu=['component','accessori'];
+  const html=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  function guidanceFor(k,f={}){
+    if(reviewGuide.fets_addicionals[k])return [reviewGuide.fets_addicionals[k]];
+    const declared=Object.keys(f.declaracions_peticionari||{});
+    const ids=[...new Set([f.pregunta_id,...declared].filter(q=>reviewGuide.preguntes[q]))];
+    if(ids.length)return ids.map(q=>reviewGuide.preguntes[q]);
+    if(reviewGuide.preguntes[k])return [reviewGuide.preguntes[k]];
+    const candidates=Object.values(reviewGuide.preguntes).filter(g=>g.camp===k);
+    const module=f.modul||source?.modul||source?.schema_version?.match(/^M\d{2}/)?.[0];
+    const scoped=candidates.filter(g=>g.modul===module);
+    return scoped.length?scoped:candidates;
+  }
+  function guidanceControl(k,f){
+    const guides=guidanceFor(k,f);
+    if(!guides.length)return '<div class="notice"><strong>Fet sense criteri d’extracció documentat</strong><br>Cal identificar el mòdul, la condició i el domini de valors abans de verificar-lo. No dedueixis un criteri del nom del camp ni el marquis com a verificat per defecte.</div>';
+    return guides.map(g=>`<div class="declaracio"><strong>${html(g.modul)} · Què has de determinar</strong><br>${html(g.pregunta_revisor)}<br><strong>Què has d’extreure del text i dels documents</strong><br>${html(g.extreu)}<br><strong>Com triar el valor</strong><br>${html(g.valor)}<br><strong>On s’utilitza i per a què</strong><br>${html(g.destinacio)}<details><summary>Traça del criteri i límits</summary>${html(g.traça)}${g.fonts.length?'<br>'+html(g.fonts.join('; ')):''}<br>Ajuda operativa del prototip; no és aprovació jurídica, ni transforma una declaració en evidència verificada.</details></div>`).join('');
+  }
+  function matrixControl(k,f){const rows=f.valor&&typeof f.valor==='object'&&!Array.isArray(f.valor)?f.valor:{};const declarations=f.declaracio&&typeof f.declaracio==='object'&&!Array.isArray(f.declaracio)?f.declaracio:{};const legacyDeclaration=typeof f.declaracio==='string'&&f.declaracio?`<div class="matrix-declaration"><strong>Declaració general del peticionari (fitxer anterior):</strong> ${html(f.declaracio)}</div>`:'';const hasValues=Object.keys(rows).length>0||Object.keys(declarations).length>0||Boolean(legacyDeclaration);return `<input class="fval" type="hidden"><details class="matrix" ${hasValues?'open':''}><summary>Cribratge per regla (${matrixRules[k].length} regles)</summary><p class="muted matrix-help">El contingut del peticionari es conserva a cada regla. Tria separadament el valor revisat; una regla verificada ha de tenir evidència i justificació pròpies.</p>${legacyDeclaration}${matrixRules[k].map(rule=>{const v=rows[rule]||{};const declared=declarations[rule]||{};const context=matrixContext[k]?.[rule]||['Regla pendent de contextualitzar','Consulta el text aplicable i documenta per què aquesta regla és o no és rellevant.'];const declaredText=declared.valor||declared.declaracio||'';const declaredWhy=declared.justificacio||'';const declaredEvidence=declared.evidencies_declarades||declared.evidencies||'';const declaration=declaredText||declaredWhy||declaredEvidence?`<div class="matrix-declaration"><strong>Declaració del peticionari:</strong> ${html(declaredText||'Sense valor discret')}${declaredWhy?`<br><strong>Explicació:</strong> ${html(declaredWhy)}`:''}${declaredEvidence?`<br><strong>Referències declarades:</strong> ${html(Array.isArray(declaredEvidence)?declaredEvidence.join(', '):declaredEvidence)}`:''}</div>`:'';const state=v.estat==='contradictori'?'contradictori':v.valor||'';return `<div class="matrix-row" data-rule="${rule}"><div class="matrix-context"><strong>Regla ${rule} · ${html(context[0])}</strong><br>${html(context[1])}<br><strong>Què extreure:</strong> identifica en l’ús previst els elements d’aquesta regla i contrasta’ls amb els documents. Aplicable si es compleixen; no aplicable si s’han descartat amb justificació; pendent si no es pot concloure. Una regla no mencionada no és una regla descartada.<br><strong>Destinació:</strong> cribratge ${k==='cribratge_mdr'?'MDR':'IVDR'} de M06. Es contrasta amb els fets i les altres regles per determinar la classe; aquesta fila no concedeix conformitat.</div>${declaration}<strong>Regla ${rule}</strong><label>Valor revisat<select class="mval"><option value="" ${state===''?'selected':''}>Pendent</option><option value="aplicable" ${state==='aplicable'?'selected':''}>Aplicable</option><option value="no_aplicable" ${state==='no_aplicable'?'selected':''}>No aplicable</option><option value="contradictori" ${state==='contradictori'?'selected':''}>Contradictòria</option></select></label><label>Evidències revisades<input class="mev" value="${html((v.evidencies||[]).join(', '))}" placeholder="E01, E02"></label><label>Justificació revisada<textarea class="mjust" placeholder="Per què s'aplica o no s'aplica?">${html(v.justificacio||'')}</textarea></label></div>`}).join('')}</details>`}
+  function identityValue(f){const u=(f.valor&&typeof f.valor==='object'&&!Array.isArray(f.valor))?f.valor:(source?.unitat||source?.identitat||{});return {id:u.id||'',solucio:u.solucio||'',versio:u.versio||'',funcio:u.funcio||'',finalitat:u.finalitat||'',context_us:u.context_us||''}}
+  function identityControl(f){const u=identityValue(f);const serial=JSON.stringify(u);return `<input class="fval" type="hidden" value="${html(serial)}"><div class="identity-inherited"><strong>Identitat heretada de M05</strong><br><span><b>ID:</b> ${html(u.id||'—')} · <b>Solució:</b> ${html(u.solucio||'—')} · <b>Versió:</b> ${html(u.versio||'—')}</span><br><span><b>Funció:</b> ${html(u.funcio||'—')}</span><br><span><b>Finalitat:</b> ${html(u.finalitat||'—')}</span><br><span><b>Context:</b> ${html(u.context_us||'—')}</span><label>Comparació amb M05<select class="identity-match"><option value="">Pendent de comprovar</option><option value="true">Coincident</option><option value="false">Discrepància</option></select></label><p class="muted">No reescriguis aquesta identitat. Si només canvia la redacció, conserva l’original i confirma la coincidència. Si canvia versió, funció, finalitat o context, marca discrepància i justifica-la.</p></div>`}
+  function valueControl(k,f){if(k==='Q02')return window.CEDIAL_ACTORS.control(f.valor);if(k==='unitat')return identityControl(f);const raw=f.valor===undefined||f.valor===null?'':String(f.valor);const discrete={ivd_r5:['descartada','allegada'],ivd_controls:['descartats','allegat']};if(matrixRules[k])return matrixControl(k,f);if(booleanFacts.has(k)||catalog[k]?.tipus==='boolea'||catalog[k]?.tipus==='fet_boolea'||typeof f.valor==='boolean')return `<select class="fval"><option value="">Desconegut / sense valor</option><option value="true" ${raw==='true'?'selected':''}>Sí</option><option value="false" ${raw==='false'?'selected':''}>No</option></select>`;if(enumFacts[k]||catalog[k]?.tipus==='enum'||discrete[k]){const options=enumFacts[k]||catalog[k]?.opcions||discrete[k];return `<select class="fval"><option value="">Desconegut / sense valor</option>${options.map(x=>`<option value="${x}" ${raw===x?'selected':''}>${x}</option>`).join('')}</select>`}return `<textarea class="fval structured-text" placeholder="Descripció estructurada segons el contracte">${typeof f.valor==='object'?JSON.stringify(f.valor):raw}</textarea>`}
+  const fieldId=n=>n==='context_us'?'u-context':'u-'+n;
+  function val(id){return $(fieldId(id)).value.trim()}
+  function setUnit(u={}){names.forEach(n=>$(fieldId(n)).value=(n==='id'?(u.id||u.unitat_id||''):u[n]||''))}
+  function addEvidence(e={}){const wrap=document.createElement('div');wrap.className='grid evidence';wrap.innerHTML=`<div><label>ID<input class="eid" value="${e.id||''}" placeholder="E01"></label></div><div><label>Referència<input class="eref" value="${e.referencia||''}"></label></div><div><label>Localitzador<input class="eloc" value="${e.localitzador||''}"></label></div><div style="align-self:end"><button type="button" class="remove">Elimina</button></div>`;wrap.querySelector('.remove').onclick=()=>wrap.remove();$('evidences').append(wrap)}
+  function evidenceList(){return [...document.querySelectorAll('.evidence')].map(x=>({id:x.querySelector('.eid').value.trim(),referencia:x.querySelector('.eref').value.trim(),localitzador:x.querySelector('.eloc').value.trim()})).filter(x=>x.id||x.referencia||x.localitzador)}
+  function renderFacts(){const keys=Object.keys(facts);$('factCount').textContent=keys.length+' carregats';$('facts').innerHTML='';if(!keys.length){$('facts').innerHTML='<p class="muted">No hi ha fets derivats en aquest JSON.</p>';return}keys.forEach(k=>{const f=facts[k]||{};const help=factHelp[k];const row=document.createElement('div');row.className='fact';row.innerHTML=`<div class="fact-head"><strong><code>${k}</code></strong><span class="badge">${labels[k]||f.pregunta||'Fet del mòdul'}</span></div>${help?`<div class="declaracio"><strong>Què ha de comprovar el revisor?</strong><br>${help[0]}<br><span class="muted"><strong>Evidència esperada:</strong> ${help[1]}</span></div>`:''}<div class="grid"><div><label>Valor${valueControl(k,f)}</label></div><div><label>Estat<select class="fstate"><option value="verificat">verificat</option><option value="declarat">declarat</option><option value="desconegut">desconegut</option><option value="contradictori">contradictori</select></label></div><div><label>Evidències (IDs separats per comes)<input class="fev"></label></div><div><label>Justificació<textarea class="fjust"></textarea></label></div></div>`;const input=row.querySelector('.fval');row.querySelector('.fstate').value=f.estat||'desconegut';row.querySelector('.fev').value=(f.evidencies||[]).join(', ');row.querySelector('.fjust').value=f.justificacio||'';['input','change'].forEach(ev=>row.addEventListener(ev,()=>{facts[k]={...facts[k],valor:parseVal(input.value),estat:row.querySelector('.fstate').value,evidencies:row.querySelector('.fev').value.split(',').map(x=>x.trim()).filter(Boolean),justificacio:row.querySelector('.fjust').value}}));$('facts').append(row)})}
+  function parseVal(v){if(v==='')return null;if(v==='true')return true;if(v==='false')return false;try{return JSON.parse(v)}catch(_){return v}}
+  function matrixValue(row){return Object.fromEntries([...row.querySelectorAll('.matrix-row')].map(r=>{const choice=r.querySelector('.mval').value;return [r.dataset.rule,{valor:choice==='aplicable'||choice==='no_aplicable'?choice:null,estat:choice==='contradictori'?'contradictori':choice?'verificat':'desconegut',evidencies:r.querySelector('.mev').value.split(',').map(x=>x.trim()).filter(Boolean),justificacio:r.querySelector('.mjust').value.trim()}]}))}
+  function renderStructuredFacts(){const keys=Object.keys(facts);$('factCount').textContent=keys.length+' carregats';$('facts').innerHTML='';if(!keys.length){$('facts').innerHTML='<p class="muted">No hi ha fets derivats en aquest JSON.</p>';return}keys.forEach(k=>{const f=facts[k]||{};const meta=catalog[k]||{};const questionId=f.pregunta_id||Object.entries(qFact).find(([,field])=>field===k)?.[0]||k;const title=questionText[questionId]||meta.pregunta||factHelp[k]?.[0]||f.pregunta||`Pregunta ${questionId}`;const help=meta.evidencia||factHelp[k]?.[1]||'Consultar el contracte del mòdul i la documentació de l’expedient.';const declarations=f.declaracions_peticionari&&typeof f.declaracions_peticionari==='object'?Object.entries(f.declaracions_peticionari):[];const declarationText=declarations.length?declarations.map(([q,value])=>`<strong>${html(q)}:</strong> ${html(Array.isArray(value)?value.join(', '):value||'(sense resposta)')}`).join('<br>'):f.declaracio===undefined||f.declaracio===null?'(No hi ha declaració textual.)':Array.isArray(f.declaracio)?f.declaracio.join(', '):String(f.declaracio);const original=matrixRules[k]?typeof f.declaracio==='string'&&f.declaracio?'Hi ha una declaració general d’un fitxer anterior; es mostra dins del cribratge.':'La declaració del peticionari es mostra a cada fila del cribratge.':declarationText;const row=document.createElement('div');row.className='fact';if(!row.dataset)row.dataset={};row.dataset.fact=k;row.innerHTML=`<div class="fact-head"><strong><code>${questionId}</code> · ${k}</strong><span class="badge">${meta.modul||questionId.split('-')[0]||'Mòdul'}</span></div><div class="declaracio"><strong>Pregunta del formulari del peticionari</strong><br>${html(title)}</div>${guidanceControl(k,f)}<div class="declaracio"><strong>Ajuda i evidència esperada</strong><br>${help}</div><div class="declaracio"><strong>Declaració del peticionari</strong><br>${original}</div><div class="grid"><div><label>${k==='unitat'?'Identitat heretada i comparació':'Valor estructurat revisat'}${valueControl(k,f)}</label></div><div><label>Estat<select class="fstate"><option value="verificat">verificat</option><option value="declarat">declarat</option><option value="desconegut">desconegut</option><option value="contradictori">contradictori</option></select></label></div><div><label>Evidències generals del fet (IDs separats per comes)<input class="fev"></label></div><div><label>Justificació general del fet<textarea class="fjust"></textarea></label></div></div>`;const input=row.querySelector('.fval');const match=row.querySelector('.identity-match');if(match)match.value=f.identitat_m05===true?'true':f.identitat_m05===false?'false':'';row.querySelector('.fstate').value=f.estat||'desconegut';row.querySelector('.fev').value=(f.evidencies||[]).join(', ');row.querySelector('.fjust').value=f.justificacio||'';['input','change'].forEach(ev=>row.addEventListener(ev,()=>{facts[k]={...facts[k],valor:readValue(k,row),estat:row.querySelector('.fstate').value,evidencies:row.querySelector('.fev').value.split(',').map(x=>x.trim()).filter(Boolean),justificacio:row.querySelector('.fjust').value};if(k==='unitat'&&match){facts[k].identitat_m05=match.value===''?null:match.value==='true';if(match.value==='false'&&facts[k].estat==='verificat')facts[k].estat='contradictori'}}));$('facts').append(row);if(k==='Q02'){row.querySelector('.fstate').disabled=true;row.querySelector('.fev').disabled=true;row.querySelector('.fjust').disabled=true;window.CEDIAL_ACTORS.bind(row)}})}
+  function capture(){document.querySelectorAll('.fact').forEach(row=>{const k=row.dataset.fact;if(!k)return;facts[k]={...facts[k],valor:readValue(k,row),estat:row.querySelector('.fstate').value,evidencies:row.querySelector('.fev').value.split(',').map(x=>x.trim()).filter(Boolean),justificacio:row.querySelector('.fjust').value.trim()}});return facts}
+  function load(v){if(v.entrada_revisada)v=v.entrada_revisada;source=v;const wrapped=v.resultat||v.resultat_m05||v.resultat_m06||{};const data=Object.keys(v.fets||v.respostes||v.preguntes_pendents||{}).length?v:wrapped;setUnit(v.unitat||v.identitat||data.unitat||data.identitat||{});if(v.revisio){$('reviewer').value=v.revisio.revisor||'';$('reviewDate').value=v.revisio.data||''}else{$('reviewer').value='';$('reviewDate').value=''}$('notes').value=v.notes||'';document.querySelectorAll('.evidence').forEach(x=>x.remove());(v.evidencies||data.evidencies||[]).forEach(addEvidence);if(!(v.evidencies||data.evidencies)) addEvidence();facts={};Object.entries(data.fets||{}).forEach(([raw,f])=>{const k=qFact[raw]||raw;facts[k]={...(facts[k]||{}),...f,pregunta_id:f.pregunta_id||(/^M\d+-Q\d+$/.test(raw)?raw:undefined)}});Object.entries(v.respostes||{}).forEach(([q,a])=>{const k=qFact[q]||q;const declaration=a.declaracio??'';if(!facts[k])facts[k]={valor:matrixRules[k]?{}:declValue(declaration),estat:'declarat',evidencies:[],declaracio:declaration,pregunta_id:q,justificacio:'Declaració pendent de contrast documental.',declaracions_peticionari:{[q]:declaration}};else facts[k].declaracions_peticionari={...(facts[k].declaracions_peticionari||{}),[q]:declaration}});Object.entries(v.preguntes_pendents||data.preguntes_pendents||{}).forEach(([k,p])=>{if(!facts[k])facts[k]={valor:null,estat:'desconegut',evidencies:[],pregunta:typeof p==='string'?p:(p.pregunta||p.motiu||''),justificacio:'Pendent de supervisió humana.'}});if(v.schema_version==='M04-1.0')facts.Q02={valor:{actors:v.actors||[],rols:v.rols||[]},estat:'declarat',declaracio:v.declaracio_Q02||'',evidencies:[]};if(facts.Q02){const f=facts.Q02;if(!f.valor||typeof f.valor!=='object'||Array.isArray(f.valor))f.valor={actors:[],rols:[]}}renderStructuredFacts();$('status').textContent='Expedient carregat: '+Object.keys(facts).length+' fets detectats. Revisa les dades i exporta quan la supervisió estigui completa.'}
+  function declValue(v){if(v==='si')return true;if(v==='no')return false;if(v==='desconegut'||v==='contradictori'||!v)return null;return v}
+  function build(){capture();const ev=evidenceList();const reviewed=JSON.parse(JSON.stringify(source||{}));reviewed.unitat=Object.fromEntries(names.map(n=>[n,val(n)]));reviewed.evidencies=ev;reviewed.fets={};Object.entries(facts).forEach(([k,f])=>{if(k==='Q02'){const rows=[...(f.valor?.actors||[]),...(f.valor?.rols||[])];f.estat=rows.some(r=>r.revisio?.estat==='contradictori')?'contradictori':rows.length&&f.valor.actors.length&&f.valor.actors.every(a=>f.valor.rols.some(r=>r.actor_id===a.id))&&rows.every(r=>r.revisio?.estat==='verificat')?'verificat':'declarat'}const fact={declaracio:f.declaracio===undefined?null:f.declaracio,valor:k==='Q02'?f.valor:f.estat==='desconegut'||f.estat==='contradictori'?null:f.valor,estat:f.estat,evidencies:f.evidencies||[],revisor:$('reviewer').value.trim(),data_revisio:$('reviewDate').value,justificacio:f.justificacio||''};if(f.declaracions_peticionari)fact.declaracions_peticionari=f.declaracions_peticionari;reviewed.fets[k]=fact});reviewed.revisio={revisor:$('reviewer').value.trim(),data:$('reviewDate').value,estat:Object.values(reviewed.fets).every(f=>f.estat==='verificat')?'supervisada':'parcial'};if(source?.schema_version==='M04-1.0'&&reviewed.fets.Q02){reviewed.actors=reviewed.fets.Q02.valor.actors;reviewed.rols=reviewed.fets.Q02.valor.rols}reviewed.notes=$('notes').value;return reviewed}
+  function buildM05(){const reviewed=build();const factsM05={};Object.entries(reviewed.fets||{}).forEach(([k,v])=>{if(m05ExecutableFacts.has(k)){const {declaracio,pregunta_id,declaracions_peticionari,...executable}=v;factsM05[k]=executable}});return {schema_version:'1.0',data_avaluacio:reviewed.data_avaluacio||$('reviewDate').value||new Date().toISOString().slice(0,10),unitat:reviewed.unitat||Object.fromEntries(names.map(n=>[n,val(n)])),evidencies:reviewed.evidencies||[],fets:factsM05,context:{}}}
+  $('file').onchange=e=>{const file=e.target.files[0];if(!file){$('status').textContent='No s’ha seleccionat cap fitxer.';return}const r=new FileReader();r.onload=()=>{try{const parsed=JSON.parse(r.result);load(parsed);$('status').textContent='Fitxer carregat: '+file.name+' · '+Object.keys(facts).length+' fets detectats.'}catch(err){$('status').textContent='Error llegint '+file.name+': '+err.message}};r.onerror=()=>{$('status').textContent='No s’ha pogut llegir '+file.name};r.readAsText(file)};
+  $('addEvidence').onclick=()=>addEvidence();
+  $('save').onclick=()=>download({tipus:'registre-supervisio-cedial-1.0',font:source,entrada_revisada:build()},'registre-supervisio.json');
+  function exportReviewed(m05=false){try{if(!source)throw Error('Primer has de carregar un JSON.');const out=build();const errors=validateReviewed(out);if(errors.length)throw Error(errors.join(' · '));download(m05?buildM05():out,(out.unitat?.id||'expedient')+(m05?'-M05-entrada.json':'-entrada-revisada.json'));$('out').textContent='Exportat. Els fets declarats o desconeguts continuen pendents de verificació; les entrades del motor requereixen els antecedents de cada mòdul.';}catch(err){$('out').textContent='No es pot exportar: '+err.message;}}
+  function missingM05ExportFields(){capture();const missing=[];const required=[...m05ExecutableFacts];const namesFor={unitat_delimitada:'Unitat delimitada',finalitat_coherent:'Finalitat coherent',es_software:'És software',cas_especial:'Cas especial',ruo_conflictiu:'Conflicte RUO/finalitat',finalitat_medica_propia:'Finalitat mèdica pròpia',accessori:'Accessori',control_dispositiu:'Control del dispositiu',regim_dispositiu:'Règim del dispositiu',relacio_dispositiu:'Relació amb el dispositiu',regim_combinacio_clar:'Combinació clara',accio_mes_enlla:'Acció més enllà de gestió elemental',benefici_individual:'Benefici individual',finalitat_ivd:'Finalitat IVD',finalitat_mdr:'Finalitat MDR',fonts_en_us:'Fonts en ús',predomini_qualitatiu:'Predomini qualitatiu',previ_comparable:'Classificació prèvia comparable'};for(const k of required){const f=facts[k];const label=namesFor[k]||k;if(!f){missing.push(`${k}: falta informar el fet`);continue}if(f.estat!=='verificat'){missing.push(`${k} (${label}): l’estat ha de ser «verificat»`);continue}if(f.valor===null||f.valor===undefined||f.valor==='')missing.push(`${k} (${label}): falta el valor estructurat`);if(!f.evidencies?.length)missing.push(`${k} (${label}): falta almenys una evidència`);if(!f.justificacio?.trim())missing.push(`${k} (${label}): falta la justificació`);if(!f.revisor?.trim()&&!$('reviewer').value.trim())missing.push(`${k} (${label}): falta el revisor`);if(!f.data_revisio&&!$('reviewDate').value)missing.push(`${k} (${label}): falta la data de revisió`)}return missing}
+  function exportM05WithChecklist(){try{if(!source)throw Error('Primer has de carregar un JSON.');const missing=missingM05ExportFields();if(missing.length){$('out').innerHTML='<strong>No es pot habilitar l’exportació M05. Falta completar:</strong><ul>'+missing.map(x=>`<li>${html(x)}</li>`).join('')+'</ul>';return}exportReviewed(true)}catch(err){$('out').textContent='No es pot exportar M05: '+err.message}}
+  $('export').onclick=()=>exportReviewed();
+  $('exportM05').onclick=exportM05WithChecklist;
+  $('exportM04').onclick=()=>{try{if(!source)throw Error('Primer has de carregar un JSON.');const out=build(),entry=window.CEDIAL_ACTORS.buildM04(out);const errors=window.CEDIAL_ACTORS.validate({actors:entry.actors,rols:entry.rols},entry.evidencies,entry.data_avaluacio);if(!entry.expedient||!entry.data_avaluacio||Object.values(entry.unitat).some(v=>!v.trim()))errors.push('Completa expedient, data de revisió i identitat de la unitat.');if(errors.length)throw Error(errors.join(' · '));download(entry,entry.expedient+'-M04-entrada.json');$('out').textContent='Entrada M04 exportada. El motor conservarà els rols declarats o pendents i només acceptarà com a revisats els contrastats amb evidències.'}catch(err){$('out').textContent='No es pot exportar M04: '+err.message}};
+  function validateReviewed(out){
+    const errors=[],ids=new Set();
+    for(const e of out.evidencies||[]){if(!e.id||!e.referencia||!e.localitzador||ids.has(e.id))errors.push('Evidència incompleta o duplicada: '+(e.id||'sense ID'));ids.add(e.id)}
+    function check(k,f,type,options){
+      if(!['verificat','declarat','desconegut','contradictori'].includes(f.estat))errors.push(k+': estat invàlid');
+      if((f.evidencies||[]).some(id=>!ids.has(id)))errors.push(k+': evidència inexistent');
+      if(f.estat!=='verificat'&&f.estat!=='declarat')return;
+      const v=f.valor;if(v===null||v===undefined){if(f.estat==='verificat')errors.push(k+': falta valor');return}
+      if(type==='boolean'&&typeof v!=='boolean')errors.push(k+': cal Sí o No');
+      if(type==='enum'&&!options.includes(v))errors.push(k+': valor fora del desplegable');
+      if(type==='objecte'&&(typeof v!=='object'||Array.isArray(v)))errors.push(k+': cal un objecte JSON');
+      if(type==='llista_objectes'&&(!Array.isArray(v)||v.some(x=>!x||typeof x!=='object'||Array.isArray(x))))errors.push(k+': cal una llista d’objectes JSON');
+      if(type==='text'&&typeof v!=='string')errors.push(k+': cal text descriptiu');
+      if(f.estat==='verificat'&&(!f.revisor||!/^\d{4}-\d{2}-\d{2}$/.test(f.data_revisio||'')||!f.justificacio?.trim()||!f.evidencies?.length))errors.push(k+': revisió incompleta');
+    }
+    for(const [k,f] of Object.entries(out.fets||{})){
+      if(k==='Q02'){errors.push(...window.CEDIAL_ACTORS.validate(f.valor,out.evidencies,out.data_avaluacio||out.revisio?.data||''));continue}
+      const meta=catalog[k]||{},type=booleanFacts.has(k)?'boolean':enumFacts[k]?'enum':meta.tipus;
+      check(k,f,type,enumFacts[k]||meta.opcions||[]);
+      if(matrixRules[k]&&f.valor!==null){if(!f.valor||typeof f.valor!=='object'||Array.isArray(f.valor)){errors.push(k+': cribratge invàlid');continue}for(const rule of matrixRules[k]){const row=f.valor[rule];if(!row){errors.push(k+'/'+rule+': falta fila');continue}check(k+'/'+rule,{...row,revisor:f.revisor,data_revisio:f.data_revisio},'enum',['aplicable','no_aplicable'])}}
+    }
+    return errors;
+  }
+  function download(v,name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(v,null,2)],{type:'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)}
+  window.CEDIAL_REVISOR_CONTRACT={questionToFact:qFact,questionText,questionFields,m06Questions,m08Questions,inHouseQuestions,matrixRules,guidanceFor,guidanceControl,load,build,buildM05,buildM04:()=>window.CEDIAL_ACTORS.buildM04(build()),validateReviewed,snapshot:()=>facts};
+  addEvidence();
+})();
+</script>
+<script src="identitat-m06.js"></script>
+</body></html>

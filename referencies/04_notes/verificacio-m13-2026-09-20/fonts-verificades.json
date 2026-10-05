@@ -1,0 +1,24 @@
+{
+  "REF-DOC-007": {
+    "url": "https://eur-lex.europa.eu/legal-content/EN/ALL/?uri=CELEX:32024R1689",
+    "apartats": "Articles 3(63), 50, 51 i 53; lectura web oficial, còpia consolidada local pendent.",
+    "data_lectura": "2026-09-20",
+    "estat": "verificacio_parcial_no_aprovada"
+  },
+  "REF-DOC-009": {
+    "fitxer": "01_documents/ai-act/guidelines_on_the_scope_of_the_obligations_for_generalpurpose_ai_models_established_by_regulation_1cx2atxgq79us4n3x8jfgyy1qlm_118340-3.pdf",
+    "sha256": "6809d563ec3df310f55002d3fcfbcea748877f2b2215a07e62a31a3c4bba5517",
+    "versio": "C(2025) 5045 final · 18/07/2025",
+    "apartats": "Pàgines PDF 4–6.",
+    "data_lectura": "2026-09-20",
+    "estat": "verificacio_parcial_no_aprovada"
+  },
+  "REF-DOC-020": {
+    "fitxer": "01_documents/ai-act/guidelines_on_the_implementation_of_the_transparency_obligations_for_certain_ai_systems_under_article_50_of_the_ai_act_bzptwqhk0ikg1dtlddap41psfy_131215.pdf",
+    "sha256": "30861fc5de31205846f023068069c92fabc7271ebeac6af7bef68b97f0a33f66",
+    "versio": "C(2026) 5054 final · 20/07/2026",
+    "apartats": "Pàgines PDF 4–6.",
+    "data_lectura": "2026-09-20",
+    "estat": "verificacio_parcial_no_aprovada"
+  }
+}

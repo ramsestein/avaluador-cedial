@@ -1,0 +1,10 @@
+{
+  "modul": "M17",
+  "versio": "0.1.0",
+  "estat": "institucional_no_automatitzable",
+  "fitxers": [
+    {"ruta": "disseny/M17-validacio/formulari.json", "sha256": "22a09fcaffb914dd52a7d985314b535c13d9aab24e99314b3733e25ba77087f0"},
+    {"ruta": "disseny/M17-validacio/taules-decisio.json", "sha256": "9623121b20d16f0cdc989cee380a39898a8cabe626d767bbd54ee89587b865c4"},
+    {"ruta": "motor_cedial/contracte-m17.md", "sha256": "29db800c3926ef771bd7965eb22a0f1205959977ed73bc5da404dc719d59af48"}
+  ]
+}

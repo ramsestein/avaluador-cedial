@@ -1,0 +1,8 @@
+{"modul":"M10","versio":"0.1.0","estat":"prototip_no_aprovat","creat":"2026-09-20","fitxers":[
+{"ruta":"disseny/M10-prohibicions-ai-act/taules-decisio.json","sha256":"10fa4f26df364ca8b7c8354a936a6d9b37b0eafea11a97377c4bd33500847045"},
+{"ruta":"disseny/M10-prohibicions-ai-act/formulari.json","sha256":"601927aabe4c3e1307d7292cefacdec08216766ce7373da5706a5fee7c9d0b65"},
+{"ruta":"referencies/04_notes/verificacio-m09-2026-09-19/fonts-verificades.json","sha256":"683f60a10fc96cbf6156570cdad4afaf6aad9027cdb13f963b449991b5b2fe0d"},
+{"ruta":"motor_cedial/contracte-m10.md","sha256":"6d37c2c0d32fbffb15358a77830e415cd3aba51f4fa396671e4a6eb363284588"},
+{"ruta":"motor_cedial/paquet-m09.lock.json","sha256":"3a91f9e2fd1e9901d5f0b262fd28d5a9fe58986e90f0c38a8bc1bbebd331976b"},
+{"ruta":"referencies/01_documents/ai-act/guidelines-prohibited-ai-practices-2025-08.pdf","sha256":"298bf8677884b333fae6d5f84aac947f45a59dff6027ca038ba08615092fd82f"}
+]}

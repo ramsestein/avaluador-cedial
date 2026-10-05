@@ -1,0 +1,154 @@
+{
+  "context": {
+    "fase": "consulta"
+  },
+  "data_avaluacio": "2026-09-17",
+  "evidencies": [
+    {
+      "id": "E-SINTETICA",
+      "localitzador": "Hipòtesis del cas; no representa cap document real.",
+      "referencia": "Document fictici incorporat al cas de prova"
+    }
+  ],
+  "fets": {
+    "accessori": {
+      "data_revisio": "2026-09-17",
+      "estat": "verificat",
+      "evidencies": [
+        "E-SINTETICA"
+      ],
+      "justificacio": "Hipòtesi sintètica per validar el flux; no és una validació clínica ni institucional.",
+      "revisor": "REVISOR FICTICI — prova tècnica",
+      "valor": false
+    },
+    "accio_mes_enlla": {
+      "data_revisio": "2026-09-17",
+      "estat": "verificat",
+      "evidencies": [
+        "E-SINTETICA"
+      ],
+      "justificacio": "Hipòtesi sintètica per validar el flux; no és una validació clínica ni institucional.",
+      "revisor": "REVISOR FICTICI — prova tècnica",
+      "valor": true
+    },
+    "benefici_individual": {
+      "data_revisio": "2026-09-17",
+      "estat": "verificat",
+      "evidencies": [
+        "E-SINTETICA"
+      ],
+      "justificacio": "Hipòtesi sintètica per validar el flux; no és una validació clínica ni institucional.",
+      "revisor": "REVISOR FICTICI — prova tècnica",
+      "valor": true
+    },
+    "cas_especial": {
+      "data_revisio": "2026-09-17",
+      "estat": "verificat",
+      "evidencies": [
+        "E-SINTETICA"
+      ],
+      "justificacio": "Hipòtesi sintètica per validar el flux; no és una validació clínica ni institucional.",
+      "revisor": "REVISOR FICTICI — prova tècnica",
+      "valor": false
+    },
+    "control_dispositiu": {
+      "data_revisio": "2026-09-17",
+      "estat": "verificat",
+      "evidencies": [
+        "E-SINTETICA"
+      ],
+      "justificacio": "Hipòtesi sintètica per validar el flux; no és una validació clínica ni institucional.",
+      "revisor": "REVISOR FICTICI — prova tècnica",
+      "valor": false
+    },
+    "es_software": {
+      "data_revisio": "2026-09-17",
+      "estat": "verificat",
+      "evidencies": [
+        "E-SINTETICA"
+      ],
+      "justificacio": "Hipòtesi sintètica per validar el flux; no és una validació clínica ni institucional.",
+      "revisor": "REVISOR FICTICI — prova tècnica",
+      "valor": true
+    },
+    "finalitat_coherent": {
+      "data_revisio": "2026-09-17",
+      "estat": "verificat",
+      "evidencies": [
+        "E-SINTETICA"
+      ],
+      "justificacio": "Hipòtesi sintètica per validar el flux; no és una validació clínica ni institucional.",
+      "revisor": "REVISOR FICTICI — prova tècnica",
+      "valor": true
+    },
+    "finalitat_ivd": {
+      "data_revisio": "2026-09-17",
+      "estat": "verificat",
+      "evidencies": [
+        "E-SINTETICA"
+      ],
+      "justificacio": "Hipòtesi sintètica per validar el flux; no és una validació clínica ni institucional.",
+      "revisor": "REVISOR FICTICI — prova tècnica",
+      "valor": true
+    },
+    "finalitat_mdr": {
+      "data_revisio": "2026-09-17",
+      "estat": "verificat",
+      "evidencies": [
+        "E-SINTETICA"
+      ],
+      "justificacio": "Hipòtesi sintètica per validar el flux; no és una validació clínica ni institucional.",
+      "revisor": "REVISOR FICTICI — prova tècnica",
+      "valor": true
+    },
+    "finalitat_medica_propia": {
+      "data_revisio": "2026-09-17",
+      "estat": "verificat",
+      "evidencies": [
+        "E-SINTETICA"
+      ],
+      "justificacio": "Hipòtesi sintètica per validar el flux; no és una validació clínica ni institucional.",
+      "revisor": "REVISOR FICTICI — prova tècnica",
+      "valor": true
+    },
+    "fonts_en_us": {
+      "data_revisio": "2026-09-17",
+      "estat": "verificat",
+      "evidencies": [
+        "E-SINTETICA"
+      ],
+      "justificacio": "Hipòtesi sintètica per validar el flux; no és una validació clínica ni institucional.",
+      "revisor": "REVISOR FICTICI — prova tècnica",
+      "valor": "mixtes"
+    },
+    "ruo_conflictiu": {
+      "data_revisio": "2026-09-17",
+      "estat": "verificat",
+      "evidencies": [
+        "E-SINTETICA"
+      ],
+      "justificacio": "Hipòtesi sintètica per validar el flux; no és una validació clínica ni institucional.",
+      "revisor": "REVISOR FICTICI — prova tècnica",
+      "valor": false
+    },
+    "unitat_delimitada": {
+      "data_revisio": "2026-09-17",
+      "estat": "verificat",
+      "evidencies": [
+        "E-SINTETICA"
+      ],
+      "justificacio": "Hipòtesi sintètica per validar el flux; no és una validació clínica ni institucional.",
+      "revisor": "REVISOR FICTICI — prova tècnica",
+      "valor": true
+    }
+  },
+  "schema_version": "1.0",
+  "unitat": {
+    "context_us": "Simulació tècnica; cap ús assistencial.",
+    "finalitat": "Hipòtesi de prova: suport diagnòstic individual sense finalitat IVD.",
+    "funcio": "Suport diagnòstic fictici",
+    "id": "T08",
+    "solucio": "EXEMPLE SINTÈTIC",
+    "versio": "demo-1"
+  }
+}

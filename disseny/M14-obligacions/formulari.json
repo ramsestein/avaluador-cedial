@@ -1,0 +1,6 @@
+{"modul":"M14","versio":"0.1.0","estat":"prototip_no_aprovat","preguntes":[
+{"id":"M14-Q01","camp":"resultats_parcials","tipus":"objecte","pregunta":"Quins resultats versionats M05–M13 s’utilitzen?"},
+{"id":"M14-Q02","camp":"fase","tipus":"text","pregunta":"En quina fase i data s’han d’aplicar les obligacions?"},
+{"id":"M14-Q03","camp":"rols_revisats","tipus":"objecte","pregunta":"Quins rols d’actor han estat revisats per M04?"},
+{"id":"M14-Q04","camp":"paquet_obligacions","tipus":"objecte","pregunta":"Quin paquet de regles d’obligacions ha estat verificat i aprovat?"}
+]}

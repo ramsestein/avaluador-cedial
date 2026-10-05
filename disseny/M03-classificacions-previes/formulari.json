@@ -1,0 +1,7 @@
+{"modul":"M03","versio":"0.1.0","estat":"prototip_no_aprovat","preguntes":[
+{"id":"M03-Q01","camp":"mateixa_unitat","tipus":"boolea","pregunta":"La classificació prèvia identifica exactament la mateixa solució, versió, funció i finalitat?"},
+{"id":"M03-Q02","camp":"mateix_context","tipus":"boolea","pregunta":"El context d’ús, població i fase coincideixen amb l’expedient actual?"},
+{"id":"M03-Q03","camp":"mateix_regim","tipus":"boolea","pregunta":"El règim MDR, IVDR o AI Act cobert coincideix amb la dimensió que es vol reutilitzar?"},
+{"id":"M03-Q04","camp":"emissor_identificat","tipus":"boolea","pregunta":"L’emissor, data, document i versió de la classificació prèvia estan identificats i revisats?"},
+{"id":"M03-Q05","camp":"canvis_materials","tipus":"boolea","pregunta":"Hi ha canvis materials en finalitat, dades, model, integracions, població o desplegament?"}
+]}

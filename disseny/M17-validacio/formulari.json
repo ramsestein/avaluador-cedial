@@ -1,0 +1,10 @@
+{
+  "modul": "M17",
+  "versio": "0.1.0",
+  "estat": "institucional_no_automatitzable",
+  "preguntes": [
+    {"id": "M17-Q01", "camp": "proposta_id", "tipus": "text", "pregunta": "Quina proposta M16 es sotmet a deliberació?"},
+    {"id": "M17-Q02", "camp": "deliberacio", "tipus": "objecte", "pregunta": "Quina deliberació i quins participants consten?"},
+    {"id": "M17-Q03", "camp": "decisio_institucional", "tipus": "objecte", "pregunta": "Quina decisió institucional ha estat adoptada?"}
+  ]
+}

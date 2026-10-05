@@ -1,0 +1,22 @@
+{
+  "modul": "M08",
+  "versio": "0.1.0",
+  "estat": "prototip_no_aprovat",
+  "nota": "Interpretació acotada de l’article 3(1) de l’AI Act, recolzada per les directrius de la Comissió. No decideix l’àmbit, risc, GPAI ni obligacions.",
+  "regles": [
+    {"id":"M08-G01","condicio":"Unitat, expedient i evidències vàlids","resultat":"Validar l’entrada; cap dada declarada es tracta com a fet revisat.","font":"REF-DOC-007","localitzador":"art. 3(1)","naturalesa":"normativa"},
+    {"id":"M08-G02","condicio":"Unitat delimitada, igual que la revisada i arquitectura descrita","resultat":"Continuar la qualificació M08.","font":"REF-DOC-008","localitzador":"§6, §61","naturalesa":"orientacio"},
+    {"id":"M08-G03","condicio":"Fet material desconegut o només declarat","resultat":"Pendent d’informació; no concloure que no és IA.","font":"REF-DOC-008","localitzador":"§6, §61–62","naturalesa":"politica_interna"},
+    {"id":"M08-G04","condicio":"Contradicció entre fets, arquitectura o models","resultat":"Revisió experta; no resoldre la qualificació.","font":"REF-DOC-008","localitzador":"§6, §61–62","naturalesa":"politica_interna"},
+    {"id":"M08-N01","condicio":"No és un sistema basat en màquina","resultat":"No és sistema d’IA dins la cobertura del prototip.","font":"REF-DOC-007","localitzador":"art. 3(1)","naturalesa":"normativa"},
+    {"id":"M08-N02","condicio":"No opera amb cap grau d’independència d’acció","resultat":"No és sistema d’IA dins la cobertura del prototip.","font":"REF-DOC-008","localitzador":"§14–20","naturalesa":"orientacio"},
+    {"id":"M08-N03","condicio":"No té capacitat d’inferir i executa només regles explícites de persones o processament bàsic","resultat":"No és sistema d’IA dins la cobertura del prototip.","font":"REF-DOC-008","localitzador":"§26–31, §40, §46–47","naturalesa":"orientacio"},
+    {"id":"M08-N04","condicio":"No genera sortides o aquestes no poden influir cap entorn físic o virtual","resultat":"No és sistema d’IA dins la cobertura del prototip.","font":"REF-DOC-007","localitzador":"art. 3(1)","naturalesa":"normativa"},
+    {"id":"M08-A01","condicio":"Sistema basat en màquina, autonomia, objectius, inferència acreditada per aprenentatge automàtic o lògica/ coneixement, sortida i influència","resultat":"Sistema d’IA segons M08.","font":"REF-DOC-007","localitzador":"art. 3(1)","naturalesa":"normativa"},
+    {"id":"M08-A02","condicio":"L’adaptabilitat després del desplegament és acreditada o descartada","resultat":"Registrar-la com a perfil; no és condició decisiva de qualificació.","font":"REF-DOC-008","localitzador":"§22–23","naturalesa":"orientacio"},
+    {"id":"M08-X01","condicio":"Optimització matemàtica, predicció simple o enfocament mixt/altre","resultat":"Revisió experta de l’arquitectura; les directrius exigeixen avaluació concreta.","font":"REF-DOC-008","localitzador":"§41–45, §49–51, §61–62","naturalesa":"orientacio"},
+    {"id":"M08-M01","condicio":"No integra models","resultat":"Registrar que no hi ha models identificats en aquesta unitat.","font":"REF-DOC-008","localitzador":"§10, §61","naturalesa":"orientacio"},
+    {"id":"M08-M02","condicio":"Integra models amb identificació, versió, procedència i funció revisades","resultat":"Conservar el perfil per a M13; no qualificar-lo com GPAI aquí.","font":"REF-DOC-008","localitzador":"§10, §61, §64","naturalesa":"orientacio"},
+    {"id":"M08-M03","condicio":"S’al·lega un model integrat sense perfil complet","resultat":"Pendent o revisió; conservar el sistema separat del model.","font":"REF-DOC-008","localitzador":"§61, §64","naturalesa":"politica_interna"}
+  ]
+}

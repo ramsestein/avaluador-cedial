@@ -1,0 +1,1037 @@
+
+### S01 — 01_documents/mdr-ivdr/02017R0745-20260719.pdf — pàgina PDF 190
+ 
+02017R0745 — EN — 19.07.2026 — 007.001 — 190  
+CHAPTER II  
+IMPLEMENTING RULES  
+3.1. Application of the classification rules shall be governed by the intended 
+purpose of the devices.  
+3.2. If the device in question is intended to be used in combin ation with 
+another device, the classification rules shall apply separately  to each of 
+the devices. ►C1 Accessories for a medical device shall be classified in 
+their own right ◄ separately from the device with which they ar e used.  
+3.3. Software, which drives a device or influences the use of a  device, shall 
+fall within the same class as the device.  
+If the software is independent of any other device, it shall be  classified in 
+its own right.  
+3.4. If the device is not intended to be used solely or princip ally in a specific 
+part of the body, it shall be considered and classified on the basis of the 
+most critical specified use.  
+3.5. If several rules, or if, within the same rule, several sub -rules, apply to the 
+same device based on the device's intended purpose, the stricte st rule and 
+sub-rule resulting in the higher classification shall apply.  
+3.6. In calculating the duration referred to in Section 1, cont inuous use shall 
+mean: 
+(a) the entire duration of use of the same device without regar d to 
+temporary interruption of use during a procedure or temporary 
+removal for purposes such as cleaning or disinfection of the de vice. 
+Whether the interruption of use or the removal is temporary sha ll be 
+established in relation to the duration of the use prior to and  after the 
+period when the use is interrupted or the device removed; and  
+(b) the accumulated use of a device that is intended by the man ufacturer 
+to be replaced immediately with another of the same type.  
+3.7. A device is considered to allow direct diagnosis when it p rovides the 
+diagnosis of the disease or condition in question by itself or when it 
+provides decisive information for the diagnosis.  
+CHAPTER III  
+CLASSIFICATION RULES  
+4. NON-INVASIVE DEVICES  
+4.1. Rule 1  
+All non-invasive devices are classified as class I, unless one of the rules 
+set out hereinafter applies.  
+4.2. Rule 2  
+All non-invasive devices intended for channelling or storing bl ood, body 
+liquids, cells or tissues, liquids or gases for the purpose of eventual 
+infusion, administration or introduction into the body are clas sified as 
+class IIa:  
+— if they may be connected to a class IIa, class IIb or class I II active 
+device; or  
+▼B
+
+### S01 — 01_documents/mdr-ivdr/02017R0745-20260719.pdf — pàgina PDF 193
+ 
+02017R0745 — EN — 19.07.2026 — 007.001 — 193  
+— are intended to be placed in the teeth, in which case they ar e clas­
+sified as class IIa;  
+— are intended to be used in direct contact with the heart, the  central 
+circulatory system or the central nervous system, in which case  they 
+are classified as class III;  
+— have a biological effect or are wholly or mainly absorbed, in  which 
+case they are classified as class III;  
+— are intended to undergo chemical change in the body in which case 
+they are classified as class III, except if the devices are pla ced in the 
+teeth; 
+— are intended to administer medicinal products, in which case they are 
+classified as class III;  
+— are active implantable devices or their accessories, in which  cases 
+they are classified as class III;  
+— are breast implants or surgical meshes, in which cases they a re clas­
+sified as class III;  
+— are total or partial joint replacements, in which case they a re classified 
+as class III, with the exception of ancillary components such a s 
+screws, wedges, plates and instruments; or  
+— are spinal disc replacement implants or are implantable devic es that 
+come into contact with the spinal column, in which case they ar e 
+classified as class III with the exception of components such a s 
+screws, wedges, plates and instruments.  
+6. ACTIVE DEVICES  
+6.1. Rule 9  
+All active therapeutic devices intended to administer or exchan ge energy 
+are classified as class IIa unless their characteristics are su ch that they 
+may administer energy to or exchange energy with the human body  in a 
+potentially hazardous way, taking account of the nature, the de nsity and 
+site of application of the energy, in which case they are class ified as 
+class IIb.  
+All active devices intended to control or monitor the performan ce of 
+active therapeutic class IIb devices, or intended directly to i nfluence the 
+performance of such devices are classified as class IIb.  
+All active devices intended to emit ionizing radiation for ther apeutic 
+purposes, including devices which control or monitor such devic es, or 
+which directly influence their performance, are classified as c lass IIb.  
+All active devices that are intended for controlling, monitorin g or directly 
+influencing the performance of active implantable devices are c lassified 
+as class III.  
+6.2. Rule 10  
+Active devices intended for diagnosis and monitoring are classi fied as 
+class IIa:  
+— if they are intended to supply energy which will be absorbed by the 
+human body, except for devices intended to illuminate the patie nt's 
+body, in the visible spectrum, in which case they are classifie d as 
+class I; 
+▼B
+
+### S01 — 01_documents/mdr-ivdr/02017R0745-20260719.pdf — pàgina PDF 194
+ 
+02017R0745 — EN — 19.07.2026 — 007.001 — 194  
+— if they are intended to image  in vivo  distribution of radiophar­
+maceuticals; or  
+— if they are intended to allow direct diagnosis or monitoring of vital 
+physiological processes, unless they are specifically intended for 
+monitoring of vital physiological parameters and the nature of vari­
+ations of those parameters is such that it could result in imme diate 
+danger to the patient, for instance variations in cardiac perfo rmance, 
+respiration, activity of the central nervous system, or they ar e intended 
+for diagnosis in clinical situations where the patient is in im mediate 
+danger, in which cases they are classified as class IIb.  
+Active devices intended to emit ionizing radiation and intended  for diag­
+nostic or therapeutic radiology, including interventional radio logy devices 
+and devices which control or monitor such devices, or which dir ectly 
+influence their performance, are classified as class IIb.  
+6.3. Rule 11  
+Software intended to provide information which is used to take decisions 
+with diagnosis or therapeutic purposes is classified as class I Ia, except if 
+such decisions have an impact that may cause:  
+— death or an irreversible deterioration of a person's state of  health, in 
+which case it is in class III; or  
+— a serious deterioration of a person's state of health or a su rgical inter­
+vention, in which case it is classified as class IIb.  
+Software intended to monitor physiological processes is classif ied as 
+class IIa, except if it is intended for monitoring of vital phy siological 
+parameters, where the nature of variations of those parameters is such that 
+it could result in immediate danger to the patient, in which ca se it is 
+classified as class IIb.  
+All other software is classified as class I.  
+6.4. Rule 12  
+All active devices intended to administer and/or remove medicin al 
+products, body liquids or other substances to or from the body are clas­
+sified as class IIa, unless this is done in a manner that is po tentially 
+hazardous, taking account of the nature of the substances invol ved, of 
+the part of the body concerned and of the mode of application i n which 
+case they are classified as class IIb.  
+6.5. Rule 13  
+All other active devices are classified as class I.  
+7. SPECIAL RULES  
+7.1. Rule 14  
+All devices incorporating, as an integral part, a substance whi ch, if used 
+separately, can be considered to be a medicinal product, as def ined in 
+point 2 of Article 1 of Directive 2001/83/EC, including a medic inal 
+product derived from human blood or human plasma, as defined in  
+point 10 of Article 1 of that Directive, and that has an action  ancillary 
+to that of the devices, are classified as class III.  
+▼B
+
+### S01 — 01_documents/mdr-ivdr/02017R0745-20260719.pdf — pàgina PDF 195
+ 
+02017R0745 — EN — 19.07.2026 — 007.001 — 195  
+7.2. Rule 15  
+All devices used for contraception or prevention of the transmi ssion of 
+sexually transmitted diseases are classified as class IIb, unle ss they are 
+implantable or long term invasive devices, in which case they a re clas­
+sified as class III.  
+7.3. Rule 16  
+All devices intended specifically to be used for disinfecting, cleaning, 
+rinsing or, where appropriate, hydrating contact lenses are cla ssified as 
+class IIb.  
+All devices intended specifically to be used for disinfecting o r sterilising 
+medical devices are classified as class IIa, unless they are di sinfecting 
+solutions or washer-disinfectors intended specifically to be us ed for 
+disinfecting invasive devices, as the end point of processing, in which 
+case they are classified as class IIb.  
+This rule does not apply to devices that are intended to clean devices 
+other than contact lenses by means of physical action only.  
+7.4. Rule 17  
+Devices specifically intended for recording of diagnostic image s 
+generated by X-ray radiation are classified as class IIa.  
+7.5. Rule 18  
+All devices manufactured utilising tissues or cells of human or  animal 
+origin, or their derivatives, which are non-viable or rendered non-viable, 
+are classified as class III, unless such devices are manufactur ed utilising 
+tissues or cells of animal origin, or their derivatives, which are non-viable 
+or rendered non-viable and are devices intended to come into co ntact with 
+intact skin only.  
+7.6. Rule 19  
+All devices incorporating or consisting of nanomaterial are cla ssified as:  
+— class III if they present a high or medium potential for inte rnal 
+exposure; 
+— class IIb if they present a low potential for internal exposu re; and  
+— class IIa if they present a negligible potential for internal  exposure.  
+7.7. Rule 20  
+All invasive devices with respect to body orifices, other than surgically 
+invasive devices, which are intended to administer medicinal pr oducts by 
+inhalation are classified as class IIa, unless their mode of ac tion has an 
+essential impact on the efficacy and safety of the administered  medicinal 
+product or they are intended to treat life-threatening conditio ns, in which 
+case they are classified as class IIb.  
+7.8. Rule 21  
+Devices that are composed of substances or of combinations of 
+substances that are intended to be introduced into the human bo dy via 
+a body orifice or applied to the skin and that are absorbed by or locally 
+dispersed in the human body are classified as:  
+▼B
+
+### S01 — 01_documents/mdr-ivdr/02017R0745-20260719.pdf — pàgina PDF 196
+ 
+02017R0745 — EN — 19.07.2026 — 007.001 — 196  
+— class III if they, or their products of metabolism, are syste mically 
+absorbed by the human body in order to achieve the intended pur pose; 
+— class III if they achieve their intended purpose in the stoma ch or 
+lower gastrointestinal tract and they, or their products of met abolism, 
+are systemically absorbed by the human body;  
+— class IIa if they are applied to the skin or if they are appl ied in the 
+nasal or oral cavity as far as the pharynx, and achieve their i ntended 
+purpose on those cavities; and  
+— class IIb in all other cases.  
+7.9. Rule 22  
+Active therapeutic devices with an integrated or incorporated d iagnostic 
+function which significantly determines the patient management by the 
+device, such as closed loop systems or automated external defib rillators, 
+are classified as class III.  
+▼B
+
+### S02 — 01_documents/mdr-ivdr/02017R0746-20250110.pdf — pàgina PDF 174
+ 
+02017R0746 — EN — 10.01.2025 — 005.001 — 174  
+ANNEX VIII  
+CLASSIFICATION RULES  
+1. IMPLEMENTING RULES  
+1.1. Application of the classification rules shall be governed by the intended 
+purpose of the devices.  
+1.2. If the device in question is intended to be used in combin ation with 
+another device, the classification rules shall apply separately  to each of 
+the devices.  
+1.3. Accessories for an  in vitro  diagnostic medical device shall be classified in 
+their own right separately from the device with which they are used. 
+1.4. Software, which drives a device or influences the use of a  device, shall 
+fall within the same class as the device.  
+If the software is independent of any other device, it shall be  classified in 
+its own right.  
+1.5. Calibrators intended to be used with a device shall be cla ssified in the 
+same class as the device.  
+1.6. Control materials with quantitative or qualitative assigne d values intended 
+for one specific analyte or multiple analytes shall be classifi ed in the same 
+class as the device.  
+1.7. The manufacturer shall take into consideration all classif ication and im­
+plementation rules in order to establish the proper classificat ion for the 
+device. 
+1.8. Where a manufacturer states multiple intended purposes for  a device, and 
+as a result the device falls into more than one class, it shall  be classified in 
+the higher class.  
+1.9. If several classification rules apply to the same device, the rule resulting 
+in the higher classification shall apply.  
+1.10. Each of the classification rules shall apply to first lin e assays, 
+confirmatory assays and supplemental assays.  
+2. CLASSIFICATION RULES  
+2.1. Rule 1  
+Devices intended to be used for the following purposes are clas sified as 
+class D:  
+— detection of the presence of, or exposure to, a transmissible  agent in 
+blood, blood components, cells, tissues or organs, or in any of  their 
+derivatives, in order to assess their suitability for transfusi on, trans­
+plantation or cell administration;  
+— detection of the presence of, or exposure to, a transmissible  agent that 
+causes a life-threatening disease with a high or suspected high  risk of 
+propagation; 
+— determining the infectious load of a life-threatening disease  where 
+monitoring is critical in the process of patient management.  
+▼B
+
+### S02 — 01_documents/mdr-ivdr/02017R0746-20250110.pdf — pàgina PDF 175
+ 
+02017R0746 — EN — 10.01.2025 — 005.001 — 175  
+2.2. Rule 2  
+►C2 Devices intended to be used for blood grouping, or to determin e 
+foeto-maternal blood group incompatibility, or for tissue typin g to ensure 
+the immunological compatibility of blood, ◄ blood components, c ells, 
+tissue or organs that are intended for transfusion or transplan tation or 
+cell administration, are classified as class C, except when int ended to 
+determine any of the following markers:  
+— ABO system [A (ABO1), B (ABO2), AB (ABO3)];  
+— Rhesus system [RH1 (D), RHW1, RH2 (C), RH3 (E), RH4 (c), 
+RH5 (e)];  
+— Kell system [Kel1 (K)];  
+— Kidd system [JK1 (Jka), JK2 (Jkb)];  
+— Duffy system [FY1 (Fya), FY2 (Fyb)];  
+in which case they are classified as class D.  
+2.3. Rule 3  
+Devices are classified as class C if they are intended:  
+(a) for detecting the presence of, or exposure to, a sexually t ransmitted 
+agent; 
+(b) for detecting the presence in cerebrospinal fluid or blood of an 
+infectious agent without a high or suspected high risk of propa ­
+gation; 
+(c) for detecting the presence of an infectious agent, if there  is a 
+significant risk that an erroneous result would cause death or 
+severe disability to the individual, foetus or embryo being tes ted, 
+or to the individual's offspring;  
+(d) for pre-natal screening of women in order to determine thei r immune 
+status towards transmissible agents;  
+(e) for determining infective disease status or immune status, where 
+there is a risk that an erroneous result would lead to a patien t 
+management decision resulting in a life-threatening situation f or 
+the patient or for the patient's offspring;  
+(f) to be used as companion diagnostics;  
+(g) to be used for disease staging, where there is a risk that an erroneous 
+result would lead to a patient management decision resulting in  a  
+life-threatening situation for the patient or for the patient's  offspring; 
+(h) to be used in screening, diagnosis, or staging of cancer;  
+(i) for human genetic testing;  
+▼B
+
+### S02 — 01_documents/mdr-ivdr/02017R0746-20250110.pdf — pàgina PDF 176
+ 
+02017R0746 — EN — 10.01.2025 — 005.001 — 176  
+(j) for monitoring of levels of medicinal products, substances or 
+biological components, when there is a risk that an erroneous 
+result will lead to a patient management decision resulting in a 
+life-threatening situation for the patient or for the patient's  offspring; 
+(k) for management of patients suffering from a life-threatenin g disease 
+or condition;  
+(l) for screening for congenital disorders in the embryo or foe tus; 
+(m) for screening for congenital disorders in new-born babies w here 
+failure to detect and treat such disorders could lead to life- 
+threatening situations or severe disabilities.  
+2.4. Rule 4  
+(a) Devices intended for self-testing are classified as class C , except for 
+devices for the detection of pregnancy, for fertility testing a nd for 
+determining cholesterol level, and devices for the detection of  
+glucose, erythrocytes , leucocytes  and bacteria in urine, which are 
+classified as class B.  
+(b) Devices intended for near-patient testing are classified in  their own 
+right. 
+2.5. Rule 5  
+The following devices are classified as class A:  
+(a) products for general laboratory use, accessories which poss ess no 
+critical characteristics, buffer solutions, washing solutions, and 
+general culture media and histological stains, intended by the manu­
+facturer to make them suitable for  in vitro  diagnostic procedures 
+relating to a specific examination;  
+(b) instruments intended by the manufacturer specifically to be  used for  in 
+vitro diagnostic procedures;  
+(c) specimen receptacles.  
+2.6. Rule 6  
+Devices not covered by the above-mentioned classification rules  are clas­
+sified as class B.  
+2.7. Rule 7  
+Devices which are controls without a quantitative or qualitativ e assigned 
+value are classified as class B.  
+▼B
+
+### S03 — 01_documents/mdr-ivdr/mdcg_2019_11_rev1_2025-06.pdf — pàgina PDF 17
+ 
+16 
+ 
+4. Classification of MDSW per MDR 2017/745 
+4.1. Implementing Rules 
+All implementing rules in Annex VIII of Regulation (EU) 2017/745 shall be considered. See 
+also MDCG 2021-24 for the general principles of medical device classification.  
+Special considerations on Implementing Rule 3.3 and 3.5:  
+The first sentence of i mplementing rule 3.3 of Annex VIII clarifies the regime applicable to 
+software driving or influencing the use of a device:   
+‘Software, which drives or influences the use of a device, shall fall within the same class as 
+the device’  
+The second sentence of implementing rule 3.3  of Annex VIII clarifies that the regime 
+applicable to Independent MDSW: 
+ ‘If software is independent of any other device, it shall be classified in its own right’ 
+This rule should also be considered at least as an orientation for finding the correct 
+(minimum) classification of software which is placed on the market in combination with a 
+(hardware) medical device.  Therefore, MDSW that both achieves its own intended purpose 
+and also drives or influences the use of a (hardware) device for a medical purpose is 
+classified on its own, based on the intended purpose achieved. In such a case, however, the 
+risk class shall not be lower than the risk class of the hardware medical device. 
+Implementing rule 3.5 of Annex VIII is relevant for all devices and states that  
+‘If several rules, or if, within the same rule, several sub-rules, apply to the same device based 
+on the device’s intended purpose,  the strictest rule and sub- rule resulting in higher 
+classification will apply’  
+Melanoma image analysis software intended to be used with a near -infrared laser light 
+scanner, which is considered class IIa per Rule 10.  
+The software “drives or influences  the use of ” the near -infrared laser light scanner as it is 
+intended to take control of the scanner by letting it execute proprietary multi -exposure 
+programs for the detection of melanoma. As such,  implementing rule 3.3 applies. However, 
+Rule 11 would also apply based on the intended medical purpose of the software e.g. cancer 
+diagnosis. The MDSW would be classified as class III based on Rule 11 (see section 
+Classification Rules) and per implementing rule 3.5 of Annex VIII. 
+4.2. Classification Rules 
+Rules 9, 10, and 12 primarily address risks associated with the exchange of energy or 
+substances between the patient and active diagnostic or therapeutic devices, taking into 
+account various clinical contexts and patient conditions. 
+MDSW, in the majority of cases, does not (directly) relate to such risks. It relates to the 
+consequences of indirect harm from failure to provide correct information. Therefore, in line  
+with Recital 5 of the Medical Device Regulation and international guidance from the IMDRF 
+(International Medical Device Regulators Forum) 27, Rule 11 was introduced into the MDR 
+and is intended to address the risks related to the information provided by an active device, 
+such as MDSW. Rule 11,  in particular , describes and categorises the significance of the 
+ 
+27 IMDRF is a voluntary group of medical device regulators from around the world who have come together to 
+build on the strong foundational work of the Global Harmonization Task Force on Medical Devices (GHTF) and 
+aims to accelerate international medical device regulatory harmonization and convergence. 
+
+### S03 — 01_documents/mdr-ivdr/mdcg_2019_11_rev1_2025-06.pdf — pàgina PDF 18
+ 
+17 
+ 
+information provided by the active device to the healthcare decision (patient management) in 
+combination with the healthcare situation (patient condition). 
+As software is defined as an active device, for the classification of active (hardware) devices, 
+which also includes MDSW providing information for patient management , Rules 9, 10, 11, 
+12, 13, 15 and 22 of Annex VIII MDR 2017/745 should be considered. In line with 
+implementation rule 3.5, the strictest rule or sub-rule should hence apply. 
+MDSW should be classified in the same way, regardless of the software's location or the type 
+of interconnection between the software and a (hardware) device.  
+Further horizontal Guidance on the application of MD classification and implementing rules 
+can be found at 
+https://ec.europa.eu/growth/sectors/medical-devices/new-
+regulations/guidance_en. This is expected to provide useful orientation in relation to the 
+application of non-software specific classification rules.  
+Note: IVD software is qualified and classified under the IVDR Classification rules. See 
+section 5 of this document.  
+4.2.1. Rule 11 – Software for decisions with diagnosis or therapeutic purposes 
+or software intended to monitor physiological processes  
+Rule 11 states:  
+Software intended to provide information which is used to take decisions with 
+diagnosis or therapeutic purposes is classified as class IIa, except if such decisions 
+have an impact that may cause: 
+death or an irreversible deterioration of a person's state of health, in which case it is 
+in class III; or 
+a serious deterioration of a person's state of health or a surgical intervention, in which 
+case it is classified as class IIb.  
+Software intended to monitor physiological processes is classified as class IIa, except 
+if it is intended for monitoring of vital physiological parameters, where the nature of 
+variations of those parameters is such that it could result in immediate danger to the 
+patient, in which case it is classified as class IIb.  
+All other software is classified as class I. 
+The text of Rule 11 can be divided into what are essentially  three sub-rules that are applied 
+depending on the intended use/purpose of the MDSW: 
+11a: (3 first paragraphs of Rule 11)  intended to provide information which is used to 
+take decisions with diagnostic or therapeutic purposes; 
+11b: (Paragraph 4 of Rule 11)  intended to monitor physiological processes or 
+parameters; 
+11c: (Paragraph 5 of Rule 11) all other uses.  
+ 
+Sub-rule 11a): 
+The wording “intended to provide information which is used to take decisions with diagnosis 
+or therapeutic purposes” describes, in very general terms, the “mode of action” which is 
+characteristic of all MDSW. Therefore, this sub- rule is generally applicable to all MDSW 
+(excluding those MDSW that have no medical purpose). 
+Sub-rule 11a), states that MDSW “which is intended to provide information which is used to 
+take decisions with diagnosis or therapeutic purposes” is classified as class IIa. For example, 
+
+### S03 — 01_documents/mdr-ivdr/mdcg_2019_11_rev1_2025-06.pdf — pàgina PDF 19
+ 
+18 
+ 
+a device intended to prevent the risk of illnesses or pathologies by analysing physiological 
+parameters (e.g. placement of the dorsal vertebrae, analysis of arterial stiffness, etc.) can be 
+considered as a device providing information which is used to take decisions with diagnosis 
+purpose (potential detection of pathologies) and in this case is in class IIa. 
+There are two exceptions from sub -rule 11a ) that are mainly intended to apply a risk 
+classification based on the significance of the provided information and the potential impact 
+of an (incorrect) decision made using information from the MDSW.28 Accordingly, MDSW that 
+is intended to provide information which is used to take decisions with diagnosis and 
+therapeutic purposes, is at a higher risk class where such decisions, if based on incorrect 
+information from the MDSW, are reasonably likely to have an impact that may cause: 
+i. death or an irreversible deterioration of a person's state of health, i n which case it is in 
+class III; 
+ii. serious deterioration of a person's state of health or surgical intervention, in which case 
+it is classified as class IIb. 
+The MDR contains several references to “serious deterioration of a person’s state of  health” 
+and “surgical intervention”, notably in the vigilance or clinical investigation context.  
+Rule 11 was also introduced to mirror the  regulatory guidance developed at international 
+level and notably in the context of the International Medical Device Regulators Forum 
+(IMDRF). The IMDRF framework for risk c ategorisation of software as a medical device 
+(SaMD) (“IMDRF Risk Framework”)  categorises the risk of software based on the 
+combination of the significance of the information provided by the software to the healthcare 
+decision and the healthcare situation or patient condition. IMDRF also developed a table for 
+assisting operators in identifying the appropriate risk category for their own product. 
+Such a table could provide operators placing MDSW on the EU market with some useful 
+indications on the risk class applicable to their products  as a result of the application of Rule 
+11 of the MDR. For this purpose, a table is provided in Annex III to this document which lists 
+the IMDRF risk categories and the possible corresponding MDR risk classes according to 
+Rule 11 of the MDR. It must be noted that this table does not take into account MDSW which 
+is Class I.   
+Sub-rule 11b): 
+MDSW that is intended to monitor physiological processes will , under most circumstances , 
+provide “information which is used to take decisions with diagnosis or therapeutic purposes 
+and hence fall under sub- rule 11a. Sub- rule 11b)  should therefore be considered as a 
+specific rule for MDSW intended only for monitoring purposes.  Sub-rule 11b) was introduced 
+to ensure that MDSW which has the same intended purpose as (hardware) devices which 
+would fall under rule 10, third indent, are in the same risk class.  
+However, t his sub rule applies to MDSW intended to be used for monitoring any/all 
+physiological processes and not just vital physiological processes (equivalent to rule 10, third 
+indent).  
+Vital physiological processes and parameters include, for example,  respiration, heart rate, 
+cerebral functions, blood gases, blood pressure and body temperature. 
+Sub-rule 11c): 
+Sub-rule 11c) implies that all other MDSW is classified as class I. 
+ 
+28 Compare IMDRF/SaMD WG/N12FINAL:2014 which states that there are two major factors that provide 
+adequate description of the intended use of software: A. - Significance of the information provided by the software 
+to the healthcare decision and B. - State of the healthcare situation or patient condition. 
+
+### S03 — 01_documents/mdr-ivdr/mdcg_2019_11_rev1_2025-06.pdf — pàgina PDF 20
+ 
+19 
+ 
+4.2.2. Rule 12 – Active devices intended to administer and/or remove 
+substances 
+As software devices cannot physically administer and/or remove substances, please refer to 
+the implementation rule 3.3 of Annex VIII for MDSW covered by this rule.  
+4.2.3. Rule 13 – All other active devices 
+Taking into consideration all implement ing and classification rules applicable to active 
+devices, if no other rule applies, all other active devices are class I. 29 
+4.2.4. Rule 15 - Devices used for contraception 
+Rule 15 applies to devices used for contraception or prevention of the transmission of  
+sexually transmitted diseases. Software used for contraception will be classified as class IIb. 
+4.2.5. Rule 22 – Closed loop systems 
+Active therapeutic devices with an integrated or incorporated diagnostic function which 
+significantly determines the patient management by the device, such as closed loop systems 
+or automated external defibrillators, are classified as class III. See also implementing rule 3.3 
+for MDSW covered by this rule. 
+5. Classification and implementing rules per IVDR 2017/746 
+5.1. Implementing Rules: 
+All implementing rules in Annex VIII of Regulation (EU) 2017/746 shall be considered.  See 
+also MDCG 2020 -16 for the general principles of in vitro diagnostic medical device 
+classification. 
+Special considerations on Implementing Rule 1.4 and 1.9:  
+Implementing rule 1.4 is only applicable for software which drives or influences the use of an 
+in vitro  diagnostic medical device. This rule should also be considered at least as an 
+orientation for finding the right (minimum) classification of software which is placed on the 
+market in combination with a (hardware) medical device.  
+According to the second sentence of implementing rule 1.4, if the software is independent of 
+any other device, it shall be classified in its own right.  
+Examples for applying this implementing rule under the in vitro diagnostic medical devices 
+regulation:  
+Software that is exclusively intended to drive or influence the use of an instrument intended 
+by the manufacturer specifically to be used for in vitro diagnostic procedures is classified in 
+the same class as the instrument. 
+A software that is intended to operate (driving) a C -reactive protein (CRP) measuring 
+analyser from a remote location is classified in the same class as the analyser i.e. if the 
+analyser is a classified as class A then the software operating the analyser falls into Class A. 
+ 
+29 Specific implementation or classification rules for active Annex XVI devices (which might also include software) 
+are provided together with the relevant Common Specifications for those devices. 
+
+### S03 — 01_documents/mdr-ivdr/mdcg_2019_11_rev1_2025-06.pdf — pàgina PDF 21
+ 
+20 
+ 
+MDSW that integrates genotype of multiple genes to predict risk a disease or medical 
+condition developing or recurring; this is an independent IVD MDSW and is classified on its 
+own.  
+Implementing rule 1.9  states that if several classification rules apply to the same device 
+based on the devices’ intended purpose, the rule resulting in higher classification will apply.  
+To classify IVD MDSW which is independent of any other device, see the MDCG Guidance 
+on Classification of IVDs  when available at 
+https://ec.europa.eu/growth/sectors/medical-
+devices/new-regulations/guidance_en. 
+5.2. Classification Rules:  
+In determining the proper classification of MDSW under the IVDR, the manufacturer shall 
+consider all classification and implement ing rules of Annex VIII of the IVD Regulation (EU) 
+2017/746. 
+As spelled out by Implementing Rule 1.1 of Annex VIII of Regulation (EU) 2017/746, t he 
+application of the classification rules shall be governed by the intended purpose of the 
+MDSW.  
+Guidance on the general application of  IVD qualification, classification and implement ing 
+rules can be found at 
+https://ec.europa.eu/growth/sectors/medical-devices/new-
+regulations/guidance_en30 
+Examples for the classification of MDSW under the IVDR: 
+Software intended to be installed on a fully automated enzyme -linked immunosorbent assay 
+(ELISA) analyser, and intended to determine the Human HbA1c concentration in serum from 
+the results obtained with a Human HbA1c ELISA, intended to screen for and diagnose 
+diabetes and monitor diabetic patients, should be in class C per Rule 3(k). 
+Software within a PAP stain automated cervical cytology screening system, intended to 
+classify the PAP cervical smear as either normal or suspicious, should be in class C per Rule 
+3(h). 
+Software for the interpretation of automated readings of line immunoassay for the 
+confirmation and determination of antibodies to HIV- 1, HIV-1 group O and HIV- 2 in human 
+serum and plasma, should be in class D per Rule 1. 
+Software that uses maternal parameters such as age, concentration of serum markers and 
+information obtained through foetal ultrasound examination for evaluating the risk of trisomy 
+21, should be in class C per Rule 3(l). 
+Classification examples in Annex IV are provided for guidance purposes and aim to illustrate 
+how a particular rule may be applied to a device. The indicated classification in the example 
+is not a confirmation of the final classification of the device, as other rules must also be 
+considered.  
+ 
+ 
+
+### S04 — 01_documents/mdr-ivdr/mdcg_2021_24_rev1_2026-04.pdf — pàgina PDF 1
+Medical Devices 
+Medical Device Coordination Group Document      MDCG 2021- 24 Rev.1  
+ 
+1 
+ 
+ 
+ 
+ 
+ 
+MDCG 2021-24 Rev.1  
+Guidance on classification of medical devices 
+                 
+ 
+ 
+April 2026  
+ 
+This document has been endorsed by the Medical Device Coordination Group (MDCG) established by Article 103 of Regulation (EU)  
+2017/745. The MDCG is composed of representatives of all Member States, and it is chaired by a representative of the European 
+Commission. 
+The document is not a European Commission document, and it cannot be regarded as reflecting the official position of the European 
+Commission. Any views expressed in this document are not legally binding and only the Court of Justice of the European Union can give 
+binding interpretations of Union law. 
+ 
+ 
+
+### S04 — 01_documents/mdr-ivdr/mdcg_2021_24_rev1_2026-04.pdf — pàgina PDF 13
+Medical Devices 
+Medical Device Coordination Group Document      MDCG 2021- 24 Rev.1  
+ 
+13 
+ 
+The application of energy from the human body for the purpose of operating a d evice does not make the device ‘active’  unless that energy is 
+stored within the device for subsequent release. For instance, energy generated by human muscle and applied to the plunger of a syringe (thus 
+causing a substance to be delivered to a patient) does not make this syringe an active device. However, if a drug delivery system depends upon 
+manual winding to preload a spring which is subsequently released to deliver a substance, then the device incorporating the spring is an active 
+device. Another example of an active device are elastomeric pumps, where the energy from the human body is stored in the stretched elastomer 
+layer.  
+Medical devices using prestored gases and/or vacuum as a power source are regarded as active devices, as long as they fulfil both the 
+criteria under the definition e.g. gas mixers with anaesthesia machines, aerosol pain relief sprays with a pre -stored propellant gas supply and 
+gas-powered suction pumps. 
+Heating/cooling pads intended only to release stored thermal energy are not active devices because they do not act by convers ion of energy. 
+However, heating/cooling pads which act by chemical action (e.g. exothermic or endothermic reaction) are active devices as they are converting 
+chemical energy into heat and/or vice versa.  
+The concept of significant change for energy includes changes in the nature, level and density of energy (see Rule 9). This means that for 
+instance an electrode is not considered an active device under this classification system as long as the energy input is intended to be the same 
+as the energy output. Resistance in a wire that causes minor changes between input and output cannot be considered to constitute ‘significant 
+change’. However, electrodes used in electrosurgery for cutting tissues or cauterisati on are active devices because their operation depends on 
+energy provided by a generator and their action is achieved by conversion of energy at the interface between the device and t he tissue or in 
+the tissue.   
+Software is also an active device14. Software should be reviewed not only in the context of Rule 1115. 
+Active therapeutic device means any active device used, whether alone or in combination with other devices, to support, modify, replace or 
+restore biological functions or structures with a view to treatment or alleviation of an illness, injury or disability. 16 
+Active device intended for diagnosis and monitoring means any active device used, whether alone or in combination with other devices, 
+to supply information for detecting, diagnosing, monitoring or treating physiological conditions, states of health, illnesses  or congenital 
+deformities17. A device is considered to allow direct diagnosis when it provides the diagnosis of the disease or condition in question itsel f or 
+when it provides decisive information for the diagnosis18. 
+ 
+ 
+15 MDCG 2019-11 https://ec.europa.eu/health/sites/health/files/md_sector/docs/md_mdcg_2019_11_guidance_qualification_classification_software_en.pdf  
+16 MDR Annex VIII 2.4, Article 2(4) 
+17 MDR Annex VIII 2.5 
+18 MDR Annex VIII 3.7  
+
+### S04 — 01_documents/mdr-ivdr/mdcg_2021_24_rev1_2026-04.pdf — pàgina PDF 46
+Medical Devices 
+Medical Device Coordination Group Document      MDCG 2021- 24 Rev.1  
+ 
+46 
+ 
+Rule 11 – Software intended to provide information to inform decisions with diagnosis or therapeutic 
+purposes or software intended to monitor physiological processes.  
+General explanation of the rule 
+Rule 11 describes and categorizes the risk of software based on the combination of the significance of the information provided by the software 
+to the healthcare decision and the healthcare situation or patient’s condition. 
+ 
+This rule also distinguishes between MDSW (medical device software) intended to monitor vital and non -vital physiological processes (the sub-
+rule only applies to software intended for monitoring purposes only). 
+  
+Software or equipment attached to devices which do not specifically enable device(s) to be used in accordance with their inte nded purpose, or 
+to specifically or directly assist the medical functionality of the device in terms of its/their intended purpose do not meet the definition of an 
+accessory. 
+Software used in conjunction with medical devices(s) which solely record, store or display information would generally not be considered devices 
+(see guidance MDCG 2019-11, section 3.3 for further detail).  For example, software analogous to diaries for recording insulin doses would not 
+be considered devices, unless an analysis is performed on the data or the device in some way alters the patients treatment, prescription, doses 
+etc. 
+Class Rule 11  Examples 
+IIa Software intended to provide information which is used to take decisions with diagnosis or 
+therapeutic purposes is classified as class IIa,  
+except if such decisions have an impact that may cause: 
+ 
+• MDSW intended to rank therapeutic suggestions 
+for a health care professional based on patient 
+history, imaging test results, and patient 
+characteristics, for example, MDSW that lists 
+and ranks all available chemotherapy options for 
+BRCA-positive individuals. 
+• Cognitive therapy MDSW where a specialist 
+determines the necessary cognitive therapy 
+based on the outcome provided by the MDSW. 
+III — death or an irreversible deterioration of a person's state of health 1, in which case it is in 
+class III; or 
+• MDSW intended to perform diagnosis by means 
+of image analysis for making treatment 
+decisions in patients with acute stroke. 
+IIb — a serious deterioration of a person's state of health1 or a surgical intervention, in which case 
+it is classified as class IIb.  
+• A mobile app intended to analyse a user’s 
+heartbeat, detect abnormalities and inform a 
+physician accordingly. 
+MDSW intended for diagnosing depression based 
+on a score resulting from inputted data on 
+patient symptoms (e.g. anxiety, sleep patterns, 
+stress etc.). 
+
+### S04 — 01_documents/mdr-ivdr/mdcg_2021_24_rev1_2026-04.pdf — pàgina PDF 47
+Medical Devices 
+Medical Device Coordination Group Document      MDCG 2021- 24 Rev.1  
+ 
+47 
+ 
+IIa Software intended to monitor physiological processes is classified as class IIa, • MDSW intended to monitor physiological 
+processes that are not considered to be vital.  
+• Devices intended to be used to obtain readings 
+of vital physiological signals in routine check-ups 
+including monitoring at home.  
+IIb except if it is intended for monitoring of vital physiological parameters 3, where the nature of 
+variations of those parameters is such that it could result in immediate danger to the patient, 
+in which case it is classified as class IIb.  
+• Medical devices including MDSW intended to be 
+used for continuous surveillance of vital 
+physiological processes in anaesthesia, intensive 
+care or emergency care. 
+I All other software is classified as class I. • MDSW app intended to support conception by 
+calculating the user’s fertility status based on a 
+validated statistical algorithm . The user inputs 
+health data including basal body temperature 
+(BBT) and menstruation days to track and 
+predict ovulation. The fertility status of the 
+current day is reflected by one of three indicator 
+lights: red (fertile), green (infertile) or yellow 
+(learning phase/cycle fluctuation). 
+ 
+Practical issues of classification 
+Note 1: The MDR contains several references to ‘serious deterioration of a person’s state of health’ and to ‘surgical intervention’, notably in the 
+vigilance or clinical investigation context. Further horizontal guidance may be provided in the future and will be available at: 
+https://ec.europa.eu/health/md_sector/new_regulations/guidance_en . 
+Note 2: For the classification of software, it is needed to consider the intended purpose, intended population (including e.g. diseases to be 
+treated and/or diagnosed), context of use (e.g. intensive care, emergency care, home use) of the software and of the information provided by 
+the software as well as of the possible decisions to be taken.  
+Note 3 Medical device software should be classified in the same way, regardless of the software's location or the type of interconnection 
+between the software and a (hardware) device. However, in line with implementing rule 3.3  Annex VIII to the MDR,  software which drives a 
+device or influences the use of a device shall fall within the same class as the device.  
+For further information on qualification and classification of software consult:  MDCG 2019 -11 Qualification and classification of software - 
+Regulation (EU) 2017/745 and Regulation (EU) 2017/74628. 
+ 
+ 
+ 
+28 https://ec.europa.eu/health/sites/health/files/md_sector/docs/md_mdcg_2019_11_guidance_qualification_classification_software_en.pdf  
+
+### S05 — 01_documents/mdr-ivdr/mdcg_2020_16_rev5_2026-09.pdf — pàgina PDF 1
+Medical Devices 
+Medical Device Coordination Group Document                      MDCG 2020-16 rev.5   
+Guidance on Classification Rules for in-vitro Diagnostic Medical Devices for Regulation (EU) 2017/746          i  
+ 
+ 
+ 
+MDCG 2020-16 rev.5 
+ 
+Guidance on Classification Rules for In 
+Vitro Diagnostic Medical Devices under 
+Regulation (EU) 2017/746 
+ 
+ 
+September 2026 
+ 
+  
+ 
+This document has been endorsed by the Medical Device Coordination Group (MDCG) 
+established by Article 103 of Regulation (EU) 2017/745. The MDCG is composed of 
+representatives of all Member States and it is chaired by a representative of the European 
+Commission. 
+The document is not a European Commission document and it cannot be regar ded as 
+reflecting the official position of the European Commission. Any views expressed in this 
+document are not legally binding and only the Court of Justice of the European Union can give 
+binding interpretations of Union law.  
+
+### S05 — 01_documents/mdr-ivdr/mdcg_2020_16_rev5_2026-09.pdf — pàgina PDF 2
+Medical Devices 
+Medical Device Coordination Group Document                      MDCG 2020-16 rev.5   
+Guidance on Classification Rules for in-vitro Diagnostic Medical Devices for Regulation (EU) 2017/746          ii  
+ 
+  
+MDCG 2020-16 revision 5 changes 
+Rule 7 Clarification of the rationale 
+and revision of examples 
+MDCG 2020-16 revision 4 changes 
+Rule 1 – second 
+indent 
+Revision of examples 
+Rule 3(m) Footnote 8 modified 
+Rule 4(a) Revision of examples 
+Rule 6 Minor modification of the 
+rationale and revision of 
+examples 
+Annex 1 and 
+Annex 2 
+Minor editorial changes 
+MDCG 2020-16 revision 3 changes 
+Definitions Addition of ‘kit’ definition 
+Rule 3(a) Revision of examples 
+Rule 4(a) Revised 
+Rule 5(c) Revised 
+Rule 6 Minor revision of example 
+MDCG 2020-16 revision 2 changes 
+Rule 1 – second 
+indent  
+Minor revision of examples 
+Rule 2 – class D 
+examples 
+Editorial change 
+Rule 3 – 
+general 
+comment 
+Editorial change 
+Rule 3(f) Revised 
+Rule 3(j) 
+rationale 
+Editorial change 
+Rule 3(m) Footnote 8 modified 
+Annex 2 Added 
+MDCG 2020-16 revision 1 changes 
+Rule 5(b) Examples revised 
+
+### S05 — 01_documents/mdr-ivdr/mdcg_2020_16_rev5_2026-09.pdf — pàgina PDF 10
+Medical Devices 
+Medical Device Coordination Group Document                      MDCG 2020-16 rev.5   
+Guidance on Classification Rules for in vitro Diagnostic Medical Devices under Regulation (EU) 2017/746                                                                                                   Page 5 of 50  
+3. Principles of Classification 
+ 
+In accordance with Regulation (EU) 2017/746, devices shall be classified into classes A, B, C and D, taking into account the intended purpose of the devices and 
+their inherent risks (Article 47). 
+Robust risk-based classification rules are essential  for the correct classification of devices according to Annex VIII as certain requirements set out by the IVDR 
+are directly linked to device classification. 
+In particular, the conformity assessment route is highly dependent on classification, which is reflected in concepts such as conformity assessments scrutiny of 
+class D devices ( Article 50), the involvement of European Union reference laboratories for high-risk devices (Article 100) and a consultation with a national 
+medicines agency or the European Medicines Agency (EMA) for companion diagnostics (Article 48(3)). 
+Many post-market requirements are also class dependent, e.g. annual surveillance assessments for class C and D devices, or the requirement to prepare a post-
+market surveillance report or Periodic Safety Update Report (PSUR) for a given device (Articles 80 and 81). 
+ 
+3.1 Intended purpose 
+The classification of a device is defined by its intended purpose, as specified by the manufacturer . This covers the use for which a device is intended according 
+to the data supplied by the manufacturer on the label, in the instructions for use, in the performance evaluation or in promotional or sales materials or statements. 
+It is therefore important that the manufacturer clearly indicates the purpose for which the device is intended. Where there is a foreseeable risk that a device may 
+be used for purposes which are covered by other classification rules and which would result in classification of a device into a  higher class, a clear limitation of 
+use should be included in the Instruction for Use (IFU) and the technical documentation of the device. 
+For a device to be specifically intended for a purpose referenced in a particular classification rule, the manufacturer must clearly indicate that the device is 
+intended for such a specific purpose in the information accompanying the device. Where several classification rules or sub-rules apply, the intended purpose of 
+the device and its claims should be sufficiently specified to enable a clear attribution of the class. Ambiguous claims may lead to higher classification (Annex VIII 
+1.9). 
+Example: A device intended to screen blood and tissue donations  for syphilis would fall under class D according to rule 1. Alternatively, a device intended to 
+diagnose syphilis, a sexually transmitted agent, in the individual would fall under class C according to rule 3a. 
+
+### S05 — 01_documents/mdr-ivdr/mdcg_2020_16_rev5_2026-09.pdf — pàgina PDF 11
+Medical Devices 
+Medical Device Coordination Group Document                      MDCG 2020-16 rev.5   
+Guidance on Classification Rules for in vitro Diagnostic Medical Devices under Regulation (EU) 2017/746                                                                                                   Page 6 of 50  
+ 
+3.2 Application of the rules 
+All implementing rules, all classification rules, and all indents are to be taken into account for the classification of an IVD or an accessory for an IVD. 
+3.2.1 Technology 
+Unless otherwise specified, the rules presented below apply equally to all technologies, principles of detection or analytical procedures. 
+3.2.2 Specimen 
+Unless specified in the classification rule, the rules apply equally to all specimen types. For example, rule 3a is equally appli cable to specimens derived from 
+blood, urine, specimens collected on swabs etc. In contrast, rule 3b specifies a specimen type (cerebrospinal fluid or blood). 
+3.2.3 Software 
+Medical device software (MDSW) is software that is intended to be  used, alone or in combination, for a purpose as specified in the definition of a “medical 
+device” in the Medical Devices Regulation or In Vitro Diagnostic Medical Devices Regulation. 
+Software which drives a device or influences the use of the device shall fall within the same class as the device. 
+If the software is independent of any other device , it shall be classified in its own right (Regulation (EU) 2017/746; Annex VIII 1.4). The application of the 
+classification rules shall be governed by the intended purpose of the MDSW.  
+See also: MDCG 2019-11 Guidance on Qualification and Classification of Software in Regulation (EU) 2017/745 – MDR and Regulation (EU) 2017/746 – IVDR 
+3.2.4   Devices used in combination 
+When classifying devices that are used in combination, implementing rules play a key role in determining the classification of individual devices.  
+Examples of devices used in combination include: 
+• A control which is used in combination with a reagent or 
+• Software which drives or influences the use of an analyser. 
+Under the implementing rules, some devices are classified based on the classification of another device; for example : 
+• Software, which drives a device or influences the use of a device, shall fall within the same class as the device.  
+
+### S05 — 01_documents/mdr-ivdr/mdcg_2020_16_rev5_2026-09.pdf — pàgina PDF 12
+Medical Devices 
+Medical Device Coordination Group Document                      MDCG 2020-16 rev.5   
+Guidance on Classification Rules for in vitro Diagnostic Medical Devices under Regulation (EU) 2017/746                                                                                                   Page 7 of 50  
+• Calibrators intended to be used with a device shall be classified in the same class as the device.  
+• Control materials with quantitative or qualitative assigned values intended for one specific analyte or multiple analytes sha ll be classified in the same 
+class as the device. 
+In addition, for combinations of devices it is worth noting that implementing rules 1.1, 1.2 and 1.3 respectively state : 
+• Application of the classification rules shall be governed by the intended purpose of the devices. 
+• If a device is intended to be used in combination with another device, the classification rules shall apply separately to each of the devices. 
+• Accessories for an in vitro diagnostic medical device shall be classified in their own right separately from the device with which they are used. 
+ 
+See Annex 1 for further examples. 
+  
+
+### S05 — 01_documents/mdr-ivdr/mdcg_2020_16_rev5_2026-09.pdf — pàgina PDF 44
+Medical Devices 
+Medical Device Coordination Group Document                      MDCG 2020-16 rev.5   
+Guidance on Classification Rules for in vitro Diagnostic Medical Devices under Regulation (EU) 2017/746                                                                                                   Page 39 of 50  
+(b)  Devices intended for near-patient testing are classified in their own right 
+RATIONALE 
+Rule 4b applies to devices intended for near-patient testing. The classification of devices for near-patient testing follows the intended purpose of the device, 
+as established by the manufacturer. This brings the classification of devices for near-patient testing in line with that of other devices intended for professional 
+use. The manufacturer should check all the rules to determine the correct device classification. 
+EXAMPLES (non-exhaustive) 
+For the below examples, the device is intended for near-patient testing: 
+- Class D (under Rule 1): Rapid test for detection of human immunodeficiency virus. 
+- Class D ( under Rule 2): Pre-transfusion ABO compatibility test cards intended to be used at the recipients' bedside as precaution again st ABO-
+incompatible transfusion. 
+- Class C (under Rule 3): Blood glucose reagents / strips for patient monitoring. 
+- Class C (under Rule 3): Mobile cardiac marker monitoring test for acute presenting patients: Troponin I, Troponin T, CKMB (when intended to be 
+used for monitoring cardiac muscle injury). 
+- Class C (under Rule 3): Rapid test for the detection of methicillin-resistant Staphylococcus aureus. 
+- Class B (under Rule 6): Urine dipstick to determine urinary tract infection at point of care. 
+- Class B (under Rule 6): Quantitative test for haemoglobin as an aid in diagnosing iron deficiency. 
+- Class B (See Rule 6): Rapid tests for the detection of Group A Strep, Respiratory Syncytial Virus, and Influenza virus(es). 
+ 
+  
+
+### S05 — 01_documents/mdr-ivdr/mdcg_2020_16_rev5_2026-09.pdf — pàgina PDF 45
+Medical Devices 
+Medical Device Coordination Group Document                      MDCG 2020-16 rev.5   
+Guidance on Classification Rules for in vitro Diagnostic Medical Devices under Regulation (EU) 2017/746                                                                                                   Page 40 of 50  
+RULE 5 
+The following devices are classified as class A: 
+ 
+(a)  Products for general laboratory use, accessories which possess no critical characteristics, buffer solutions, washing 
+solutions, and general culture media and histological stains, intended by the manufacturer to make them suitable for in 
+vitro diagnostic procedures relating to a specific examination 
+RATIONALE 
+Rule 5a applies to general laboratory products like pipettes, stain powders, glass microscope slides, centrifuges, pipette tips or instrument liquid collection 
+containers, buffers which usually do not fall under the definition of an IVD medical device. However, as specified in Regulation  (EU) 2017/746 Article 1 (3a) 
+’This regulation does not apply to (a) products for general laboratory use (...), unless such products, in view (...) are spec ifically intended by their manufacturer to 
+be used for in vitro diagnostic examinations.’ 
+As a consequence, if such products are specifically intended by the manufacturer to be used for in vitro diagnostic examinations, then they are considered as 
+IVDs and are captured by rule 5. 
+'Accessory for an in vitro diagnostic medical device' as defined under Regulation (EU) 2017/746 article 2 (4), ‘means an article which, whilst not being itself an 
+in vitro diagnostic medical device, is intended by its manufacturer to be used together with one or several particular in vit ro diagnostic medical device(s) to 
+specifically enable the in v itro diagnostic medical device(s) to be used in accordance with its/their intended purpose(s) or to specifically and directly  assist the 
+medical functionality of the in vitro diagnostic medical device(s) in terms of its/their intended purpose(s) ’. 
+Whilst not being an IVD in themselves, accessories are to be used in conjunction with a specific IVD. They possess one or more specific characteristics  to 
+specifically enable an IVD to be used in accordance with its intended purpose or to assist the medical functionality of the I VD. Accessories are mentioned in 
+rule 5 (a) in combination with the attribute ‘ accessories which possess no critical characteri stics’. This emphasizes that such products can negatively influence 
+the benefit-risk ratio of the entire in vitro diagnostic medical device. 
+EXAMPLES (non-exhaustive) 
+- General microbiological culture media containing selecting agents, antimicrobial chromogenic agents, chemical indicators for colour differentiation. 
+- Solutions like cleaners, buffer solutions, lysing solutions, diluents specified for use with an IVD . 
+
+### S05 — 01_documents/mdr-ivdr/mdcg_2020_16_rev5_2026-09.pdf — pàgina PDF 46
+Medical Devices 
+Medical Device Coordination Group Document                      MDCG 2020-16 rev.5   
+Guidance on Classification Rules for in vitro Diagnostic Medical Devices under Regulation (EU) 2017/746                                                                                                   Page 41 of 50  
+- Pipette with a specific fixed one volume specifically intended for a particular IVD test with specified human sample, e.g. blood coagulation  pipettes 
+with automatic timing (Accessory of coagulometer). 
+- General staining reagents like hematoxylin, eosin, pap and grams iodine. 
+- Kits for Isolation and purification of nucleic acids from human specimens. 
+- Library Prep reagents for preparation of DNA for downstream analysis by NGS sequencing . 
+- Nucleic acid quantitation kits. 
+- General reagents (not assay specific) used with a Class A instrument, e.g. general sequencing consumable reagents used with a sequencer.  
+(b)  Instruments intended by the manufacturer specifically to be used for in vitro diagnostic procedures 
+RATIONALE 
+Rule 5b applies to instruments specifically intended by the manufacturer for in vitro diagnostic procedures. These instruments are classified as class A, whereas 
+reagents and kits are classified in their own right. 
+Due to their interdependence, the performance of the reagent on this instrument will be part of the conformity assessment of the reagent. If the instrument 
+has an independent measuring function which does not use any additional reagents, it is classified according to the intended purpose of the analysis (including 
+instruments controls or instrument quality control). e.g. cell counting analysers used in haematology, ion selective electrodes, instr uments measuring blood 
+gases or glucose via its sensors, specific gravity measurements in urine analysis, mass spectrophotometer for bacteria identification, erythrocyte sedimentation 
+rate analyser etc. 
+EXAMPLES (non-exhaustive) 
+- Enzyme immunoassay analyser, PCR thermocycler, sequencer for NGS applications, clinical chemistry analyser. 
+- Instrument for automated purification of nucleic acids and PCR set-up. 
+ 
+(c)  Specimen receptacles 
+RATIONALE 
+Specimen receptacles are specimen containers or evacuated or non-evacuated tubes, empty or prefilled with a fixative solution or other general reagent 
+intended for primary containment, preservation, transport and storage of biological specimens (e.g. cells, tissues specimens, urine, faeces) for the 
+purpose of in vitro diagnostic examinations. They are classified in class A. 
+ 
+
+### S05 — 01_documents/mdr-ivdr/mdcg_2020_16_rev5_2026-09.pdf — pàgina PDF 48
+Medical Devices 
+Medical Device Coordination Group Document                      MDCG 2020-16 rev.5   
+Guidance on Classification Rules for in vitro Diagnostic Medical Devices under Regulation (EU) 2017/746                                                                                                   Page 43 of 50  
+may be CE-marked and classified in their own right according to their intended purpose and would not themselves be considered de vices for self-
+testing. 
+As a reminder, according to Article 1(3)(b), invasive sampling products or products which are directly applied to the human body for the purpose of obtaining 
+a specimen are themselves not IVDs. 
+ 
+EXAMPLES (non-exhaustive) 
+- A standalone urine collection cup, a stool container, a saliva collection tube or a blood spot collection card (e.g. specimen  collection via finger-prick) 
+intended for subsequent in vitro diagnostic examination are in class A. 
+- Standalone kits intended for the collection of saliva by the lay person for the purpose of detection of SARS -CoV-2 (by another device placed on the 
+market separately) are in class A. 
+- Standalone kits intended for the collection of stool by the lay person for the purpos e of faecal occult blood detection in colorectal cancer screening 
+by a professional laboratory (with another device placed on the market separately), including a paper sheet to collect stool,  a plastic stick to collect 
+samples and a pre-filled tube for conservation and transport are in class A. 
+ 
+ 
+RULE 6 
+Devices not covered by the above-mentioned classification rules are classified as class B 
+RATIONALE 
+Rule 6 applies to devices not covered by rules 1-5. 
+An erroneous result with these devices is unlikely to have a significant negative impact on patient outcome, cause death or severe disability or put the 
+individual in immediate danger. 
+Depending on the intended purpose, this rule would likely capture clinical chemistry tests for hormones, vitamins, enzymes, metabolic markers, electrolytes 
+and substrates as well as the majority of anatomic pathology immunohistochemical assays. It also includes IVDs that detect infectious agents that present a 
+moderate risk to the individual . In case of changes in the epidemiological context, for example, a new strain of infectious agent listed below, classification 
+rules 1 or 3 could become applicable and the class of the device revised. 
+
+### S05 — 01_documents/mdr-ivdr/mdcg_2020_16_rev5_2026-09.pdf — pàgina PDF 50
+Medical Devices 
+Medical Device Coordination Group Document                      MDCG 2020-16 rev.5   
+Guidance on Classification Rules for in vitro Diagnostic Medical Devices under Regulation (EU) 2017/746                                                                                                   Page 45 of 50  
+RULE 7 
+Devices which are controls without a quantitative or qualitative assigned value are classified as class B 
+RATIONALE 
+Rule 7 applies to controls without an assigned value intended by their manufacturers to be used in IVD procedures. 
+ 
+If needed, the manufacturer may indicate in the IFU the range of values for each parameter but the target values that the lab oratory will routinely use will be 
+the ones determined by the medical laboratory and not the ones given as an indication by the manufacturer. 
+ 
+Indeed, diagnostic laboratories are required to continuously monitor the validity of their examination results and to validat e the performance of their 
+equipment. To support this process, standalone quality control (QC) materials may be used alongside the control material supplied by reagent or instrument 
+manufacturers. It must be clearly stated in the IFU that the intended purpose of these standalone QC materials is limited to monitoring the validity of laboratory 
+examination procedures. They cannot replace the mandatory QC materials required to verify the performance of the IVD itself.  
+ 
+For that purpose, it is essential that standalone QC materials possess properties that make them suitable for the in vitro diagnostic specific examination 
+method that is being monitored. As such, information on the presence or concentration range of the analyte contained in the Q C material may be necessary 
+and can be provided by the manufacturer. Such values indicated by the manufacturer of the standalone QC materials are not considered "assigned 
+values". Unless other rules apply, this type of control is classified as class B according to rule 7.  
+ 
+Controls used in the context of diagnostics that have quantitative or qualitative values assigned by the manufacturer (including assay kit validity controls) are 
+classified according to implementing rule 1.6. 
+As a reminder, and according to Article 1 paragraph 3(c) and paragraph 3(d), “internationally certified reference materi al” and “materials used for external 
+quality assessment schemes” are not IVDs. 
+EXAMPLES (non-exhaustive) 
+- Unassigned control sera. 
+- Control materials used to verify migration in immunochromatographic assays.  
+- Unassigned heterozygous quality control to monitor analytical performance of the extraction, amplification and detection of nucleic acids.  
+- Non-assay specific control plasma for use in coagulation. 

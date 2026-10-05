@@ -1,0 +1,383 @@
+{
+  "modul": "M05",
+  "versio": "0.1.0",
+  "estat": "proposta_no_aprovada",
+  "nota": "mostrar_quan és una especificació de comportament, no una expressió executable. Les respostes les valida un revisor.",
+  "preguntes": [
+    {
+      "id": "Q01",
+      "bloc": "Identificació",
+      "pregunta": "Quina solució, versió i funció concreta vols avaluar?",
+      "tipus": "objecte",
+      "opcions": [],
+      "mostrar_quan": "sempre",
+      "evidencia": "Fitxa de producte o memòria versionada.",
+      "alimenta": [
+        "identitat"
+      ],
+      "permet_desconegut": true
+    },
+    {
+      "id": "Q02",
+      "bloc": "Identificació",
+      "pregunta": "Qui ha definit la finalitat de la solució i qui la desenvolupa o subministra?",
+      "tipus": "objecte",
+      "opcions": [],
+      "mostrar_quan": "sempre",
+      "evidencia": "Fabricant declarat o responsable de disseny; font de la declaració.",
+      "alimenta": [
+        "autor_finalitat"
+      ],
+      "permet_desconegut": true
+    },
+    {
+      "id": "Q03",
+      "bloc": "Finalitat",
+      "pregunta": "Descriu què pretén aconseguir aquesta funció, per a quina població i en quin context.",
+      "tipus": "text",
+      "opcions": [],
+      "mostrar_quan": "sempre",
+      "evidencia": "Finalitat prevista en manual, memòria, etiqueta o materials comercials.",
+      "alimenta": [
+        "finalitat_clara",
+        "finalitat_medica"
+      ],
+      "permet_desconegut": true
+    },
+    {
+      "id": "Q04",
+      "bloc": "Finalitat",
+      "pregunta": "Quina informació rep, què fa amb aquesta informació i quin resultat produeix?",
+      "tipus": "objecte",
+      "opcions": [],
+      "mostrar_quan": "sempre",
+      "evidencia": "Exemple fictici d’entrada/sortida i descripció funcional.",
+      "alimenta": [
+        "es_software",
+        "accio_mes_enlla"
+      ],
+      "permet_desconegut": true
+    },
+    {
+      "id": "Q05",
+      "bloc": "Finalitat",
+      "pregunta": "Qui utilitza el resultat i quina decisió o actuació canvia?",
+      "tipus": "text",
+      "opcions": [],
+      "mostrar_quan": "sempre",
+      "evidencia": "Flux d’ús i destinataris del resultat.",
+      "alimenta": [
+        "benefici_individual",
+        "finalitat_medica"
+      ],
+      "permet_desconegut": true
+    },
+    {
+      "id": "Q06",
+      "bloc": "Finalitat",
+      "pregunta": "L’ús previst per l’Hospital coincideix amb el descrit als documents de la solució?",
+      "tipus": "seleccio",
+      "opcions": [
+        "si",
+        "no",
+        "desconegut"
+      ],
+      "mostrar_quan": "sempre",
+      "evidencia": "Comparació de finalitats i documents contradictoris, si n’hi ha.",
+      "alimenta": [
+        "coherencia_finalitat"
+      ],
+      "permet_desconegut": true
+    },
+    {
+      "id": "Q07",
+      "bloc": "Mòduls",
+      "pregunta": "Hi ha diverses funcions o mòduls? Indica quins s’activen, com es connecten i quins són necessaris per al funcionament.",
+      "tipus": "objecte",
+      "opcions": [],
+      "mostrar_quan": "sempre",
+      "evidencia": "Esquema de mòduls i límits de la unitat avaluada.",
+      "alimenta": [
+        "unitat_delimitada"
+      ],
+      "permet_desconegut": true
+    },
+    {
+      "id": "Q08",
+      "bloc": "Funcions",
+      "pregunta": "Quines operacions fa la funció avaluada?",
+      "tipus": "multiseleccio",
+      "opcions": [
+        "emmagatzema",
+        "arxiva",
+        "comunica",
+        "cerca_simple",
+        "compressio_sense_perdua",
+        "calcula",
+        "interpreta",
+        "prediu",
+        "recomana",
+        "modifica_representacio",
+        "administra_terapia",
+        "controla_dispositiu",
+        "altres",
+        "desconegut"
+      ],
+      "mostrar_quan": "sempre",
+      "evidencia": "Exemple d’ús; no deduir la resposta només del nom comercial.",
+      "alimenta": [
+        "accio_mes_enlla"
+      ],
+      "permet_desconegut": true
+    },
+    {
+      "id": "Q09",
+      "bloc": "Funcions",
+      "pregunta": "Si cerca, resumeix o modifica informació, com contribueix el resultat a l’actuació clínica?",
+      "tipus": "text",
+      "opcions": [],
+      "mostrar_quan": "Q08 inclou cerca, comunicació, modificació o altres funcions que cal aclarir",
+      "evidencia": "Exemple abans/després. Un resum clínic no és automàticament cerca simple.",
+      "alimenta": [
+        "accio_mes_enlla",
+        "finalitat_medica"
+      ],
+      "permet_desconegut": true
+    },
+    {
+      "id": "Q10",
+      "bloc": "Funcions",
+      "pregunta": "El resultat s’utilitza per actuar sobre una persona concreta o només per a informació agregada/general?",
+      "tipus": "seleccio",
+      "opcions": [
+        "individual",
+        "nomes_agregada_general",
+        "ambdues",
+        "desconegut"
+      ],
+      "mostrar_quan": "sempre",
+      "evidencia": "Població destinatària i exemples ficticis. Si ambdues, delimitar funcions.",
+      "alimenta": [
+        "benefici_individual"
+      ],
+      "permet_desconegut": true
+    },
+    {
+      "id": "Q11",
+      "bloc": "Finalitat",
+      "pregunta": "Quina funció prevista descriu millor el que fa? Explica la relació amb una malaltia, lesió o procés concret.",
+      "tipus": "multiseleccio",
+      "opcions": [
+        "diagnostic",
+        "prevencio",
+        "monitoratge",
+        "prediccio_pronostic",
+        "tractament_alleujament",
+        "lesio_discapacitat",
+        "anatomia_proces_fisiologic_patologic",
+        "informacio_in_vitro",
+        "control_suport_concepcio",
+        "neteja_desinfeccio_esterilitzacio_dispositiu",
+        "gestio_administrativa",
+        "benestar_general",
+        "altres",
+        "desconegut"
+      ],
+      "mostrar_quan": "sempre",
+      "evidencia": "Declaració de finalitat; la selecció no és una qualificació jurídica.",
+      "alimenta": [
+        "finalitat_medica"
+      ],
+      "permet_desconegut": true
+    },
+    {
+      "id": "Q12",
+      "bloc": "Relació amb dispositius",
+      "pregunta": "La funció opera, ajusta, controla o influeix un equip o dispositiu? Quin i de quina manera?",
+      "tipus": "objecte",
+      "opcions": [],
+      "mostrar_quan": "sempre",
+      "evidencia": "Identitat, finalitat i règim documentat de l’equip; interfície de control.",
+      "alimenta": [
+        "control_dispositiu",
+        "regim_dispositiu"
+      ],
+      "permet_desconegut": true
+    },
+    {
+      "id": "Q13",
+      "bloc": "Relació amb dispositius",
+      "pregunta": "Està dissenyada específicament per permetre o ajudar directament la funció mèdica d’un dispositiu concret?",
+      "tipus": "objecte",
+      "opcions": [],
+      "mostrar_quan": "sempre",
+      "evidencia": "Manual de combinació o declaració del fabricant; no n’hi ha prou amb compatibilitat genèrica.",
+      "alimenta": [
+        "accessori",
+        "regim_dispositiu"
+      ],
+      "permet_desconegut": true
+    },
+    {
+      "id": "Q14",
+      "bloc": "Relació amb dispositius",
+      "pregunta": "Forma part d’un producte combinat? Inclou alhora components mèdics i de diagnòstic in vitro, o altres components regulats?",
+      "tipus": "objecte",
+      "opcions": [],
+      "mostrar_quan": "sempre",
+      "evidencia": "Configuració completa i límits de producte.",
+      "alimenta": [
+        "combinacio_integral",
+        "cas_especial"
+      ],
+      "permet_desconegut": true
+    },
+    {
+      "id": "Q15",
+      "bloc": "Dades in vitro",
+      "pregunta": "Utilitza dades d’anàlisi de mostres humanes? Identifica mostres, proves i dispositius d’origen.",
+      "tipus": "llista_objectes",
+      "opcions": [],
+      "mostrar_quan": "sempre",
+      "evidencia": "Mapa de dades; distingir dades d’entrenament de les entrades que generen el resultat en ús.",
+      "alimenta": [
+        "origen_ivd",
+        "fonts_dades"
+      ],
+      "permet_desconegut": true
+    },
+    {
+      "id": "Q16",
+      "bloc": "Dades in vitro",
+      "pregunta": "Per a què serveix la informació obtinguda d’aquestes dades?",
+      "tipus": "multiseleccio",
+      "opcions": [
+        "estat_fisiologic_patologic",
+        "alteracio_congenita",
+        "predisposicio_malaltia",
+        "seguretat_compatibilitat_receptor",
+        "resposta_reaccio_tractament",
+        "definicio_monitoratge_terapia",
+        "cap",
+        "desconegut"
+      ],
+      "mostrar_quan": "Q15 indica dades in vitro o el revisor identifica possible finalitat IVD",
+      "evidencia": "Finalitat declarada i exemple de sortida.",
+      "alimenta": [
+        "finalitat_ivd"
+      ],
+      "permet_desconegut": true
+    },
+    {
+      "id": "Q17",
+      "bloc": "Dades in vitro",
+      "pregunta": "El resultat es basa només en dades obtingudes de dispositius IVD o també en altres fonts? Detalla-les.",
+      "tipus": "seleccio_i_text",
+      "opcions": [
+        "nomes_ivd",
+        "mixtes",
+        "sense_ivd",
+        "origen_pendent"
+      ],
+      "mostrar_quan": "Q15 indica dades in vitro o hi ha possible finalitat IVD",
+      "evidencia": "Llista exhaustiva d’entrades en ús; identificar dades administratives auxiliars.",
+      "alimenta": [
+        "composicio_fonts"
+      ],
+      "permet_desconegut": true
+    },
+    {
+      "id": "Q18",
+      "bloc": "Dades in vitro",
+      "pregunta": "Si combina fonts, quina aportació fa cadascuna per assolir la finalitat? Què passaria si no s’utilitzés?",
+      "tipus": "taula",
+      "opcions": [],
+      "mostrar_quan": "Q17 = mixtes",
+      "evidencia": "Justificació qualitativa del fabricant/responsable. No calcular percentatges de columnes ni llindars.",
+      "alimenta": [
+        "predomini_qualitatiu"
+      ],
+      "permet_desconegut": true
+    },
+    {
+      "id": "Q19",
+      "bloc": "Fase i ús",
+      "pregunta": "És consulta, desenvolupament, recerca, pilot o ús assistencial? Els resultats poden influir decisions sobre persones?",
+      "tipus": "objecte",
+      "opcions": [],
+      "mostrar_quan": "sempre",
+      "evidencia": "Protocol, entorn i ús previst; no cal aportar dades identificatives de pacients.",
+      "alimenta": [
+        "fase",
+        "recerca_declarada"
+      ],
+      "permet_desconegut": true
+    },
+    {
+      "id": "Q20",
+      "bloc": "Fase i ús",
+      "pregunta": "Es desenvolupa i s’utilitza dins la mateixa entitat jurídica? Es comparteix o es preveu transferir a tercers?",
+      "tipus": "objecte",
+      "opcions": [],
+      "mostrar_quan": "sempre",
+      "evidencia": "Entitats implicades; activa revisió posterior de la via in house.",
+      "alimenta": [
+        "intern_declarat"
+      ],
+      "permet_desconegut": true
+    },
+    {
+      "id": "Q21",
+      "bloc": "Classificació prèvia",
+      "pregunta": "Existeix una qualificació MDR/IVDR anterior? Aporta qui la va emetre, la justificació, la versió i la finalitat cobertes.",
+      "tipus": "objecte",
+      "opcions": [],
+      "mostrar_quan": "sempre",
+      "evidencia": "Declaració, informe o dictamen existent. L’absència de CE no resol la qualificació.",
+      "alimenta": [
+        "qualificacio_previa"
+      ],
+      "permet_desconegut": true
+    },
+    {
+      "id": "Q22",
+      "bloc": "Canvis",
+      "pregunta": "Què ha canviat respecte de la versió o finalitat avaluada anteriorment?",
+      "tipus": "text",
+      "opcions": [],
+      "mostrar_quan": "Q21 aporta una qualificació prèvia",
+      "evidencia": "Registre de canvis, integracions i usos nous.",
+      "alimenta": [
+        "previ_reutilitzable"
+      ],
+      "permet_desconegut": true
+    },
+    {
+      "id": "Q23",
+      "bloc": "Casos especials",
+      "pregunta": "Hi ha dubtes o circumstàncies no descrites: ús exclusiu de recerca, equip sense finalitat mèdica, producte combinat o desacord amb el fabricant?",
+      "tipus": "text",
+      "opcions": [],
+      "mostrar_quan": "sempre",
+      "evidencia": "Descripció i documentació que permetin al revisor estudiar excepcions i límits.",
+      "alimenta": [
+        "cas_especial",
+        "exclusio_ivdr"
+      ],
+      "permet_desconegut": true
+    },
+    {
+      "id": "Q24",
+      "bloc": "Evidències",
+      "pregunta": "Quins documents sustenten les respostes i on es troba la informació rellevant?",
+      "tipus": "llista_objectes",
+      "opcions": [],
+      "mostrar_quan": "sempre",
+      "evidencia": "ID, títol, versió, data, pàgina/apartat i enllaç local de cada evidència.",
+      "alimenta": [
+        "evidencies_verificables"
+      ],
+      "permet_desconegut": true
+    }
+  ]
+}

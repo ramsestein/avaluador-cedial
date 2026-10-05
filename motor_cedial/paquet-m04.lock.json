@@ -1,0 +1,28 @@
+{
+  "modul": "M04",
+  "versio": "0.2.0",
+  "estat": "prototip_no_aprovat",
+  "creat": "2026-10-04",
+  "fitxers": [
+    {
+      "ruta": "disseny/M04-actors-rols/formulari.json",
+      "sha256": "eccc7de8019541d7671faf6f1cc392bc098d2d4873e59754971fb1a96fd35c98"
+    },
+    {
+      "ruta": "disseny/M04-actors-rols/criteris-rols.json",
+      "sha256": "ac51e0d40831532786fc55d06aa37f189878e0f376d84c94ef8367e9cbf933bc"
+    },
+    {
+      "ruta": "motor_cedial/contracte-m04.md",
+      "sha256": "0d42a1a5caedd91b673ede28de5628340a815798f8d20782d76f4d71f7a1bc52"
+    },
+    {
+      "ruta": "disseny/decisions/P-M04-001-rols.md",
+      "sha256": "cdc9bb08dd04f9d6fcad025921ac8997f874ec43762de031ff07605a301d4d67"
+    },
+    {
+      "ruta": "referencies/04_notes/verificacio-m04-2026-10-04.md",
+      "sha256": "58620776cd4b2e90e89a40592f8c658388b9838a6ecce9da2565a77b806e64fe"
+    }
+  ]
+}

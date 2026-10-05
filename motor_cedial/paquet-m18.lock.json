@@ -1,0 +1,10 @@
+{
+  "modul": "M18",
+  "versio": "0.1.0",
+  "estat": "prototip_no_aprovat",
+  "fitxers": [
+    {"ruta": "disseny/M18-seguiment/formulari.json", "sha256": "9210dfe2d712e7c6b33829dc41ff5df09abd4c3c7b86ec0e1b1ddd72eb4a180c"},
+    {"ruta": "disseny/M18-seguiment/taules-decisio.json", "sha256": "cf783a6eef042cb2280c77ef6f29fba56acdc0f81926b42c05af241a3c8d9302"},
+    {"ruta": "motor_cedial/contracte-m18.md", "sha256": "932114c99e87986cd06f3bcd15c2f865e315e6981ba5e05507b3b64c1be769a6"}
+  ]
+}

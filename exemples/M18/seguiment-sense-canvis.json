@@ -1,0 +1,10 @@
+{
+  "schema_version": "M18-1.0",
+  "expedient": "EXP-PROVA-M18",
+  "data_avaluacio": "2026-09-27",
+  "decisio_m17": {"estat": "favorable", "proposta_id": "PROP-PROVA", "versio": "0.1"},
+  "condicions": [],
+  "incidents": [],
+  "canvis": [],
+  "fonts_noves": []
+}

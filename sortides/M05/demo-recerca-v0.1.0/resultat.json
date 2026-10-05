@@ -1,0 +1,197 @@
+{
+  "context": {
+    "fase": "consulta"
+  },
+  "data_avaluacio": "2026-09-17",
+  "derivacions": [
+    "M08"
+  ],
+  "estat": "revisio_experta",
+  "evidencies": [
+    {
+      "id": "E-SINTETICA",
+      "localitzador": "Hipòtesis del cas; no representa cap document real.",
+      "referencia": "Document fictici incorporat al cas de prova"
+    }
+  ],
+  "fets_consultats": {
+    "finalitat_coherent": {
+      "data_revisio": "2026-09-17",
+      "estat": "verificat",
+      "evidencies": [
+        "E-SINTETICA"
+      ],
+      "justificacio": "Hipòtesi sintètica per validar el flux; no és una validació clínica ni institucional.",
+      "revisor": "REVISOR FICTICI — prova tècnica",
+      "valor": false
+    },
+    "ruo_conflictiu": {
+      "data_revisio": "2026-09-17",
+      "estat": "verificat",
+      "evidencies": [
+        "E-SINTETICA"
+      ],
+      "justificacio": "Hipòtesi sintètica per validar el flux; no és una validació clínica ni institucional.",
+      "revisor": "REVISOR FICTICI — prova tècnica",
+      "valor": true
+    },
+    "unitat_delimitada": {
+      "data_revisio": "2026-09-17",
+      "estat": "verificat",
+      "evidencies": [
+        "E-SINTETICA"
+      ],
+      "justificacio": "Hipòtesi sintètica per validar el flux; no és una validació clínica ni institucional.",
+      "revisor": "REVISOR FICTICI — prova tècnica",
+      "valor": true
+    }
+  },
+  "fonts": {
+    "S01": {
+      "apartats": "Art. 1(1)–(7), art. 2(1), 2(2), 2(12), art. 5(4)–(5)",
+      "data_verificacio": "2026-09-17",
+      "estat": "verificat_documentalment_per_M05",
+      "fitxer": "01_documents/mdr-ivdr/02017R0745-20260719.pdf",
+      "limit": "Verificació dels apartats indicats; no aprovació institucional ni auditoria íntegra del document.",
+      "pagines": [
+        2,
+        3,
+        5,
+        6,
+        7,
+        14,
+        15
+      ],
+      "ref": "REF-DOC-001",
+      "sha256": "a8cca6f45159c678e2562ad5ad9140f4d1caad9b074ed97d78bc2b2347f912d0",
+      "titol": "MDR — text consolidat",
+      "url": "https://publications.europa.eu/resource/cellar/e56fc708-95ab-11f1-9262-01aa75ed71a1.0004.03/DOC_1",
+      "versio": "02017R0745-20260719 · 007.001"
+    },
+    "S02": {
+      "apartats": "Art. 1(1)–(4), art. 2(2), 2(4), 2(12), art. 5(4)–(5)",
+      "data_verificacio": "2026-09-17",
+      "estat": "verificat_documentalment_per_M05",
+      "fitxer": "01_documents/mdr-ivdr/02017R0746-20250110.pdf",
+      "limit": "Verificació dels apartats indicats; no aprovació institucional ni auditoria íntegra del document.",
+      "pagines": [
+        2,
+        3,
+        4,
+        5,
+        13,
+        14
+      ],
+      "ref": "REF-DOC-002",
+      "sha256": "c090a9ca8f2bd477a65a433dfb8a4589f00491462294306ede65b5943c5e0613",
+      "titol": "IVDR — text consolidat",
+      "url": "https://publications.europa.eu/resource/cellar/bb7d3f94-cd06-11ef-be2a-01aa75ed71a1.0007.03/DOC_1",
+      "versio": "02017R0746-20250110 · 005.001"
+    },
+    "S03": {
+      "apartats": "Seccions 2, 3–3.4, figures 1–2, secció 7",
+      "data_verificacio": "2026-09-17",
+      "estat": "verificat_documentalment_per_M05",
+      "fitxer": "01_documents/mdr-ivdr/mdcg_2019_11_rev1_2025-06.pdf",
+      "limit": "Verificació dels apartats indicats; no aprovació institucional ni auditoria íntegra del document.",
+      "pagines": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        23,
+        24
+      ],
+      "ref": "REF-DOC-003",
+      "sha256": "ed60b2084a91648bf483eb6c33641e0635e51bfb9712f889124c279b1885f38d",
+      "titol": "MDCG 2019-11 rev.1",
+      "url": "https://health.ec.europa.eu/document/download/b45335c5-1679-4c71-a91c-fc7a4d37f12b_en?filename=mdcg_2019_11_en.pdf",
+      "versio": "Juny 2025 · rev.1"
+    }
+  },
+  "habilitat_per_dictamens": false,
+  "limits": [
+    "No determina classe, conformitat, exempció, qualificació IA ni aprovació CEDIAL.",
+    "Validació jurídica i vigència final pendents; revisors/evidències declarats a l’entrada, no autenticats pel programa."
+  ],
+  "mancances": [
+    {
+      "fet": "finalitat_coherent",
+      "preguntes": [
+        "Q03",
+        "Q06",
+        "Q24"
+      ],
+      "tipus": "conflicte"
+    }
+  ],
+  "mode": "prototip_no_aprovat",
+  "modul": "M05",
+  "qualificacio": "pendent",
+  "qualificacio_previa": "no_aportada",
+  "regim": "pendent",
+  "regles_no_activades": [
+    "M05-R02",
+    "M05-R03",
+    "M05-R04",
+    "M05-R06",
+    "M05-R07",
+    "M05-R08",
+    "M05-R09",
+    "M05-R10",
+    "M05-R11",
+    "M05-R12",
+    "M05-R13",
+    "M05-R14",
+    "M05-R15",
+    "M05-R16",
+    "M05-R17",
+    "M05-R18",
+    "M05-R19",
+    "M05-R20"
+  ],
+  "relacions": {},
+  "reproduccio": {
+    "entrada_sha256": "4e830b1f70865f09a7a6a18d21815d32810d496e07e945e013b751b4c659dde2",
+    "motor_sha256": "ce64cebe6ee58611f1989d3464422c9b5e9bec198cd2c7100bcad3a1d527d0b7",
+    "paquet": "M05-0.1.0-prototip",
+    "paquet_sha256": "91b767fd4c7022d44b85306e94e7f964f5661a859cbd0c2637afab5af1267655",
+    "politica": "P-M05-001"
+  },
+  "schema_version": "1.0",
+  "traca": [
+    {
+      "fonts": [
+        "S03 §3, §7; PDF 8, 23–24"
+      ],
+      "motiu": "Identitat/finalitat no delimitada o coherent; revisar abans de qualificar.",
+      "naturalesa": "politica_operativa",
+      "regla": "M05-R01"
+    },
+    {
+      "fonts": [
+        "S02 art.1(3)(a); PDF 2"
+      ],
+      "motiu": "Declaració RUO en conflicte amb la finalitat documentada.",
+      "naturalesa": "normativa",
+      "regla": "M05-R05"
+    }
+  ],
+  "unitat": {
+    "context_us": "Simulació tècnica; cap ús assistencial.",
+    "finalitat": "Hipòtesi de prova: suport diagnòstic individual sense finalitat IVD.",
+    "funcio": "Suport diagnòstic fictici",
+    "id": "T16",
+    "solucio": "EXEMPLE SINTÈTIC",
+    "versio": "demo-1"
+  },
+  "versio_motor": "0.1.0"
+}

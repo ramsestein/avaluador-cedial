@@ -1,0 +1,7 @@
+{"modul":"M12","versio":"0.1.0","estat":"prototip_no_aprovat","regles":[
+{"id":"M12-G01","condicio":"M09 no resol dins àmbit o M10 està bloquejat","resultat":"No tancar el resultat.","font":"REF-DOC-007","localitzador":"art. 5–6","naturalesa":"politica_interna"},
+{"id":"M12-A01","condicio":"Cas annex III acreditat i sense filtre aplicable","resultat":"Alt risc per via de cas d’ús.","font":"REF-DOC-007","localitzador":"art. 6(2), annex III","naturalesa":"normativa"},
+{"id":"M12-N01","condicio":"Cap cas Annex III acreditat","resultat":"No alt risc per aquesta via.","font":"REF-DOC-007","localitzador":"art. 6(2), annex III","naturalesa":"normativa"},
+{"id":"M12-F01","condicio":"Es declara un filtre de l’art. 6(3)","resultat":"Revisió experta obligatòria; el prototip no conclou l’exclusió d’alt risc.","font":"REF-DOC-007","localitzador":"art. 6(3)–(4)","naturalesa":"politica_interna"},
+{"id":"M12-X01","condicio":"Perfilat o cas Annex III ambigu","resultat":"Revisió experta.","font":"REF-WEB-001","localitzador":"Guia d’alt risc, estat esborrany","naturalesa":"orientacio"}
+]}

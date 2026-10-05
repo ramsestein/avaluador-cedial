@@ -1,0 +1,6 @@
+{"modul":"M11","versio":"0.1.0","estat":"prototip_no_aprovat","regles":[
+{"id":"M11-G01","condicio":"M07, M09 o M10 pendents/bloquejats","resultat":"Propagar pendent o revisió; no determinar alt risc.","font":"REF-DOC-007","localitzador":"art. 5–6","naturalesa":"politica_interna"},
+{"id":"M11-A01","condicio":"Annex I, producte/component de seguretat i tercer acreditats","resultat":"Alt risc per via de producte.","font":"REF-DOC-007","localitzador":"art. 6(1)(a)–(b)","naturalesa":"normativa"},
+{"id":"M11-N01","condicio":"Una condició acumulativa acreditada com a falsa","resultat":"No alt risc per aquesta via; M12 es conserva separat.","font":"REF-DOC-007","localitzador":"art. 6(1)","naturalesa":"normativa"},
+{"id":"M11-X01","condicio":"Incoherència amb M07 o finalitat/component no delimitat","resultat":"Revisió experta.","font":"REF-DOC-021","localitzador":"§14–20","naturalesa":"orientacio"}
+]}

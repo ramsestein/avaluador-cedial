@@ -1,0 +1,19 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+~$*
+
+# Temporary and generated build artifacts
+tmp/
+.codex-build*/
+.*-build/
+*-build/
+output/
+presentations-output/
+presentation-output/
+*.pptx
+
+# Local/editor metadata
+.codex/
+.agents/
+.aws/

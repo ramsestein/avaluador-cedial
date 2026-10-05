@@ -1,0 +1,19 @@
+{
+  "modul": "M09",
+  "versio": "0.1.0",
+  "estat": "prototip_no_aprovat",
+  "nota": "Lectura acotada de l’article 2 de l’AI Act. No determina prohibicions, alt risc, GPAI, rols ni obligacions.",
+  "regles": [
+    {"id":"M09-G01","condicio":"M08 no acredita sistema d’IA","resultat":"M09 no aplicable a aquesta unitat.","font":"REF-DOC-007","localitzador":"art. 2(1), 3(1)","naturalesa":"normativa"},
+    {"id":"M09-G02","condicio":"Identitat, actors o territori incomplets","resultat":"Pendent; no inferir exclusió territorial.","font":"REF-DOC-007","localitzador":"art. 2(1)","naturalesa":"politica_interna"},
+    {"id":"M09-A01","condicio":"Almenys un actor, producte, sortida o persona afectada connecta amb la Unió","resultat":"Sistema dins l’àmbit territorial o personal, llevat d’exclusió acreditada.","font":"REF-DOC-007","localitzador":"art. 2(1)(a)–(g)","naturalesa":"normativa"},
+    {"id":"M09-A02","condicio":"Cap connexió amb la Unió acreditada","resultat":"Fora de l’àmbit territorial del prototip; revisar si canvia l’ús o la distribució.","font":"REF-DOC-007","localitzador":"art. 2(1)","naturalesa":"normativa"},
+    {"id":"M09-E01","condicio":"Finalitat exclusivament militar, de defensa o de seguretat nacional","resultat":"Exclusió d’àmbit per a aquella finalitat exclusiva.","font":"REF-DOC-007","localitzador":"art. 2(3); considerant 24","naturalesa":"normativa"},
+    {"id":"M09-E02","condicio":"Finalitat militar, de defensa o seguretat combinada amb una no exclosa","resultat":"No aplicar l’exclusió; el sistema entra en l’àmbit per als usos no exclosos.","font":"REF-DOC-021","localitzador":"§24–26","naturalesa":"orientacio"},
+    {"id":"M09-E03","condicio":"Cooperació policial o judicial de tercer país / organització internacional amb garanties adequades","resultat":"Exclusió limitada a aquest marc de cooperació.","font":"REF-DOC-007","localitzador":"art. 2(4)","naturalesa":"normativa"},
+    {"id":"M09-E04","condicio":"Recerca, prova o desenvolupament abans de mercat o posada en servei, sense condicions reals","resultat":"Exclusió limitada a l’activitat premercat; altres lleis poden continuar aplicant-se.","font":"REF-DOC-007","localitzador":"art. 2(8)","naturalesa":"normativa"},
+    {"id":"M09-E05","condicio":"Sistema/model i sortides de recerca i desenvolupament científic exclusius","resultat":"Exclusió limitada a la finalitat científica exclusiva.","font":"REF-DOC-007","localitzador":"art. 2(6)","naturalesa":"normativa"},
+    {"id":"M09-E06","condicio":"Desplegador persona física en activitat purament personal i no professional","resultat":"Exclusió només de les obligacions d’aquell desplegador; no exclou proveïdor, sistema ni altres actors.","font":"REF-DOC-007","localitzador":"art. 2(10)","naturalesa":"normativa"},
+    {"id":"M09-X01","condicio":"Prova en condicions reals, garanties insuficients, usos incompatibles o exclusió solapada","resultat":"Revisió experta; no aplicar una exclusió automàtica.","font":"REF-DOC-021","localitzador":"§29–35","naturalesa":"orientacio"}
+  ]
+}

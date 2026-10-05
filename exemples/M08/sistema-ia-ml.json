@@ -1,0 +1,44 @@
+{
+  "schema_version": "M08-1.0",
+  "expedient": "M08-DEMO-ML",
+  "data_avaluacio": "2026-09-17",
+  "unitat": {
+    "id": "DEMO-M08-ML",
+    "solucio": "Solució sintètica de prova",
+    "versio": "0.1.0",
+    "funcio": "Predicció sintètica",
+    "finalitat": "Generar una predicció de prova a partir d’entrades sintètiques.",
+    "context_us": "Entorn local de validació tècnica, sense dades de pacients."
+  },
+  "evidencies": [
+    {
+      "id": "E-DEMO",
+      "referencia": "Memòria tècnica fictícia",
+      "localitzador": "Seccions 2–4"
+    }
+  ],
+  "fets": {
+    "unitat_delimitada": {"valor": true, "estat": "verificat", "evidencies": ["E-DEMO"], "revisor": "REVISOR FICTICI", "data_revisio": "2026-09-17", "justificacio": "Unitat sintètica delimitada per a prova."},
+    "arquitectura_descrita": {"valor": true, "estat": "verificat", "evidencies": ["E-DEMO"], "revisor": "REVISOR FICTICI", "data_revisio": "2026-09-17", "justificacio": "Arquitectura sintètica documentada."},
+    "sistema_maquina": {"valor": true, "estat": "verificat", "evidencies": ["E-DEMO"], "revisor": "REVISOR FICTICI", "data_revisio": "2026-09-17", "justificacio": "Programari que processa entrades sintètiques."},
+    "autonomia": {"valor": true, "estat": "verificat", "evidencies": ["E-DEMO"], "revisor": "REVISOR FICTICI", "data_revisio": "2026-09-17", "justificacio": "La sortida es genera sense especificació manual exacta."},
+    "adaptabilitat": {"valor": false, "estat": "verificat", "evidencies": ["E-DEMO"], "revisor": "REVISOR FICTICI", "data_revisio": "2026-09-17", "justificacio": "No canvia després del desplegament."},
+    "objectius": {"valor": true, "estat": "verificat", "evidencies": ["E-DEMO"], "revisor": "REVISOR FICTICI", "data_revisio": "2026-09-17", "justificacio": "Objectiu de predicció definit per a la prova."},
+    "inferencia": {"valor": true, "estat": "verificat", "evidencies": ["E-DEMO"], "revisor": "REVISOR FICTICI", "data_revisio": "2026-09-17", "justificacio": "Model d’aprenentatge automàtic descrit a l’evidència fictícia."},
+    "tecnica": {"valor": "aprenentatge_automatic", "estat": "verificat", "evidencies": ["E-DEMO"], "revisor": "REVISOR FICTICI", "data_revisio": "2026-09-17", "justificacio": "Tècnica de prova."},
+    "sortida": {"valor": true, "estat": "verificat", "evidencies": ["E-DEMO"], "revisor": "REVISOR FICTICI", "data_revisio": "2026-09-17", "justificacio": "Genera una predicció sintètica."},
+    "influencia_entorn": {"valor": true, "estat": "verificat", "evidencies": ["E-DEMO"], "revisor": "REVISOR FICTICI", "data_revisio": "2026-09-17", "justificacio": "La sortida s’incorpora al flux fictici de prova."},
+    "models_integrats": {"valor": true, "estat": "verificat", "evidencies": ["E-DEMO"], "revisor": "REVISOR FICTICI", "data_revisio": "2026-09-17", "justificacio": "Inclou el model descrit a continuació."}
+  },
+  "models": [
+    {
+      "id": "MODEL-DEMO-1",
+      "nom": "Model sintètic de predicció",
+      "versio": "v1",
+      "procedencia": "propi",
+      "tipus": "aprenentatge_automatic",
+      "funcio": "Generar la predicció sintètica de prova.",
+      "revisio": {"valor": true, "estat": "verificat", "evidencies": ["E-DEMO"], "revisor": "REVISOR FICTICI", "data_revisio": "2026-09-17", "justificacio": "Perfil del model revisat per a la prova."}
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "modul": "M09",
+  "versio": "0.1.0",
+  "estat": "prototip_no_aprovat",
+  "creat": "2026-09-19",
+  "fitxers": [
+    {"ruta":"disseny/M09-ambit-ai-act/taules-decisio.json","sha256":"9300f0c678288dd9aacaa5dd1cbd00f4d41ba6bad25aaec6c07fa8232fb7d13c"},
+    {"ruta":"disseny/M09-ambit-ai-act/formulari.json","sha256":"444b0270e0a30b09947ec022f8b3a198546f3060ec34efecdfbeb68648d3b332"},
+    {"ruta":"referencies/04_notes/verificacio-m09-2026-09-19/fonts-verificades.json","sha256":"683f60a10fc96cbf6156570cdad4afaf6aad9027cdb13f963b449991b5b2fe0d"},
+    {"ruta":"motor_cedial/contracte-m09.md","sha256":"238ccd80fe0d6fe03742cfd9aede86d51dc31451cf1b27c7b17cb178094c2a78"},
+    {"ruta":"disseny/decisions/P-M09-001-ambit.md","sha256":"9463348cca1e233504658c349bf4ee73251d51cb55df46e644403019a12bdd81"},
+    {"ruta":"motor_cedial/paquet-m08.lock.json","sha256":"cffdcca4ed2cbe9f3913fa78a59a35976a00cbf6c145af653920aab31c56c4b6"},
+    {"ruta":"referencies/01_documents/ai-act/guidelines-prohibited-ai-practices-2025-08.pdf","sha256":"298bf8677884b333fae6d5f84aac947f45a59dff6027ca038ba08615092fd82f"}
+  ]
+}

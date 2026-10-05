@@ -1,0 +1,11 @@
+{
+  "schema_version": "M17-1.0",
+  "expedient": "EXP-PROVA-M17",
+  "data_avaluacio": "2026-09-27",
+  "proposta_id": "PROP-PROVA",
+  "deliberacio": {},
+  "participants": ["comite-prova"],
+  "abstencions": [],
+  "decisio_institucional": {"estat": "pendent", "data": null, "responsable": null, "justificacio": null, "signatura": null},
+  "condicions": []
+}

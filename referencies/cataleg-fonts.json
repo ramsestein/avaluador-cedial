@@ -1,0 +1,658 @@
+{
+  "data_incorporacio": "2026-09-17",
+  "sha256_aportacio": "0bac597a7540e9a2f9424c11f8b9cb81392163de2c8324b22225274f109d6dc8",
+  "nota": "Inventari canònic; verificacions parcials M05–M09 detallades per entrada. Cap regla aprovada.",
+  "fonts": [
+    {
+      "id": "REF-DOC-001",
+      "verificacio_M04": {"data":"2026-10-04","apartats":"art. 2(30), (32)–(37), 16(1)–(2)","pagines_pdf":[9,28],"informe":"04_notes/verificacio-m04-2026-10-04.md","estat":"lectura_parcial_local_vigencia_final_pendent","regles_aprovades":false},
+      "titol_aportat": "Regulation (EU) 2017/745 — MDR",
+      "area": "Marc legal",
+      "tipus": "normativa",
+      "urls_aportades": [
+        "https://eur-lex.europa.eu/eli/reg/2017/745/oj"
+      ],
+      "estat": "verificacio_parcial_M05_M06",
+      "origen": "03_aportacions/2026-09-17-base-documental-mdr-ivdr-ia.txt",
+      "fitxers_locals": [
+        "01_documents/mdr-ivdr/02017R0745-20260719.pdf"
+      ],
+      "versio_verificada": "02017R0745-20260719 · 007.001",
+      "data_verificacio_contingut": "2026-09-17",
+      "disponibilitat": "fitxer_i_enllac",
+      "regles_aprovades": false,
+      "integritat_fitxers": [
+        {
+          "ruta": "01_documents/mdr-ivdr/02017R0745-20260719.pdf",
+          "sha256": "a8cca6f45159c678e2562ad5ad9140f4d1caad9b074ed97d78bc2b2347f912d0"
+        }
+      ],
+      "abast_verificacio": "Art. 1(1)–(7), art. 2(1), 2(2), 2(12), art. 5(4)–(5)",
+      "informe_verificacio": "04_notes/verificacio-m05-2026-09-17/README.md",
+      "urls_verificades": [
+        "https://publications.europa.eu/resource/cellar/e56fc708-95ab-11f1-9262-01aa75ed71a1.0004.03/DOC_1"
+      ],
+      "nota": "Verificació documental parcial segons registres M05/M06; no aprovació de regles ni conformitat. Comprovació jurídica final de vigència pendent.",
+      "verificacio_M06": {
+        "apartats": "Annex VIII, 3.1–3.5, regles 9–13, 15 i 22; lectura contextual de les pàgines indicades",
+        "pagines_pdf": [
+          190,
+          193,
+          194,
+          195,
+          196
+        ],
+        "informe": "04_notes/verificacio-m06-2026-09-17/README.md",
+        "data": "2026-09-17"
+      },
+      "verificacio_M07": {
+        "apartats": "Art. 5(5), 52(1)–(8)",
+        "pagines_pdf": [
+          14,
+          15,
+          61,
+          62,
+          63
+        ],
+        "data": "2026-09-17",
+        "informe": "04_notes/verificacio-m07-2026-09-17/README.md"
+      }
+    },
+    {
+      "id": "REF-DOC-002",
+      "verificacio_M04": {"data":"2026-10-04","apartats":"art. 2(23), (25)–(30), 16(1)–(2)","pagines_pdf":[6,7,27],"informe":"04_notes/verificacio-m04-2026-10-04.md","estat":"lectura_parcial_local_vigencia_final_pendent","regles_aprovades":false},
+      "titol_aportat": "Regulation (EU) 2017/746 — IVDR",
+      "area": "Marc legal",
+      "tipus": "normativa",
+      "urls_aportades": [
+        "https://eur-lex.europa.eu/eli/reg/2017/746/oj"
+      ],
+      "estat": "verificacio_parcial_M05_M06",
+      "origen": "03_aportacions/2026-09-17-base-documental-mdr-ivdr-ia.txt",
+      "fitxers_locals": [
+        "01_documents/mdr-ivdr/02017R0746-20250110.pdf"
+      ],
+      "versio_verificada": "02017R0746-20250110 · 005.001",
+      "data_verificacio_contingut": "2026-09-17",
+      "disponibilitat": "fitxer_i_enllac",
+      "regles_aprovades": false,
+      "integritat_fitxers": [
+        {
+          "ruta": "01_documents/mdr-ivdr/02017R0746-20250110.pdf",
+          "sha256": "c090a9ca8f2bd477a65a433dfb8a4589f00491462294306ede65b5943c5e0613"
+        }
+      ],
+      "abast_verificacio": "Art. 1(1)–(4), art. 2(2), 2(4), 2(12), art. 5(4)–(5)",
+      "informe_verificacio": "04_notes/verificacio-m05-2026-09-17/README.md",
+      "urls_verificades": [
+        "https://publications.europa.eu/resource/cellar/bb7d3f94-cd06-11ef-be2a-01aa75ed71a1.0007.03/DOC_1"
+      ],
+      "nota": "Verificació documental parcial segons registres M05/M06; no aprovació de regles ni conformitat. Comprovació jurídica final de vigència pendent.",
+      "verificacio_M06": {
+        "apartats": "Annex VIII íntegre: disposicions 1.1–1.10 i regles 1–7",
+        "pagines_pdf": [
+          174,
+          175,
+          176
+        ],
+        "informe": "04_notes/verificacio-m06-2026-09-17/README.md",
+        "data": "2026-09-17"
+      },
+      "verificacio_M07": {
+        "apartats": "Art. 5(5), 48(1)–(10), 113(3)(i)–(j)",
+        "pagines_pdf": [
+          12,
+          13,
+          14,
+          53,
+          54,
+          55,
+          56,
+          113
+        ],
+        "data": "2026-09-17",
+        "informe": "04_notes/verificacio-m07-2026-09-17/README.md"
+      }
+    },
+    {
+      "id": "REF-DOC-003",
+      "titol_aportat": "MDCG 2019-11 rev.1 — Qualification and classification of software under MDR/IVDR",
+      "area": "Qualificació",
+      "tipus": "material_orientatiu",
+      "urls_aportades": [
+        "https://health.ec.europa.eu/latest-updates/update-mdcg-2019-11-rev1-qualification-and-classification-software-regulation-eu-2017745-and-2025-06-17_en",
+        "https://health.ec.europa.eu/document/download/b45335c5-1679-4c71-a91c-fc7a4d37f12b_en?filename=mdcg_2019_11_en.pdf"
+      ],
+      "estat": "verificacio_parcial_M05_M06",
+      "origen": "03_aportacions/2026-09-17-base-documental-mdr-ivdr-ia.txt",
+      "fitxers_locals": [
+        "01_documents/mdr-ivdr/mdcg_2019_11_rev1_2025-06.pdf"
+      ],
+      "versio_verificada": "Juny 2025 · rev.1",
+      "data_verificacio_contingut": "2026-09-17",
+      "disponibilitat": "fitxer_i_enllac",
+      "regles_aprovades": false,
+      "integritat_fitxers": [
+        {
+          "ruta": "01_documents/mdr-ivdr/mdcg_2019_11_rev1_2025-06.pdf",
+          "sha256": "ed60b2084a91648bf483eb6c33641e0635e51bfb9712f889124c279b1885f38d"
+        }
+      ],
+      "abast_verificacio": "Seccions 2, 3–3.4, figures 1–2, secció 7",
+      "informe_verificacio": "04_notes/verificacio-m05-2026-09-17/README.md",
+      "nota": "Verificació documental parcial segons registres M05/M06; no aprovació de regles ni conformitat. Comprovació jurídica final de vigència pendent.",
+      "verificacio_M06": {
+        "apartats": "Seccions 4–5, classificació MDR i IVDR",
+        "pagines_pdf": [
+          17,
+          18,
+          19,
+          20,
+          21
+        ],
+        "informe": "04_notes/verificacio-m06-2026-09-17/README.md",
+        "data": "2026-09-17"
+      }
+    },
+    {
+      "id": "REF-DOC-004",
+      "titol_aportat": "MDCG 2021-24 rev.1 — Guidance on classification of medical devices",
+      "area": "Classificació",
+      "tipus": "material_orientatiu",
+      "urls_aportades": [
+        "https://health.ec.europa.eu/latest-updates/update-mdcg-2021-24-rev1-guidance-classification-medical-devices-april-2026-2026-04-20_en"
+      ],
+      "estat": "verificacio_parcial_M06",
+      "origen": "03_aportacions/2026-09-17-base-documental-mdr-ivdr-ia.txt",
+      "fitxers_locals": [
+        "01_documents/mdr-ivdr/mdcg_2021_24_rev1_2026-04.pdf"
+      ],
+      "versio_verificada": "MDCG 2021-24 rev.1 · abril 2026",
+      "data_verificacio_contingut": "2026-09-17",
+      "disponibilitat": "fitxer_i_enllac",
+      "regles_aprovades": false,
+      "integritat_fitxers": [
+        {
+          "ruta": "01_documents/mdr-ivdr/mdcg_2021_24_rev1_2026-04.pdf",
+          "sha256": "6bd1d1f4f6733ba38d5e9e904fe0cc2d1be60b6a30a1c1750a28e555e7fa2541"
+        }
+      ],
+      "verificacio_M06": {
+        "apartats": "Portada, software com a dispositiu actiu i Regla 11",
+        "pagines_pdf": [
+          1,
+          13,
+          46,
+          47
+        ],
+        "informe": "04_notes/verificacio-m06-2026-09-17/README.md",
+        "data": "2026-09-17"
+      },
+      "nota": "Verificació documental parcial segons registres M05/M06; no aprovació de regles ni conformitat. Comprovació jurídica final de vigència pendent.",
+      "urls_verificades": [
+        "https://health.ec.europa.eu/document/download/cbb19821-a517-4e13-bf87-fdc6ddd1782e_en?filename=mdcg_2021-24_en.pdf"
+      ],
+      "abast_verificacio": "Portada, software com a dispositiu actiu i Regla 11",
+      "informe_verificacio": "04_notes/verificacio-m06-2026-09-17/README.md"
+    },
+    {
+      "id": "REF-DOC-005",
+      "titol_aportat": "MDCG 2020-16 rev.5 — Classification rules for IVD medical devices under IVDR",
+      "area": "Classificació",
+      "tipus": "material_orientatiu",
+      "urls_aportades": [
+        "https://health.ec.europa.eu/latest-updates/mdcg-2020-16-rev5-guidance-classification-rules-vitro-diagnostic-medical-devices-under-regulation-eu-2026-09-09_en"
+      ],
+      "estat": "verificacio_parcial_M06",
+      "origen": "03_aportacions/2026-09-17-base-documental-mdr-ivdr-ia.txt",
+      "fitxers_locals": [
+        "01_documents/mdr-ivdr/mdcg_2020_16_rev5_2026-09.pdf"
+      ],
+      "versio_verificada": "MDCG 2020-16 rev.5 · setembre 2026",
+      "data_verificacio_contingut": "2026-09-17",
+      "disponibilitat": "fitxer_i_enllac",
+      "regles_aprovades": false,
+      "integritat_fitxers": [
+        {
+          "ruta": "01_documents/mdr-ivdr/mdcg_2020_16_rev5_2026-09.pdf",
+          "sha256": "dda56c14cfa2d9de85592762e38f69918de24781830a52e6a01efed52409e449"
+        }
+      ],
+      "verificacio_M06": {
+        "apartats": "Portada i canvis; secció 3; regles 4(b), 5, 6 i 7, només pàgines indicades",
+        "pagines_pdf": [
+          1,
+          2,
+          10,
+          11,
+          12,
+          44,
+          45,
+          46,
+          48,
+          50
+        ],
+        "informe": "04_notes/verificacio-m06-2026-09-17/README.md",
+        "data": "2026-09-17"
+      },
+      "nota": "Verificació documental parcial segons registres M05/M06; no aprovació de regles ni conformitat. Comprovació jurídica final de vigència pendent.",
+      "urls_verificades": [
+        "https://health.ec.europa.eu/document/download/12f9756a-1e0d-4aed-9783-d948553f1705_en?filename=md_mdcg_2020_guidance_classification_ivd-md_en.pdf"
+      ],
+      "abast_verificacio": "Portada i canvis; secció 3; regles 4(b), 5, 6 i 7, només pàgines indicades",
+      "informe_verificacio": "04_notes/verificacio-m06-2026-09-17/README.md"
+    },
+    {
+      "id": "REF-DOC-006",
+      "titol_aportat": "MDCG 2025-6 — FAQ on interplay between MDR/IVDR and AI Act",
+      "area": "Interacció MDR/IVDR i IA",
+      "tipus": "material_orientatiu",
+      "urls_aportades": [
+        "https://health.ec.europa.eu/latest-updates/mdcg-2025-6-faq-interplay-between-medical-devices-regulation-vitro-diagnostic-medical-devices-2025-06-19_en",
+        "https://health.ec.europa.eu/document/download/b78a17d7-e3cd-4943-851d-e02a2f22bbb4_en?filename=mdcg_2025-6_en.pdf"
+      ],
+      "estat": "pendent_verificacio",
+      "origen": "03_aportacions/2026-09-17-base-documental-mdr-ivdr-ia.txt",
+      "fitxers_locals": [],
+      "versio_verificada": null,
+      "data_verificacio_contingut": null,
+      "disponibilitat": "enllac",
+      "regles_aprovades": false,
+      "integritat_fitxers": []
+    },
+    {
+      "id": "REF-DOC-007",
+      "verificacio_M04": {"data":"2026-10-04","versio":"02024R1689-20260727","apartats":"art. 3(3)–(12), 25(1), 25(3)","informe":"04_notes/verificacio-m04-2026-10-04.md","url":"https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02024R1689-20260727","estat":"lectura_parcial_web","regles_aprovades":false},
+      "titol_aportat": "AI Act — Regulation (EU) 2024/1689",
+      "area": "Marc legal",
+      "tipus": "normativa",
+      "urls_aportades": [
+        "https://eur-lex.europa.eu/eli/reg/2024/1689/oj"
+      ],
+      "estat": "verificacio_parcial_M08_M09_M13",
+      "origen": "03_aportacions/2026-09-17-base-documental-mdr-ivdr-ia.txt",
+      "fitxers_locals": [],
+      "versio_verificada": "Art. 3(1) contrastat a la reproducció literal de C(2025) 5053 final; còpia legal consolidada local pendent.",
+      "data_verificacio_contingut": "2026-09-17",
+      "disponibilitat": "enllac",
+      "regles_aprovades": false,
+      "integritat_fitxers": [],
+      "verificacio_M08": {"apartats":"Art. 3(1), via REF-DOC-008, p. 3","informe":"04_notes/verificacio-m08-2026-09-17/README.md","data":"2026-09-17"},
+      "verificacio_M13": {"apartats":"Articles 3(63), 50, 51 i 53; còpia consolidada local pendent.","informe":"04_notes/verificacio-m13-2026-09-20/README.md","data":"2026-09-20"}
+    },
+    {
+      "id": "REF-DOC-008",
+      "titol_aportat": "Commission Guidelines on the definition of an AI system",
+      "area": "Qualificació",
+      "tipus": "material_orientatiu",
+      "urls_aportades": [
+        "https://digital-strategy.ec.europa.eu/en/library/commission-guidelines-definition-artificial-intelligence-system-established-regulation-eu-20241689-ai"
+      ],
+      "estat": "verificacio_parcial_M08",
+      "origen": "03_aportacions/2026-09-17-base-documental-mdr-ivdr-ia.txt",
+      "fitxers_locals": ["01_documents/ai-act/commission-guidelines-ai-system-definition-2025-02.pdf"],
+      "versio_verificada": "C(2025) 5053 final · 29/07/2025",
+      "data_verificacio_contingut": "2026-09-17",
+      "disponibilitat": "fitxer_i_enllac",
+      "regles_aprovades": false,
+      "integritat_fitxers": [{"ruta":"01_documents/ai-act/commission-guidelines-ai-system-definition-2025-02.pdf","sha256":"fe39f41d061184a913c32f1f92aaaa30a096858fa168c6053e22a19eef58910e"}],
+      "urls_verificades": ["https://digital-strategy.ec.europa.eu/en/library/commission-publishes-guidelines-ai-system-definition-facilitate-first-ai-acts-rules-application"],
+      "verificacio_M08": {"apartats":"Pàgines 2–13, paràgrafs 1–64","informe":"04_notes/verificacio-m08-2026-09-17/README.md","data":"2026-09-17"}
+    },
+    {
+      "id": "REF-DOC-009",
+      "titol_aportat": "Guidelines on GPAI model obligations",
+      "area": "GPAI",
+      "tipus": "material_orientatiu",
+      "urls_aportades": [
+        "https://ai-act-service-desk.ec.europa.eu/en/guidelines-gpai-models",
+        "https://ai-act-service-desk.ec.europa.eu/sites/default/files/2025-07/guidelines_on_the_scope_of_the_obligations_for_generalpurpose_ai_models_established_by_regulation_1cx2atxgq79us4n3x8jfgyy1qlm_118340-3.pdf"
+      ],
+      "estat": "verificacio_parcial_M13",
+      "origen": "03_aportacions/2026-09-17-base-documental-mdr-ivdr-ia.txt",
+      "fitxers_locals": [
+        "01_documents/ai-act/guidelines_on_the_scope_of_the_obligations_for_generalpurpose_ai_models_established_by_regulation_1cx2atxgq79us4n3x8jfgyy1qlm_118340-3.pdf"
+      ],
+      "versio_verificada": "C(2025) 5045 final, 18/07/2025; pàgines PDF 4–6 llegides per M13.",
+      "data_verificacio_contingut": "2026-09-20",
+      "disponibilitat": "fitxer_i_enllac",
+      "regles_aprovades": false,
+      "nota": "Verificació parcial M13: guia orientativa, no vinculant; definició i obligacions GPAI requereixen validació jurídica abans d’aprovar regles.",
+      "integritat_fitxers": [
+        {
+          "ruta": "01_documents/ai-act/guidelines_on_the_scope_of_the_obligations_for_generalpurpose_ai_models_established_by_regulation_1cx2atxgq79us4n3x8jfgyy1qlm_118340-3.pdf",
+          "sha256": "6809d563ec3df310f55002d3fcfbcea748877f2b2215a07e62a31a3c4bba5517"
+        }
+      ]
+    },
+    {
+      "id": "REF-DOC-010",
+      "titol_aportat": "GPAI Code of Practice",
+      "area": "GPAI",
+      "tipus": "codi_voluntari",
+      "urls_aportades": [
+        "https://digital-strategy.ec.europa.eu/en/policies/contents-code-gpai"
+      ],
+      "estat": "pendent_verificacio",
+      "origen": "03_aportacions/2026-09-17-base-documental-mdr-ivdr-ia.txt",
+      "fitxers_locals": [],
+      "versio_verificada": null,
+      "disponibilitat": "enllac",
+      "regles_aprovades": false,
+      "integritat_fitxers": []
+    },
+    {
+      "id": "REF-DOC-011",
+      "titol_aportat": "MDCG 2020-1 — Clinical evaluation of Medical Device Software",
+      "area": "Evidència clínica",
+      "tipus": "material_orientatiu",
+      "urls_aportades": [
+        "https://health.ec.europa.eu/latest-updates/mdcg-2020-1-guidance-clinical-evaluation-medical-device-software-march-2020-2020-03-16_en",
+        "https://health.ec.europa.eu/document/download/19d9e24f-2808-4e00-bfeb-75892047407d_en?filename=md_mdcg_2020_1_guidance_clinic_eva_md_software_en.pdf"
+      ],
+      "estat": "pendent_verificacio",
+      "origen": "03_aportacions/2026-09-17-base-documental-mdr-ivdr-ia.txt",
+      "fitxers_locals": [],
+      "versio_verificada": null,
+      "data_verificacio_contingut": null,
+      "disponibilitat": "enllac",
+      "regles_aprovades": false,
+      "integritat_fitxers": []
+    },
+    {
+      "id": "REF-DOC-012",
+      "titol_aportat": "MDCG 2022-2 — Guidance on general principles of clinical evidence for IVDs",
+      "area": "Evidència clínica",
+      "tipus": "material_orientatiu",
+      "urls_aportades": [
+        "https://health.ec.europa.eu/latest-updates/mdcg-2022-2-guidance-general-principles-clinical-evidence-vitro-diagnostic-medical-devices-ivds-2022-01-31_en"
+      ],
+      "estat": "pendent_verificacio",
+      "origen": "03_aportacions/2026-09-17-base-documental-mdr-ivdr-ia.txt",
+      "fitxers_locals": [],
+      "versio_verificada": null,
+      "data_verificacio_contingut": null,
+      "disponibilitat": "enllac",
+      "regles_aprovades": false,
+      "integritat_fitxers": []
+    },
+    {
+      "id": "REF-DOC-013",
+      "titol_aportat": "MDCG 2019-16 rev.1 — Cybersecurity for medical devices",
+      "area": "Cicle de vida",
+      "tipus": "material_orientatiu",
+      "urls_aportades": [
+        "https://health.ec.europa.eu/latest-updates/mdcg-2019-16-rev1-guidance-cybersecurity-medical-devices-2020-07-23_en"
+      ],
+      "estat": "pendent_verificacio",
+      "origen": "03_aportacions/2026-09-17-base-documental-mdr-ivdr-ia.txt",
+      "fitxers_locals": [],
+      "versio_verificada": null,
+      "data_verificacio_contingut": null,
+      "disponibilitat": "enllac",
+      "regles_aprovades": false,
+      "integritat_fitxers": []
+    },
+    {
+      "id": "REF-DOC-014",
+      "titol_aportat": "MDCG 2025-10 — Post-market surveillance of medical devices and IVDs",
+      "area": "Cicle de vida",
+      "tipus": "material_orientatiu",
+      "urls_aportades": [
+        "https://health.ec.europa.eu/latest-updates/mdcg-2025-10-guidance-post-market-surveillance-medical-devices-and-vitro-diagnostic-medical-devices-2025-12-19_en"
+      ],
+      "estat": "pendent_verificacio",
+      "origen": "03_aportacions/2026-09-17-base-documental-mdr-ivdr-ia.txt",
+      "fitxers_locals": [],
+      "versio_verificada": null,
+      "data_verificacio_contingut": null,
+      "disponibilitat": "enllac",
+      "regles_aprovades": false,
+      "integritat_fitxers": []
+    },
+    {
+      "id": "REF-DOC-015",
+      "titol_aportat": "MDCG 2025-4 — Safe making available of MDSW apps on online platforms",
+      "area": "Distribució",
+      "tipus": "material_orientatiu",
+      "urls_aportades": [
+        "https://health.ec.europa.eu/latest-updates/mdcg-2025-4-guidance-safe-making-available-medical-device-software-mdsw-apps-online-platforms-june-2025-06-16_en"
+      ],
+      "estat": "pendent_verificacio",
+      "origen": "03_aportacions/2026-09-17-base-documental-mdr-ivdr-ia.txt",
+      "fitxers_locals": [],
+      "versio_verificada": null,
+      "data_verificacio_contingut": null,
+      "disponibilitat": "enllac",
+      "regles_aprovades": false,
+      "integritat_fitxers": []
+    },
+    {
+      "id": "REF-DOC-016",
+      "titol_aportat": "MDCG 2023-4 — MDSW hardware combinations",
+      "area": "Combinacions amb hardware",
+      "tipus": "material_orientatiu",
+      "urls_aportades": [
+        "https://health.ec.europa.eu/latest-updates/mdcg-2023-4-medical-device-software-mdsw-hardware-combinations-guidance-mdsw-intended-work-2023-10-18_en"
+      ],
+      "estat": "pendent_verificacio",
+      "origen": "03_aportacions/2026-09-17-base-documental-mdr-ivdr-ia.txt",
+      "fitxers_locals": [],
+      "versio_verificada": null,
+      "data_verificacio_contingut": null,
+      "disponibilitat": "enllac",
+      "regles_aprovades": false,
+      "integritat_fitxers": []
+    },
+    {
+      "id": "REF-DOC-017",
+      "titol_aportat": "MDCG 2023-1 — Health institution exemption under Article 5(5)",
+      "area": "Desenvolupament intern",
+      "tipus": "material_orientatiu",
+      "urls_aportades": [
+        "https://health.ec.europa.eu/latest-updates/mdcg-2023-1-guidance-health-institution-exemption-under-article-55-mdrivdr-2023-01-10_en"
+      ],
+      "estat": "verificacio_parcial_M07",
+      "origen": "03_aportacions/2026-09-17-base-documental-mdr-ivdr-ia.txt",
+      "fitxers_locals": [
+        "01_documents/mdr-ivdr/mdcg_2023-1_2023-01.pdf"
+      ],
+      "versio_verificada": "MDCG 2023-1 · gener 2023",
+      "data_verificacio_contingut": "2026-09-17",
+      "disponibilitat": "fitxer_i_enllac",
+      "regles_aprovades": false,
+      "integritat_fitxers": [
+        {
+          "ruta": "01_documents/mdr-ivdr/mdcg_2023-1_2023-01.pdf",
+          "sha256": "2c5bbd80c5b916e2e267b0c66463e1cfe4ecfe644e248a9ca556af19f0c2f68b"
+        }
+      ],
+      "verificacio_M07": {
+        "apartats": "Seccions 1–3.11; annex B només històric (calendari superat)",
+        "pagines_pdf": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "data": "2026-09-17",
+        "informe": "04_notes/verificacio-m07-2026-09-17/README.md"
+      },
+      "urls_verificades": [
+        "https://health.ec.europa.eu/system/files/2023-01/mdcg_2023-1_en.pdf"
+      ]
+    },
+    {
+      "id": "REF-DOC-018",
+      "titol_aportat": "MDCG endorsed documents and other guidance — repositori oficial",
+      "area": "Repositori",
+      "tipus": "repositori",
+      "urls_aportades": [
+        "https://health.ec.europa.eu/medical-devices-sector/new-regulations/guidance-mdcg-endorsed-documents-and-other-guidance_en"
+      ],
+      "estat": "pendent_verificacio",
+      "origen": "03_aportacions/2026-09-17-base-documental-mdr-ivdr-ia.txt",
+      "fitxers_locals": [],
+      "versio_verificada": null,
+      "data_verificacio_contingut": null,
+      "disponibilitat": "enllac",
+      "regles_aprovades": false,
+      "integritat_fitxers": []
+    },
+    {
+      "id": "REF-DOC-019",
+      "titol_aportat": "Infographic — Is your software a Medical Device?",
+      "area": "Triatge",
+      "tipus": "material_orientatiu",
+      "urls_aportades": [
+        "https://health.ec.europa.eu/medical-devices-sector/new-regulations/guidance-mdcg-endorsed-documents-and-other-guidance_en"
+      ],
+      "estat": "pendent_verificacio",
+      "origen": "03_aportacions/2026-09-17-base-documental-mdr-ivdr-ia.txt",
+      "fitxers_locals": [],
+      "versio_verificada": null,
+      "data_verificacio_contingut": null,
+      "disponibilitat": "enllac",
+      "regles_aprovades": false,
+      "integritat_fitxers": []
+    },
+    {
+      "id": "REF-WEB-001",
+      "titol_aportat": "AI Act Service Desk — Guideline Explorer",
+      "area": "Classificació",
+      "tipus": "repositori",
+      "urls_aportades": [
+        "https://ai-act-service-desk.ec.europa.eu/en/guideline-explorer"
+      ],
+      "estat": "pendent_verificacio",
+      "origen": "Inventari local del 2026-09-17",
+      "fitxers_locals": [],
+      "versio_verificada": null,
+      "data_verificacio_contingut": null,
+      "disponibilitat": "enllac",
+      "regles_aprovades": false,
+      "nota": "Accés i títol comprovats el 2026-09-17; contingut íntegre pendent. Vegeu la nota de consulta.",
+      "nota_local": "04_notes/ai-act-guideline-explorer.md",
+      "integritat_fitxers": []
+    },
+    {
+      "id": "REF-DOC-020",
+      "titol_aportat": "Guia de transparència de determinats sistemes d’IA — article 50 (títol inferit del nom del fitxer)",
+      "area": "Transparència",
+      "tipus": "material_orientatiu",
+      "urls_aportades": [],
+      "estat": "verificacio_parcial_M13",
+      "origen": "Inventari local del 2026-09-17",
+      "fitxers_locals": [
+        "01_documents/ai-act/guidelines_on_the_implementation_of_the_transparency_obligations_for_certain_ai_systems_under_article_50_of_the_ai_act_bzptwqhk0ikg1dtlddap41psfy_131215.pdf"
+      ],
+      "versio_verificada": "C(2026) 5054 final, 20/07/2026; pàgines PDF 4–6 llegides per M13.",
+      "data_verificacio_contingut": "2026-09-20",
+      "disponibilitat": "fitxer",
+      "regles_aprovades": false,
+      "nota": "Verificació parcial M13: guia orientativa sobre l’article 50; no aprova regles ni identifica per si sola el rol jurídic.",
+      "integritat_fitxers": [
+        {
+          "ruta": "01_documents/ai-act/guidelines_on_the_implementation_of_the_transparency_obligations_for_certain_ai_systems_under_article_50_of_the_ai_act_bzptwqhk0ikg1dtlddap41psfy_131215.pdf",
+          "sha256": "30861fc5de31205846f023068069c92fabc7271ebeac6af7bef68b97f0a33f66"
+        }
+      ]
+    },
+    {
+      "id": "REF-DOC-021",
+      "titol_aportat": "Guidelines on prohibited artificial intelligence practices",
+      "area": "Àmbit i prohibicions",
+      "tipus": "material_orientatiu",
+      "urls_aportades": [
+        "https://ai-act-service-desk.ec.europa.eu/sites/default/files/2025-08/guidelines_on_prohibited_artificial_intelligence_practices_established_by_regulation_eu_20241689_ai_act_english_ied3r5nwo50xggpcfmwckm3nuc_112367-1.PDF"
+      ],
+      "estat": "verificacio_parcial_M09",
+      "origen": "Consulta oficial per a M09 del 2026-09-19",
+      "fitxers_locals": [
+        "01_documents/ai-act/guidelines-prohibited-ai-practices-2025-08.pdf"
+      ],
+      "versio_verificada": "Guidelines on prohibited artificial intelligence practices · agost 2025",
+      "data_verificacio_contingut": "2026-09-19",
+      "disponibilitat": "fitxer_i_enllac",
+      "regles_aprovades": false,
+      "integritat_fitxers": [
+        {
+          "ruta": "01_documents/ai-act/guidelines-prohibited-ai-practices-2025-08.pdf",
+          "sha256": "298bf8677884b333fae6d5f84aac947f45a59dff6027ca038ba08615092fd82f"
+        }
+      ],
+      "urls_verificades": [
+        "https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-2"
+      ],
+      "verificacio_M09": {
+        "apartats": "Pàgines PDF 10–15, paràgrafs 14–36",
+        "informe": "04_notes/verificacio-m09-2026-09-19/README.md",
+        "data": "2026-09-19"
+      }
+    },
+    {
+      "id": "REF-TOOL-001",
+      "titol_aportat": "Matriu d’obligacions — fitxer aportat",
+      "area": "Obligacions",
+      "tipus": "eina_aportada",
+      "urls_aportades": [],
+      "estat": "pendent_verificacio",
+      "origen": "Inventari local del 2026-09-17",
+      "fitxers_locals": [
+        "02_eines/matrius/2025 11 17 - Matriz de obligaciones-2.xlsx"
+      ],
+      "versio_verificada": null,
+      "data_verificacio_contingut": null,
+      "disponibilitat": "fitxer",
+      "regles_aprovades": false,
+      "nota": "No s’ha revisat el contingut del full de càlcul. La data del nom no acredita vigència.",
+      "integritat_fitxers": [
+        {
+          "ruta": "02_eines/matrius/2025 11 17 - Matriz de obligaciones-2.xlsx",
+          "sha256": "761bf6503844e858229da66d8a65015cf4628a30da7dafb3bc76ec85db351864"
+        }
+      ]
+    },
+    {
+      "id": "REF-TOOL-002",
+      "titol_aportat": "EU AI Act - Classificador de risc i obligacions",
+      "area": "Triatge",
+      "tipus": "eina_aportada",
+      "urls_aportades": [],
+      "estat": "pendent_verificacio",
+      "origen": "Inventari local del 2026-09-17",
+      "fitxers_locals": [
+        "02_eines/classificador/index_ca.html"
+      ],
+      "versio_verificada": null,
+      "data_verificacio_contingut": null,
+      "disponibilitat": "fitxer",
+      "regles_aprovades": false,
+      "nota": "Títol extret del HTML. No s’ha executat ni auditat la lògica; resultats no validats com a criteri CEDIAL.",
+      "integritat_fitxers": [
+        {
+          "ruta": "02_eines/classificador/index_ca.html",
+          "sha256": "a99457b267a8db26e92ef39d5ee0374d28b174cb7196c0bc4e6f9d639bfb9fe2"
+        }
+      ]
+    }
+  ],
+  "versio_esquema": 2,
+  "data_organitzacio": "2026-09-17"
+}

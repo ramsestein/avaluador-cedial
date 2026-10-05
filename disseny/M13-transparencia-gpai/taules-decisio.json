@@ -1,0 +1,9 @@
+{"modul":"M13","versio":"0.1.0","estat":"prototip_no_aprovat","regles":[
+{"id":"M13-G01","condicio":"M08, M09 o M10 no resolts","resultat":"Propagar pendent, no aplicable o revisió; no produir disparadors concloents.","font":"REF-DOC-007","localitzador":"art. 2, 3 i 5","naturalesa":"politica_interna"},
+{"id":"M13-T01","condicio":"Interacció directa i origen no obvi","resultat":"Disparador per revisar el deure d’informació de l’art. 50(1).","font":"REF-DOC-007","localitzador":"art. 50(1)","naturalesa":"normativa"},
+{"id":"M13-T02","condicio":"Sortida sintètica fora d’edició estàndard","resultat":"Disparador per revisar marcatge llegible per màquina de l’art. 50(2).","font":"REF-DOC-007","localitzador":"art. 50(2)","naturalesa":"normativa"},
+{"id":"M13-T03","condicio":"Detecció d’emocions o categorització biomètrica","resultat":"Disparador per revisar informació a persones exposades de l’art. 50(3).","font":"REF-DOC-007","localitzador":"art. 50(3)","naturalesa":"normativa"},
+{"id":"M13-T04","condicio":"Deepfake o text d’interès públic","resultat":"Disparador per revisar divulgació de l’art. 50(4); les excepcions requereixen revisió.","font":"REF-DOC-007","localitzador":"art. 50(4)–(5)","naturalesa":"normativa"},
+{"id":"M13-P01","condicio":"Model GPAI declarat","resultat":"Disparador per identificar proveïdor i revisar art. 51–53; no qualifica automàticament el model.","font":"REF-DOC-009","localitzador":"pp. 4–6","naturalesa":"orientacio"},
+{"id":"M13-P02","condicio":"Risc sistèmic GPAI declarat","resultat":"Disparador de revisió reforçada; no calcula FLOP ni conclou risc sistèmic.","font":"REF-DOC-007","localitzador":"art. 51","naturalesa":"normativa"}
+]}

@@ -1,0 +1,10 @@
+{
+  "schema_version": "M15-1.0",
+  "expedient": "EXP-PROVA-M15",
+  "data_avaluacio": "2026-09-27",
+  "unitat": {"id": "U-PROVA", "solucio": "Solució prova", "versio": "0.1", "funcio": "assistència", "finalitat": "avaluació tècnica", "context_us": "pilot"},
+  "obligacions": [],
+  "evidencies": [],
+  "revisions": [],
+  "derivacions": []
+}

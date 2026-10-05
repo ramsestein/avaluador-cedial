@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0",
+  "data_avaluacio": "2026-09-17",
+  "unitat": {
+    "id": "PLANTILLA-PENDENT",
+    "solucio": "Pendent de completar",
+    "versio": "Pendent de completar",
+    "funcio": "Pendent de completar",
+    "finalitat": "Pendent de completar",
+    "context_us": "Pendent de completar"
+  },
+  "evidencies": [],
+  "context": {
+    "fase": "consulta"
+  },
+  "fets": {
+    "unitat_delimitada": {
+      "valor": null,
+      "estat": "desconegut"
+    },
+    "finalitat_coherent": {
+      "valor": null,
+      "estat": "desconegut"
+    },
+    "es_software": {
+      "valor": null,
+      "estat": "desconegut"
+    },
+    "cas_especial": {
+      "valor": null,
+      "estat": "desconegut"
+    },
+    "ruo_conflictiu": {
+      "valor": null,
+      "estat": "desconegut"
+    },
+    "finalitat_medica_propia": {
+      "valor": null,
+      "estat": "desconegut"
+    },
+    "accessori": {
+      "valor": null,
+      "estat": "desconegut"
+    },
+    "control_dispositiu": {
+      "valor": null,
+      "estat": "desconegut"
+    },
+    "regim_dispositiu": {
+      "valor": null,
+      "estat": "desconegut"
+    },
+    "relacio_dispositiu": {
+      "valor": null,
+      "estat": "desconegut"
+    },
+    "regim_combinacio_clar": {
+      "valor": null,
+      "estat": "desconegut"
+    },
+    "accio_mes_enlla": {
+      "valor": null,
+      "estat": "desconegut"
+    },
+    "benefici_individual": {
+      "valor": null,
+      "estat": "desconegut"
+    },
+    "finalitat_ivd": {
+      "valor": null,
+      "estat": "desconegut"
+    },
+    "finalitat_mdr": {
+      "valor": null,
+      "estat": "desconegut"
+    },
+    "fonts_en_us": {
+      "valor": null,
+      "estat": "desconegut"
+    },
+    "predomini_qualitatiu": {
+      "valor": null,
+      "estat": "desconegut"
+    },
+    "previ_comparable": {
+      "valor": null,
+      "estat": "desconegut"
+    }
+  }
+}

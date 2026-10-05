@@ -1,0 +1,187 @@
+{
+  "modul": "M07",
+  "versio": "0.1.0",
+  "preguntes": [
+    {
+      "id": "Q-M07-H01",
+      "camp": "institucio_ue",
+      "pregunta": "És una institució sanitària establerta a la UE?",
+      "evidencia": "Identificació jurídica i finalitat institucional.",
+      "tipus": "boolea",
+      "quan": "in_house"
+    },
+    {
+      "id": "Q-M07-H02",
+      "camp": "fabricacio_us_intern",
+      "pregunta": "La institució fabrica i utilitza el producte exclusivament dins la mateixa institució?",
+      "evidencia": "Procés de desenvolupament/fabricació, usuaris i límits d’ús; incloure ús remot.",
+      "tipus": "boolea",
+      "quan": "in_house"
+    },
+    {
+      "id": "Q-M07-H03",
+      "camp": "sense_transferencia",
+      "pregunta": "S’acredita que no es transfereix a una altra entitat jurídica?",
+      "evidencia": "Entitats jurídiques, contractes i distribució.",
+      "tipus": "boolea",
+      "quan": "in_house"
+    },
+    {
+      "id": "Q-M07-H04",
+      "camp": "escala_no_industrial",
+      "pregunta": "S’ha justificat que la fabricació no és a escala industrial?",
+      "evidencia": "Volum, procés, organització i justificació revisada.",
+      "tipus": "boolea",
+      "quan": "in_house"
+    },
+    {
+      "id": "Q-M07-H05",
+      "camp": "annex_i",
+      "pregunta": "S’ha revisat el compliment dels requisits aplicables de l’annex I?",
+      "evidencia": "Matriu de requisits, proves, riscos i justificacions revisades.",
+      "tipus": "boolea",
+      "quan": "in_house"
+    },
+    {
+      "id": "Q-M07-H06",
+      "camp": "qualitat",
+      "pregunta": "La fabricació i ús estan coberts per un sistema de qualitat adequat?",
+      "evidencia": "Sistema de qualitat, abast, responsables i registres.",
+      "tipus": "boolea",
+      "quan": "in_house"
+    },
+    {
+      "id": "Q-M07-H07",
+      "camp": "equivalent",
+      "pregunta": "Està documentat que un producte equivalent disponible no cobreix adequadament la necessitat?",
+      "evidencia": "Necessitat clínica, cerca de mercat i comparació de rendiment.",
+      "tipus": "boolea",
+      "quan": "in_house"
+    },
+    {
+      "id": "Q-M07-H08",
+      "camp": "autoritat",
+      "pregunta": "Està coberta la informació a l’autoritat competent quan la requereixi?",
+      "evidencia": "Procediment i, si hi ha requeriments, resposta documentada.",
+      "tipus": "boolea",
+      "quan": "in_house"
+    },
+    {
+      "id": "Q-M07-H09",
+      "camp": "declaracio_publica",
+      "pregunta": "Existeix la declaració pública amb tots els elements exigits?",
+      "evidencia": "URL/còpia: entitat i adreça, identificació del dispositiu, annex I i justificacions.",
+      "tipus": "boolea",
+      "quan": "in_house"
+    },
+    {
+      "id": "Q-M07-H10",
+      "camp": "documentacio",
+      "pregunta": "La documentació permet entendre instal·lacions, procés, disseny, rendiment i finalitat?",
+      "evidencia": "Expedient tècnic amb evidències suficients per a l’autoritat.",
+      "tipus": "boolea",
+      "quan": "in_house"
+    },
+    {
+      "id": "Q-M07-H11",
+      "camp": "fabricacio_documentada",
+      "pregunta": "S’han adoptat les mesures per fabricar d’acord amb la documentació exigible?",
+      "evidencia": "Controls de fabricació i alliberament; revisar l’abast de 5(5)(g) en IVDR.",
+      "tipus": "boolea",
+      "quan": "in_house"
+    },
+    {
+      "id": "Q-M07-H12",
+      "camp": "seguiment",
+      "pregunta": "Es revisa l’experiència clínica i s’adopten les accions correctives necessàries?",
+      "evidencia": "Pla, registres disponibles i procediment d’accions correctives.",
+      "tipus": "boolea",
+      "quan": "in_house"
+    },
+    {
+      "id": "Q-M07-H13",
+      "camp": "laboratori",
+      "pregunta": "El laboratori compleix EN ISO 15189 o les disposicions nacionals aplicables?",
+      "evidencia": "Acreditació o evidències de compliment, amb abast i revisió.",
+      "tipus": "boolea",
+      "quan": "in_house"
+    },
+    {
+      "id": "Q-M07-H14",
+      "camp": "marc_nacional",
+      "pregunta": "Una revisió experta acredita que les exigències i restriccions nacionals aplicables estan resoltes?",
+      "evidencia": "Informe jurídic/regulador amb jurisdicció, fonts, data i condicions; no basta dir «Espanya».",
+      "tipus": "boolea",
+      "quan": "in_house"
+    },
+    {
+      "id": "Q-M07-mateixa_unitat",
+      "camp": "mateixa_unitat",
+      "pregunta": "La unitat, versió, finalitat i context coincideixen amb M06?",
+      "tipus": "boolea",
+      "quan": "sempre",
+      "evidencia": "Document identificat amb localitzador, revisor, data i justificació."
+    },
+    {
+      "id": "Q-M07-rol_revisat",
+      "camp": "rol_revisat",
+      "pregunta": "S’han documentat i revisat el fabricant, les entitats i els rols rellevants per a aquesta via?",
+      "tipus": "boolea",
+      "quan": "sempre",
+      "evidencia": "Document identificat amb localitzador, revisor, data i justificació."
+    },
+    {
+      "id": "Q-M07-via_solicitada",
+      "camp": "via_solicitada",
+      "pregunta": "Quina via es demana avaluar?",
+      "tipus": [
+        "ordinaria",
+        "in_house",
+        "recerca",
+        "altra"
+      ],
+      "quan": "sempre",
+      "evidencia": "Document identificat amb localitzador, revisor, data i justificació."
+    },
+    {
+      "id": "Q-M07-via_especial",
+      "camp": "via_especial",
+      "pregunta": "Hi ha règim transitori, producte a mida, derogació o una altra via especial al·legada?",
+      "tipus": "boolea",
+      "quan": "sempre",
+      "evidencia": "Document identificat amb localitzador, revisor, data i justificació."
+    },
+    {
+      "id": "Q-M07-esteril",
+      "camp": "esteril",
+      "pregunta": "El producte es posa al mercat en condicions estèrils?",
+      "tipus": "boolea",
+      "quan": "ordinaria_I_A",
+      "evidencia": "Document identificat amb localitzador, revisor, data i justificació."
+    },
+    {
+      "id": "Q-M07-funcio_mesura",
+      "camp": "funcio_mesura",
+      "pregunta": "Té funció de mesura reguladora?",
+      "tipus": "boolea",
+      "quan": "ordinaria_MDR_I",
+      "evidencia": "Document identificat amb localitzador, revisor, data i justificació."
+    },
+    {
+      "id": "Q-M07-quirurgic_reutilitzable",
+      "camp": "quirurgic_reutilitzable",
+      "pregunta": "És un instrument quirúrgic reutilitzable?",
+      "tipus": "boolea",
+      "quan": "ordinaria_MDR_I",
+      "evidencia": "Document identificat amb localitzador, revisor, data i justificació."
+    },
+    {
+      "id": "Q-M07-extensio_documentacio_nacional",
+      "camp": "extensio_documentacio_nacional",
+      "pregunta": "L’Estat exigeix la documentació de 5(5)(g) també per a aquesta classe A/B/C?",
+      "tipus": "boolea",
+      "quan": "in_house_IVDR_ABC",
+      "evidencia": "Document identificat amb localitzador, revisor, data i justificació."
+    }
+  ]
+}

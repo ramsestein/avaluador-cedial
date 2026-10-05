@@ -1,0 +1,11 @@
+{
+  "schema_version": "M16-1.0",
+  "expedient": "EXP-PROVA-M16",
+  "data_avaluacio": "2026-09-27",
+  "unitat": {"id": "U-PROVA", "solucio": "Solució prova", "versio": "0.1", "funcio": "assistència", "finalitat": "avaluació tècnica", "context_us": "pilot"},
+  "resultats": {"m15": {"estat_compliment": "pendent_informacio"}},
+  "bloquejos": [],
+  "politica_conclusio": {"id": "P-PROVA", "versio": "0.1", "estat": "pendent"},
+  "plantilla_versionada": {"id": "T-PROVA", "versio": "0.1", "estat": "pendent"},
+  "seguiment": []
+}

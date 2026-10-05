@@ -1,0 +1,7 @@
+{"modul":"M04","versio":"0.1.0","estat":"disseny_pendent","preguntes":[
+{"id":"M04-Q01","camp":"mateixa_unitat","tipus":"boolea","pregunta":"Els actors i activitats s’han delimitat per a la mateixa unitat, versió, finalitat i context d’ús?"},
+{"id":"M04-Q02","camp":"actors","tipus":"llista_objectes","pregunta":"Per a cada actor, indica entitat jurídica, país, activitat concreta, contracte o document i contacte responsable."},
+{"id":"M04-Q03","camp":"rols_declarats","tipus":"llista_objectes","pregunta":"Per a cada actor, indica el rol declarat, règim afectat, activitat que el sustenta, document i si ha estat revisat."},
+{"id":"M04-Q04","camp":"canvis_rol_activitat","tipus":"text","pregunta":"Descriu canvis de desenvolupament, integració, comercialització, posada en servei o ús que puguin afectar els rols."},
+{"id":"M04-Q05","camp":"conflictes_o_buits","tipus":"text","pregunta":"Indica discrepàncies entre contractes, activitats efectives, etiquetatge, posada en servei o rols declarats."}
+]}

@@ -1,0 +1,14 @@
+{"modul":"M10","versio":"0.1.0","estat":"prototip_no_aprovat","preguntes":[
+{"id":"M10-Q01","camp":"mateixa_unitat","pregunta":"La unitat, versió, finalitat i context coincideixen amb M09?","tipus":"boolea"},
+{"id":"M10-Q02","camp":"manipulacio_o_engany_danyificatiu","pregunta":"Utilitza tècniques subliminals, manipulatives o enganyoses per distorsionar el comportament i pot causar un dany significatiu?","tipus":"boolea"},
+{"id":"M10-Q03","camp":"explotacio_vulnerabilitats_danyificativa","pregunta":"Explota vulnerabilitats per edat, discapacitat o situació social/econòmica per distorsionar el comportament i pot causar un dany significatiu?","tipus":"boolea"},
+{"id":"M10-Q04","camp":"puntuacio_social_perjudicial","pregunta":"Avalua persones o grups per conducta social o trets personals i origina tractament perjudicial basat en contextos no relacionats o desproporcionat?","tipus":"boolea"},
+{"id":"M10-Q05","camp":"prediccio_delicte_només_perfilat","pregunta":"Avalua o prediu el risc que una persona cometi un delicte només a partir de perfilat o trets/característiques?","tipus":"boolea"},
+{"id":"M10-Q06","camp":"raspallat_facial_no_dirigit","pregunta":"Crea o amplia bases de dades de reconeixement facial mitjançant raspallat no dirigit d’internet o CCTV?","tipus":"boolea"},
+{"id":"M10-Q07","camp":"inferència_emocio_feina_educacio","pregunta":"Infereix emocions en el lloc de treball o en una institució educativa?","tipus":"boolea"},
+{"id":"M10-Q08","camp":"emocio_finalitat_medica_o_seguretat","pregunta":"Si infereix emocions en aquests contextos, la finalitat exclusiva revisada és mèdica o de seguretat?","tipus":"boolea"},
+{"id":"M10-Q09","camp":"categoritzacio_biometrica_atributs_sensibles","pregunta":"Categoritza persones amb dades biomètriques per deduir raça, opinions polítiques, afiliació sindical, creences, vida sexual o orientació sexual?","tipus":"boolea"},
+{"id":"M10-Q10","camp":"biometria_etiquetatge_filtratge_licit","pregunta":"Si escau, es limita a etiquetar o filtrar conjunts biomètrics adquirits lícitament?","tipus":"boolea"},
+{"id":"M10-Q11","camp":"rbi_temps_real_espai_public_aplicacio_llei","pregunta":"Fa identificació biomètrica remota en temps real en espai accessible al públic amb finalitat d’aplicació de la llei?","tipus":"boolea"},
+{"id":"M10-Q12","camp":"rbi_excepcio_i_autoritzacio_revisades","pregunta":"Si escau, existeix una excepció legal concreta i totes les necessitats, proporcionalitat i autoritzacions exigibles han estat revisades?","tipus":"boolea"}
+]}

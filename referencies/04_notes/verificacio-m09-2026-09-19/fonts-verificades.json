@@ -1,0 +1,16 @@
+{
+  "REF-DOC-007": {
+    "url": "https://eur-lex.europa.eu/legal-content/EN/ALL/?uri=CELEX:32024R1689",
+    "apartats": "Article 2(1), (3), (4), (6), (8) i (10); lectura web oficial, còpia consolidada local pendent.",
+    "data_lectura": "2026-09-19",
+    "estat": "verificacio_parcial_no_aprovada"
+  },
+  "REF-DOC-021": {
+    "fitxer": "01_documents/ai-act/guidelines-prohibited-ai-practices-2025-08.pdf",
+    "sha256": "298bf8677884b333fae6d5f84aac947f45a59dff6027ca038ba08615092fd82f",
+    "versio": "Guidelines on prohibited artificial intelligence practices · agost 2025",
+    "apartats": "Pàgines PDF 10–15, paràgrafs 14–36.",
+    "data_lectura": "2026-09-19",
+    "estat": "verificacio_parcial_no_aprovada"
+  }
+}

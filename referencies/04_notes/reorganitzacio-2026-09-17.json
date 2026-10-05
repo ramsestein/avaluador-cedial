@@ -1,0 +1,36 @@
+{
+  "data": "2026-09-17",
+  "nota": "Fitxers moguts sense canvis de contingut. Els catàlegs i índexs s’han reestructurat.",
+  "moviments": [
+    {
+      "abans": "aportacions/2026-09-17-base-documental-mdr-ivdr-ia.txt",
+      "ara": "03_aportacions/2026-09-17-base-documental-mdr-ivdr-ia.txt",
+      "sha256": "0bac597a7540e9a2f9424c11f8b9cb81392163de2c8324b22225274f109d6dc8"
+    },
+    {
+      "abans": "ai-act-guideline-explorer.md",
+      "ara": "04_notes/ai-act-guideline-explorer.md",
+      "sha256": "d146cd7d6ca72040646fe8323a2ebccb64f58a6253920e0883ffde636e5e6ea3"
+    },
+    {
+      "abans": "guidelines_on_the_implementation_of_the_transparency_obligations_for_certain_ai_systems_under_article_50_of_the_ai_act_bzptwqhk0ikg1dtlddap41psfy_131215.pdf",
+      "ara": "01_documents/ai-act/guidelines_on_the_implementation_of_the_transparency_obligations_for_certain_ai_systems_under_article_50_of_the_ai_act_bzptwqhk0ikg1dtlddap41psfy_131215.pdf",
+      "sha256": "30861fc5de31205846f023068069c92fabc7271ebeac6af7bef68b97f0a33f66"
+    },
+    {
+      "abans": "guidelines_on_the_scope_of_the_obligations_for_generalpurpose_ai_models_established_by_regulation_1cx2atxgq79us4n3x8jfgyy1qlm_118340-3.pdf",
+      "ara": "01_documents/ai-act/guidelines_on_the_scope_of_the_obligations_for_generalpurpose_ai_models_established_by_regulation_1cx2atxgq79us4n3x8jfgyy1qlm_118340-3.pdf",
+      "sha256": "6809d563ec3df310f55002d3fcfbcea748877f2b2215a07e62a31a3c4bba5517"
+    },
+    {
+      "abans": "2025 11 17 - Matriz de obligaciones-2.xlsx",
+      "ara": "02_eines/matrius/2025 11 17 - Matriz de obligaciones-2.xlsx",
+      "sha256": "761bf6503844e858229da66d8a65015cf4628a30da7dafb3bc76ec85db351864"
+    },
+    {
+      "abans": "index_ca.html",
+      "ara": "02_eines/classificador/index_ca.html",
+      "sha256": "a99457b267a8db26e92ef39d5ee0374d28b174cb7196c0bc4e6f9d639bfb9fe2"
+    }
+  ]
+}

@@ -1,0 +1,254 @@
+{
+  "modul": "M07",
+  "versio": "0.1.0",
+  "estat": "prototip_no_aprovat",
+  "regles": [
+    {
+      "id": "M07-G01",
+      "condicio": "M06 pendent o amb revisió",
+      "resultat": "Propagar pendent/revisió; no determinar via ni tercers.",
+      "naturalesa": "politica_interna",
+      "localitzador": "Dependència M06"
+    },
+    {
+      "id": "M07-G02",
+      "condicio": "M06 no aplicable",
+      "resultat": "Via no aplicable; tercers null (no és un no general).",
+      "naturalesa": "politica_interna",
+      "localitzador": "Dependència M06"
+    },
+    {
+      "id": "M07-G03",
+      "condicio": "Identitat/rol absent o contradictori",
+      "resultat": "Pendent o revisió; no tancar resultat.",
+      "naturalesa": "politica_interna",
+      "localitzador": "P-M07-001"
+    },
+    {
+      "id": "M07-G04",
+      "condicio": "Data anterior a 26/05/2024",
+      "resultat": "Fora de cobertura temporal: revisió.",
+      "naturalesa": "politica_interna",
+      "localitzador": "P-M07-001"
+    },
+    {
+      "id": "M07-G05",
+      "condicio": "Recerca, altra via o via especial al·legada",
+      "resultat": "Revisió específica; tercers null.",
+      "naturalesa": "politica_interna",
+      "localitzador": "MDR art. 52(8), 62–82, 59, 120; IVDR art. 54, 57–77, 110 (derivació, no implementats)"
+    },
+    {
+      "id": "M07-O01",
+      "condicio": "Via ordinària MDR IIa/IIb/III",
+      "resultat": "Organisme notificat requerit.",
+      "naturalesa": "normativa",
+      "localitzador": "MDR art. 52(3),(4),(6)"
+    },
+    {
+      "id": "M07-O02",
+      "condicio": "Via ordinària MDR I",
+      "resultat": "Organisme notificat si estèril, mesura o instrument quirúrgic reutilitzable; altrament no.",
+      "naturalesa": "normativa",
+      "localitzador": "MDR art. 52(7)"
+    },
+    {
+      "id": "M07-O03",
+      "condicio": "Via ordinària IVDR B/C/D",
+      "resultat": "Organisme notificat requerit.",
+      "naturalesa": "normativa",
+      "localitzador": "IVDR art. 48(3)–(9)"
+    },
+    {
+      "id": "M07-O04",
+      "condicio": "Via ordinària IVDR A",
+      "resultat": "Organisme notificat si estèril; altrament no.",
+      "naturalesa": "normativa",
+      "localitzador": "IVDR art. 48(10)"
+    },
+    {
+      "id": "M07-H00",
+      "condicio": "Via in house",
+      "resultat": "Avaluar totes les condicions aplicables. Fals: via no acreditada i revisió. Desconegut: pendent.",
+      "naturalesa": "normativa",
+      "localitzador": "MDR/IVDR art. 5(5)"
+    },
+    {
+      "id": "M07-H15",
+      "condicio": "Totes les condicions in house aplicables verificades",
+      "resultat": "Via in house sustentada pels fets; sense organisme notificat sota aquesta excepció.",
+      "naturalesa": "normativa",
+      "localitzador": "MDR/IVDR art. 5(5); IVDR art. 48(2)"
+    }
+  ],
+  "condicions_in_house": [
+    {
+      "id": "M07-H01",
+      "camp": "institucio_ue",
+      "pregunta": "És una institució sanitària establerta a la UE?",
+      "evidencia": "Identificació jurídica i finalitat institucional.",
+      "articles": {
+        "MDR": "5(5), paràgraf inicial",
+        "IVDR": "5(5), paràgraf inicial"
+      },
+      "aplicabilitat": "sempre",
+      "naturalesa": "normativa"
+    },
+    {
+      "id": "M07-H02",
+      "camp": "fabricacio_us_intern",
+      "pregunta": "La institució fabrica i utilitza el producte exclusivament dins la mateixa institució?",
+      "evidencia": "Procés de desenvolupament/fabricació, usuaris i límits d’ús; incloure ús remot.",
+      "articles": {
+        "MDR": "5(5), paràgraf inicial",
+        "IVDR": "5(5), paràgraf inicial"
+      },
+      "aplicabilitat": "sempre",
+      "naturalesa": "normativa"
+    },
+    {
+      "id": "M07-H03",
+      "camp": "sense_transferencia",
+      "pregunta": "S’acredita que no es transfereix a una altra entitat jurídica?",
+      "evidencia": "Entitats jurídiques, contractes i distribució.",
+      "articles": {
+        "MDR": "5(5)(a)",
+        "IVDR": "5(5)(a)"
+      },
+      "aplicabilitat": "sempre",
+      "naturalesa": "normativa"
+    },
+    {
+      "id": "M07-H04",
+      "camp": "escala_no_industrial",
+      "pregunta": "S’ha justificat que la fabricació no és a escala industrial?",
+      "evidencia": "Volum, procés, organització i justificació revisada.",
+      "articles": {
+        "MDR": "5(5), darrer paràgraf",
+        "IVDR": "5(5), darrer paràgraf"
+      },
+      "aplicabilitat": "sempre",
+      "naturalesa": "normativa"
+    },
+    {
+      "id": "M07-H05",
+      "camp": "annex_i",
+      "pregunta": "S’ha revisat el compliment dels requisits aplicables de l’annex I?",
+      "evidencia": "Matriu de requisits, proves, riscos i justificacions revisades.",
+      "articles": {
+        "MDR": "5(5), paràgraf inicial; annex I",
+        "IVDR": "5(5), paràgraf inicial; annex I"
+      },
+      "aplicabilitat": "sempre",
+      "naturalesa": "normativa"
+    },
+    {
+      "id": "M07-H06",
+      "camp": "qualitat",
+      "pregunta": "La fabricació i ús estan coberts per un sistema de qualitat adequat?",
+      "evidencia": "Sistema de qualitat, abast, responsables i registres.",
+      "articles": {
+        "MDR": "5(5)(b)",
+        "IVDR": "5(5)(b)"
+      },
+      "aplicabilitat": "sempre",
+      "naturalesa": "normativa"
+    },
+    {
+      "id": "M07-H07",
+      "camp": "equivalent",
+      "pregunta": "Està documentat que un producte equivalent disponible no cobreix adequadament la necessitat?",
+      "evidencia": "Necessitat clínica, cerca de mercat i comparació de rendiment.",
+      "articles": {
+        "MDR": "5(5)(c)",
+        "IVDR": "5(5)(d); 113(3)(j)"
+      },
+      "aplicabilitat": "equivalent",
+      "naturalesa": "normativa"
+    },
+    {
+      "id": "M07-H08",
+      "camp": "autoritat",
+      "pregunta": "Està coberta la informació a l’autoritat competent quan la requereixi?",
+      "evidencia": "Procediment i, si hi ha requeriments, resposta documentada.",
+      "articles": {
+        "MDR": "5(5)(d)",
+        "IVDR": "5(5)(e)"
+      },
+      "aplicabilitat": "sempre",
+      "naturalesa": "normativa"
+    },
+    {
+      "id": "M07-H09",
+      "camp": "declaracio_publica",
+      "pregunta": "Existeix la declaració pública amb tots els elements exigits?",
+      "evidencia": "URL/còpia: entitat i adreça, identificació del dispositiu, annex I i justificacions.",
+      "articles": {
+        "MDR": "5(5)(e)",
+        "IVDR": "5(5)(f)"
+      },
+      "aplicabilitat": "sempre",
+      "naturalesa": "normativa"
+    },
+    {
+      "id": "M07-H10",
+      "camp": "documentacio",
+      "pregunta": "La documentació permet entendre instal·lacions, procés, disseny, rendiment i finalitat?",
+      "evidencia": "Expedient tècnic amb evidències suficients per a l’autoritat.",
+      "articles": {
+        "MDR": "5(5)(f)",
+        "IVDR": "5(5)(g)"
+      },
+      "aplicabilitat": "documentacio",
+      "naturalesa": "normativa"
+    },
+    {
+      "id": "M07-H11",
+      "camp": "fabricacio_documentada",
+      "pregunta": "S’han adoptat les mesures per fabricar d’acord amb la documentació exigible?",
+      "evidencia": "Controls de fabricació i alliberament; revisar l’abast de 5(5)(g) en IVDR.",
+      "articles": {
+        "MDR": "5(5)(g)",
+        "IVDR": "5(5)(h)"
+      },
+      "aplicabilitat": "sempre",
+      "naturalesa": "normativa"
+    },
+    {
+      "id": "M07-H12",
+      "camp": "seguiment",
+      "pregunta": "Es revisa l’experiència clínica i s’adopten les accions correctives necessàries?",
+      "evidencia": "Pla, registres disponibles i procediment d’accions correctives.",
+      "articles": {
+        "MDR": "5(5)(h)",
+        "IVDR": "5(5)(i)"
+      },
+      "aplicabilitat": "sempre",
+      "naturalesa": "normativa"
+    },
+    {
+      "id": "M07-H13",
+      "camp": "laboratori",
+      "pregunta": "El laboratori compleix EN ISO 15189 o les disposicions nacionals aplicables?",
+      "evidencia": "Acreditació o evidències de compliment, amb abast i revisió.",
+      "articles": {
+        "MDR": null,
+        "IVDR": "5(5)(c)"
+      },
+      "aplicabilitat": "ivdr",
+      "naturalesa": "normativa"
+    },
+    {
+      "id": "M07-H14",
+      "camp": "marc_nacional",
+      "pregunta": "Una revisió experta acredita que les exigències i restriccions nacionals aplicables estan resoltes?",
+      "evidencia": "Informe jurídic/regulador amb jurisdicció, fonts, data i condicions; no basta dir «Espanya».",
+      "articles": {
+        "MDR": "5(5), penúltim paràgraf",
+        "IVDR": "5(5), penúltim paràgraf"
+      },
+      "aplicabilitat": "sempre",
+      "naturalesa": "politica_interna"
+    }
+  ]
+}

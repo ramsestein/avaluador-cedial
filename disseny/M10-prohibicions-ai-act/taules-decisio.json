@@ -1,0 +1,9 @@
+{"modul":"M10","versio":"0.1.0","estat":"prototip_no_aprovat","regles":[
+{"id":"M10-G01","condicio":"M09 no resol dins l’àmbit","resultat":"Propagar pendent, revisió o no aplicació.","font":"REF-DOC-007","localitzador":"art. 2, 5","naturalesa":"politica_interna"},
+{"id":"M10-G02","condicio":"Fets materials incomplets","resultat":"Pendent; no concloure absència d’indici.","font":"REF-DOC-021","localitzador":"§7–14","naturalesa":"politica_interna"},
+{"id":"M10-I01","condicio":"Qualsevol indicador art. 5(1)(a)–(e) acreditat","resultat":"Indici; revisió experta i bloqueig.","font":"REF-DOC-007","localitzador":"art. 5(1)(a)–(e)","naturalesa":"normativa"},
+{"id":"M10-I02","condicio":"Inferència d’emocions a feina/educació sense finalitat mèdica o de seguretat acreditada","resultat":"Indici; revisió experta i bloqueig.","font":"REF-DOC-007","localitzador":"art. 5(1)(f)","naturalesa":"normativa"},
+{"id":"M10-I03","condicio":"Categorització biomètrica sensible fora d’etiquetatge/filtratge lícit","resultat":"Indici; revisió experta i bloqueig.","font":"REF-DOC-007","localitzador":"art. 5(1)(g)","naturalesa":"normativa"},
+{"id":"M10-I04","condicio":"RBI en temps real, espai públic i aplicació de la llei","resultat":"Indici; revisar excepció, necessitat, proporcionalitat i autorització.","font":"REF-DOC-007","localitzador":"art. 5(1)(h), (2)–(7)","naturalesa":"normativa"},
+{"id":"M10-R01","condicio":"Tots els indicadors materials descartats o excepcions delimitades acreditades","resultat":"Sense indici identificat dins la cobertura del prototip.","font":"REF-DOC-021","localitzador":"§7–14","naturalesa":"orientacio"}
+]}

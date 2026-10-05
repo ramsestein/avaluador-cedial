@@ -1,0 +1,461 @@
+{
+  "id": "MAPA-CEDIAL-001",
+  "versio": "0.1.0",
+  "data": "2026-09-17",
+  "estat": "proposta_disseny_pendent_validacio",
+  "es_motor_executable": false,
+  "semantica_dependencia": "Disponibilitat del resultat, inclòs pendent o no aplicable; no exigeix conclusió positiva. Només es bloquegen decisions que necessiten fets no resolts.",
+  "moduls": [
+    {
+      "id": "M00",
+      "especificacio": "M00-context/README.md",
+      "estat_implementacio": "prototip_executable_no_aprovat",
+      "titol": "Fixar la versió de l’avaluació",
+      "entrades": [
+        "data_avaluacio",
+        "versions_motor_regles_politica",
+        "expedient_snapshot"
+      ],
+      "sortides": [
+        "context_reproduible"
+      ],
+      "fonts_a_verificar": [],
+      "dependencies": []
+    },
+    {
+      "id": "M01",
+      "especificacio": "M01-admissio/README.md",
+      "estat_implementacio": "prototip_executable_no_aprovat",
+      "titol": "Admetre i delimitar l’expedient",
+      "entrades": [
+        "peticio",
+        "fase",
+        "responsables",
+        "conflictes_interes"
+      ],
+      "sortides": [
+        "abast_cedial",
+        "objecte_avaluacio",
+        "derivacions_inicials"
+      ],
+      "fonts_a_verificar": [],
+      "dependencies": [
+        "M00"
+      ]
+    },
+    {
+      "id": "M02",
+      "especificacio": "M02-fets/README.md",
+      "estat_implementacio": "prototip_executable_no_aprovat",
+      "titol": "Estructurar i validar fets",
+      "entrades": [
+        "formulari",
+        "documents",
+        "moduls_solucio"
+      ],
+      "sortides": [
+        "fets_validats",
+        "mancances",
+        "contradiccions"
+      ],
+      "fonts_a_verificar": [],
+      "dependencies": [
+        "M01"
+      ]
+    },
+    {
+      "id": "M03",
+      "especificacio": "M03-classificacions-previes/README.md",
+      "estat_implementacio": "prototip_executable_no_aprovat",
+      "titol": "Revisar classificacions prèvies",
+      "entrades": [
+        "classificacions_aportades",
+        "versions",
+        "finalitats",
+        "evidencies"
+      ],
+      "sortides": [
+        "classificacions_reutilitzables",
+        "dimensions_a_recalcular"
+      ],
+      "fonts_a_verificar": [],
+      "dependencies": [
+        "M02"
+      ]
+    },
+    {
+      "id": "M04",
+      "especificacio": "M04-actors-rols/README.md",
+      "estat_implementacio": "prototip_executable_no_aprovat",
+      "titol": "Identificar actors i rols",
+      "entrades": [
+        "actors",
+        "activitats",
+        "contractes",
+        "modificacions",
+        "posada_servei"
+      ],
+      "sortides": [
+        "rols_per_actor_i_regim",
+        "rols_pendents"
+      ],
+      "fonts_a_verificar": [
+        "REF-DOC-001",
+        "REF-DOC-002",
+        "REF-DOC-007"
+      ],
+      "dependencies": [
+        "M02"
+      ]
+    },
+    {
+      "id": "M05",
+      "titol": "Qualificar producte sanitari i delimitar MDR/IVDR",
+      "entrades": [
+        "finalitat_prevista",
+        "funcions",
+        "entrades_sortides",
+        "relacio_dispositius"
+      ],
+      "sortides": [
+        "qualificacio_per_modul",
+        "regim_producte",
+        "limits_qualificacio"
+      ],
+      "fonts_a_verificar": [
+        "REF-DOC-001",
+        "REF-DOC-002",
+        "REF-DOC-003",
+        "REF-DOC-016"
+      ],
+      "dependencies": [
+        "M02",
+        "M03"
+      ]
+    },
+    {
+      "id": "M06",
+      "titol": "Classificar sota MDR o IVDR",
+      "entrades": [
+        "qualificacio",
+        "impacte_decisions",
+        "monitoratge",
+        "finalitat_ivd"
+      ],
+      "sortides": [
+        "classe_producte",
+        "regles_classificacio_aplicades"
+      ],
+      "fonts_a_verificar": [
+        "REF-DOC-001",
+        "REF-DOC-002",
+        "REF-DOC-003",
+        "REF-DOC-004",
+        "REF-DOC-005"
+      ],
+      "dependencies": [
+        "M05"
+      ],
+      "especificacio": "M06-classificacio-mdr-ivdr/README.md",
+      "estat_implementacio": "prototip_executable_no_aprovat"
+    },
+    {
+      "id": "M07",
+      "estat_implementacio": "prototip_executable_no_aprovat",
+      "especificacio": "M07-via-reguladora/README.md",
+      "limit_dependencia_M04": "Revisió manual documentada d’actors i rols; M04 encara no executable.",
+      "titol": "Determinar via reguladora del producte",
+      "entrades": [
+        "fabricacio_us_intern",
+        "recerca",
+        "comercialitzacio",
+        "evidencies_excepcions"
+      ],
+      "sortides": [
+        "via_producte",
+        "avaluacio_tercers_requerida",
+        "condicions_via"
+      ],
+      "fonts_a_verificar": [
+        "REF-DOC-001",
+        "REF-DOC-002",
+        "REF-DOC-017"
+      ],
+      "dependencies": [
+        "M04",
+        "M05",
+        "M06"
+      ]
+    },
+    {
+      "id": "M08",
+      "estat_implementacio": "prototip_executable_no_aprovat",
+      "especificacio": "M08-sistema-ia/README.md",
+      "titol": "Identificar sistema d’IA i models",
+      "entrades": [
+        "funcionament",
+        "inferencia",
+        "autonomia",
+        "models_integrats"
+      ],
+      "sortides": [
+        "es_sistema_ia",
+        "models_identificats"
+      ],
+      "fonts_a_verificar": [
+        "REF-DOC-007",
+        "REF-DOC-008"
+      ],
+      "dependencies": [
+        "M02",
+        "M03"
+      ]
+    },
+    {
+      "id": "M09",
+      "estat_implementacio": "prototip_executable_no_aprovat",
+      "especificacio": "M09-ambit-ai-act/README.md",
+      "titol": "Determinar àmbit AI Act",
+      "entrades": [
+        "territori",
+        "actors",
+        "fase",
+        "recerca",
+        "us_real"
+      ],
+      "sortides": [
+        "ambit_ia",
+        "exclusions_justificades",
+        "abast_exclusio"
+      ],
+      "fonts_a_verificar": [
+        "REF-DOC-007"
+      ],
+      "dependencies": [
+        "M04",
+        "M08"
+      ]
+    },
+    {
+      "id": "M10",
+      "especificacio": "M10-prohibicions-ai-act/README.md",
+      "estat_implementacio": "prototip_executable_no_aprovat",
+      "titol": "Cribrar pràctiques prohibides",
+      "entrades": [
+        "funcions",
+        "context_us",
+        "persones_afectades",
+        "excepcions"
+      ],
+      "sortides": [
+        "estat_cribratge",
+        "bloqueig_resolutiu",
+        "revisio_experta"
+      ],
+      "fonts_a_verificar": [
+        "REF-DOC-007"
+      ],
+      "dependencies": [
+        "M09"
+      ]
+    },
+    {
+      "id": "M11",
+      "especificacio": "M11-alt-risc-producte/README.md",
+      "estat_implementacio": "prototip_executable_no_aprovat",
+      "titol": "Examinar via d’alt risc vinculada a producte",
+      "entrades": [
+        "producte_o_component_seguretat",
+        "avaluacio_tercers_requerida"
+      ],
+      "sortides": [
+        "alt_risc_via_producte",
+        "fonament_via_producte"
+      ],
+      "fonts_a_verificar": [
+        "REF-DOC-006",
+        "REF-DOC-007"
+      ],
+      "dependencies": [
+        "M07",
+        "M09",
+        "M10"
+      ]
+    },
+    {
+      "id": "M12",
+      "especificacio": "M12-alt-risc-cas-us/README.md",
+      "estat_implementacio": "prototip_executable_no_aprovat",
+      "titol": "Examinar via d’alt risc per cas d’ús",
+      "entrades": [
+        "cas_us",
+        "influencia_decisio",
+        "perfilat",
+        "evidencies_excepcio"
+      ],
+      "sortides": [
+        "alt_risc_via_us",
+        "fonament_via_us"
+      ],
+      "fonts_a_verificar": [
+        "REF-DOC-007",
+        "REF-WEB-001"
+      ],
+      "dependencies": [
+        "M09",
+        "M10"
+      ]
+    },
+    {
+      "id": "M13",
+      "especificacio": "M13-transparencia-gpai/README.md",
+      "estat_implementacio": "prototip_executable_no_aprovat",
+      "titol": "Identificar transparència, GPAI i altres requisits IA",
+      "entrades": [
+        "interaccio_persones",
+        "contingut_generat",
+        "models_gpai",
+        "rols"
+      ],
+      "sortides": [
+        "disparadors_transparencia",
+        "perfil_models",
+        "altres_disparadors_ia"
+      ],
+      "fonts_a_verificar": [
+        "REF-DOC-007",
+        "REF-DOC-009",
+        "REF-DOC-010",
+        "REF-DOC-020"
+      ],
+      "dependencies": [
+        "M04",
+        "M08",
+        "M09",
+        "M10"
+      ]
+    },
+    {
+      "id": "M14",
+      "especificacio": "M14-obligacions/README.md",
+      "estat_implementacio": "prototip_executable_no_aprovat",
+      "titol": "Compondre obligacions i aplicabilitat temporal",
+      "entrades": [
+        "resultats_parcials",
+        "data_avaluacio",
+        "fase",
+        "dates_rellevants",
+        "politica_cedial"
+      ],
+      "sortides": [
+        "matriu_obligacions",
+        "obligacions_pendents_aplicabilitat"
+      ],
+      "fonts_a_verificar": [
+        "REF-DOC-001",
+        "REF-DOC-002",
+        "REF-DOC-006",
+        "REF-DOC-007",
+        "REF-DOC-011",
+        "REF-DOC-012",
+        "REF-DOC-013",
+        "REF-DOC-014",
+        "REF-DOC-015"
+      ],
+      "dependencies": [
+        "M04",
+        "M07",
+        "M10",
+        "M11",
+        "M12",
+        "M13"
+      ]
+    },
+    {
+      "id": "M15",
+      "especificacio": "M15-evidencies/README.md",
+      "estat_implementacio": "prototip_executable_no_aprovat",
+      "titol": "Verificar evidències i coordinar revisions",
+      "entrades": [
+        "documents",
+        "criteris_acceptacio",
+        "revisions_expertes",
+        "informes_altres_organs"
+      ],
+      "sortides": [
+        "estat_compliment",
+        "mancances_materials",
+        "condicions",
+        "derivacions"
+      ],
+      "fonts_a_verificar": [],
+      "dependencies": [
+        "M14"
+      ]
+    },
+    {
+      "id": "M16",
+      "especificacio": "M16-proposta-dictamen/README.md",
+      "estat_implementacio": "prototip_executable_no_aprovat",
+      "titol": "Generar proposta de dictamen",
+      "entrades": [
+        "resultats",
+        "bloquejos",
+        "politica_conclusio",
+        "plantilla_versionada"
+      ],
+      "sortides": [
+        "proposta",
+        "fase_avaluada",
+        "abast",
+        "justificacio",
+        "seguiment"
+      ],
+      "fonts_a_verificar": [],
+      "dependencies": [
+        "M15",
+        "M10"
+      ]
+    },
+    {
+      "id": "M17",
+      "especificacio": "M17-validacio/README.md",
+      "estat_implementacio": "institucional_no_automatitzable",
+      "titol": "Validació institucional",
+      "entrades": [
+        "proposta",
+        "deliberacio",
+        "abstencions",
+        "validacio_institucional"
+      ],
+      "sortides": [
+        "decisio_cedial",
+        "registre_validacio"
+      ],
+      "fonts_a_verificar": [],
+      "dependencies": [
+        "M16"
+      ]
+    },
+    {
+      "id": "M18",
+      "especificacio": "M18-seguiment/README.md",
+      "estat_implementacio": "prototip_executable_no_aprovat",
+      "titol": "Seguiment i reavaluació",
+      "entrades": [
+        "condicions",
+        "incidents",
+        "canvis",
+        "nova_normativa"
+      ],
+      "sortides": [
+        "tasques_seguiment",
+        "necessitat_nova_avaluacio"
+      ],
+      "fonts_a_verificar": [],
+      "dependencies": [
+        "M17"
+      ]
+    }
+  ]
+}

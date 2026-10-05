@@ -1,0 +1,71 @@
+{
+  "S01": {
+    "ref": "REF-DOC-001",
+    "titol": "MDR — text consolidat",
+    "versio": "02017R0745-20260719 · 007.001",
+    "fitxer": "01_documents/mdr-ivdr/02017R0745-20260719.pdf",
+    "url": "https://publications.europa.eu/resource/cellar/e56fc708-95ab-11f1-9262-01aa75ed71a1.0004.03/DOC_1",
+    "apartats": "Art. 1(1)–(7), art. 2(1), 2(2), 2(12), art. 5(4)–(5)",
+    "pagines": [
+      2,
+      3,
+      5,
+      6,
+      7,
+      14,
+      15
+    ],
+    "data_verificacio": "2026-09-17",
+    "sha256": "a8cca6f45159c678e2562ad5ad9140f4d1caad9b074ed97d78bc2b2347f912d0",
+    "estat": "verificat_documentalment_per_M05",
+    "limit": "Verificació dels apartats indicats; no aprovació institucional ni auditoria íntegra del document."
+  },
+  "S02": {
+    "ref": "REF-DOC-002",
+    "titol": "IVDR — text consolidat",
+    "versio": "02017R0746-20250110 · 005.001",
+    "fitxer": "01_documents/mdr-ivdr/02017R0746-20250110.pdf",
+    "url": "https://publications.europa.eu/resource/cellar/bb7d3f94-cd06-11ef-be2a-01aa75ed71a1.0007.03/DOC_1",
+    "apartats": "Art. 1(1)–(4), art. 2(2), 2(4), 2(12), art. 5(4)–(5)",
+    "pagines": [
+      2,
+      3,
+      4,
+      5,
+      13,
+      14
+    ],
+    "data_verificacio": "2026-09-17",
+    "sha256": "c090a9ca8f2bd477a65a433dfb8a4589f00491462294306ede65b5943c5e0613",
+    "estat": "verificat_documentalment_per_M05",
+    "limit": "Verificació dels apartats indicats; no aprovació institucional ni auditoria íntegra del document."
+  },
+  "S03": {
+    "ref": "REF-DOC-003",
+    "titol": "MDCG 2019-11 rev.1",
+    "versio": "Juny 2025 · rev.1",
+    "fitxer": "01_documents/mdr-ivdr/mdcg_2019_11_rev1_2025-06.pdf",
+    "url": "https://health.ec.europa.eu/document/download/b45335c5-1679-4c71-a91c-fc7a4d37f12b_en?filename=mdcg_2019_11_en.pdf",
+    "apartats": "Seccions 2, 3–3.4, figures 1–2, secció 7",
+    "pagines": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      23,
+      24
+    ],
+    "data_verificacio": "2026-09-17",
+    "sha256": "ed60b2084a91648bf483eb6c33641e0635e51bfb9712f889124c279b1885f38d",
+    "estat": "verificat_documentalment_per_M05",
+    "limit": "Verificació dels apartats indicats; no aprovació institucional ni auditoria íntegra del document."
+  }
+}

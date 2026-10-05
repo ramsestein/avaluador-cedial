@@ -1,0 +1,42 @@
+{
+  "format": "cedial-formulari-preparacio-1.0",
+  "creat_localment": "2026-10-04T18:00:00+02:00",
+  "estat": "declaracions_pendents_de_revisio",
+  "identitat": {
+    "id": "CEDIAL-ASSIST",
+    "solucio": "CEDIAL Assist",
+    "versio": "2.4",
+    "funcio": "Priorització de troballes clíniques",
+    "finalitat": "Suport a la priorització de la revisió radiològica",
+    "context_us": "Entorn hospitalari; professionals de radiologia; revisió humana obligatòria; no decideix ni administra tractament."
+  },
+  "respostes": {
+    "Q01": {"declaracio":"CEDIAL Assist v2.4, funció de priorització de troballes clíniques.","evidencies_declarades":"E01"},
+    "Q02": {"declaracio":"L’Hospital Clínic defineix l’ús assistencial i el proveïdor extern desenvolupa i subministra el software.","evidencies_declarades":"E02"},
+    "Q03": {"declaracio":"Ajuda a prioritzar informes de radiologia que requereixen revisió humana per a professionals de radiologia.","evidencies_declarades":"E03"},
+    "Q04": {"declaracio":"Rep dades i informes radiològics, els processa i produeix una priorització de revisió.","evidencies_declarades":"E04"},
+    "Q05": {"declaracio":"El resultat l’utilitzen professionals de radiologia per ordenar la revisió de casos individuals.","evidencies_declarades":"E05"},
+    "Q06": {"declaracio":"L’ús previst de l’Hospital coincideix amb la finalitat descrita a la documentació del proveïdor.","evidencies_declarades":"E01,E04"},
+    "Q07": {"declaracio":"La unitat és el mòdul de priorització v2.4 i les seves interfícies d’entrada i sortida; altres mòduls queden fora.","evidencies_declarades":"E04"},
+    "Q08": {"declaracio":["cerca_simple","calcula","interpreta","recomana"],"evidencies_declarades":"E04,E06"},
+    "Q09": {"declaracio":"No és una recuperació simple: calcula una priorització a partir de les troballes i la presenta al radiòleg.","evidencies_declarades":"E04,E06"},
+    "Q10": {"declaracio":"individual","evidencies_declarades":"E05"},
+    "Q11": {"declaracio":["diagnostic","monitoratge"],"evidencies_declarades":"E03,E05"},
+    "Q12": {"declaracio":{"controla":false,"dispositiu":"No controla cap dispositiu mèdic; només rep informes i mostra una priorització.","regim":"desconegut"},"evidencies_declarades":"E04"},
+    "Q13": {"declaracio":"No està dissenyat específicament per permetre o assistir directament la funció mèdica d’un dispositiu concret.","evidencies_declarades":"E04"},
+    "Q14": {"declaracio":"No forma part d’un producte combinat MDR/IVDR ni integra un component regulat diferent.","evidencies_declarades":"E04"},
+    "Q15": {"declaracio":{"utilitza_mostres_humanes":false,"mostres":[],"proves":[],"dispositius_origen":[]},"evidencies_declarades":"E04,E07"},
+    "Q16": {"declaracio":["cap"],"evidencies_declarades":"E07"},
+    "Q17": {"declaracio":"sense_ivd","evidencies_declarades":"E04,E07"},
+    "Q18": {"declaracio":"No aplica perquè no combina fonts IVD i no IVD per a una finalitat IVD.","evidencies_declarades":"E07"},
+    "Q19": {"declaracio":{"fase":"pilot","entorn":"entorn hospitalari controlat","influencia_persones":true,"protocol":"Pilot amb revisió humana obligatòria."},"evidencies_declarades":"E08"},
+    "Q20": {"declaracio":{"mateixa_entitat":false,"entitats":["Hospital Clínic de Barcelona","Proveïdor extern"],"transferencia":true},"evidencies_declarades":"E02,E09"},
+    "Q21": {"declaracio":{"existeix":false,"autor":"","data":"","document":"","versio":"","finalitat":""},"evidencies_declarades":"E10"},
+    "Q22": {"declaracio":"No hi ha una qualificació anterior comparable; és la primera versió sotmesa a aquesta revisió.","evidencies_declarades":"E10"},
+    "Q23": {"declaracio":"No s’identifica cap cas especial, ús exclusiu de recerca, producte combinat ni conflicte RUO amb una finalitat IVD.","evidencies_declarades":"E01,E04,E08"},
+    "Q24": {"declaracio":["E01","E02","E03","E04","E05","E06","E07","E08","E09","E10"],"evidencies_declarades":"E01,E10"}
+  },
+  "notes": "Cas sintètic complet per provar la cobertura del contracte M05. E01–E10 són referències declarades i s’han de registrar i contrastar al revisor.",
+  "revisio": {"revisor":"","data":"","estat":"no_validada"},
+  "avís": "Cas sintètic: les respostes són declaracions del peticionari i no constitueixen una entrada executable ni un dictamen."
+}

@@ -1,0 +1,13 @@
+{"modul":"M13","versio":"0.1.0","estat":"prototip_no_aprovat","preguntes":[
+{"id":"M13-Q01","camp":"mateixa_unitat","tipus":"boolea","pregunta":"La unitat coincideix amb M08, M09 i M10?"},
+{"id":"M13-Q02","camp":"interaccio_directa_persona","tipus":"boolea","pregunta":"El sistema està destinat a interactuar directament amb persones físiques?"},
+{"id":"M13-Q03","camp":"origen_artificial_obvi","tipus":"boolea","pregunta":"Per a la persona és evident, per les circumstàncies i el context, que interactua amb un sistema d’IA?"},
+{"id":"M13-Q04","camp":"sortida_sintetica","tipus":"boolea","pregunta":"Genera contingut sintètic d’àudio, imatge, vídeo o text?"},
+{"id":"M13-Q05","camp":"edicio_estandard_sense_canvi_semantic","tipus":"boolea","pregunta":"Si escau, la sortida és només una edició estàndard que no altera substancialment el contingut?"},
+{"id":"M13-Q06","camp":"deteccio_emocio_o_categoritzacio_biometrica","tipus":"boolea","pregunta":"Detecta emocions o categoritza biomètricament persones físiques?"},
+{"id":"M13-Q07","camp":"contingut_deepfake","tipus":"boolea","pregunta":"Genera o manipula imatge, àudio o vídeo que sembla autèntic i podria induir a error sobre persones, objectes, llocs o fets?"},
+{"id":"M13-Q08","camp":"text_interes_public_generat","tipus":"boolea","pregunta":"Genera o manipula text publicat per informar el públic sobre qüestions d’interès públic?"},
+{"id":"M13-Q09","camp":"revisio_editorial_humana","tipus":"boolea","pregunta":"Si escau, el text és sotmès a revisió editorial humana o control editorial efectiu?"},
+{"id":"M13-Q10","camp":"model_gpai_integrat","tipus":"boolea","pregunta":"Hi ha evidència documental que un model integrat és un model d’IA d’ús general segons l’article 3(63)?"},
+{"id":"M13-Q11","camp":"model_gpai_risc_sistemic_declarat","tipus":"boolea","pregunta":"S’ha declarat o acreditat risc sistèmic d’un model GPAI integrat?"}
+]}

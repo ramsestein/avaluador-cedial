@@ -1,0 +1,387 @@
+1. Marc normatiu base
+Regulation (EU) 2017/745 — MDR
+Per què serveix:
+És la font jurídica primària per determinar si un software és producte sanitari, quines obligacions té el fabricant, com es classifica i quines exigències de seguretat, rendiment, documentació tècnica, avaluació clínica, PMS i vigilància apliquen.
+Parts que capturaria:
+Part	Utilitat
+Article 2(1)	Definició de medical device i finalitat mèdica prevista
+Article 2(12)	Definició de intended purpose
+Article 10	Obligacions generals del fabricant
+Article 15	Persona responsable del compliment normatiu, PRRC
+Article 52	Procediments d’avaluació de conformitat
+Annex I	General Safety and Performance Requirements, GSPR
+Annex II	Documentació tècnica
+Annex III	Documentació de post-market surveillance
+Annex VIII	Regles de classificació, especialment Rule 11 per software
+Article 5(5)	Exempció per health institution / in-house devices
+
+
+Link oficial:
+https://eur-lex.europa.eu/eli/reg/2017/745/oj
+El MDR estableix que el software pot ser producte sanitari si està destinat pel fabricant a una finalitat mèdica, i el recital 19 aclareix que el software d’ús general, encara que s’utilitzi en un entorn sanitari, no és automàticament producte sanitari. Public Health
+Regulation (EU) 2017/746 — IVDR
+Per què serveix:
+Necessari si el software treballa amb dades de laboratori, biomarcadors, genòmica, anatomia patològica, microbiologia o altres dades in vitro amb finalitat diagnòstica, predictiva o terapèutica.
+Parts que capturaria:
+Part	Utilitat
+Article 2(2)	Definició d’IVD medical device
+Annex VIII	Regles de classificació IVDR
+Rule 3	Diagnòstic, biomarcadors, malalties greus, decisions terapèutiques
+Rule 5	Software o dispositius de suport general, segons ús
+Annex I	GSPR per IVD
+Annex II/III	Documentació tècnica i PMS
+
+
+Link oficial:
+https://eur-lex.europa.eu/eli/reg/2017/746/oj
+Jo l’inclouria perquè molt software clínic amb IA pot quedar sota IVDR si interpreta o combina resultats in vitro per donar informació diagnòstica, pronòstica o terapèutica.
+2. Qualificació de software com a MDSW / SaMD
+MDCG 2019-11 rev.1 — Qualification and classification of software under MDR/IVDR
+Aquesta és imprescindible.
+Per què serveix:
+És la guia central per decidir si un software és:
+- software sanitari o no sanitari;
+- Medical Device Software, MDSW;
+- IVD Medical Device Software;
+- accessory;
+- software que condueix o influeix un dispositiu;
+- software amb finalitat mèdica pròpia;
+- software amb IA, inclòs el concepte de Medical Device Artificial Intelligence, MDAI.
+Link oficial:
+https://health.ec.europa.eu/latest-updates/update-mdcg-2019-11-rev1-qualification-and-classification-software-regulation-eu-2017745-and-2025-06-17_en
+PDF directe:
+https://health.ec.europa.eu/document/download/b45335c5-1679-4c71-a91c-fc7a4d37f12b_en?filename=mdcg_2019_11_en.pdf
+Parts que capturaria sí o sí:
+Secció	Per què és important
+Definició de software	Per saber si el component entra en l’àmbit de software regulable
+Decision steps	Algoritme per decidir si és MDR, IVDR, accessory o no-MD
+Intended purpose	Element central de qualificació
+Medical purpose on its own	Criteri clau per SaMD/MDSW
+Processing of medical information	Diferència entre simple gestió de dades i ús mèdic
+Examples	Molt útils per casos CEDIAL
+Classification under MDR Rule 11	Classificació de software mèdic
+Classification under IVDR	Quan entra com a IVD software
+Annex sobre MDAI	Part especialment rellevant per IA
+
+
+La pàgina oficial de guies MDCG inclou aquesta guia dins dels documents sobre software i indica que les guies MDCG expressen una comprensió comuna de com aplicar MDR/IVDR, encara que no siguin jurídicament vinculants. Public Health
+3. Classificació del software mèdic
+MDCG 2021-24 rev.1 — Guidance on classification of medical devices
+Per què serveix:
+Serveix per aplicar les regles de classificació MDR, inclosa la Rule 11, que és la més important per software.
+Link oficial:
+https://health.ec.europa.eu/latest-updates/update-mdcg-2021-24-rev1-guidance-classification-medical-devices-april-2026-2026-04-20_en
+Parts que capturaria:
+Part	Utilitat
+Principles of classification	Criteris generals
+Implementing rules	Com aplicar regles quan hi ha diverses funcions
+Rule 11	Software que aporta informació per decisions diagnòstiques o terapèutiques
+Examples on software	Casos pràctics de classificació
+Rules 9, 10, 12, 22	Possibles si el software controla, monitoritza o influeix dispositius actius
+
+
+Aquesta guia és útil després de la qualificació. Primer decideixes si és MDSW amb MDCG 2019-11; després classifiques la classe MDR amb Annex VIII i MDCG 2021-24. La Comissió va publicar l’actualització rev.1 d’aquesta guia l’abril de 2026. Public Health
+MDCG 2020-16 rev.5 — Classification rules for IVD medical devices under IVDR
+Per què serveix:
+És la guia equivalent per IVDR. És especialment important en IA clínica quan el sistema interpreta resultats de laboratori, genòmica, microbiologia, anatomia patològica o biomarcadors.
+Link oficial:
+https://health.ec.europa.eu/latest-updates/mdcg-2020-16-rev5-guidance-classification-rules-vitro-diagnostic-medical-devices-under-regulation-eu-2026-09-09_en
+Parts que capturaria:
+Part	Utilitat
+IVDR classification principles	Classificació general
+Rule 1-7	Classificació per finalitat diagnòstica
+Rule 3	Decisions clíniques, malalties greus, companion diagnostics
+Software examples	Quan el software és IVD MDSW
+Combination of rules	Casos mixtos
+
+
+La versió rev.5 és de setembre de 2026, per tant és una font actualitzada per classificació IVDR. Public Health
+4. Interacció entre MDR/IVDR i AI Act
+MDCG 2025-6 — FAQ on interplay between MDR/IVDR and AI Act
+Aquesta és la font oficial més important per IA + SaMD.
+Per què serveix:
+Explica com s’han de llegir conjuntament MDR/IVDR i AI Act quan un medical device o IVD incorpora IA.
+Link oficial:
+https://health.ec.europa.eu/latest-updates/mdcg-2025-6-faq-interplay-between-medical-devices-regulation-vitro-diagnostic-medical-devices-2025-06-19_en
+PDF directe:
+https://health.ec.europa.eu/document/download/b78a17d7-e3cd-4943-851d-e02a2f22bbb4_en?filename=mdcg_2025-6_en.pdf
+Parts que capturaria:
+Tema	Utilitat
+Definició operativa de MDAI	Medical Device Artificial Intelligence
+Relació MDR/IVDR i AI Act	Aplicació simultània
+Article 6(1) AI Act	Quan un AI system integrat en producte sanitari és high-risk
+Rol del fabricant	Obligacions MDR + AI Act
+QMS integrat	Com integrar requisits AI Act dins del QMS MDR/IVDR
+Technical documentation	Com evitar duplicació documental
+Post-market monitoring	Connexió PMS MDR i post-market monitoring AI Act
+Notified bodies	Paper dels organismes notificats
+GPAI integrat en MDAI	Quan un model general s’integra en un producte sanitari
+Timelines	Entrada en aplicació de requisits
+
+
+La guia MDCG 2025-6 està explícitament dedicada a la interacció entre MDR/IVDR i AI Act, va ser publicada el 19 de juny de 2025 i està llistada per la Comissió dins dels documents de noves tecnologies. Public Health
+AI Act — Regulation (EU) 2024/1689
+Per què serveix:
+Cal incloure’l perquè un SaMD amb IA pot ser high-risk sota AI Act, especialment si és producte cobert per legislació harmonitzada UE i requereix third-party conformity assessment.
+Link oficial:
+https://eur-lex.europa.eu/eli/reg/2024/1689/oj
+Parts que capturaria per SaMD/IA:
+Part	Utilitat
+Article 3	Definicions: AI system, provider, deployer, intended purpose
+Article 6(1)	High-risk AI systems linked to product safety legislation
+Annex I	Llista de legislació harmonitzada, incloent MDR/IVDR
+Article 8-15	Requisits per high-risk AI systems
+Article 16	Obligacions dels providers
+Article 17	Quality management system
+Article 18	Technical documentation
+Article 19	Conformity assessment
+Article 26	Obligacions dels deployers
+Article 43	Conformity assessment
+Article 50	Transparència
+Article 53-55	GPAI models
+Article 72	Post-market monitoring
+Article 73	Reporting of serious incidents
+Annex IV	Technical documentation
+Annex XIII	GPAI technical documentation
+
+
+Commission Guidelines on the definition of an AI system
+Per què serveix:
+Abans d’aplicar AI Act a un software mèdic, cal saber si el component és realment un “AI system” segons l’AI Act.
+Link oficial:
+https://digital-strategy.ec.europa.eu/en/library/commission-guidelines-definition-artificial-intelligence-system-established-regulation-eu-20241689-ai
+PDF directe:
+https://digital-strategy.ec.europa.eu/en/library/commission-guidelines-definition-artificial-intelligence-system-established-regulation-eu-20241689-ai
+Parts que capturaria:
+Tema	Utilitat
+AI system definition	Determinar si el software entra a AI Act
+Inference	Diferència entre software clàssic i IA
+Autonomy	Grau d’autonomia del sistema
+Adaptiveness	Sistemes adaptatius o estàtics
+Outputs	Predictions, recommendations, decisions, content
+Examples	Casos inclosos/exclosos
+
+
+MDCG 2025-6 remet a aquesta guia de la Comissió per a la definició d’AI system dins l’AI Act. Public Health
+5. GPAI / foundation models dins SaMD
+Guidelines on GPAI model obligations
+Per què serveix:
+Necessari quan el software mèdic incorpora un LLM o foundation model de tercers. Serveix per separar obligacions del:
+- proveïdor del model GPAI;
+- fabricant del medical device software;
+- desplegador hospitalari;
+- integrador downstream.
+Link oficial AI Act Service Desk:
+https://ai-act-service-desk.ec.europa.eu/en/guidelines-gpai-models
+PDF directe:
+https://ai-act-service-desk.ec.europa.eu/sites/default/files/2025-07/guidelines_on_the_scope_of_the_obligations_for_generalpurpose_ai_models_established_by_regulation_1cx2atxgq79us4n3x8jfgyy1qlm_118340-3.pdf
+Parts que capturaria:
+Tema	Utilitat
+Definition of GPAI model	Saber si un LLM/foundation model queda dins GPAI
+GPAI vs AI system	Separar model de sistema mèdic
+Downstream integration	Integració del model en SaMD
+Provider obligations	Documentació, copyright, training summary
+Systemic risk	Quan aplica el règim reforçat
+Information to downstream providers	Documentació necessària per fabricant SaMD
+
+
+GPAI Code of Practice
+Per què serveix:
+No és una guia de classificació SaMD, però és útil com a base de coneixement per procurement, homologació i due diligence quan s’integra un LLM de tercers en software mèdic.
+Link oficial:
+https://digital-strategy.ec.europa.eu/en/policies/contents-code-gpai
+Parts que capturaria:
+Tema	Utilitat
+Transparency	Informació que hauria de donar el proveïdor GPAI
+Copyright	Gestió de dades d’entrenament
+Safety and security	Mesures per models de risc sistèmic
+Downstream documentation	Informació útil per fabricants/integradors
+
+
+6. Avaluació clínica / performance del software mèdic
+MDCG 2020-1 — Clinical evaluation of Medical Device Software
+Aquesta és clau si el software és MDR MDSW.
+Per què serveix:
+Defineix com demostrar evidència clínica per software mèdic: associació científica vàlida, performance tècnica i performance clínica.
+Link oficial:
+https://health.ec.europa.eu/latest-updates/mdcg-2020-1-guidance-clinical-evaluation-medical-device-software-march-2020-2020-03-16_en
+PDF directe:
+https://health.ec.europa.eu/document/download/19d9e24f-2808-4e00-bfeb-75892047407d_en?filename=md_mdcg_2020_1_guidance_clinic_eva_md_software_en.pdf
+Parts que capturaria:
+Tema	Utilitat
+Valid clinical association	Fonament clínic del output
+Technical performance	Exactitud, fiabilitat, robustesa
+Clinical performance	Capacitat de generar benefici clínic o informació clínicament vàlida
+Level of clinical evidence	Quantitat/qualitat d’evidència necessària
+Clinical evaluation report	Documentació requerida
+Post-market clinical follow-up	Evidència després del desplegament
+
+
+Per IA és especialment rellevant perquè els models poden tenir drift, biaixos, degradació en poblacions locals i dependència del dataset.
+MDCG 2022-2 — Guidance on general principles of clinical evidence for IVDs
+Per què serveix:
+Equivalent conceptual per IVDR. Important si el software IA és IVD o interpreta dades de laboratori/biomarcadors.
+Link oficial:
+https://health.ec.europa.eu/latest-updates/mdcg-2022-2-guidance-general-principles-clinical-evidence-vitro-diagnostic-medical-devices-ivds-2022-01-31_en
+Parts que capturaria:
+Tema	Utilitat
+Scientific validity	Relació analit-resultat clínic
+Analytical performance	Rendiment analític
+Clinical performance	Rendiment clínic
+Performance evaluation plan/report	Documentació IVDR
+PMPF	Seguiment post-market
+
+
+7. Ciberseguretat, safety i lifecycle
+MDCG 2019-16 rev.1 — Cybersecurity for medical devices
+Per què serveix:
+Obligacions i expectatives de ciberseguretat per medical device software. En IA és important per integracions cloud, APIs, models externs, actualitzacions, accessos i protecció de dades.
+Link oficial:
+https://health.ec.europa.eu/latest-updates/mdcg-2019-16-rev1-guidance-cybersecurity-medical-devices-2020-07-23_en
+Parts que capturaria:
+Tema	Utilitat
+Secure by design	Requisits de disseny
+Risk management	Riscos de ciberseguretat com a riscos de safety
+IT environment	Responsabilitats fabricant/desplegador
+Updates and patches	Canvis de software
+Instructions for use	Requisits per usuaris
+Incident handling	Vulnerabilitats i incidents
+
+
+La pàgina de guies MDCG llista aquesta guia dins dels documents rellevants per software i noves tecnologies. Public Health
+MDCG 2025-10 — Post-market surveillance of medical devices and IVDs
+Per què serveix:
+Per establir obligacions post-market: PMS plan, PMS report, PSUR, vigilància, senyals, incidents. En IA és important per model drift, errors no detectats, canvis de població, actualitzacions i degradació.
+Link oficial:
+https://health.ec.europa.eu/latest-updates/mdcg-2025-10-guidance-post-market-surveillance-medical-devices-and-vitro-diagnostic-medical-devices-2025-12-19_en
+Parts que capturaria:
+Tema	Utilitat
+PMS system	Sistema de seguiment
+PMS plan	Pla documentat
+PMS report / PSUR	Informes periòdics
+Vigilance link	Connexió amb incidents
+Trend reporting	Detecció de tendències
+Feedback loop	Actualització de risk management i clinical evaluation
+
+
+La guia MDCG 2025-10 està dedicada a la vigilància post-comercialització de medical devices i IVDs. Public Health
+8. Software distribuït com app o plataforma
+MDCG 2025-4 — Safe making available of MDSW apps on online platforms
+Per què serveix:
+Rellevant si el software mèdic es distribueix com app, portal, plataforma web, marketplace, app store o eina accessible online.
+Link oficial:
+https://health.ec.europa.eu/latest-updates/mdcg-2025-4-guidance-safe-making-available-medical-device-software-mdsw-apps-online-platforms-june-2025-06-16_en
+Parts que capturaria:
+Tema	Utilitat
+Online platforms	Responsabilitats de disponibilització
+CE marking visibility	Com identificar software mèdic legalment comercialitzat
+Information to users	Informació mínima
+App stores/platforms	Paper dels intermediaris
+Unsafe apps	Mesures davant apps no conformes
+
+
+La guia MDCG 2025-4 està llistada dins l’apartat de noves tecnologies de la pàgina oficial MDCG. Public Health
+MDCG 2023-4 — MDSW hardware combinations
+Per què serveix:
+Per IA mèdica integrada amb dispositius, sensors, wearables, monitors, ecògrafs, PACS, equips d’imatge, dispositius quirúrgics o hardware hospitalari.
+Link oficial:
+https://health.ec.europa.eu/latest-updates/mdcg-2023-4-medical-device-software-mdsw-hardware-combinations-guidance-mdsw-intended-work-2023-10-18_en
+Parts que capturaria:
+Tema	Utilitat
+Software + hardware	Quan és combinació regulada
+Accessory vs component	Distinció important
+Hardware requirements	Requisits aplicables
+Intended combination	Paper de la finalitat prevista
+Examples	Casos pràctics
+
+
+Aquesta guia també apareix dins l’apartat de noves tecnologies del repositori MDCG. Public Health
+9. In-house / health institution exemption
+MDCG 2023-1 — Health institution exemption under Article 5(5)
+Per què serveix:
+Imprescindible si l’hospital desenvolupa o modifica internament un MDSW/IVD MDSW i l’utilitza només dins la institució.
+Link oficial:
+https://health.ec.europa.eu/latest-updates/mdcg-2023-1-guidance-health-institution-exemption-under-article-55-mdrivdr-2023-01-10_en
+Parts que capturaria:
+Tema	Utilitat
+Conditions Article 5(5)	Requisits per exempció
+Health institution definition	Qui pot acollir-s’hi
+No transfer to another legal entity	Límit de distribució
+Appropriate QMS	Sistema de qualitat requerit
+Justification of unmet needs	Necessitat específica no coberta
+Documentation	Documentació obligatòria
+Public declaration	Declaració pública
+Surveillance	Seguiment de dispositius in-house
+
+
+Aquesta no és una via per evitar anàlisi regulatòria; és una via específica si el software sí és medical device però és fabricat i utilitzat internament sota condicions estrictes.
+10. Fonts oficials complementàries útils
+MDCG endorsed documents and other guidance — repositori oficial
+Per què serveix:
+És el punt únic per comprovar versions vigents, revisions i noves guies.
+Link oficial:
+https://health.ec.europa.eu/medical-devices-sector/new-regulations/guidance-mdcg-endorsed-documents-and-other-guidance_en
+Aquesta pàgina és important perquè la majoria de guies MDCG estan allà, i la Comissió indica que són documents no vinculants però orientats a una aplicació harmonitzada del MDR/IVDR. Public Health
+Infographic — Is your software a Medical Device?
+Per què serveix:
+No substitueix MDCG 2019-11, però és molt útil com a eina de triatge inicial per comitès interns.
+Link al repositori on està listada:
+https://health.ec.europa.eu/medical-devices-sector/new-regulations/guidance-mdcg-endorsed-documents-and-other-guidance_en
+Apareix al repositori MDCG dins “New technologies” com a infografia “Is your software a Medical Device?”. Public Health
+Paquet mínim que jo guardaria com a base de coneixement
+Si vols una base curta però suficient per avaluar, classificar i determinar obligacions de software mèdic amb IA, guardaria aquests 10 documents:
+Prioritat	Document	Funció
+1	MDR 2017/745	Marc legal producte sanitari
+2	IVDR 2017/746	Marc legal IVD
+3	MDCG 2019-11 rev.1	Qualificació MDSW / IVD MDSW / MDAI
+4	MDCG 2025-6	Interacció MDR/IVDR + AI Act
+5	AI Act 2024/1689	Obligacions IA, high-risk, GPAI
+6	AI system definition guidelines	Saber si és AI system
+7	MDCG 2021-24 rev.1	Classificació MDR, Rule 11
+8	MDCG 2020-16 rev.5	Classificació IVDR
+9	MDCG 2020-1	Avaluació clínica de MDSW
+10	MDCG 2019-16 rev.1	Ciberseguretat medical device software
+
+
+I com a ampliació:
+Document	Quan l’afegiria
+MDCG 2023-1	Si hi ha desenvolupament intern hospitalari
+MDCG 2025-10	Per PMS i monitoratge post-market
+MDCG 2025-4	Si és app/web/platform
+MDCG 2023-4	Si combina software amb hardware
+GPAI Guidelines	Si integra LLM/foundation model
+GPAI Code of Practice	Per homologació/procurement de proveïdors LLM
+
+
+Estructura recomanada de la base de coneixement
+Jo ho organitzaria així:
+01_Legal_Texts
+  MDR_2017_745
+  IVDR_2017_746
+  AI_Act_2024_1689
+
+02_Qualification
+  MDCG_2019_11_MDSW_Qualification
+  AI_System_Definition_Guidelines
+  Infographic_Is_Your_Software_A_Medical_Device
+
+03_Classification
+  MDCG_2021_24_MDR_Classification
+  MDCG_2020_16_IVDR_Classification
+
+04_AI_Interplay
+  MDCG_2025_6_MDR_IVDR_AI_Act
+  GPAI_Guidelines
+  GPAI_Code_of_Practice
+
+05_Clinical_Evidence
+  MDCG_2020_1_Clinical_Evaluation_MDSW
+  MDCG_2022_2_Clinical_Evidence_IVD
+
+06_Lifecycle_Obligations
+  MDCG_2019_16_Cybersecurity
+  MDCG_2025_10_Post_Market_Surveillance
+  MDCG_2023_1_In_House_Devices
+  MDCG_2025_4_MDSW_Apps_Online_Platforms
+  MDCG_2023_4_MDSW_Hardware_Combinations
+Amb això tindries una base bastant sòlida per construir un qüestionari intern tipus CEDIAL: qualifica, classifica, assigna rol, determina obligacions MDR/IVDR, determina obligacions AI Act, defineix documentació mínima, i decideix si cal organisme notificat, avaluació clínica, PMS, ciberseguretat o gestió in-house.

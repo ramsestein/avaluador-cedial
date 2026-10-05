@@ -1,0 +1,6 @@
+{"modul":"M12","versio":"0.1.0","estat":"prototip_no_aprovat","preguntes":[
+{"id":"M12-Q01","camp":"mateixa_unitat","tipus":"boolea","pregunta":"La unitat coincideix amb M09 i M10?"},
+{"id":"M12-Q02","camp":"cas_annex_iii","tipus":"enum","opcions":["cap","biometria","infraestructura_critica","educacio","ocupacio","serveis_essencials","policia","migracio","justicia_democracia"],"pregunta":"Quin punt de l’annex III descriu la finalitat prevista?"},
+{"id":"M12-Q03","camp":"filtre_art_6_3_documentat","tipus":"boolea","pregunta":"S’ha documentat abans de mercat o posada en servei que el sistema compleix una condició del filtre de l’article 6(3)?"},
+{"id":"M12-Q04","camp":"perfilat_persones_fisiques","tipus":"boolea","pregunta":"El sistema perfila persones físiques?"}
+]}

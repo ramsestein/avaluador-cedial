@@ -1,0 +1,6 @@
+{"modul":"M11","versio":"0.1.0","estat":"prototip_no_aprovat","preguntes":[
+{"id":"M11-Q01","camp":"mateixa_unitat","tipus":"boolea","pregunta":"La unitat coincideix amb M07, M09 i M10?"},
+{"id":"M11-Q02","camp":"cobert_annex_i","tipus":"boolea","pregunta":"El producte o component està cobert per legislació d’harmonització de la Unió enumerada a l’annex I de l’AI Act?"},
+{"id":"M11-Q03","camp":"sistema_o_component_seguretat","tipus":"boolea","pregunta":"El sistema d’IA és el producte o està destinat a ser-ne un component de seguretat?"},
+{"id":"M11-Q04","camp":"avaluacio_tercer_requerida","tipus":"boolea","pregunta":"Aquest producte o component requereix una avaluació de conformitat per tercer per posar-lo al mercat o en servei?"}
+]}

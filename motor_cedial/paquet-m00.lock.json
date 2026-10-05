@@ -1,0 +1,13 @@
+{"modul":"M00","versio":"0.1.0","estat":"prototip_no_aprovat","creat":"2026-09-20","fitxers":[
+{"ruta":"motor_cedial/contracte-m00.md","sha256":"288706ae257df472f80605bf8a392527ad7313867326071fb24d1b909e245be1"},
+{"ruta":"disseny/decisions/P-M00-001-context.md","sha256":"bb1fae8101efea3cb76f93f532a58ecbd268a28b31e31ee2cf9f87c959d43cd7"},
+{"ruta":"motor_cedial/paquet-m05.lock.json","sha256":"855546bb25796257fdc4d141d390e1b392b19d4fb7e87e4fb6a02c4453f837d2"},
+{"ruta":"motor_cedial/paquet-m06.lock.json","sha256":"5cf4ddae3b6f2f9fa236e8a6eb171748955a0b49366124fee43f439f4e56ee6e"},
+{"ruta":"motor_cedial/paquet-m07.lock.json","sha256":"256ff14abc80f58d1f1293b6dd6ac2bb77dbfc18e00331350dd1512a4e129588"},
+{"ruta":"motor_cedial/paquet-m08.lock.json","sha256":"cffdcca4ed2cbe9f3913fa78a59a35976a00cbf6c145af653920aab31c56c4b6"},
+{"ruta":"motor_cedial/paquet-m09.lock.json","sha256":"3a91f9e2fd1e9901d5f0b262fd28d5a9fe58986e90f0c38a8bc1bbebd331976b"},
+{"ruta":"motor_cedial/paquet-m10.lock.json","sha256":"c956cb0ea418512a45684b9a9a121a920406d53e62ee077e930b78fdbf54a8e8"},
+{"ruta":"motor_cedial/paquet-m11.lock.json","sha256":"3b315e03f66ff979e34a16285d0ec3ceefc471c03a8a24317448e964f5194e82"},
+{"ruta":"motor_cedial/paquet-m12.lock.json","sha256":"01daab5d6ac3252e2dc1b65868ba0c77470fcdc62c4c0d9870a0b275ad2f6ed4"},
+{"ruta":"motor_cedial/paquet-m13.lock.json","sha256":"891b56b80ed089b52240e3f9745a836a2df67aa81cba70e0c617bc95cb7ee1ff"}
+]}

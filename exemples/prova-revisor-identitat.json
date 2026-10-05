@@ -1,0 +1,58 @@
+{
+  "format": "cedial-formulari-preparacio-1.0",
+  "creat_localment": "2026-10-04T17:30:00+02:00",
+  "estat": "declaracions_pendents_de_revisio",
+  "identitat": {
+    "id": "CEDIAL-ASSIST",
+    "solucio": "CEDIAL Assist",
+    "versio": "2.4",
+    "funcio": "Priorització de troballes clíniques",
+    "finalitat": "Suport a la priorització de la revisió radiològica",
+    "context_us": "Entorn hospitalari; revisió per professionals de radiologia; no decideix ni administra tractament."
+  },
+  "respostes": {
+    "Q01": {
+      "declaracio": "CEDIAL Assist, versió 2.4, funció de priorització de troballes clíniques.",
+      "evidencies_declarades": "E01"
+    },
+    "M06-Q01": {
+      "declaracio": "CEDIAL Assist v2.4 per contestar als pacients segons la prioritat de revisió radiològica.",
+      "evidencies_declarades": "E01"
+    },
+    "Q03": {
+      "declaracio": "Ajuda a prioritzar informes de radiologia que requereixen revisió humana per a professionals de radiologia.",
+      "evidencies_declarades": "E02"
+    },
+    "Q04": {
+      "declaracio": "Rep dades i informes radiològics, els processa i retorna una priorització de revisió.",
+      "evidencies_declarades": "E03"
+    },
+    "Q05": {
+      "declaracio": "El resultat l’utilitzen professionals de radiologia per ordenar la revisió de casos individuals.",
+      "evidencies_declarades": "E04"
+    },
+    "Q06": {
+      "declaracio": "Sí, l’ús previst coincideix amb la documentació funcional aportada.",
+      "evidencies_declarades": "E01, E03"
+    },
+    "Q07": {
+      "declaracio": "La unitat inclou el mòdul de priorització v2.4 i la interfície d’entrada d’informes; la resta de la plataforma queda fora d’aquest expedient.",
+      "evidencies_declarades": "E03"
+    },
+    "M06-Q04": {
+      "declaracio": "La sortida ordena els informes perquè un radiòleg decideixi l’ordre de revisió; no emet un diagnòstic ni una indicació terapèutica.",
+      "evidencies_declarades": "E04"
+    },
+    "M06-Q05": {
+      "declaracio": "No determina directament una decisió de diagnòstic o tractament.",
+      "evidencies_declarades": "E04"
+    }
+  },
+  "notes": "Cas sintètic per provar la identitat heretada M05 → M06. E01–E04 són referències fictícies.",
+  "revisio": {
+    "revisor": "",
+    "data": "",
+    "estat": "no_validada"
+  },
+  "avís": "Cas sintètic: no és un dictamen ni una entrada executable del motor."
+}

@@ -1,0 +1,681 @@
+{
+  "modul": "M06",
+  "versio": "0.1.0",
+  "estat": "especificacio_no_executable_no_aprovada",
+  "preguntes": [
+    {
+      "id": "M06-Q01",
+      "camp": "unitat",
+      "pregunta": "Quin producte, versió, mòdul i finalitat exacta s’avaluen?",
+      "mostrar_si": "sempre",
+      "tipus": "objecte",
+      "opcions": [],
+      "regles": [
+        "M06-G01",
+        "M06-G02",
+        "M06-G03"
+      ],
+      "evidencia": "Identificació, finalitat prevista i resultat M05",
+      "responsable": "sollicitant_i_revisor"
+    },
+    {
+      "id": "M06-Q02",
+      "camp": "relacio",
+      "pregunta": "És independent, només controla/influeix en un dispositiu, combina control amb finalitat pròpia, o és accessori?",
+      "mostrar_si": "sempre",
+      "tipus": "enum",
+      "opcions": [
+        "independent",
+        "nomes_control",
+        "control_i_finalitat_propia",
+        "accessori",
+        "desconegut"
+      ],
+      "regles": [
+        "M06-G05",
+        "M06-G06",
+        "M06-G07",
+        "M06-G08"
+      ],
+      "evidencia": "Arquitectura, interfícies i instruccions d’ús",
+      "responsable": "sollicitant_i_revisor"
+    },
+    {
+      "id": "M06-Q03",
+      "camp": "dispositiu_controlat",
+      "pregunta": "Quin dispositiu controla, amb quina classe, règim i justificació?",
+      "mostrar_si": "relacio inclou control",
+      "tipus": "objecte",
+      "opcions": [],
+      "regles": [
+        "M06-G06",
+        "M06-G07",
+        "M06-G08"
+      ],
+      "evidencia": "Identificació, versió, document de classificació i relació funcional acreditada",
+      "responsable": "sollicitant_i_revisor"
+    },
+    {
+      "id": "M06-Q04",
+      "camp": "decisions_context",
+      "pregunta": "Quina informació produeix, qui la utilitza, quines decisions modifica i quina població afecta?",
+      "mostrar_si": "sempre",
+      "tipus": "text",
+      "opcions": [],
+      "regles": [
+        "M06-D01",
+        "M06-D02",
+        "M06-D03",
+        "M06-G11"
+      ],
+      "evidencia": "Finalitat, flux clínic i anàlisi de riscos amb escenaris causals",
+      "responsable": "sollicitant_i_revisor"
+    },
+    {
+      "id": "M06-Q05",
+      "camp": "decisio_diagnostic_terapia",
+      "pregunta": "Informació utilitzada en decisions de diagnòstic o tractament?",
+      "mostrar_si": "MDR",
+      "tipus": "fet_boolea",
+      "opcions": [
+        "si",
+        "no",
+        "desconegut",
+        "contradictori"
+      ],
+      "regles": [
+        "M06-D01"
+      ],
+      "evidencia": "Finalitat i justificació clínica revisada; incloure la cadena informació → decisió → conseqüència",
+      "responsable": "sollicitant_i_revisor"
+    },
+    {
+      "id": "M06-Q06",
+      "camp": "impacte_mort_irreversible",
+      "pregunta": "Les decisions basades en informació incorrecta poden causar mort o deteriorament irreversible?",
+      "mostrar_si": "MDR",
+      "tipus": "fet_boolea",
+      "opcions": [
+        "si",
+        "no",
+        "desconegut",
+        "contradictori"
+      ],
+      "regles": [
+        "M06-D02"
+      ],
+      "evidencia": "Finalitat i justificació clínica revisada; incloure la cadena informació → decisió → conseqüència",
+      "responsable": "sollicitant_i_revisor"
+    },
+    {
+      "id": "M06-Q07",
+      "camp": "impacte_greu_cirurgia",
+      "pregunta": "Les decisions basades en informació incorrecta poden causar deteriorament greu o intervenció quirúrgica?",
+      "mostrar_si": "MDR",
+      "tipus": "fet_boolea",
+      "opcions": [
+        "si",
+        "no",
+        "desconegut",
+        "contradictori"
+      ],
+      "regles": [
+        "M06-D03"
+      ],
+      "evidencia": "Finalitat i justificació clínica revisada; incloure la cadena informació → decisió → conseqüència",
+      "responsable": "sollicitant_i_revisor"
+    },
+    {
+      "id": "M06-Q08",
+      "camp": "monitoratge_fisiologic",
+      "pregunta": "Finalitat de monitoratge de processos fisiològics?",
+      "mostrar_si": "MDR",
+      "tipus": "fet_boolea",
+      "opcions": [
+        "si",
+        "no",
+        "desconegut",
+        "contradictori"
+      ],
+      "regles": [
+        "M06-D04"
+      ],
+      "evidencia": "Finalitat i justificació clínica revisada; incloure la cadena informació → decisió → conseqüència",
+      "responsable": "sollicitant_i_revisor"
+    },
+    {
+      "id": "M06-Q09",
+      "camp": "monitoratge_vital_perill_immediat",
+      "pregunta": "Monitoratge de paràmetres vitals les variacions dels quals poden comportar perill immediat?",
+      "mostrar_si": "MDR",
+      "tipus": "fet_boolea",
+      "opcions": [
+        "si",
+        "no",
+        "desconegut",
+        "contradictori"
+      ],
+      "regles": [
+        "M06-D05"
+      ],
+      "evidencia": "Finalitat i justificació clínica revisada; incloure la cadena informació → decisió → conseqüència",
+      "responsable": "sollicitant_i_revisor"
+    },
+    {
+      "id": "M06-Q10",
+      "camp": "contracepcio",
+      "pregunta": "Software amb finalitat anticonceptiva, sense component implantable/invasiu?",
+      "mostrar_si": "MDR",
+      "tipus": "fet_boolea",
+      "opcions": [
+        "si",
+        "no",
+        "desconegut",
+        "contradictori"
+      ],
+      "regles": [
+        "M06-D06"
+      ],
+      "evidencia": "Finalitat i justificació clínica revisada; incloure la cadena informació → decisió → conseqüència",
+      "responsable": "sollicitant_i_revisor"
+    },
+    {
+      "id": "M06-Q11",
+      "camp": "bucle_tancat",
+      "pregunta": "Hi ha tractament actiu amb diagnòstic integrat que determina significativament la gestió del pacient?",
+      "mostrar_si": "MDR",
+      "tipus": "fet_boolea",
+      "opcions": [
+        "si",
+        "no",
+        "desconegut",
+        "contradictori"
+      ],
+      "regles": [
+        "M06-D07"
+      ],
+      "evidencia": "Diagrama de control i descripció del sistema complet",
+      "responsable": "sollicitant_i_revisor"
+    },
+    {
+      "id": "M06-Q12",
+      "camp": "cribratge_mdr",
+      "pregunta": "Per cadascuna de les regles MDR 1–22, és aplicable, no aplicable, pendent o contradictòria, i per què?",
+      "mostrar_si": "MDR",
+      "tipus": "matriu_regles",
+      "opcions": [
+        "aplicable",
+        "no_aplicable",
+        "pendent",
+        "contradictori"
+      ],
+      "regles": [
+        "M06-D08",
+        "M06-D09",
+        "M06-G09",
+        "M06-G11"
+      ],
+      "evidencia": "Una justificació i localitzador per regla; revisió específica de 9, 10, 12, 15 i 22",
+      "responsable": "revisor"
+    },
+    {
+      "id": "M06-Q13",
+      "camp": "ivd_r1_donacions",
+      "pregunta": "Detecta presència/exposició a agent transmissible per valorar idoneïtat de sang, components, cèl·lules, teixits, òrgans o derivats per transfusió, trasplantament o administració cel·lular?",
+      "mostrar_si": "IVDR",
+      "tipus": "fet_boolea",
+      "opcions": [
+        "si",
+        "no",
+        "desconegut",
+        "contradictori"
+      ],
+      "regles": [
+        "M06-V01"
+      ],
+      "evidencia": "Finalitat, analit/marcador, mostra, població i conseqüències de resultats erronis; localitzador documental",
+      "responsable": "sollicitant_i_revisor"
+    },
+    {
+      "id": "M06-Q14",
+      "camp": "ivd_r1_propagacio",
+      "pregunta": "Detecta presència/exposició a agent que causa malaltia mortal amb risc alt o presumptament alt de propagació?",
+      "mostrar_si": "IVDR",
+      "tipus": "fet_boolea",
+      "opcions": [
+        "si",
+        "no",
+        "desconegut",
+        "contradictori"
+      ],
+      "regles": [
+        "M06-V02"
+      ],
+      "evidencia": "Finalitat, analit/marcador, mostra, població i conseqüències de resultats erronis; localitzador documental",
+      "responsable": "sollicitant_i_revisor"
+    },
+    {
+      "id": "M06-Q15",
+      "camp": "ivd_r1_carrega",
+      "pregunta": "Determina càrrega infecciosa d’una malaltia mortal amb monitoratge crític per a la gestió del pacient?",
+      "mostrar_si": "IVDR",
+      "tipus": "fet_boolea",
+      "opcions": [
+        "si",
+        "no",
+        "desconegut",
+        "contradictori"
+      ],
+      "regles": [
+        "M06-V03"
+      ],
+      "evidencia": "Finalitat, analit/marcador, mostra, població i conseqüències de resultats erronis; localitzador documental",
+      "responsable": "sollicitant_i_revisor"
+    },
+    {
+      "id": "M06-Q16",
+      "camp": "ivd_r2_compatibilitat",
+      "pregunta": "Grup sanguini, incompatibilitat fetomaterna o tipificació tissular per compatibilitat immunològica en transfusió, trasplantament o administració cel·lular?",
+      "mostrar_si": "IVDR",
+      "tipus": "fet_boolea",
+      "opcions": [
+        "si",
+        "no",
+        "desconegut",
+        "contradictori"
+      ],
+      "regles": [
+        "M06-V04"
+      ],
+      "evidencia": "Finalitat, analit/marcador, mostra, població i conseqüències de resultats erronis; localitzador documental",
+      "responsable": "sollicitant_i_revisor"
+    },
+    {
+      "id": "M06-Q17",
+      "camp": "ivd_r2_marcador_d",
+      "pregunta": "En el context de Regla 2 determina ABO1/2/3; RH1, RHW1, RH2/3/4/5; Kel1; JK1/2; FY1/2?",
+      "mostrar_si": "IVDR",
+      "tipus": "fet_boolea",
+      "opcions": [
+        "si",
+        "no",
+        "desconegut",
+        "contradictori"
+      ],
+      "regles": [
+        "M06-V05"
+      ],
+      "evidencia": "Finalitat, analit/marcador, mostra, població i conseqüències de resultats erronis; localitzador documental",
+      "responsable": "sollicitant_i_revisor"
+    },
+    {
+      "id": "M06-Q18",
+      "camp": "ivd_r3_a",
+      "pregunta": "Detecta presència o exposició a agent de transmissió sexual?",
+      "mostrar_si": "IVDR",
+      "tipus": "fet_boolea",
+      "opcions": [
+        "si",
+        "no",
+        "desconegut",
+        "contradictori"
+      ],
+      "regles": [
+        "M06-V06"
+      ],
+      "evidencia": "Finalitat, analit/marcador, mostra, població i conseqüències de resultats erronis; localitzador documental",
+      "responsable": "sollicitant_i_revisor"
+    },
+    {
+      "id": "M06-Q19",
+      "camp": "ivd_r3_b",
+      "pregunta": "Detecta agent infecciós en sang o líquid cefalorraquidi sense risc alt o presumptament alt de propagació?",
+      "mostrar_si": "IVDR",
+      "tipus": "fet_boolea",
+      "opcions": [
+        "si",
+        "no",
+        "desconegut",
+        "contradictori"
+      ],
+      "regles": [
+        "M06-V07"
+      ],
+      "evidencia": "Finalitat, analit/marcador, mostra, població i conseqüències de resultats erronis; localitzador documental",
+      "responsable": "sollicitant_i_revisor"
+    },
+    {
+      "id": "M06-Q20",
+      "camp": "ivd_r3_c",
+      "pregunta": "Detecta agent infecciós i un resultat erroni comporta risc significatiu de mort o discapacitat greu per a individu, fetus, embrió o descendència?",
+      "mostrar_si": "IVDR",
+      "tipus": "fet_boolea",
+      "opcions": [
+        "si",
+        "no",
+        "desconegut",
+        "contradictori"
+      ],
+      "regles": [
+        "M06-V08"
+      ],
+      "evidencia": "Finalitat, analit/marcador, mostra, població i conseqüències de resultats erronis; localitzador documental",
+      "responsable": "sollicitant_i_revisor"
+    },
+    {
+      "id": "M06-Q21",
+      "camp": "ivd_r3_d",
+      "pregunta": "Cribratge prenatal de dones per determinar estat immunitari respecte d’agents transmissibles?",
+      "mostrar_si": "IVDR",
+      "tipus": "fet_boolea",
+      "opcions": [
+        "si",
+        "no",
+        "desconegut",
+        "contradictori"
+      ],
+      "regles": [
+        "M06-V09"
+      ],
+      "evidencia": "Finalitat, analit/marcador, mostra, població i conseqüències de resultats erronis; localitzador documental",
+      "responsable": "sollicitant_i_revisor"
+    },
+    {
+      "id": "M06-Q22",
+      "camp": "ivd_r3_e",
+      "pregunta": "Estat infecciós o immunitari amb risc que un resultat erroni generi decisions amb perill vital per al pacient o descendència?",
+      "mostrar_si": "IVDR",
+      "tipus": "fet_boolea",
+      "opcions": [
+        "si",
+        "no",
+        "desconegut",
+        "contradictori"
+      ],
+      "regles": [
+        "M06-V10"
+      ],
+      "evidencia": "Finalitat, analit/marcador, mostra, població i conseqüències de resultats erronis; localitzador documental",
+      "responsable": "sollicitant_i_revisor"
+    },
+    {
+      "id": "M06-Q23",
+      "camp": "ivd_r3_f",
+      "pregunta": "Diagnòstic d’acompanyament (companion diagnostic), amb qualificació específica documentada?",
+      "mostrar_si": "IVDR",
+      "tipus": "fet_boolea",
+      "opcions": [
+        "si",
+        "no",
+        "desconegut",
+        "contradictori"
+      ],
+      "regles": [
+        "M06-V11"
+      ],
+      "evidencia": "Finalitat, analit/marcador, mostra, població i conseqüències de resultats erronis; localitzador documental",
+      "responsable": "sollicitant_i_revisor"
+    },
+    {
+      "id": "M06-Q24",
+      "camp": "ivd_r3_g",
+      "pregunta": "Estadificació de malaltia amb risc que un resultat erroni generi decisions amb perill vital per al pacient o descendència?",
+      "mostrar_si": "IVDR",
+      "tipus": "fet_boolea",
+      "opcions": [
+        "si",
+        "no",
+        "desconegut",
+        "contradictori"
+      ],
+      "regles": [
+        "M06-V12"
+      ],
+      "evidencia": "Finalitat, analit/marcador, mostra, població i conseqüències de resultats erronis; localitzador documental",
+      "responsable": "sollicitant_i_revisor"
+    },
+    {
+      "id": "M06-Q25",
+      "camp": "ivd_r3_h",
+      "pregunta": "Cribratge, diagnòstic o estadificació del càncer?",
+      "mostrar_si": "IVDR",
+      "tipus": "fet_boolea",
+      "opcions": [
+        "si",
+        "no",
+        "desconegut",
+        "contradictori"
+      ],
+      "regles": [
+        "M06-V13"
+      ],
+      "evidencia": "Finalitat, analit/marcador, mostra, població i conseqüències de resultats erronis; localitzador documental",
+      "responsable": "sollicitant_i_revisor"
+    },
+    {
+      "id": "M06-Q26",
+      "camp": "ivd_r3_i",
+      "pregunta": "Proves genètiques humanes?",
+      "mostrar_si": "IVDR",
+      "tipus": "fet_boolea",
+      "opcions": [
+        "si",
+        "no",
+        "desconegut",
+        "contradictori"
+      ],
+      "regles": [
+        "M06-V14"
+      ],
+      "evidencia": "Finalitat, analit/marcador, mostra, població i conseqüències de resultats erronis; localitzador documental",
+      "responsable": "sollicitant_i_revisor"
+    },
+    {
+      "id": "M06-Q27",
+      "camp": "ivd_r3_j",
+      "pregunta": "Monitoratge de medicaments, substàncies o components biològics amb risc que un resultat erroni generi decisions amb perill vital per al pacient o descendència?",
+      "mostrar_si": "IVDR",
+      "tipus": "fet_boolea",
+      "opcions": [
+        "si",
+        "no",
+        "desconegut",
+        "contradictori"
+      ],
+      "regles": [
+        "M06-V15"
+      ],
+      "evidencia": "Finalitat, analit/marcador, mostra, població i conseqüències de resultats erronis; localitzador documental",
+      "responsable": "sollicitant_i_revisor"
+    },
+    {
+      "id": "M06-Q28",
+      "camp": "ivd_r3_k",
+      "pregunta": "Gestió de pacients amb malaltia o afecció potencialment mortal?",
+      "mostrar_si": "IVDR",
+      "tipus": "fet_boolea",
+      "opcions": [
+        "si",
+        "no",
+        "desconegut",
+        "contradictori"
+      ],
+      "regles": [
+        "M06-V16"
+      ],
+      "evidencia": "Finalitat, analit/marcador, mostra, població i conseqüències de resultats erronis; localitzador documental",
+      "responsable": "sollicitant_i_revisor"
+    },
+    {
+      "id": "M06-Q29",
+      "camp": "ivd_r3_l",
+      "pregunta": "Cribratge de trastorns congènits en embrió o fetus?",
+      "mostrar_si": "IVDR",
+      "tipus": "fet_boolea",
+      "opcions": [
+        "si",
+        "no",
+        "desconegut",
+        "contradictori"
+      ],
+      "regles": [
+        "M06-V17"
+      ],
+      "evidencia": "Finalitat, analit/marcador, mostra, població i conseqüències de resultats erronis; localitzador documental",
+      "responsable": "sollicitant_i_revisor"
+    },
+    {
+      "id": "M06-Q30",
+      "camp": "ivd_r3_m",
+      "pregunta": "Cribratge de trastorns congènits neonatals quan no detectar-los i tractar-los pot causar perill vital o discapacitat greu?",
+      "mostrar_si": "IVDR",
+      "tipus": "fet_boolea",
+      "opcions": [
+        "si",
+        "no",
+        "desconegut",
+        "contradictori"
+      ],
+      "regles": [
+        "M06-V18"
+      ],
+      "evidencia": "Finalitat, analit/marcador, mostra, població i conseqüències de resultats erronis; localitzador documental",
+      "responsable": "sollicitant_i_revisor"
+    },
+    {
+      "id": "M06-Q31",
+      "camp": "autodiagnostic",
+      "pregunta": "El fabricant preveu autodiagnòstic per persones no professionals?",
+      "mostrar_si": "IVDR",
+      "tipus": "fet_boolea",
+      "opcions": [
+        "si",
+        "no",
+        "desconegut",
+        "contradictori"
+      ],
+      "regles": [
+        "M06-V19",
+        "M06-V20"
+      ],
+      "evidencia": "Usuaris previstos i instruccions d’ús; no deduir-ho de l’ús domiciliari",
+      "responsable": "sollicitant_i_revisor"
+    },
+    {
+      "id": "M06-Q32",
+      "camp": "excepcio_autodiagnostic",
+      "pregunta": "Quina excepció de la Regla 4(a) està documentada?",
+      "mostrar_si": "IVDR i autodiagnostic=si",
+      "tipus": "enum",
+      "opcions": [
+        "cap",
+        "embaras",
+        "fertilitat",
+        "colesterol",
+        "glucosa_orina",
+        "eritrocits_orina",
+        "leucocits_orina",
+        "bacteris_orina",
+        "desconegut"
+      ],
+      "regles": [
+        "M06-V19",
+        "M06-V20"
+      ],
+      "evidencia": "Finalitat i mostra exactes; glucosa sanguínia no equival a glucosa en orina",
+      "responsable": "sollicitant_i_revisor"
+    },
+    {
+      "id": "M06-Q33",
+      "camp": "prop_pacient",
+      "pregunta": "Es preveu prova prop del pacient?",
+      "mostrar_si": "IVDR",
+      "tipus": "fet_boolea",
+      "opcions": [
+        "si",
+        "no",
+        "desconegut",
+        "contradictori"
+      ],
+      "regles": [
+        "M06-V21"
+      ],
+      "evidencia": "Usuaris i entorn d’ús previstos",
+      "responsable": "sollicitant_i_revisor"
+    },
+    {
+      "id": "M06-Q34",
+      "camp": "ivd_r5",
+      "pregunta": "S’al·lega alguna categoria de la Regla 5? Quina i amb quin fonament?",
+      "mostrar_si": "IVDR",
+      "tipus": "text",
+      "opcions": [],
+      "regles": [
+        "M06-V22"
+      ],
+      "evidencia": "Justificació específica; separar instrument, reactiu, accessori i software independent",
+      "responsable": "sollicitant_i_revisor"
+    },
+    {
+      "id": "M06-Q35",
+      "camp": "ivd_controls",
+      "pregunta": "S’al·lega funció de calibrador o material de control amb/sense valor assignat?",
+      "mostrar_si": "IVDR",
+      "tipus": "text",
+      "opcions": [],
+      "regles": [
+        "M06-V24"
+      ],
+      "evidencia": "Finalitat, tipus de material i valors assignats; distingir controls del dispositiu i QA informàtic",
+      "responsable": "sollicitant_i_revisor"
+    },
+    {
+      "id": "M06-Q36",
+      "camp": "cribratge_ivdr",
+      "pregunta": "S’han revisat 1.1–1.10 i totes les regles 1–7, incloses totes les lletres i excepcions?",
+      "mostrar_si": "IVDR",
+      "tipus": "matriu_regles",
+      "opcions": [
+        "aplicable",
+        "no_aplicable",
+        "pendent",
+        "contradictori"
+      ],
+      "regles": [
+        "M06-G09",
+        "M06-G11",
+        "M06-V23"
+      ],
+      "evidencia": "Justificació i localitzador per cada disposició, regla i subregla",
+      "responsable": "revisor"
+    },
+    {
+      "id": "M06-Q37",
+      "camp": "classe_previa",
+      "pregunta": "Hi ha classe declarada o avaluació anterior? Coincideixen producte, versió, finalitat i règim?",
+      "mostrar_si": "sempre",
+      "tipus": "objecte",
+      "opcions": [],
+      "regles": [
+        "M06-G10"
+      ],
+      "evidencia": "Classe, autor, data, document i regles aplicades; incloure canvis des de l’avaluació",
+      "responsable": "sollicitant_i_revisor"
+    },
+    {
+      "id": "M06-Q38",
+      "camp": "revisio",
+      "pregunta": "Qui revisa els fets i amb quines evidències i justificacions?",
+      "mostrar_si": "sempre",
+      "tipus": "objecte",
+      "opcions": [],
+      "regles": [
+        "M06-G03",
+        "M06-G04",
+        "M06-G11"
+      ],
+      "evidencia": "Per fet: estat, evidències, revisor, data, justificació; l’aportació no equival a verificació",
+      "responsable": "revisor"
+    }
+  ]
+}
