@@ -30,10 +30,6 @@
       "valor": null,
       "estat": "desconegut"
     },
-    "ruo_conflictiu": {
-      "valor": null,
-      "estat": "desconegut"
-    },
     "finalitat_medica_propia": {
       "valor": null,
       "estat": "desconegut"
@@ -66,19 +62,7 @@
       "valor": null,
       "estat": "desconegut"
     },
-    "finalitat_ivd": {
-      "valor": null,
-      "estat": "desconegut"
-    },
     "finalitat_mdr": {
-      "valor": null,
-      "estat": "desconegut"
-    },
-    "fonts_en_us": {
-      "valor": null,
-      "estat": "desconegut"
-    },
-    "predomini_qualitatiu": {
       "valor": null,
       "estat": "desconegut"
     },

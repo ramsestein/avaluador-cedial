@@ -1,6 +1,6 @@
 {
   "modul": "M07",
-  "versio": "0.1.0",
+  "versio": "0.2.0",
   "preguntes": [
     {
       "id": "Q-M07-H01",
@@ -86,7 +86,7 @@
       "id": "Q-M07-H11",
       "camp": "fabricacio_documentada",
       "pregunta": "S’han adoptat les mesures per fabricar d’acord amb la documentació exigible?",
-      "evidencia": "Controls de fabricació i alliberament; revisar l’abast de 5(5)(g) en IVDR.",
+      "evidencia": "Controls de fabricació i alliberament; documentació aplicable a la via MDR.",
       "tipus": "boolea",
       "quan": "in_house"
     },
@@ -95,14 +95,6 @@
       "camp": "seguiment",
       "pregunta": "Es revisa l’experiència clínica i s’adopten les accions correctives necessàries?",
       "evidencia": "Pla, registres disponibles i procediment d’accions correctives.",
-      "tipus": "boolea",
-      "quan": "in_house"
-    },
-    {
-      "id": "Q-M07-H13",
-      "camp": "laboratori",
-      "pregunta": "El laboratori compleix EN ISO 15189 o les disposicions nacionals aplicables?",
-      "evidencia": "Acreditació o evidències de compliment, amb abast i revisió.",
       "tipus": "boolea",
       "quan": "in_house"
     },
@@ -173,14 +165,6 @@
       "pregunta": "És un instrument quirúrgic reutilitzable?",
       "tipus": "boolea",
       "quan": "ordinaria_MDR_I",
-      "evidencia": "Document identificat amb localitzador, revisor, data i justificació."
-    },
-    {
-      "id": "Q-M07-extensio_documentacio_nacional",
-      "camp": "extensio_documentacio_nacional",
-      "pregunta": "L’Estat exigeix la documentació de 5(5)(g) també per a aquesta classe A/B/C?",
-      "tipus": "boolea",
-      "quan": "in_house_IVDR_ABC",
       "evidencia": "Document identificat amb localitzador, revisor, data i justificació."
     }
   ]

@@ -1,4 +1,4 @@
-"""Executable interpretation of M05 v0.1.0; experimental policy P-M05-001."""
+"""Executable interpretation of M05 v0.2.0; experimental policy P-M05-001."""
 from datetime import date
 from pathlib import Path
 import hashlib
@@ -7,26 +7,22 @@ import json
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = 'disseny/M05-qualificacio-mdr-ivdr/taules-decisio.json'
 SOURCES = 'referencies/04_notes/verificacio-m05-2026-09-17/fonts-verificades.json'
-VERSION = '0.1.0'
+VERSION = '0.2.0'
 # No implicit negative/default values. Every material fact is an observation.
 FACTS = {
     'unitat_delimitada': (bool, ['Q01', 'Q03', 'Q07']),
     'finalitat_coherent': (bool, ['Q03', 'Q06', 'Q24']),
     'es_software': (bool, ['Q04']),
     'cas_especial': (bool, ['Q11', 'Q14', 'Q23']),
-    'ruo_conflictiu': (bool, ['Q03', 'Q06', 'Q19', 'Q23']),
     'finalitat_medica_propia': (bool, ['Q03', 'Q11']),
     'accessori': (bool, ['Q12', 'Q13']),
     'control_dispositiu': (bool, ['Q12']),
-    'regim_dispositiu': (['MDR', 'IVDR'], ['Q12', 'Q13']),
+    'regim_dispositiu': (['MDR', 'fora_abast'], ['Q12', 'Q13']),
     'relacio_dispositiu': (['component', 'accessori'], ['Q12', 'Q13', 'Q14']),
     'regim_combinacio_clar': (bool, ['Q12', 'Q14']),
     'accio_mes_enlla': (bool, ['Q04', 'Q08', 'Q09']),
     'benefici_individual': (bool, ['Q05', 'Q10']),
-    'finalitat_ivd': (bool, ['Q15', 'Q16']),
     'finalitat_mdr': (bool, ['Q03', 'Q11']),
-    'fonts_en_us': (['nomes_ivd', 'mixtes', 'no_ivd', 'altres'], ['Q15', 'Q17']),
-    'predomini_qualitatiu': (['ivd', 'no_ivd', 'indeterminat'], ['Q18']),
     'previ_comparable': (bool, ['Q21', 'Q22', 'Q24']),
 }
 
@@ -58,7 +54,7 @@ def valid_date(value):
 def validate(data):
     require(isinstance(data, dict), 'L’entrada ha de ser un objecte JSON.')
     require(set(data) <= {'schema_version', 'data_avaluacio', 'unitat', 'evidencies', 'fets', 'context', 'qualificacio_previa'}, 'Camp arrel desconegut.')
-    require(data.get('schema_version') == '1.0', 'schema_version ha de ser 1.0.')
+    require(data.get('schema_version') == '2.0', 'schema_version ha de ser 2.0.')
     require(valid_date(data.get('data_avaluacio')), 'Data d’avaluació ISO requerida.')
     unit = data.get('unitat')
     require(isinstance(unit, dict), 'Falta unitat.')
@@ -103,12 +99,22 @@ def validate(data):
     if previous is not None:
         require(isinstance(previous, dict) and set(previous) == {'qualificacio', 'regim', 'evidencia'}, 'Qualificació prèvia invàlida.')
         require(previous['qualificacio'] in ['mdsw_propi', 'accessori', 'software_control', 'no_mdsw_via_ordinaria'], 'Qualificació prèvia no admesa.')
-        require(previous['regim'] in ['MDR', 'IVDR', 'no_aplicable_via_avaluada'], 'Règim previ invàlid.')
+        require(previous['regim'] in ['MDR', 'fora_abast', 'no_aplicable_via_avaluada'], 'Règim previ invàlid.')
         require(isinstance(previous['evidencia'], str) and previous['evidencia'] in ids, 'Evidència prèvia absent.')
 
 def load_package(root=ROOT):
     lock_path = root / 'motor_cedial/paquet-m05.lock.json'
     lock = json.loads(lock_path.read_text())
+    if lock.get('versio') != 'M05-0.2.0-prototip' or lock.get('modul') != 'M05':
+        raise PackageError('Versió de paquet M05 incompatible.')
+    sources = json.loads((root / SOURCES).read_text())
+    required = {SPEC, 'disseny/M05-qualificacio-mdr-ivdr/formulari.json', SOURCES,
+                'motor_cedial/contracte-entrada.md', 'disseny/decisions/P-M05-001-prototip.md',
+                'disseny/decisions/P-SCOPE-001-software-mdr-only.md'}
+    required |= {'referencies/' + source['fitxer'] for source in sources.values()}
+    paths = [item['ruta'] for item in lock.get('fitxers', [])]
+    if set(paths) != required or len(paths) != len(required):
+        raise PackageError('Inventari de paquet M05 incomplet o duplicat.')
     for item in lock['fitxers']:
         path = (root / item['ruta']).resolve()
         if root.resolve() not in path.parents or not path.is_file():
@@ -116,7 +122,7 @@ def load_package(root=ROOT):
         if hashlib.sha256(path.read_bytes()).hexdigest() != item['sha256']:
             raise PackageError('El paquet ha canviat; cal revisió i nou versionat: ' + item['ruta'])
     rules = json.loads((root / SPEC).read_text())['regles']
-    return lock, {r['id']: r for r in rules}, json.loads((root / SOURCES).read_text())
+    return lock, {r['id']: r for r in rules}, sources
 
 def evaluate(data):
     """No network, implicit clock, generated text, side effects or global mutable state."""
@@ -153,10 +159,6 @@ def evaluate(data):
             conflicts.add('finalitat_coherent')
         if defined is not True or coherent is not True:
             fire(1, 'Identitat/finalitat no delimitada o coherent; revisar abans de qualificar.')
-            # R05 remains visible where research-use conflict is already evidenced.
-            if data['fets'].get('ruo_conflictiu', {}).get('estat') == 'verificat' and data['fets']['ruo_conflictiu'].get('valor') is True:
-                read('ruo_conflictiu')
-                fire(5, 'Declaració RUO en conflicte amb la finalitat documentada.')
             return
         if data.get('qualificacio_previa') is not None:
             comparable = read('previ_comparable')
@@ -172,26 +174,22 @@ def evaluate(data):
             status = 'fora_cobertura'
             fire(3, 'Producte no software: derivar; no implica absència de producte sanitari.')
             return
-        special, ruo = need('cas_especial', 'ruo_conflictiu')
+        special = read('cas_especial')
         if special is True:
             status = 'revisio_experta'
             fire(4, 'Annex XVI, exclusió o combinació especial: fora de resolució automàtica.')
-        if ruo is True:
-            status = 'revisio_experta'
-            fire(5, 'Possible contradicció RUO; no aplicar exclusió per l’etiqueta.')
-        if special is not False or ruo is not False:
+        if special is not False:
             return
         own = read('finalitat_medica_propia')
         if own is None:
             return
         if not own:
-            for name in ['finalitat_mdr', 'finalitat_ivd']:
-                obs = data['fets'].get(name, {})
-                if obs.get('estat') == 'verificat' and obs.get('valor') is True:
-                    read(name)
-                    conflicts.add('finalitat_medica_propia')
-                    fire(1, 'Absència de finalitat pròpia incompatible amb finalitat MDR/IVD verificada.')
-                    return
+            obs = data['fets'].get('finalitat_mdr', {})
+            if obs.get('estat') == 'verificat' and obs.get('valor') is True:
+                read('finalitat_mdr')
+                conflicts.add('finalitat_medica_propia')
+                fire(1, 'Absència de finalitat pròpia incompatible amb finalitat MDR verificada.')
+                return
         control = read('control_dispositiu')
         if control is not None:
             relations['control_dispositiu'] = control
@@ -204,6 +202,9 @@ def evaluate(data):
                 dr = read('regim_dispositiu')
                 if dr is not None:
                     regime = dr
+                    if dr == 'fora_abast':
+                        status = 'fora_abast'
+                        fire(21, 'El dispositiu relacionat no està dins l’abast MDR d’aquesta eina.')
                 relation = read('relacio_dispositiu')
                 if relation is not None:
                     relations['relacio_dispositiu'] = relation
@@ -253,41 +254,14 @@ def evaluate(data):
                 status = 'revisio_experta' if clear is False else status
                 fire(8, 'Conservar MDSW; règim de la combinació no resolt.')
                 return
-        ivd = read('finalitat_ivd')
-        if ivd is None:
-            return
-        if not ivd:
-            mdr = read('finalitat_mdr')
-            if mdr is True:
-                regime = 'MDR'
-                fire(14, 'Finalitat MDR validada i branca IVD descartada.')
-            elif mdr is False:
-                conflicts.add('finalitat_medica_propia')
-                fire(1, 'Finalitat mèdica pròpia declarada verificada però sense encaix MDR/IVDR.')
-            return
-        origin = read('fonts_en_us')
-        if origin == 'nomes_ivd':
-            regime = 'IVDR'
-            fire(15, 'Finalitat IVD i dades en ús exclusivament de dispositius IVD.')
-        elif origin == 'mixtes':
-            predominance = read('predomini_qualitatiu')
-            if predominance == 'ivd':
-                regime = 'IVDR'
-                fire(16, 'Predomini qualitatiu IVD documentat pel revisor.')
-            elif predominance == 'no_ivd':
-                mdr = read('finalitat_mdr')
-                if mdr is True:
-                    regime = 'MDR'
-                    fire(17, 'Predomini qualitatiu no IVD i finalitat MDR verificats.')
-                elif mdr is False:
-                    status = 'revisio_experta'
-                    fire(18, 'Predomini no IVD sense finalitat MDR confirmada.')
-            else:
-                status = 'revisio_experta' if predominance == 'indeterminat' else status
-                fire(18, 'Predomini mixt no justificat; cap règim per defecte.')
-        else:
-            status = 'revisio_experta' if origin is not None else status
-            fire(18, 'Origen de dades pendent o fora del supòsit automatitzat.')
+        mdr = read('finalitat_mdr')
+        if mdr is True:
+            regime = 'MDR'
+            fire(14, 'Finalitat MDR validada.')
+        elif mdr is False:
+            regime = 'fora_abast'
+            status = 'fora_abast'
+            fire(21, 'La finalitat sanitària no queda dins l’abast MDR d’aquesta eina.')
 
     reasoning()
     previous = data.get('qualificacio_previa')
@@ -306,7 +280,7 @@ def evaluate(data):
             fire(20, 'Resultat limitat a aquesta funció; conservar interfícies.')
     if conflicts:
         status = 'revisio_experta'
-    elif missing and status not in ['revisio_experta', 'fora_cobertura']:
+    elif missing and status not in ['revisio_experta', 'fora_cobertura', 'fora_abast']:
         status = 'pendent_informacio'
     if status == 'resolt' and regime == 'pendent':
         status = 'pendent_informacio'
@@ -319,7 +293,7 @@ def evaluate(data):
                          'preguntes': FACTS[name][1] if name in FACTS else ['Q21', 'Q22', 'Q24']})
     return {
         'modul': 'M05', 'versio_motor': VERSION, 'mode': 'prototip_no_aprovat',
-        'habilitat_per_dictamens': False, 'schema_version': '1.0',
+        'habilitat_per_dictamens': False, 'schema_version': '2.0',
         'data_avaluacio': data['data_avaluacio'], 'unitat': data['unitat'],
         'estat': status, 'qualificacio': qualification, 'regim': regime,
         'qualificacio_previa': previous_status, 'relacions': relations,
@@ -327,7 +301,8 @@ def evaluate(data):
         'fets_consultats': used, 'evidencies': data.get('evidencies', []),
         'regles_no_activades': sorted(set(rules) - ids),
         'derivacions': ['qualificacio_no_software'] if status == 'fora_cobertura' else
-                       (['M06', 'M07', 'M08'] if qualification in ['mdsw_propi', 'accessori', 'software_control'] else ['M08']),
+                       (['fora_abast_mdr'] if status == 'fora_abast' else
+                        (['M06', 'M07', 'M08'] if qualification in ['mdsw_propi', 'accessori', 'software_control'] else ['M08'])),
         'fonts': sources,
         'reproduccio': {'entrada_sha256': digest(data), 'paquet_sha256': digest(lock),
                        'motor_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),

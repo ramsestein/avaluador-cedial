@@ -1,10 +1,12 @@
 # REF-DOC-005 — MDCG 2020-16 rev.5 — Classification rules for IVD medical devices under IVDR
 
+**Arxiu fora d’abast.** Aquesta guia no s’utilitza en cap formulari, regla, motor ni paquet executable de l’eina software/MDR.
+
 [Índex general](../README.md) · [Catàleg](../cataleg-mdr-ivdr-ia.md)
 
-- Àrea: Classificació
+- Àrea: Arxiu fora d’abast
 - Tipus: `material_orientatiu`
-- Estat: `verificacio_parcial_M06`
+- Estat: `arxivat_fora_abast_eina_software_mdr`
 - Versió consultada: MDCG 2020-16 rev.5 · setembre 2026; verificació parcial M06.
 - Regles executables aprovades a partir d’aquesta entrada: cap.
 

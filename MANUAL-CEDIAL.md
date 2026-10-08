@@ -14,7 +14,7 @@ L’objectiu és convertir una sol·licitud d’avaluació d’una solució digi
 
 1. Quina és exactament la unitat que s’està avaluant?
 2. És producte sanitari, software sanitari, accessori o component?
-3. Li és aplicable MDR o IVDR i quina classificació proposa el conjunt de regles?
+3. Li és aplicable MDR i quina classificació proposa el conjunt de regles?
 4. És un sistema d’IA segons la definició aplicable?
 5. L’AI Act és aplicable i hi ha alguna exclusió acreditada?
 6. Hi ha indicis d’una pràctica prohibida?
@@ -100,7 +100,7 @@ M07 + M11 + M12 + M13 → M14 → M15 → M16 → M17 → M18
 Connexió entre branques: M07 → M11 (via de producte i necessitat de tercer).
 ```
 
-El graf mostra que M00, M01 i M02 formen la base comuna de l’expedient: primer es fixa el context reproduïble, després se’n delimita l’abast i finalment s’estructuren els fets i les evidències. A partir de M02, el recorregut es ramifica: M03, M05, M06 i M07 analitzen la via del producte sanitari i la regulació MDR/IVDR, mentre que M04 aporta els actors i rols i M08, M09 i M10 analitzen el sistema d’IA, el seu àmbit i les pràctiques prohibides; aquesta informació alimenta les tres comprovacions específiques M11, M12 i M13. M14 reuneix els resultats necessaris per compondre les obligacions i, a partir d’aquí, M15, M16, M17 i M18 formen una seqüència de verificació, proposta, validació institucional i seguiment. És una vista simplificada de les relacions entre mòduls: el mapa tècnic complet pot requerir entrades addicionals o fer explícites dependències de dades entre branques.
+El graf mostra que M00, M01 i M02 formen la base comuna de l’expedient: primer es fixa el context reproduïble, després se’n delimita l’abast i finalment s’estructuren els fets i les evidències. A partir de M02, el recorregut es ramifica: M03, M05, M06 i M07 analitzen la qualificació i la via MDR del software, mentre que M04 aporta els actors i rols i M08, M09 i M10 analitzen el sistema d’IA, el seu àmbit i les pràctiques prohibides; aquesta informació alimenta les tres comprovacions específiques M11, M12 i M13. M14 reuneix els resultats necessaris per compondre les obligacions i, a partir d’aquí, M15, M16, M17 i M18 formen una seqüència de verificació, proposta, validació institucional i seguiment. És una vista simplificada de les relacions entre mòduls: el mapa tècnic complet pot requerir entrades addicionals o fer explícites dependències de dades entre branques.
 
 | Mòdul | Funció | Control principal |
 |---|---|---|
@@ -109,8 +109,8 @@ El graf mostra que M00, M01 i M02 formen la base comuna de l’expedient: primer
 | M02 | Estructurar fets i evidències | Distingeix verificat, declarat, desconegut i contradictori. |
 | M03 | Revisar classificacions prèvies | Només reutilitza dimensions comparables i acreditades. |
 | M04 | Inventariar actors i rols | No infereix automàticament el rol jurídic. |
-| M05 | Qualificar producte sanitari i MDR/IVDR | Treballa per funció i finalitat prevista. |
-| M06 | Classificar MDR o IVDR | Manté règim, regla aplicada i informació pendent. |
+| M05 | Qualificar software dins MDR | Treballa per funció i finalitat prevista. |
+| M06 | Classificar software MDR | Manté regla aplicada i informació pendent. |
 | M07 | Determinar via reguladora | Estudia ús intern, recerca, comercialització i tercers. |
 | M08 | Identificar sistema d’IA i models | Separa sistema final dels models integrats. |
 | M09 | Determinar àmbit de l’AI Act | Comprova connexió territorial i exclusions limitades. |
@@ -176,10 +176,9 @@ Q05 + Q10 ─────────────→ benefici_individual
 Un fet no és només un text. És un valor estructurat amb validació i traçabilitat. El valor pot ser:
 
 - booleà (`true`, `false` o desconegut);
-- enumeració (`MDR`, `IVDR`, `sense_ivd`, etc.);
 - objecte estructurat, com la identitat d’una unitat o un dispositiu;
 - llista d’objectes, com models, fonts o actors;
-- matriu de valors, com el cribratge de regles MDR/IVDR.
+- matriu de valors, com el cribratge de regles MDR.
 
 La forma general és:
 
@@ -198,11 +197,11 @@ La forma general és:
 
 La validació comprova el nom del fet, el tipus del valor, el domini d’opcions i les metadades de revisió. Un valor `verificat` exigeix evidència, revisor, data i justificació; `declarat` conserva la informació del peticionari sense donar-la per confirmada; `desconegut` i `contradictori` impedeixen aplicar automàticament les branques que en depenen.
 
-Els mòduls consumeixen fets, no textos lliures. M05 utilitza els fets de qualificació MDR/IVDR; M06 utilitza els fets de classificació i les matrius de regles; M07 utilitza la classificació i els rols; i els mòduls M08–M13 utilitzen els seus propis fets d’IA. Cada motor rebutja camps desconeguts o valors incompatibles amb el seu contracte.
+Els mòduls consumeixen fets, no textos lliures. M05 utilitza els fets de qualificació MDR; M06 utilitza els fets de classificació i la seva matriu de regles; M07 utilitza la classificació i els rols; i els mòduls M08–M13 utilitzen els seus propis fets d’IA. Cada motor rebutja camps desconeguts o valors incompatibles amb el seu contracte.
 
 ### 6.3. Classificació separada
 
-M05–M07 treballen la branca MDR/IVDR. M08–M13 treballen la branca IA. Les branques només es connecten quan la norma ho exigeix: per exemple, en la via d’alt risc vinculada a producte, en la identificació de rols o en la composició d’obligacions.
+M05–M07 treballen la branca MDR de software. M08–M13 treballen la branca IA. Les branques només es connecten quan la norma ho exigeix: per exemple, en la via d’alt risc vinculada a producte, en la identificació de rols o en la composició d’obligacions.
 
 ### 6.4. Obligacions i evidències
 
@@ -545,7 +544,7 @@ El JSON de resultat conté empremtes i decisions, però una empremta no és una 
 |---|---|
 | Sol·licitant | Descriure la solució i aportar documents. |
 | Revisor de fets | Contrastar evidències i registrar l’estat de cada fet. |
-| Responsable regulador | Revisar MDR/IVDR, AI Act i criteris interpretatius. |
+| Responsable regulador | Revisar MDR, AI Act i criteris interpretatius. |
 | Responsable tècnic | Mantenir codi, paquets, locks i proves. |
 | Responsable de fonts | Mantenir catàleg, versions i notes de verificació. |
 | Òrgan institucional | Deliberar i adoptar la decisió CEDIAL. |

@@ -2,7 +2,7 @@
 
 **Prototip local per revisar les regles. No emet dictàmens aprovats.**
 
-El motor rep fets revisats en JSON, aplica les decisions de qualificació MDR/IVDR i retorna resultat, preguntes pendents i traça amb fonts. Funciona amb Python 3.9 o posterior i només la biblioteca estàndard; no necessita xarxa, compte ni model d’IA.
+El motor rep fets revisats en JSON, aplica les decisions de qualificació MDR per a software i retorna resultat, preguntes pendents i traça amb fonts. Funciona amb Python 3.9 o posterior i només la biblioteca estàndard; no necessita xarxa, compte ni model d’IA.
 
 ## Context M00
 
@@ -34,7 +34,7 @@ M03 compara una classificació prèvia amb la unitat actual i només marca com a
 
 ## Inventari M04
 
-M04 registra actors, activitats i rols declarats per MDR, IVDR o AI Act. Només marca un rol com a revisat quan l’actor i la relació tenen evidències i revisió completes; no atribueix rols jurídics ni obligacions.
+M04 registra actors, activitats i rols declarats per MDR o AI Act. Només marca un rol com a revisat quan l’actor i la relació tenen evidències i revisió completes; no atribueix rols jurídics ni obligacions.
 
 - [Contracte M04](contracte-m04.md), [paquet M04](paquet-m04.lock.json) i [disseny M04](../disseny/M04-actors-rols/README.md).
 
@@ -51,7 +51,6 @@ La carpeta de sortida ha de ser nova. S’hi guarden `entrada.json`, `resultat.j
 Exemples disponibles:
 
 - [Diagnòstic sintètic](../exemples/M05/diagnostic-sintetic.json): MDSW amb règim MDR segons les hipòtesis de prova.
-- [Fonts mixtes pendents](../exemples/M05/fonts-mixtes-pendents.json): conserva MDSW i demana justificació del predomini.
 - [Recerca contradictòria](../exemples/M05/recerca-contradictoria.json): requereix revisió experta.
 - [Plantilla sense fets validats](../exemples/M05/plantilla-pendent.json): retorna pendent; no està emplenada ni aprovada.
 
@@ -68,7 +67,7 @@ Exemples disponibles:
 python3 -m unittest discover -s tests -v
 ```
 
-La bateria executa els 22 escenaris sintètics i les salvaguardes addicionals. Vegeu el [registre de verificació tècnica](../disseny/M05-qualificacio-mdr-ivdr/verificacio-tecnica.md).
+La bateria executa els casos sintètics MDR i les salvaguardes addicionals. Vegeu el [registre de verificació tècnica](../disseny/M05-qualificacio-mdr-ivdr/verificacio-tecnica.md).
 
 ## Disseny i manteniment
 
@@ -82,7 +81,7 @@ La primera versió recalcula els casos amb qualificació prèvia; el camí curt 
 
 ## Classificació M06
 
-La [classificació M06](../disseny/M06-classificacio-mdr-ivdr/README.md) ja és executable. Recalcula la qualificació M05, comprova identitat i empremta, aplica la branca MDR/IVDR i contrasta la classe prèvia si s’aporta. Una entrada incompleta conserva les candidates i deixa la classe proposada pendent.
+La [classificació M06](../disseny/M06-classificacio-mdr-ivdr/README.md) ja és executable. Recalcula la qualificació M05, comprova identitat i empremta, aplica la classificació MDR i contrasta la classe prèvia si s’aporta. Una entrada incompleta conserva les candidates i deixa la classe proposada pendent.
 
 ```sh
 python3 -m motor_cedial exemples/M06/diagnostic-III.json --modul M06 --sortida sortides/M06/prova-nova
@@ -90,7 +89,7 @@ python3 -m motor_cedial exemples/M06/diagnostic-III.json --modul M06 --sortida s
 
 - [Contracte d’entrada M06](contracte-m06.md).
 - [Exemples sintètics](../exemples/M06/README.md).
-- [Verificació tècnica](../disseny/M06-classificacio-mdr-ivdr/verificacio-tecnica.md): 46 casos M06 i comprovacions addicionals; la bateria conjunta suma 43 proves.
+- [Verificació tècnica](../disseny/M06-classificacio-mdr-ivdr/verificacio-tecnica.md): casos M06 MDR i comprovacions addicionals.
 - [Paquet documental M06](paquet-m06.lock.json), independent del lock M05.
 
 Les funcions Python `motor_cedial.m05.evaluate` i `motor_cedial.m06.evaluate` retornen resultats reproduïbles sense escriure fitxers. L’ordre de terminal conserva els artefactes en una carpeta nova.

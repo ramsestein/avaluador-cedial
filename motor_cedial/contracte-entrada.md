@@ -1,10 +1,10 @@
-# Contracte d’entrada M05 · schema_version 1.0
+# Contracte d’entrada M05 · schema_version 2.0
 
 [Guia del motor](README.md)
 
 ## Camps comuns
 
-- `schema_version`: text `1.0`.
+- `schema_version`: text `2.0`.
 - `data_avaluacio`: data explícita `AAAA-MM-DD`.
 - `unitat`: textos no buits `id`, `solucio`, `versio`, `funcio`, `finalitat`, `context_us`.
 - `evidencies`: llista d’objectes amb `id`, `referencia`, `localitzador`. IDs únics.
@@ -37,27 +37,20 @@ Els estats admesos són `verificat`, `declarat`, `desconegut` i `contradictori`.
 | `finalitat_coherent` | booleà | Q03, Q06, Q24 |
 | `es_software` | booleà | Q04 |
 | `cas_especial` | booleà | Q11, Q14, Q23 |
-| `ruo_conflictiu` | booleà | Q03, Q06, Q19, Q23 |
 | `finalitat_medica_propia` | booleà | Q03, Q11 |
 | `accessori` | booleà | Q12, Q13 |
 | `control_dispositiu` | booleà | Q12 |
-| `regim_dispositiu` | MDR, IVDR | Q12, Q13 |
+| `regim_dispositiu` | MDR, `fora_abast` | Q12, Q13 |
 | `relacio_dispositiu` | component, accessori | Q12, Q13, Q14 |
 | `regim_combinacio_clar` | booleà | Q12, Q14 |
 | `accio_mes_enlla` | booleà | Q04, Q08, Q09 |
 | `benefici_individual` | booleà | Q05, Q10 |
-| `finalitat_ivd` | booleà | Q15, Q16 |
 | `finalitat_mdr` | booleà | Q03, Q11 |
-| `fonts_en_us` | nomes_ivd, mixtes, no_ivd, altres | Q15, Q17 |
-| `predomini_qualitatiu` | ivd, no_ivd, indeterminat | Q18 |
 | `previ_comparable` | booleà | Q21, Q22, Q24 |
 
 ## Particularitats del prototip
 
 - `cas_especial` és el cribratge expert d’Annex XVI, exclusions o combinacions que el prototip no resol. `false` necessita justificació del revisor.
-- `ruo_conflictiu` comprova el conflicte RUO/finalitat; no és una exempció.
-- `regim_combinacio_clar` confirma que el control afegit no deixa un dubte de règim pendent; si no és clar, conserva MDSW i deriva.
-- `fonts_en_us` descriu dades que generen la sortida en ús, no l’entrenament.
-- `predomini_qualitatiu` és el judici documentat del revisor, no un càlcul de percentatges.
+- `regim_combinacio_clar` confirma que el control afegit no deixa un dubte de règim pendent; si no és clar, conserva la qualificació disponible i deriva.
 - `previ_comparable` només habilita el contrast amb la qualificació anterior; el motor sempre recalcula.
-- Una qualificació MDR/IVDR no acredita classe, conformitat, exempció ni aprovació de desplegament.
+- Una qualificació MDR no acredita classe, conformitat, exempció ni aprovació de desplegament. Els camps desconeguts o retirats de l’esquema es rebutgen.

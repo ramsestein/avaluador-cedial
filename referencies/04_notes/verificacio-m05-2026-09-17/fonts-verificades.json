@@ -20,26 +20,6 @@
     "estat": "verificat_documentalment_per_M05",
     "limit": "Verificació dels apartats indicats; no aprovació institucional ni auditoria íntegra del document."
   },
-  "S02": {
-    "ref": "REF-DOC-002",
-    "titol": "IVDR — text consolidat",
-    "versio": "02017R0746-20250110 · 005.001",
-    "fitxer": "01_documents/mdr-ivdr/02017R0746-20250110.pdf",
-    "url": "https://publications.europa.eu/resource/cellar/bb7d3f94-cd06-11ef-be2a-01aa75ed71a1.0007.03/DOC_1",
-    "apartats": "Art. 1(1)–(4), art. 2(2), 2(4), 2(12), art. 5(4)–(5)",
-    "pagines": [
-      2,
-      3,
-      4,
-      5,
-      13,
-      14
-    ],
-    "data_verificacio": "2026-09-17",
-    "sha256": "c090a9ca8f2bd477a65a433dfb8a4589f00491462294306ede65b5943c5e0613",
-    "estat": "verificat_documentalment_per_M05",
-    "limit": "Verificació dels apartats indicats; no aprovació institucional ni auditoria íntegra del document."
-  },
   "S03": {
     "ref": "REF-DOC-003",
     "titol": "MDCG 2019-11 rev.1",

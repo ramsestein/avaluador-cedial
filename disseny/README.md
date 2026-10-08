@@ -1,6 +1,6 @@
 # Disseny del motor CEDIAL
 
-- [Mapa general del motor — v0.1.0](mapa-general-motor-cedial.md): diagrama, mòduls, circuits, sortides i decisions obertes.
+- [Mapa general del motor — v0.2.0](mapa-general-motor-cedial.md): diagrama, mòduls, circuits, sortides i decisions obertes.
 - [Manifest de mòduls](mapa-motor.json): dependències, entrades, sortides i fonts per al futur desenvolupament. No executable.
 - [Base documental](../referencies/README.md): fonts i estat de verificació.
 
@@ -12,11 +12,13 @@ Estat: proposta de disseny pendent de validació; no hi ha regles jurídiques ap
 - [M02 — fets revisats](M02-fets/README.md): prototip executable de validació genèrica; [M03 — conclusions prèvies](M03-classificacions-previes/README.md) continua sent disseny de revisió.
 - [M00 — context reproduïble](M00-context/README.md): prototip executable que fixa els paquets de l’avaluació.
 - [M04 — actors i rols](M04-actors-rols/README.md): prototip executable d’inventari de rols declarats i revisats.
-- [M05 — qualificació MDR/IVDR](M05-qualificacio-mdr-ivdr/README.md): especificació funcional amb fonts verificades parcialment, 20 regles, 24 preguntes i 22 casos; amb prototip executable de prova, pendent d’aprovació.
+- [M05 — qualificació de software MDR](M05-qualificacio-mdr-ivdr/README.md): 16 regles, 20 preguntes i 14 casos sintètics; prototip pendent d’aprovació.
 
 - [Motor executable M05](../motor_cedial/README.md): ús, contracte d’entrada, proves i exemples.
-- [M06 — classificació MDR/IVDR](M06-classificacio-mdr-ivdr/README.md): prototip executable, fonts verificades parcialment, 44 decisions, 38 preguntes i 46 casos sintètics provats.
-- [M07 — via reguladora](M07-via-reguladora/README.md): prototip executable, 11 decisions de flux, 14 condicions in house i 22 preguntes; fonts verificades parcialment.
+- [M06 — classificació de software MDR](M06-classificacio-mdr-ivdr/README.md): prototip executable, 20 decisions, 14 preguntes i 20 casos sintètics.
+- [M06-Q12 — cribratge derivat](decisions/P-M06-003-cribratge-derivat.md): proposta per generar les 22 regles MDR a partir dels fets revisats i registrar excepcions.
+- [M07 — via reguladora MDR](M07-via-reguladora/README.md): prototip executable de la via ordinària i les condicions in house.
+- [Límit d’abast software/MDR](decisions/P-SCOPE-001-software-mdr-only.md): defineix l’exclusió dels fluxos IVDR.
 - [M08 — sistema d’IA i models](M08-sistema-ia/README.md): prototip executable, 14 decisions, 13 preguntes i casos de frontera; fonts verificades parcialment.
 - [M09 — àmbit AI Act](M09-ambit-ai-act/README.md): prototip executable, 11 decisions i 16 preguntes sobre territori i exclusions; fonts verificades parcialment.
 - [M10 — pràctiques prohibides](M10-prohibicions-ai-act/README.md): prototip executable de cribratge; els indicis bloquegen i es deriven a revisió.

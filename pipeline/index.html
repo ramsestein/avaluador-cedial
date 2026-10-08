@@ -30,7 +30,7 @@
 (() => {
   const $=id=>document.getElementById(id);
   const chain={M00:['M01'],M01:['M02'],M02:['M03','M04','M05','M08'],M03:['M05','M08'],M04:['M07','M09','M13','M14'],M05:['M06','M08'],M06:['M07'],M07:['M11','M14'],M08:['M09','M13'],M09:['M10'],M10:['M11','M12','M13'],M11:['M14'],M12:['M14'],M13:['M14'],M14:['M15'],M15:['M16'],M16:['M17'],M17:['M18'],M18:['M00']};
-  const titles={M00:'Context reproduïble',M01:'Admissió',M02:'Fets',M03:'Classificacions prèvies',M04:'Actors i rols','M04-INPUT':'Entrada M04 revisada',M05:'Qualificació MDR/IVDR','M05-INPUT':'Entrada M05 revisada',M06:'Classificació MDR/IVDR',M07:'Via reguladora',M08:'Sistema d’IA',M09:'Àmbit AI Act',M10:'Prohibicions',M11:'Alt risc per producte',M12:'Alt risc per ús',M13:'Transparència/GPAI',M14:'Obligacions',M15:'Evidències',M16:'Proposta',M17:'Validació',M18:'Seguiment'};
+  const titles={M00:'Context reproduïble',M01:'Admissió',M02:'Fets',M03:'Classificacions prèvies',M04:'Actors i rols','M04-INPUT':'Entrada M04 revisada',M05:'Qualificació MDR','M05-INPUT':'Entrada M05 revisada',M06:'Classificació MDR',M07:'Via reguladora',M08:'Sistema d’IA',M09:'Àmbit AI Act',M10:'Prohibicions',M11:'Alt risc per producte',M12:'Alt risc per ús',M13:'Transparència/GPAI',M14:'Obligacions',M15:'Evidències',M16:'Proposta',M17:'Validació',M18:'Seguiment'};
   let data=null;
   function moduleOf(v){if(v.schema_version==='M04-1.0'&&v.actors&&v.rols)return 'M04-INPUT';if(v.schema_version==='1.0'&&v.unitat&&v.fets)return 'M05-INPUT';return v.modul||v.resultat?.modul||v.resultat_m05?.modul||v.resultat_m06?.modul||''}
   function state(v){return v.estat||v.resultat?.estat||''}

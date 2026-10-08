@@ -1,4 +1,4 @@
-/* Context de treball per a la declaració i revisió de Q12/Q36.
+/* Descripcions de referència per a les files generades de M06-Q12.
  * Síntesis orientatives de l'Annex VIII; no substitueixen el text legal,
  * la guia aplicable ni una classificació formal. */
 (() => {
@@ -28,40 +28,10 @@
     '21':['Substàncies absorbides o dispersades al cos','Indica si introdueix substàncies per un orifici o la pell amb absorció o dispersió local al cos.'],
     '22':['Teràpia activa amb diagnòstic integrat','Indica si un diagnòstic integrat determina significativament la gestió del pacient, per exemple en un sistema de bucle tancat.']
   };
-  const ivdr = {
-    '1.1':['Disposició 1.1 · finalitat prevista','La classificació parteix de la finalitat prevista documentada del dispositiu.'],
-    '1.2':['Disposició 1.2 · ús combinat','Si s’usa amb un altre dispositiu, indica la classificació separada de cada element.'],
-    '1.3':['Disposició 1.3 · accessoris','Indica si hi ha accessoris IVD i la seva classificació pròpia.'],
-    '2':['Regla 2 · compatibilitat immunològica','Indica si determina grup sanguini, incompatibilitat fetomaterna o tipificació tissular per a transfusió, trasplantament o administració cel·lular.'],
-    '2D':['Regla 2 · marcadors de classe D','Indica si determina algun marcador específic que eleva la classificació dins la Regla 2.'],
-    '3a':['Regla 3(a) · infecció de transmissió sexual','Indica si detecta agents de transmissió sexual.'],
-    '3b':['Regla 3(b) · agent infecciós en sang o LCR','Indica si detecta un agent infecciós en sang o líquid cefalorraquidi sense el risc alt de propagació de la Regla 1.'],
-    '3c':['Regla 3(c) · risc greu d’un resultat erroni','Indica si un resultat erroni pot implicar risc significatiu de mort o discapacitat greu per a persona, fetus, embrió o descendència.'],
-    '3d':['Regla 3(d) · cribratge prenatal immunitari','Indica si determina l’estat immunitari de dones per a cribratge prenatal respecte d’agents transmissibles.'],
-    '3e':['Regla 3(e) · estat infecciós o immunitari','Indica si un resultat erroni pot conduir a decisions amb perill vital per al pacient o la descendència.'],
-    '3f':['Regla 3(f) · diagnòstic d’acompanyament','Indica si és un companion diagnostic i aporta la qualificació específica disponible.'],
-    '3g':['Regla 3(g) · estadificació','Indica si fa estadificació de malaltia amb risc vital davant un resultat erroni.'],
-    '3h':['Regla 3(h) · càncer','Indica si es destina al cribratge, diagnòstic o estadificació del càncer.'],
-    '3i':['Regla 3(i) · proves genètiques humanes','Indica si realitza proves genètiques humanes.'],
-    '3j':['Regla 3(j) · monitoratge terapèutic','Indica si monitoritza medicaments, substàncies o components biològics amb risc vital si el resultat és erroni.'],
-    '3k':['Regla 3(k) · gestió de malaltia potencialment mortal','Indica si serveix a la gestió de pacients amb una malaltia o afecció potencialment mortal.'],
-    '3l':['Regla 3(l) · trastorns congènits prenatals','Indica si criba trastorns congènits en embrió o fetus.'],
-    '3m':['Regla 3(m) · trastorns congènits neonatals','Indica si criba trastorns congènits neonatals quan la manca de detecció i tractament pot causar perill vital o discapacitat greu.'],
-    '4a':['Regla 4(a) · autodiagnòstic','Indica si el fabricant preveu que l’usuari faci l’autodiagnòstic; descriu qualsevol excepció documentada.'],
-    '4b':['Regla 4(b) · prova prop del pacient','Indica si es preveu una prova prop del pacient i l’entorn d’ús.'],
-    '5':['Regla 5 · categories residuals','Indica el tipus exacte de producte si s’al·lega aquesta regla; l’encaix del software s’ha de revisar.'],
-    '6':['Regla 6 · classe B residual','Indica per què s’han descartat justificadament les regles 1–5 i per què aquesta seria la regla residual.'],
-    '7':['Regla 7 · controls o calibradors','Indica si és calibrador o material de control, si té valors assignats i com es relaciona amb el dispositiu.'],
-    'IR1.1':['Disposició 1.1 · finalitat prevista','Confirma que l’aplicació de les regles parteix de la finalitat prevista documentada.'],
-    'IR1.2':['Disposició 1.2 · ús combinat','Indica si s’usa amb un altre dispositiu i com s’ha considerat cada dispositiu per separat.'],
-    'IR1.3':['Disposició 1.3 · accessoris','Indica si hi ha accessoris IVD que s’han de classificar separadament.'],
-    'IR1.4':['Disposició 1.4 · software que controla un dispositiu','Indica si el software condueix o influeix l’ús d’un IVD; si és independent, s’ha de classificar per dret propi.'],
-    'IR1.5':['Disposició 1.5 · calibradors','Indica si hi ha calibradors destinats a usar-se amb un dispositiu i la classe del dispositiu.'],
-    'IR1.6':['Disposició 1.6 · materials de control','Indica si els controls tenen valors qualitatius o quantitatius assignats per a un o més analits.'],
-    'IR1.7':['Disposició 1.7 · totes les regles aplicables','Confirma que s’han considerat totes les regles de classificació i d’aplicació pertinents.'],
-    'IR1.8':['Disposició 1.8 · diverses finalitats','Indica si hi ha diverses finalitats previstes; en aquest cas cal considerar la classe més alta resultant.'],
-    'IR1.9':['Disposició 1.9 · diverses regles','Indica si s’apliquen diverses regles; cal considerar la classificació més alta resultant.'],
-    'IR1.10':['Disposició 1.10 · tipus d’assaig','Indica si aplica a assaig de primera línia, confirmatori o suplementari.']
-  };
-  window.CEDIAL_M06_SCREEN_CONTEXT = {cribratge_mdr:mdr, cribratge_ivdr:ivdr};
+  const groups = Array.from({length:22},(_,i)=>{
+    const rule=String(i+1);
+    return {regla:rule,titol:rule==='11'?'Software':mdr[rule][0],criteris:rule==='11'?['11a','11b','11c']:[rule]};
+  });
+  window.CEDIAL_M06_SCREEN_CONTEXT = {cribratge_mdr:mdr};
+  window.CEDIAL_M06_SCREEN_GROUPS = {cribratge_mdr:groups};
 })();

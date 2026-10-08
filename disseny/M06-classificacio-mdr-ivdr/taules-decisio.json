@@ -1,7 +1,7 @@
 {
   "modul": "M06",
-  "versio": "0.1.0",
-  "estat": "especificacio_no_executable_no_aprovada",
+  "versio": "0.2.0",
+  "estat": "proposta_MDR_no_aprovada",
   "regles": [
     {
       "id": "M06-G01",
@@ -9,14 +9,14 @@
       "condicio": "M05 pendent o règim no resolt",
       "efecte": "pendent_informacio; classe null",
       "font": "S01",
-      "localitzador": "Annex VIII 3.1; S02 Annex VIII 1.1",
+      "localitzador": "MDR Annex VIII 3.1",
       "naturalesa": "politica_operativa",
       "estat": "proposta_no_aprovada"
     },
     {
       "id": "M06-G02",
       "branca": "comuna",
-      "condicio": "M05 exclou MDR/IVDR per a la mateixa unitat",
+      "condicio": "M05 exclou MDR per a la mateixa unitat o queda fora de l’abast de l’eina",
       "efecte": "no_aplicable; classe null",
       "font": "S01",
       "localitzador": "Annex VIII 3.1; qualificació prèvia M05",
@@ -39,7 +39,7 @@
       "condicio": "Fet necessari absent, desconegut o només declarat",
       "efecte": "pendent_informacio; conservar candidats, no classe final",
       "font": "S01",
-      "localitzador": "Annex VIII 3.1; S02 Annex VIII 1.1",
+      "localitzador": "MDR Annex VIII 3.1",
       "naturalesa": "politica_operativa",
       "estat": "proposta_no_aprovada"
     },
@@ -49,7 +49,7 @@
       "condicio": "Accessori o combinació sense relació de control acreditada",
       "efecte": "Classificació pròpia; no heretar classe només per connexió",
       "font": "S01",
-      "localitzador": "Annex VIII 3.2; S02 Annex VIII 1.2–1.3",
+      "localitzador": "MDR Annex VIII 3.2",
       "naturalesa": "normativa",
       "estat": "proposta_no_aprovada"
     },
@@ -59,7 +59,7 @@
       "condicio": "Només controla/influeix en dispositiu, relació i classe documentades",
       "efecte": "Mateixa classe del dispositiu; revisar totes les funcions i altres regles abans de tancar",
       "font": "S01",
-      "localitzador": "Annex VIII 3.3; S02 Annex VIII 1.4; S03 4.1 i 5.1",
+      "localitzador": "MDR Annex VIII 3.3; S03 4.1 i 5.1",
       "naturalesa": "normativa",
       "estat": "proposta_no_aprovada"
     },
@@ -74,22 +74,12 @@
       "estat": "proposta_no_aprovada"
     },
     {
-      "id": "M06-G08",
-      "branca": "IVDR",
-      "condicio": "Finalitat pròpia i també controla/influeix en dispositiu IVD",
-      "efecte": "revisio_experta de la combinació; conservar candidats propis i classe del dispositiu",
-      "font": "S03",
-      "localitzador": "Secció 5.1",
-      "naturalesa": "politica_operativa",
-      "estat": "proposta_no_aprovada"
-    },
-    {
       "id": "M06-G09",
       "branca": "comuna",
       "condicio": "Cribratge complet i diverses classes candidates aplicables",
       "efecte": "Màxim dins el mateix règim: I < IIa < IIb < III; A < B < C < D",
       "font": "S01",
-      "localitzador": "Annex VIII 3.5; S02 Annex VIII 1.7–1.9",
+      "localitzador": "MDR Annex VIII 3.5",
       "naturalesa": "normativa",
       "estat": "proposta_no_aprovada"
     },
@@ -99,7 +89,7 @@
       "condicio": "Classe prèvia aportada",
       "efecte": "Comprovar règim, producte, versió, finalitat, regles i document; comparar amb càlcul. Discrepància: revisio_experta",
       "font": "S01",
-      "localitzador": "Annex VIII 3.1; S02 Annex VIII 1.1",
+      "localitzador": "MDR Annex VIII 3.1",
       "naturalesa": "politica_operativa",
       "estat": "proposta_no_aprovada"
     },
@@ -107,9 +97,19 @@
       "id": "M06-G11",
       "branca": "comuna",
       "condicio": "Tancament de classificació",
-      "efecte": "Exigir cribratge complet de totes les regles i justificació de les no aplicables; mai deduir conformitat o alt risc IA",
+      "efecte": "Exigir cribratge complet amb origen traçable: derivat de l’abast/fets o verificat manualment com a excepció; mai deduir conformitat o alt risc IA",
       "font": "S01",
-      "localitzador": "Annex VIII 3.5; S02 Annex VIII 1.7",
+      "localitzador": "MDR Annex VIII 3.5",
+      "naturalesa": "politica_operativa",
+      "estat": "proposta_no_aprovada"
+    },
+    {
+      "id": "M06-G12",
+      "branca": "MDR",
+      "condicio": "Unitat M05 delimitada com a software MDR; cribratge estàndard de característiques físiques i interaccions amb dispositius",
+      "efecte": "Derivar no_aplicable per a les regles no pròpies del software; mantenir per separat la classe del dispositiu controlat sota Annex VIII 3.3 i derivar les excepcions a revisió experta",
+      "font": "S03",
+      "localitzador": "MDCG 2019-11 rev.1, seccions 4.1–4.2; Annex VIII 3.3",
       "naturalesa": "politica_operativa",
       "estat": "proposta_no_aprovada"
     },
@@ -186,8 +186,8 @@
     {
       "id": "M06-D08",
       "branca": "MDR",
-      "condicio": "Possibles regles 9, 10, 12 o altres fora de les regles detallades",
-      "efecte": "revisio_experta; registrar regles, justificació i classes proposades",
+      "condicio": "Una excepció documentada pot activar les regles 9, 10, 12 o una regla fora de cobertura",
+      "efecte": "revisio_experta; conservar regla, evidència, justificació i classe proposada; no assignar automàticament classe",
       "font": "S03",
       "localitzador": "Secció 4.2",
       "naturalesa": "politica_operativa",
@@ -202,246 +202,7 @@
       "localitzador": "Annex VIII Regla 11 últim paràgraf; Regla 13",
       "naturalesa": "normativa",
       "estat": "proposta_no_aprovada"
-    },
-    {
-      "id": "M06-V01",
-      "branca": "IVDR",
-      "condicio": "ivd_r1_donacions=true",
-      "efecte": "Afegir candidata D",
-      "font": "S02",
-      "localitzador": "Annex VIII Regla 1, primer guió",
-      "naturalesa": "normativa",
-      "estat": "proposta_no_aprovada"
-    },
-    {
-      "id": "M06-V02",
-      "branca": "IVDR",
-      "condicio": "ivd_r1_propagacio=true",
-      "efecte": "Afegir candidata D",
-      "font": "S02",
-      "localitzador": "Annex VIII Regla 1, segon guió",
-      "naturalesa": "normativa",
-      "estat": "proposta_no_aprovada"
-    },
-    {
-      "id": "M06-V03",
-      "branca": "IVDR",
-      "condicio": "ivd_r1_carrega=true",
-      "efecte": "Afegir candidata D",
-      "font": "S02",
-      "localitzador": "Annex VIII Regla 1, tercer guió",
-      "naturalesa": "normativa",
-      "estat": "proposta_no_aprovada"
-    },
-    {
-      "id": "M06-V04",
-      "branca": "IVDR",
-      "condicio": "ivd_r2_compatibilitat=true",
-      "efecte": "Afegir candidata C",
-      "font": "S02",
-      "localitzador": "Annex VIII Regla 2",
-      "naturalesa": "normativa",
-      "estat": "proposta_no_aprovada"
-    },
-    {
-      "id": "M06-V05",
-      "branca": "IVDR",
-      "condicio": "ivd_r2_marcador_d=true i ivd_r2_compatibilitat=true",
-      "efecte": "Afegir candidata D",
-      "font": "S02",
-      "localitzador": "Annex VIII Regla 2, excepció",
-      "naturalesa": "normativa",
-      "estat": "proposta_no_aprovada"
-    },
-    {
-      "id": "M06-V06",
-      "branca": "IVDR",
-      "condicio": "ivd_r3_a=true",
-      "efecte": "Afegir candidata C",
-      "font": "S02",
-      "localitzador": "Annex VIII Regla 3(a)",
-      "naturalesa": "normativa",
-      "estat": "proposta_no_aprovada"
-    },
-    {
-      "id": "M06-V07",
-      "branca": "IVDR",
-      "condicio": "ivd_r3_b=true",
-      "efecte": "Afegir candidata C",
-      "font": "S02",
-      "localitzador": "Annex VIII Regla 3(b)",
-      "naturalesa": "normativa",
-      "estat": "proposta_no_aprovada"
-    },
-    {
-      "id": "M06-V08",
-      "branca": "IVDR",
-      "condicio": "ivd_r3_c=true",
-      "efecte": "Afegir candidata C",
-      "font": "S02",
-      "localitzador": "Annex VIII Regla 3(c)",
-      "naturalesa": "normativa",
-      "estat": "proposta_no_aprovada"
-    },
-    {
-      "id": "M06-V09",
-      "branca": "IVDR",
-      "condicio": "ivd_r3_d=true",
-      "efecte": "Afegir candidata C",
-      "font": "S02",
-      "localitzador": "Annex VIII Regla 3(d)",
-      "naturalesa": "normativa",
-      "estat": "proposta_no_aprovada"
-    },
-    {
-      "id": "M06-V10",
-      "branca": "IVDR",
-      "condicio": "ivd_r3_e=true",
-      "efecte": "Afegir candidata C",
-      "font": "S02",
-      "localitzador": "Annex VIII Regla 3(e)",
-      "naturalesa": "normativa",
-      "estat": "proposta_no_aprovada"
-    },
-    {
-      "id": "M06-V11",
-      "branca": "IVDR",
-      "condicio": "ivd_r3_f=true",
-      "efecte": "Afegir candidata C",
-      "font": "S02",
-      "localitzador": "Annex VIII Regla 3(f)",
-      "naturalesa": "normativa",
-      "estat": "proposta_no_aprovada"
-    },
-    {
-      "id": "M06-V12",
-      "branca": "IVDR",
-      "condicio": "ivd_r3_g=true",
-      "efecte": "Afegir candidata C",
-      "font": "S02",
-      "localitzador": "Annex VIII Regla 3(g)",
-      "naturalesa": "normativa",
-      "estat": "proposta_no_aprovada"
-    },
-    {
-      "id": "M06-V13",
-      "branca": "IVDR",
-      "condicio": "ivd_r3_h=true",
-      "efecte": "Afegir candidata C",
-      "font": "S02",
-      "localitzador": "Annex VIII Regla 3(h)",
-      "naturalesa": "normativa",
-      "estat": "proposta_no_aprovada"
-    },
-    {
-      "id": "M06-V14",
-      "branca": "IVDR",
-      "condicio": "ivd_r3_i=true",
-      "efecte": "Afegir candidata C",
-      "font": "S02",
-      "localitzador": "Annex VIII Regla 3(i)",
-      "naturalesa": "normativa",
-      "estat": "proposta_no_aprovada"
-    },
-    {
-      "id": "M06-V15",
-      "branca": "IVDR",
-      "condicio": "ivd_r3_j=true",
-      "efecte": "Afegir candidata C",
-      "font": "S02",
-      "localitzador": "Annex VIII Regla 3(j)",
-      "naturalesa": "normativa",
-      "estat": "proposta_no_aprovada"
-    },
-    {
-      "id": "M06-V16",
-      "branca": "IVDR",
-      "condicio": "ivd_r3_k=true",
-      "efecte": "Afegir candidata C",
-      "font": "S02",
-      "localitzador": "Annex VIII Regla 3(k)",
-      "naturalesa": "normativa",
-      "estat": "proposta_no_aprovada"
-    },
-    {
-      "id": "M06-V17",
-      "branca": "IVDR",
-      "condicio": "ivd_r3_l=true",
-      "efecte": "Afegir candidata C",
-      "font": "S02",
-      "localitzador": "Annex VIII Regla 3(l)",
-      "naturalesa": "normativa",
-      "estat": "proposta_no_aprovada"
-    },
-    {
-      "id": "M06-V18",
-      "branca": "IVDR",
-      "condicio": "ivd_r3_m=true",
-      "efecte": "Afegir candidata C",
-      "font": "S02",
-      "localitzador": "Annex VIII Regla 3(m)",
-      "naturalesa": "normativa",
-      "estat": "proposta_no_aprovada"
-    },
-    {
-      "id": "M06-V19",
-      "branca": "IVDR",
-      "condicio": "Autodiagnòstic, sense excepció de la Regla 4(a)",
-      "efecte": "Afegir candidata C; comprovar altres regles",
-      "font": "S02",
-      "localitzador": "Annex VIII Regla 4(a)",
-      "naturalesa": "normativa",
-      "estat": "proposta_no_aprovada"
-    },
-    {
-      "id": "M06-V20",
-      "branca": "IVDR",
-      "condicio": "Autodiagnòstic per embaràs, fertilitat, colesterol o detecció en orina de glucosa, eritròcits, leucòcits o bacteris",
-      "efecte": "Afegir candidata B; no descartar regles superiors",
-      "font": "S02",
-      "localitzador": "Annex VIII Regla 4(a), excepcions",
-      "naturalesa": "normativa",
-      "estat": "proposta_no_aprovada"
-    },
-    {
-      "id": "M06-V21",
-      "branca": "IVDR",
-      "condicio": "Prova prop del pacient",
-      "efecte": "No assignar classe per l’entorn; aplicar regles segons finalitat",
-      "font": "S02",
-      "localitzador": "Annex VIII Regla 4(b)",
-      "naturalesa": "normativa",
-      "estat": "proposta_no_aprovada"
-    },
-    {
-      "id": "M06-V22",
-      "branca": "IVDR",
-      "condicio": "Al·legació de Regla 5 per a software independent o accessori",
-      "efecte": "revisio_experta de l’encaix; no assumir A per treballar en un laboratori. Regla 5 preveu A per categories delimitades",
-      "font": "S02",
-      "localitzador": "Annex VIII Regla 5; S05 pàgines PDF 45–46",
-      "naturalesa": "politica_operativa",
-      "estat": "proposta_no_aprovada"
-    },
-    {
-      "id": "M06-V23",
-      "branca": "IVDR",
-      "condicio": "Regles 1–5 descartades justificadament i revisió de totes les disposicions completa",
-      "efecte": "Afegir candidata B residual",
-      "font": "S02",
-      "localitzador": "Annex VIII Regla 6",
-      "naturalesa": "normativa",
-      "estat": "proposta_no_aprovada"
-    },
-    {
-      "id": "M06-V24",
-      "branca": "IVDR",
-      "condicio": "Al·legació de Regla 7 o funció de calibrador/material de control",
-      "efecte": "revisio_experta d’abast: control sense valor assignat B; calibradors i controls amb valor assignat segueixen 1.5/1.6; no equiparar QA del software a material de control",
-      "font": "S02",
-      "localitzador": "Annex VIII 1.5–1.6 i Regla 7; S05 pàgina PDF 50",
-      "naturalesa": "politica_operativa",
-      "estat": "proposta_no_aprovada"
     }
-  ]
+  ],
+  "nota_abast": "Classifica només software MDR. Els casos fora d’aquest abast no reben una classe."
 }

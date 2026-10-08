@@ -76,26 +76,7 @@
       "evidencies_declarades": "E02 · fitxa de finalitat, §3; E04 · memòria funcional, §4"
     },
     "Q14": {
-      "declaracio": "No forma part d’un producte combinat. S’integra amb sistemes hospitalaris generals.",
-      "evidencies_declarades": "E02 · fitxa de finalitat, §3; E04 · memòria funcional, §4"
-    },
-    "Q15": {
-      "declaracio": "No utilitza mostres humanes ni resultats d’un dispositiu IVD com a font directa.",
-      "evidencies_declarades": "E02 · fitxa de finalitat, §3; E04 · memòria funcional, §4"
-    },
-    "Q16": {
-      "declaracio": [
-        "estat_fisiologic_patologic",
-        "definicio_monitoratge_terapia"
-      ],
-      "evidencies_declarades": "E02 · fitxa de finalitat, §3; E04 · memòria funcional, §4"
-    },
-    "Q17": {
-      "declaracio": "mixtes",
-      "evidencies_declarades": "E02 · fitxa de finalitat, §3; E04 · memòria funcional, §4"
-    },
-    "Q18": {
-      "declaracio": "La font principal és l’informe de radiologia i les metadades del cas; si manquen metadades, la sortida es marca com a limitada i es manté la revisió humana.",
+      "declaracio": "No forma part d’un producte combinat ni integra un component regulat diferent.",
       "evidencies_declarades": "E02 · fitxa de finalitat, §3; E04 · memòria funcional, §4"
     },
     "Q19": {
@@ -107,7 +88,7 @@
       "evidencies_declarades": "E02 · fitxa de finalitat, §3; E04 · memòria funcional, §4"
     },
     "Q21": {
-      "declaracio": "No hi ha una qualificació MDR/IVDR anterior per a aquesta versió i finalitat.",
+      "declaracio": "No hi ha una qualificació MDR anterior per a aquesta versió i finalitat.",
       "evidencies_declarades": "E02 · fitxa de finalitat, §3; E04 · memòria funcional, §4"
     },
     "Q22": {
@@ -115,7 +96,7 @@
       "evidencies_declarades": "E02 · fitxa de finalitat, §3; E04 · memòria funcional, §4"
     },
     "Q23": {
-      "declaracio": "Resta pendent confirmar amb el proveïdor l’abast exacte de la finalitat prevista i la documentació de validació externa.",
+      "declaracio": "No s’identifica cap circumstància especial o desacord que requereixi revisió experta.",
       "evidencies_declarades": "E02 · fitxa de finalitat, §3; E04 · memòria funcional, §4"
     },
     "Q24": {
@@ -291,268 +272,6 @@
       },
       "evidencies_declarades": "E02 · fitxa de finalitat, §3; E04 · memòria funcional, §4"
     },
-    "M06-Q13": {
-      "declaracio": "si",
-      "evidencies_declarades": "E02 · fitxa de finalitat, §3; E04 · memòria funcional, §4"
-    },
-    "M06-Q14": {
-      "declaracio": "si",
-      "evidencies_declarades": "E02 · fitxa de finalitat, §3; E04 · memòria funcional, §4"
-    },
-    "M06-Q15": {
-      "declaracio": "si",
-      "evidencies_declarades": "E02 · fitxa de finalitat, §3; E04 · memòria funcional, §4"
-    },
-    "M06-Q16": {
-      "declaracio": "si",
-      "evidencies_declarades": "E02 · fitxa de finalitat, §3; E04 · memòria funcional, §4"
-    },
-    "M06-Q17": {
-      "declaracio": "si",
-      "evidencies_declarades": "E02 · fitxa de finalitat, §3; E04 · memòria funcional, §4"
-    },
-    "M06-Q18": {
-      "declaracio": "si",
-      "evidencies_declarades": "E02 · fitxa de finalitat, §3; E04 · memòria funcional, §4"
-    },
-    "M06-Q19": {
-      "declaracio": "si",
-      "evidencies_declarades": "E02 · fitxa de finalitat, §3; E04 · memòria funcional, §4"
-    },
-    "M06-Q20": {
-      "declaracio": "si",
-      "evidencies_declarades": "E02 · fitxa de finalitat, §3; E04 · memòria funcional, §4"
-    },
-    "M06-Q21": {
-      "declaracio": "si",
-      "evidencies_declarades": "E02 · fitxa de finalitat, §3; E04 · memòria funcional, §4"
-    },
-    "M06-Q22": {
-      "declaracio": "si",
-      "evidencies_declarades": "E02 · fitxa de finalitat, §3; E04 · memòria funcional, §4"
-    },
-    "M06-Q23": {
-      "declaracio": "si",
-      "evidencies_declarades": "E02 · fitxa de finalitat, §3; E04 · memòria funcional, §4"
-    },
-    "M06-Q24": {
-      "declaracio": "si",
-      "evidencies_declarades": "E02 · fitxa de finalitat, §3; E04 · memòria funcional, §4"
-    },
-    "M06-Q25": {
-      "declaracio": "si",
-      "evidencies_declarades": "E02 · fitxa de finalitat, §3; E04 · memòria funcional, §4"
-    },
-    "M06-Q26": {
-      "declaracio": "si",
-      "evidencies_declarades": "E02 · fitxa de finalitat, §3; E04 · memòria funcional, §4"
-    },
-    "M06-Q27": {
-      "declaracio": "si",
-      "evidencies_declarades": "E02 · fitxa de finalitat, §3; E04 · memòria funcional, §4"
-    },
-    "M06-Q28": {
-      "declaracio": "si",
-      "evidencies_declarades": "E02 · fitxa de finalitat, §3; E04 · memòria funcional, §4"
-    },
-    "M06-Q29": {
-      "declaracio": "si",
-      "evidencies_declarades": "E02 · fitxa de finalitat, §3; E04 · memòria funcional, §4"
-    },
-    "M06-Q30": {
-      "declaracio": "si",
-      "evidencies_declarades": "E02 · fitxa de finalitat, §3; E04 · memòria funcional, §4"
-    },
-    "M06-Q31": {
-      "declaracio": "si",
-      "evidencies_declarades": "E02 · fitxa de finalitat, §3; E04 · memòria funcional, §4"
-    },
-    "M06-Q32": {
-      "declaracio": "cap",
-      "evidencies_declarades": "E02 · fitxa de finalitat, §3; E04 · memòria funcional, §4"
-    },
-    "M06-Q33": {
-      "declaracio": "si",
-      "evidencies_declarades": "E02 · fitxa de finalitat, §3; E04 · memòria funcional, §4"
-    },
-    "M06-Q34": {
-      "declaracio": "No s’al·lega cap categoria de la Regla 5; és software independent amb finalitat pròpia.",
-      "evidencies_declarades": "E02 · fitxa de finalitat, §3; E04 · memòria funcional, §4"
-    },
-    "M06-Q35": {
-      "declaracio": "No s’al·lega funció de calibrador ni material de control amb valor assignat.",
-      "evidencies_declarades": "E02 · fitxa de finalitat, §3; E04 · memòria funcional, §4"
-    },
-    "M06-Q36": {
-      "declaracio": {
-        "1.1": {
-          "valor": "no_aplicable",
-          "justificacio": "La finalitat, les entrades i les sortides descrites no encaixen amb aquesta regla.",
-          "evidencies_declarades": "E02 · fitxa de finalitat, §3"
-        },
-        "1.2": {
-          "valor": "no_aplicable",
-          "justificacio": "La finalitat, les entrades i les sortides descrites no encaixen amb aquesta regla.",
-          "evidencies_declarades": "E02 · fitxa de finalitat, §3"
-        },
-        "1.3": {
-          "valor": "no_aplicable",
-          "justificacio": "La finalitat, les entrades i les sortides descrites no encaixen amb aquesta regla.",
-          "evidencies_declarades": "E02 · fitxa de finalitat, §3"
-        },
-        "2": {
-          "valor": "no_aplicable",
-          "justificacio": "La finalitat, les entrades i les sortides descrites no encaixen amb aquesta regla.",
-          "evidencies_declarades": "E02 · fitxa de finalitat, §3"
-        },
-        "2D": {
-          "valor": "no_aplicable",
-          "justificacio": "La finalitat, les entrades i les sortides descrites no encaixen amb aquesta regla.",
-          "evidencies_declarades": "E02 · fitxa de finalitat, §3"
-        },
-        "3a": {
-          "valor": "no_aplicable",
-          "justificacio": "La finalitat, les entrades i les sortides descrites no encaixen amb aquesta regla.",
-          "evidencies_declarades": "E02 · fitxa de finalitat, §3"
-        },
-        "3b": {
-          "valor": "no_aplicable",
-          "justificacio": "La finalitat, les entrades i les sortides descrites no encaixen amb aquesta regla.",
-          "evidencies_declarades": "E02 · fitxa de finalitat, §3"
-        },
-        "3c": {
-          "valor": "no_aplicable",
-          "justificacio": "La finalitat, les entrades i les sortides descrites no encaixen amb aquesta regla.",
-          "evidencies_declarades": "E02 · fitxa de finalitat, §3"
-        },
-        "3d": {
-          "valor": "no_aplicable",
-          "justificacio": "La finalitat, les entrades i les sortides descrites no encaixen amb aquesta regla.",
-          "evidencies_declarades": "E02 · fitxa de finalitat, §3"
-        },
-        "3e": {
-          "valor": "no_aplicable",
-          "justificacio": "La finalitat, les entrades i les sortides descrites no encaixen amb aquesta regla.",
-          "evidencies_declarades": "E02 · fitxa de finalitat, §3"
-        },
-        "3f": {
-          "valor": "no_aplicable",
-          "justificacio": "La finalitat, les entrades i les sortides descrites no encaixen amb aquesta regla.",
-          "evidencies_declarades": "E02 · fitxa de finalitat, §3"
-        },
-        "3g": {
-          "valor": "no_aplicable",
-          "justificacio": "La finalitat, les entrades i les sortides descrites no encaixen amb aquesta regla.",
-          "evidencies_declarades": "E02 · fitxa de finalitat, §3"
-        },
-        "3h": {
-          "valor": "aplicable",
-          "justificacio": "La finalitat, les entrades i les sortides descrites no encaixen amb aquesta regla.",
-          "evidencies_declarades": "E04 · memòria funcional, §4"
-        },
-        "3i": {
-          "valor": "no_aplicable",
-          "justificacio": "La finalitat, les entrades i les sortides descrites no encaixen amb aquesta regla.",
-          "evidencies_declarades": "E02 · fitxa de finalitat, §3"
-        },
-        "3j": {
-          "valor": "no_aplicable",
-          "justificacio": "La finalitat, les entrades i les sortides descrites no encaixen amb aquesta regla.",
-          "evidencies_declarades": "E02 · fitxa de finalitat, §3"
-        },
-        "3k": {
-          "valor": "no_aplicable",
-          "justificacio": "La finalitat, les entrades i les sortides descrites no encaixen amb aquesta regla.",
-          "evidencies_declarades": "E02 · fitxa de finalitat, §3"
-        },
-        "3l": {
-          "valor": "no_aplicable",
-          "justificacio": "La finalitat, les entrades i les sortides descrites no encaixen amb aquesta regla.",
-          "evidencies_declarades": "E02 · fitxa de finalitat, §3"
-        },
-        "3m": {
-          "valor": "no_aplicable",
-          "justificacio": "La finalitat, les entrades i les sortides descrites no encaixen amb aquesta regla.",
-          "evidencies_declarades": "E02 · fitxa de finalitat, §3"
-        },
-        "4a": {
-          "valor": "no_aplicable",
-          "justificacio": "La finalitat, les entrades i les sortides descrites no encaixen amb aquesta regla.",
-          "evidencies_declarades": "E02 · fitxa de finalitat, §3"
-        },
-        "4b": {
-          "valor": "no_aplicable",
-          "justificacio": "La finalitat, les entrades i les sortides descrites no encaixen amb aquesta regla.",
-          "evidencies_declarades": "E02 · fitxa de finalitat, §3"
-        },
-        "5": {
-          "valor": "no_aplicable",
-          "justificacio": "La finalitat, les entrades i les sortides descrites no encaixen amb aquesta regla.",
-          "evidencies_declarades": "E02 · fitxa de finalitat, §3"
-        },
-        "6": {
-          "valor": "no_aplicable",
-          "justificacio": "La finalitat, les entrades i les sortides descrites no encaixen amb aquesta regla.",
-          "evidencies_declarades": "E02 · fitxa de finalitat, §3"
-        },
-        "7": {
-          "valor": "no_aplicable",
-          "justificacio": "La finalitat, les entrades i les sortides descrites no encaixen amb aquesta regla.",
-          "evidencies_declarades": "E02 · fitxa de finalitat, §3"
-        },
-        "IR1.1": {
-          "valor": "no_aplicable",
-          "justificacio": "La finalitat, les entrades i les sortides descrites no encaixen amb aquesta regla.",
-          "evidencies_declarades": "E02 · fitxa de finalitat, §3"
-        },
-        "IR1.2": {
-          "valor": "no_aplicable",
-          "justificacio": "La finalitat, les entrades i les sortides descrites no encaixen amb aquesta regla.",
-          "evidencies_declarades": "E02 · fitxa de finalitat, §3"
-        },
-        "IR1.3": {
-          "valor": "no_aplicable",
-          "justificacio": "La finalitat, les entrades i les sortides descrites no encaixen amb aquesta regla.",
-          "evidencies_declarades": "E02 · fitxa de finalitat, §3"
-        },
-        "IR1.4": {
-          "valor": "no_aplicable",
-          "justificacio": "La finalitat, les entrades i les sortides descrites no encaixen amb aquesta regla.",
-          "evidencies_declarades": "E02 · fitxa de finalitat, §3"
-        },
-        "IR1.5": {
-          "valor": "no_aplicable",
-          "justificacio": "La finalitat, les entrades i les sortides descrites no encaixen amb aquesta regla.",
-          "evidencies_declarades": "E02 · fitxa de finalitat, §3"
-        },
-        "IR1.6": {
-          "valor": "no_aplicable",
-          "justificacio": "La finalitat, les entrades i les sortides descrites no encaixen amb aquesta regla.",
-          "evidencies_declarades": "E02 · fitxa de finalitat, §3"
-        },
-        "IR1.7": {
-          "valor": "no_aplicable",
-          "justificacio": "La finalitat, les entrades i les sortides descrites no encaixen amb aquesta regla.",
-          "evidencies_declarades": "E02 · fitxa de finalitat, §3"
-        },
-        "IR1.8": {
-          "valor": "no_aplicable",
-          "justificacio": "La finalitat, les entrades i les sortides descrites no encaixen amb aquesta regla.",
-          "evidencies_declarades": "E02 · fitxa de finalitat, §3"
-        },
-        "IR1.9": {
-          "valor": "no_aplicable",
-          "justificacio": "La finalitat, les entrades i les sortides descrites no encaixen amb aquesta regla.",
-          "evidencies_declarades": "E02 · fitxa de finalitat, §3"
-        },
-        "IR1.10": {
-          "valor": "no_aplicable",
-          "justificacio": "La finalitat, les entrades i les sortides descrites no encaixen amb aquesta regla.",
-          "evidencies_declarades": "E02 · fitxa de finalitat, §3"
-        }
-      },
-      "evidencies_declarades": "E02 · fitxa de finalitat, §3; E04 · memòria funcional, §4"
-    },
     "M06-Q37": {
       "declaracio": "No hi ha classe ni avaluació anterior comparable.",
       "evidencies_declarades": "E02 · fitxa de finalitat, §3; E04 · memòria funcional, §4"
@@ -609,10 +328,6 @@
       "declaracio": "si",
       "evidencies_declarades": "E02 · fitxa de finalitat, §3; E04 · memòria funcional, §4"
     },
-    "Q-M07-H13": {
-      "declaracio": "si",
-      "evidencies_declarades": "E02 · fitxa de finalitat, §3; E04 · memòria funcional, §4"
-    },
     "Q-M07-H14": {
       "declaracio": "si",
       "evidencies_declarades": "E02 · fitxa de finalitat, §3; E04 · memòria funcional, §4"
@@ -642,10 +357,6 @@
       "evidencies_declarades": "E02 · fitxa de finalitat, §3; E04 · memòria funcional, §4"
     },
     "Q-M07-quirurgic_reutilitzable": {
-      "declaracio": "si",
-      "evidencies_declarades": "E02 · fitxa de finalitat, §3; E04 · memòria funcional, §4"
-    },
-    "Q-M07-extensio_documentacio_nacional": {
       "declaracio": "si",
       "evidencies_declarades": "E02 · fitxa de finalitat, §3; E04 · memòria funcional, §4"
     },

@@ -13,27 +13,10 @@
     "data_lectura": "2026-09-17",
     "estat": "verificacio_parcial_no_aprovada"
   },
-  "REF-DOC-002": {
-    "fitxer": "01_documents/mdr-ivdr/02017R0746-20250110.pdf",
-    "sha256": "c090a9ca8f2bd477a65a433dfb8a4589f00491462294306ede65b5943c5e0613",
-    "apartats": "Art. 5(5), 48(1)–(10), 113(3)(i)–(j)",
-    "pagines_pdf": [
-      12,
-      13,
-      14,
-      53,
-      54,
-      55,
-      56,
-      113
-    ],
-    "data_lectura": "2026-09-17",
-    "estat": "verificacio_parcial_no_aprovada"
-  },
   "REF-DOC-017": {
     "fitxer": "01_documents/mdr-ivdr/mdcg_2023-1_2023-01.pdf",
     "sha256": "2c5bbd80c5b916e2e267b0c66463e1cfe4ecfe644e248a9ca556af19f0c2f68b",
-    "apartats": "Seccions 1–3.11; annex B només històric (calendari superat)",
+    "apartats": "Guia d’aplicació de MDR art. 5(5); annex B exclòs de les regles actives",
     "pagines_pdf": [
       1,
       2,

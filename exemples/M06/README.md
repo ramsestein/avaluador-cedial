@@ -4,10 +4,9 @@ Tots són sintètics: els revisors i les evidències són ficticis. Serveixen pe
 
 | Entrada | Resultat esperat |
 |---|---|
-| [diagnostic-III.json](diagnostic-III.json) | MDR III, sota les hipòtesis d’impacte revisades |
-| [genetica-C.json](genetica-C.json) | IVDR C, sota les hipòtesis i el cribratge complet |
-| [impacte-pendent.json](impacte-pendent.json) | Pendent; conserva candidata IIa, sense classe proposada |
-| [classe-previa-discrepant.json](classe-previa-discrepant.json) | Revisió experta; classe aportada diferent del càlcul |
+| [diagnostic-III.json](diagnostic-III.json) | MDR III, sota les hipòtesis d’impacte revisades; [informe](../../sortides/M06/demo-diagnostic-III-v0.2.0/informe.md) |
+| [impacte-pendent.json](impacte-pendent.json) | Pendent; conserva candidata IIa, sense classe proposada; [informe](../../sortides/M06/demo-impacte-pendent-v0.2.0/informe.md) |
+| [classe-previa-discrepant.json](classe-previa-discrepant.json) | Revisió experta; classe aportada diferent del càlcul; [informe](../../sortides/M06/demo-classe-previa-discrepant-v0.2.0/informe.md) |
 | [plantilla-pendent.json](plantilla-pendent.json) | Plantilla sense verificacions; pendent de M05 i d’identitat |
 
 Exemple d’ús des de l’arrel del projecte:

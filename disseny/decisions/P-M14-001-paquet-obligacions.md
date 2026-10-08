@@ -6,7 +6,7 @@
 
 ## Decisió
 
-No s’implementarà cap motor que afirmi obligacions MDR, IVDR o AI Act fins que existeixi un paquet d’obligacions versionat, amb fonts verificades, política de rols, dates d’aplicació, regles de prioritat i casos de prova aprovats.
+No s’implementarà cap motor que afirmi obligacions MDR o AI Act fins que existeixi un paquet d’obligacions versionat, amb fonts verificades, política de rols, dates d’aplicació, regles de prioritat i casos de prova aprovats.
 
 ## Raó
 

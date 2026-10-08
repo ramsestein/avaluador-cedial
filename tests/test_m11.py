@@ -12,8 +12,8 @@ def m07_entry(regime='MDR', hypotheses=None):
                         'hipotesis': hypotheses or {}})
     values = [('mateixa_unitat', True), ('rol_revisat', True), ('via_solicitada', 'ordinaria'),
               ('via_especial', False), ('esteril', False), ('funcio_mesura', False),
-              ('quirurgic_reutilitzable', False), ('extensio_documentacio_nacional', False)]
-    return {'schema_version': 'M07-1.0', 'expedient': upstream['expedient'],
+              ('quirurgic_reutilitzable', False)]
+    return {'schema_version': 'M07-2.0', 'expedient': upstream['expedient'],
             'data_avaluacio': upstream['data_avaluacio'], 'unitat': deepcopy(upstream['unitat']),
             'entrada_m06': upstream, 'resultat_m06_sha256': m05.digest(m06.evaluate(upstream)),
             'evidencies': deepcopy(upstream['evidencies']),

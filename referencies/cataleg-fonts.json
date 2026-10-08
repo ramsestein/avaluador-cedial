@@ -1,11 +1,21 @@
 {
   "data_incorporacio": "2026-09-17",
   "sha256_aportacio": "0bac597a7540e9a2f9424c11f8b9cb81392163de2c8324b22225274f109d6dc8",
-  "nota": "Inventari canònic. Fonts de treball considerades verificades a 2026-10-08 dins l'abast documentat de cada fitxa; vigència a revisar cada sis mesos, amb pròxima revisió prevista per a 2027-04-08. Cap regla aprovada.",
+  "nota": "Inventari canònic. Fonts actives verificades a 2026-10-08 dins l’abast documentat; vigència a revisar cada sis mesos, pròxima revisió prevista 2027-04-08. Les fonts específiques d’IVD estan arxivades fora de l’abast executable; cap regla és aprovada.",
   "fonts": [
     {
       "id": "REF-DOC-001",
-      "verificacio_M04": {"data":"2026-10-04","apartats":"art. 2(30), (32)–(37), 16(1)–(2)","pagines_pdf":[9,28],"informe":"04_notes/verificacio-m04-2026-10-04.md","estat":"lectura_parcial_local_vigencia_final_pendent","regles_aprovades":false},
+      "verificacio_M04": {
+        "data": "2026-10-04",
+        "apartats": "art. 2(30), (32)–(37), 16(1)–(2)",
+        "pagines_pdf": [
+          9,
+          28
+        ],
+        "informe": "04_notes/verificacio-m04-2026-10-04.md",
+        "estat": "lectura_parcial_local_vigencia_final_pendent",
+        "regles_aprovades": false
+      },
       "titol_aportat": "Regulation (EU) 2017/745 — MDR",
       "area": "Marc legal",
       "tipus": "normativa",
@@ -60,14 +70,25 @@
     },
     {
       "id": "REF-DOC-002",
-      "verificacio_M04": {"data":"2026-10-04","apartats":"art. 2(23), (25)–(30), 16(1)–(2)","pagines_pdf":[6,7,27],"informe":"04_notes/verificacio-m04-2026-10-04.md","estat":"lectura_parcial_local_vigencia_final_pendent","regles_aprovades":false},
+      "verificacio_M04": {
+        "data": "2026-10-04",
+        "apartats": "art. 2(23), (25)–(30), 16(1)–(2)",
+        "pagines_pdf": [
+          6,
+          7,
+          27
+        ],
+        "informe": "04_notes/verificacio-m04-2026-10-04.md",
+        "estat": "lectura_parcial_local_vigencia_final_pendent",
+        "regles_aprovades": false
+      },
       "titol_aportat": "Regulation (EU) 2017/746 — IVDR",
       "area": "Marc legal",
       "tipus": "normativa",
       "urls_aportades": [
         "https://eur-lex.europa.eu/eli/reg/2017/746/oj"
       ],
-      "estat": "verificacio_parcial_M05_M06",
+      "estat": "arxivat_fora_abast_eina_software_mdr",
       "origen": "03_aportacions/2026-09-17-base-documental-mdr-ivdr-ia.txt",
       "fitxers_locals": [
         "01_documents/mdr-ivdr/02017R0746-20250110.pdf"
@@ -87,7 +108,7 @@
       "urls_verificades": [
         "https://publications.europa.eu/resource/cellar/bb7d3f94-cd06-11ef-be2a-01aa75ed71a1.0007.03/DOC_1"
       ],
-      "nota": "Verificació documental parcial segons registres M05/M06; no aprovació de regles ni conformitat. Comprovació jurídica final de vigència pendent.",
+      "nota": "Verificació documental parcial segons registres M05/M06; no aprovació de regles ni conformitat. Comprovació jurídica final de vigència pendent. Registre conservat com a referència històrica; fora de l’abast actiu de l’eina software/MDR.",
       "verificacio_M06": {
         "apartats": "Annex VIII íntegre: disposicions 1.1–1.10 i regles 1–7",
         "pagines_pdf": [
@@ -112,7 +133,8 @@
         ],
         "data": "2026-09-17",
         "informe": "04_notes/verificacio-m07-2026-09-17/README.md"
-      }
+      },
+      "abast_eina": "No s’utilitza en preguntes, regles, motors ni paquets executables."
     },
     {
       "id": "REF-DOC-003",
@@ -142,7 +164,7 @@
       "informe_verificacio": "04_notes/verificacio-m05-2026-09-17/README.md",
       "nota": "Verificació documental parcial segons registres M05/M06; no aprovació de regles ni conformitat. Comprovació jurídica final de vigència pendent.",
       "verificacio_M06": {
-        "apartats": "Seccions 4–5, classificació MDR i IVDR",
+        "apartats": "Seccions 4–5, només classificació MDR per a l'eina",
         "pagines_pdf": [
           17,
           18,
@@ -203,7 +225,7 @@
       "urls_aportades": [
         "https://health.ec.europa.eu/latest-updates/mdcg-2020-16-rev5-guidance-classification-rules-vitro-diagnostic-medical-devices-under-regulation-eu-2026-09-09_en"
       ],
-      "estat": "verificacio_parcial_M06",
+      "estat": "arxivat_fora_abast_eina_software_mdr",
       "origen": "03_aportacions/2026-09-17-base-documental-mdr-ivdr-ia.txt",
       "fitxers_locals": [
         "01_documents/mdr-ivdr/mdcg_2020_16_rev5_2026-09.pdf"
@@ -235,17 +257,18 @@
         "informe": "04_notes/verificacio-m06-2026-09-17/README.md",
         "data": "2026-09-17"
       },
-      "nota": "Verificació documental parcial segons registres M05/M06; no aprovació de regles ni conformitat. Comprovació jurídica final de vigència pendent.",
+      "nota": "Verificació documental parcial segons registres M05/M06; no aprovació de regles ni conformitat. Comprovació jurídica final de vigència pendent. Registre conservat com a referència històrica; fora de l’abast actiu de l’eina software/MDR.",
       "urls_verificades": [
         "https://health.ec.europa.eu/document/download/12f9756a-1e0d-4aed-9783-d948553f1705_en?filename=md_mdcg_2020_guidance_classification_ivd-md_en.pdf"
       ],
       "abast_verificacio": "Portada i canvis; secció 3; regles 4(b), 5, 6 i 7, només pàgines indicades",
-      "informe_verificacio": "04_notes/verificacio-m06-2026-09-17/README.md"
+      "informe_verificacio": "04_notes/verificacio-m06-2026-09-17/README.md",
+      "abast_eina": "No s’utilitza en preguntes, regles, motors ni paquets executables."
     },
     {
       "id": "REF-DOC-006",
       "titol_aportat": "MDCG 2025-6 — FAQ on interplay between MDR/IVDR and AI Act",
-      "area": "Interacció MDR/IVDR i IA",
+      "area": "Interacció MDR i IA (abast actiu)",
       "tipus": "material_orientatiu",
       "urls_aportades": [
         "https://health.ec.europa.eu/latest-updates/mdcg-2025-6-faq-interplay-between-medical-devices-regulation-vitro-diagnostic-medical-devices-2025-06-19_en",
@@ -257,12 +280,21 @@
       "versio_verificada": null,
       "data_verificacio_contingut": null,
       "disponibilitat": "enllac",
+      "abast_eina": "Només interacció MDR i AI Act; el contingut IVDR queda fora d'abast.",
       "regles_aprovades": false,
       "integritat_fitxers": []
     },
     {
       "id": "REF-DOC-007",
-      "verificacio_M04": {"data":"2026-10-04","versio":"02024R1689-20260727","apartats":"art. 3(3)–(12), 25(1), 25(3)","informe":"04_notes/verificacio-m04-2026-10-04.md","url":"https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02024R1689-20260727","estat":"lectura_parcial_web","regles_aprovades":false},
+      "verificacio_M04": {
+        "data": "2026-10-04",
+        "versio": "02024R1689-20260727",
+        "apartats": "art. 3(3)–(12), 25(1), 25(3)",
+        "informe": "04_notes/verificacio-m04-2026-10-04.md",
+        "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02024R1689-20260727",
+        "estat": "lectura_parcial_web",
+        "regles_aprovades": false
+      },
       "titol_aportat": "AI Act — Regulation (EU) 2024/1689",
       "area": "Marc legal",
       "tipus": "normativa",
@@ -277,8 +309,16 @@
       "disponibilitat": "enllac",
       "regles_aprovades": false,
       "integritat_fitxers": [],
-      "verificacio_M08": {"apartats":"Art. 3(1), via REF-DOC-008, p. 3","informe":"04_notes/verificacio-m08-2026-09-17/README.md","data":"2026-09-17"},
-      "verificacio_M13": {"apartats":"Articles 3(63), 50, 51 i 53; còpia consolidada local pendent.","informe":"04_notes/verificacio-m13-2026-09-20/README.md","data":"2026-09-20"}
+      "verificacio_M08": {
+        "apartats": "Art. 3(1), via REF-DOC-008, p. 3",
+        "informe": "04_notes/verificacio-m08-2026-09-17/README.md",
+        "data": "2026-09-17"
+      },
+      "verificacio_M13": {
+        "apartats": "Articles 3(63), 50, 51 i 53; còpia consolidada local pendent.",
+        "informe": "04_notes/verificacio-m13-2026-09-20/README.md",
+        "data": "2026-09-20"
+      }
     },
     {
       "id": "REF-DOC-008",
@@ -290,14 +330,27 @@
       ],
       "estat": "verificacio_parcial_M08",
       "origen": "03_aportacions/2026-09-17-base-documental-mdr-ivdr-ia.txt",
-      "fitxers_locals": ["01_documents/ai-act/commission-guidelines-ai-system-definition-2025-02.pdf"],
+      "fitxers_locals": [
+        "01_documents/ai-act/commission-guidelines-ai-system-definition-2025-02.pdf"
+      ],
       "versio_verificada": "C(2025) 5053 final · 29/07/2025",
       "data_verificacio_contingut": "2026-09-17",
       "disponibilitat": "fitxer_i_enllac",
       "regles_aprovades": false,
-      "integritat_fitxers": [{"ruta":"01_documents/ai-act/commission-guidelines-ai-system-definition-2025-02.pdf","sha256":"fe39f41d061184a913c32f1f92aaaa30a096858fa168c6053e22a19eef58910e"}],
-      "urls_verificades": ["https://digital-strategy.ec.europa.eu/en/library/commission-publishes-guidelines-ai-system-definition-facilitate-first-ai-acts-rules-application"],
-      "verificacio_M08": {"apartats":"Pàgines 2–13, paràgrafs 1–64","informe":"04_notes/verificacio-m08-2026-09-17/README.md","data":"2026-09-17"}
+      "integritat_fitxers": [
+        {
+          "ruta": "01_documents/ai-act/commission-guidelines-ai-system-definition-2025-02.pdf",
+          "sha256": "fe39f41d061184a913c32f1f92aaaa30a096858fa168c6053e22a19eef58910e"
+        }
+      ],
+      "urls_verificades": [
+        "https://digital-strategy.ec.europa.eu/en/library/commission-publishes-guidelines-ai-system-definition-facilitate-first-ai-acts-rules-application"
+      ],
+      "verificacio_M08": {
+        "apartats": "Pàgines 2–13, paràgrafs 1–64",
+        "informe": "04_notes/verificacio-m08-2026-09-17/README.md",
+        "data": "2026-09-17"
+      }
     },
     {
       "id": "REF-DOC-009",
@@ -356,6 +409,7 @@
       "versio_verificada": null,
       "data_verificacio_contingut": null,
       "disponibilitat": "enllac",
+      "abast_eina": "Només els apartats MDR pertinents al software; el contingut IVDR queda fora d'abast.",
       "regles_aprovades": false,
       "integritat_fitxers": []
     },
@@ -367,14 +421,16 @@
       "urls_aportades": [
         "https://health.ec.europa.eu/latest-updates/mdcg-2022-2-guidance-general-principles-clinical-evidence-vitro-diagnostic-medical-devices-ivds-2022-01-31_en"
       ],
-      "estat": "pendent_verificacio",
+      "estat": "arxivat_fora_abast_eina_software_mdr",
       "origen": "03_aportacions/2026-09-17-base-documental-mdr-ivdr-ia.txt",
       "fitxers_locals": [],
       "versio_verificada": null,
       "data_verificacio_contingut": null,
       "disponibilitat": "enllac",
       "regles_aprovades": false,
-      "integritat_fitxers": []
+      "integritat_fitxers": [],
+      "abast_eina": "No s’utilitza en preguntes, regles, motors ni paquets executables.",
+      "nota": "Registre conservat com a referència històrica; fora de l’abast actiu de l’eina software/MDR."
     },
     {
       "id": "REF-DOC-013",

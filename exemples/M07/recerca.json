@@ -1,5 +1,5 @@
 {
-  "schema_version": "M07-1.0",
+  "schema_version": "M07-2.0",
   "expedient": "M07-SINTETIC-SINTETIC",
   "data_avaluacio": "2026-09-17",
   "unitat": {
@@ -11,7 +11,7 @@
     "context_us": "Simulació tècnica; cap ús assistencial."
   },
   "entrada_m06": {
-    "schema_version": "M06-1.0",
+    "schema_version": "M06-2.0",
     "expedient": "M07-SINTETIC-SINTETIC",
     "data_avaluacio": "2026-09-17",
     "unitat": {
@@ -23,7 +23,7 @@
       "context_us": "Simulació tècnica; cap ús assistencial."
     },
     "entrada_m05": {
-      "schema_version": "1.0",
+      "schema_version": "2.0",
       "data_avaluacio": "2026-09-17",
       "unitat": {
         "id": "M07-SINTETIC-UNITAT",
@@ -84,16 +84,6 @@
           "data_revisio": "2026-09-17",
           "justificacio": "Hipòtesi sintètica per validar el flux; no és una validació clínica ni institucional."
         },
-        "ruo_conflictiu": {
-          "valor": false,
-          "estat": "verificat",
-          "evidencies": [
-            "E-SINTETICA"
-          ],
-          "revisor": "REVISOR FICTICI — prova tècnica",
-          "data_revisio": "2026-09-17",
-          "justificacio": "Hipòtesi sintètica per validar el flux; no és una validació clínica ni institucional."
-        },
         "finalitat_medica_propia": {
           "valor": true,
           "estat": "verificat",
@@ -144,16 +134,6 @@
           "data_revisio": "2026-09-17",
           "justificacio": "Hipòtesi sintètica per validar el flux; no és una validació clínica ni institucional."
         },
-        "finalitat_ivd": {
-          "valor": false,
-          "estat": "verificat",
-          "evidencies": [
-            "E-SINTETICA"
-          ],
-          "revisor": "REVISOR FICTICI — prova tècnica",
-          "data_revisio": "2026-09-17",
-          "justificacio": "Hipòtesi sintètica per validar el flux; no és una validació clínica ni institucional."
-        },
         "finalitat_mdr": {
           "valor": true,
           "estat": "verificat",
@@ -166,7 +146,7 @@
         }
       }
     },
-    "resultat_m05_sha256": "e88bab0b0f4aafd54cab422268ac7758bcf1bdcfb4a21c23f5ea51645cff0883",
+    "resultat_m05_sha256": "672274f13f0e304b50c7b1f9564a134dcbf772c9c283ffa7b69d97253422ffa8",
     "evidencies": [
       {
         "id": "E-SINTETICA",
@@ -511,7 +491,7 @@
       }
     }
   },
-  "resultat_m06_sha256": "692d4dba38ddabb5b6d1091a8c494eaa365d49563fbc9eb687b0c8fb64804550",
+  "resultat_m06_sha256": "3cdb90aa6aed0182cb79e9bcf84d2ef6195bd6c5caab728c35e669b05e1a2f51",
   "evidencies": [
     {
       "id": "E-SINTETICA",
@@ -581,16 +561,6 @@
       "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
     },
     "quirurgic_reutilitzable": {
-      "valor": false,
-      "estat": "verificat",
-      "evidencies": [
-        "E-SINTETICA"
-      ],
-      "revisor": "REVISOR FICTICI — prova tècnica",
-      "data_revisio": "2026-09-17",
-      "justificacio": "Hipòtesi explícita de prova; no és evidència d’un producte real."
-    },
-    "extensio_documentacio_nacional": {
       "valor": false,
       "estat": "verificat",
       "evidencies": [

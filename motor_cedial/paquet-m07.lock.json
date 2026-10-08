@@ -1,36 +1,36 @@
 {
   "modul": "M07",
-  "versio": "0.1.0",
+  "versio": "0.2.0",
   "estat": "prototip_no_aprovat",
-  "politica": "P-M07-001",
+  "politica": "P-M07-001/P-SCOPE-001",
   "fitxers": [
     {
       "ruta": "disseny/M07-via-reguladora/formulari.json",
-      "sha256": "e3a3ce035f153ccb25d9b5d928aaf3f2e81d4a2e58306836df2807a8c6a33ff3"
+      "sha256": "70766c08aebbe152453b550a1c2c156f69d0f832d105963717406046b586b665"
     },
     {
       "ruta": "disseny/M07-via-reguladora/taules-decisio.json",
-      "sha256": "1cdb57c222f9db4b388b70eb5c44da4bcff532a58330b268c928a16e03be5c87"
+      "sha256": "9cd0080e3e1384621f7f9a517dfa3ae685c6186cab678dd80207026c02d8458c"
     },
     {
       "ruta": "disseny/decisions/P-M07-001-via.md",
-      "sha256": "a11dfc8fd267f2bd678325ee0a3744215072cd3e1938dd93d7b39b3cb410655a"
+      "sha256": "856463f320119cb9692f0925abb1079d94e86feb7eb30ad8dd6a4eb35b9907ad"
+    },
+    {
+      "ruta": "disseny/decisions/P-SCOPE-001-software-mdr-only.md",
+      "sha256": "88e2c644b03b1534f4b1122098ba14df85007df43919739f5bbf5065be749e71"
     },
     {
       "ruta": "motor_cedial/contracte-m07.md",
-      "sha256": "114043af47293ef922610699d44af5f957efb3129a05a0e6e766528a09a05433"
+      "sha256": "2993e04f89ef91ad763d5db5d24f209800c8a394d4b5159810e359cd026dce1c"
     },
     {
       "ruta": "motor_cedial/paquet-m06.lock.json",
-      "sha256": "5cf4ddae3b6f2f9fa236e8a6eb171748955a0b49366124fee43f439f4e56ee6e"
+      "sha256": "14b689e11f48e9b06c56d086f852304fa542c0a196a504ed4fcb2d8a1fb52ad1"
     },
     {
       "ruta": "referencies/01_documents/mdr-ivdr/02017R0745-20260719.pdf",
       "sha256": "a8cca6f45159c678e2562ad5ad9140f4d1caad9b074ed97d78bc2b2347f912d0"
-    },
-    {
-      "ruta": "referencies/01_documents/mdr-ivdr/02017R0746-20250110.pdf",
-      "sha256": "c090a9ca8f2bd477a65a433dfb8a4589f00491462294306ede65b5943c5e0613"
     },
     {
       "ruta": "referencies/01_documents/mdr-ivdr/mdcg_2023-1_2023-01.pdf",
@@ -38,7 +38,7 @@
     },
     {
       "ruta": "referencies/04_notes/verificacio-m07-2026-09-17/fonts-verificades.json",
-      "sha256": "8f9df5482fb372ce78c111fbb14030bf79270859d637e1f45f0f739b9831c700"
+      "sha256": "32d69a93156a5a713a307efe2ff4e1c432ee08a682210ad5d4013093155becb6"
     }
   ]
 }

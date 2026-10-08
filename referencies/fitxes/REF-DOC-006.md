@@ -2,10 +2,11 @@
 
 [Índex general](../README.md) · [Catàleg](../cataleg-mdr-ivdr-ia.md)
 
-- Àrea: Interacció MDR/IVDR i IA
+- Àrea: Interacció MDR i IA (abast actiu)
 - Tipus: `material_orientatiu`
 - Estat: `pendent_verificacio`
 - Versió i contingut validats: pendents.
+- Abast previst per a l'eina: només la interacció MDR i AI Act; qualsevol contingut IVDR queda fora d'abast.
 - Regles executables aprovades a partir d’aquesta entrada: cap.
 
 ## Accés

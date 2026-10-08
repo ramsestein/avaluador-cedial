@@ -1,6 +1,6 @@
 # Entrada M07 — M07-1.0
 
-Versió 0.1.0, prototip no aprovat. Funció purement determinista sobre fets revisats i fonts locals fixades.
+Versió 0.2.0, prototip MDR no aprovat. Funció purament determinista sobre fets revisats i fonts locals fixades.
 
 Camps obligatoris, sense altres camps arrel: `schema_version` = `M07-1.0`, `expedient`, `data_avaluacio`, `unitat`, `entrada_m06`, `resultat_m06_sha256`, `evidencies`, `fets`.
 
@@ -14,8 +14,8 @@ El formulari JSON fixa els camps reconeguts. `via_solicitada` és `ordinaria`, `
 
 Precedència: conflicte/revisió experta, informació pendent, no aplicable, resolt. Un fals en una condició in house no genera una via ordinària automàtica: cal decidir i documentar com continuar. Les sortides `via_producte` i `avaluacio_tercers_requerida` només es tanquen en resolt. Null és desconegut/no aplicable, mai false.
 
-IVDR: `equivalent` és futura fins a 31/12/2030. `documentacio` s’exigeix en D; en A/B/C depèn de `extensio_documentacio_nacional`. El punt 5(5)(h) es revisa sempre amb l’abast aplicable, incloent-hi justificació quan no s’exigeix (g). `marc_nacional` exigeix informe expert amb fonts i jurisdicció, perquè aquest paquet no codifica legislació nacional.
+El punt 5(5)(h) es revisa sempre amb l’abast aplicable, incloent-hi justificació quan no s’exigeix (g). `marc_nacional` exigeix informe expert amb fonts i jurisdicció, perquè aquest paquet no codifica legislació nacional.
 
-La sortida inclou resultat M06 íntegre, empremtes, fets utilitzats, traça, condicions i preguntes pendents. `condicions_via` és una llista limitada a l’excepció 5(5), no la matriu completa d’obligacions M14. La determinació de tercers és només MDR/IVDR; no estableix una categoria AI Act.
+La sortida inclou resultat M06 íntegre, empremtes, fets utilitzats, traça, condicions i preguntes pendents. `condicions_via` és una llista limitada a l’excepció 5(5), no la matriu completa d’obligacions M14. La determinació de tercers és només MDR; no estableix una categoria AI Act.
 
 El lock M07 es crea una vegada en publicar aquest prototip. No hi ha regeneració automàtica ni consultes de xarxa. Qualsevol canvi exigeix revisió, versions i proves; l’aprovació institucional continua pendent. El codi té empremta en la sortida i versió pròpia, com M05/M06.

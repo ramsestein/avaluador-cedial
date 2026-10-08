@@ -20,22 +20,14 @@
       "institucio_sanitaria": {"font":"REF-DOC-001","article":"art. 2(36), 5(5)","criteri":"Organització dedicada principalment a l’atenció de pacients o salut pública. Aquest rol no acredita l’excepció in house; la revisa M07."},
       "usuari": {"font":"REF-DOC-001","article":"art. 2(37)","criteri":"Professional sanitari o persona profana que utilitza el producte. No equival al desplegador AI Act."}
     },
-    "IVDR": {
-      "fabricant": {"font":"REF-DOC-002","article":"art. 2(23)","criteri":"Fabrica, reconstrueix totalment o fa dissenyar/fabricar/reconstruir el producte i el comercialitza sota el seu nom o marca."},
-      "representant_autoritzat": {"font":"REF-DOC-002","article":"art. 2(25)","criteri":"Establert a la Unió, accepta mandat escrit d’un fabricant de fora de la Unió per a les tasques especificades."},
-      "importador": {"font":"REF-DOC-002","article":"art. 2(26)","criteri":"Establert a la Unió, introdueix al seu mercat un producte procedent d’un tercer país."},
-      "distribuidor": {"font":"REF-DOC-002","article":"art. 2(27)","criteri":"Actor de la cadena diferent del fabricant o importador que fa disponible el producte fins a la posada en servei."},
-      "institucio_sanitaria": {"font":"REF-DOC-002","article":"art. 2(29), 5(5)","criteri":"Organització dedicada principalment a l’atenció de pacients o salut pública; M07 revisa separadament les condicions in house."},
-      "usuari": {"font":"REF-DOC-002","article":"art. 2(30)","criteri":"Professional sanitari o persona profana que utilitza el producte. No equival al desplegador AI Act."}
-    },
     "COMU": {
       "integrador": {"font":"P-M04-001","article":"activitat interna","criteri":"Integra components; revisar separadament si aquesta activitat comporta un rol regulat."},
-      "investigador": {"font":"P-M04-001","article":"activitat interna","criteri":"Fa recerca; aquesta activitat no concedeix per si sola cap exclusió AI Act o MDR/IVDR."},
+      "investigador": {"font":"P-M04-001","article":"activitat interna","criteri":"Fa recerca; aquesta activitat no concedeix per si sola cap exclusió AI Act o MDR."},
       "altre": {"font":"P-M04-001","article":"activitat interna","criteri":"Activitat pendent de qualificar; documentar-la i revisar si falta un rol regulat."}
     }
   },
   "alertes": [
     {"font":"REF-DOC-007","article":"art. 25(1), 25(3)","text":"Canvi de marca, modificació substancial, canvi de finalitat o incorporació de la IA en un producte poden requerir revisar qui assumeix obligacions de proveïdor. Depèn de les condicions de l’article; no s’infereix del fet d’integrar o ajustar un model."},
-    {"font":"REF-DOC-001 / REF-DOC-002","article":"art. 16(1)–(2)","text":"Comercialitzar sota nom propi, canviar la finalitat o modificar un producte pot implicar obligacions de fabricant; cal examinar excepcions i circumstàncies."}
+    {"font":"REF-DOC-001","article":"art. 16(1)–(2)","text":"Comercialitzar sota nom propi, canviar la finalitat o modificar un producte pot implicar obligacions de fabricant; cal examinar excepcions i circumstàncies."}
   ]
 }

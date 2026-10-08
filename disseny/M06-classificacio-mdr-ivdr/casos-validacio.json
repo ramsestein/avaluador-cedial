@@ -1,6 +1,6 @@
 {
-  "versio": "0.1.0",
-  "estat": "casos_de_disseny_no_executats",
+  "versio": "0.2.0",
+  "estat": "casos_sintetics_exercitats_amb_fixtures_pendent_validacio_experta",
   "defaults_exclusius_fixtures": {
     "m05": "qualificacio_i_regim_resolts",
     "mateixa_unitat": true,
@@ -9,39 +9,9 @@
     "evidencies": "sintetiques_revisades",
     "altres_regles": "descartades_justificadament",
     "fets_booleans_no_especificats": false,
-    "autodiagnostic": false,
-    "prop_pacient": false,
-    "ivd_r5": "descartada",
-    "ivd_controls": "descartats",
     "classe_previa": null
   },
   "casos": [
-    {
-      "id": "M06-C01",
-      "nom": "Qualificació encara pendent",
-      "regim": "pendent",
-      "hipotesis": {
-        "m05": "pendent"
-      },
-      "estat_esperat": "pendent_informacio",
-      "classe_esperada": null,
-      "regles_esperades": [
-        "M06-G01"
-      ]
-    },
-    {
-      "id": "M06-C02",
-      "nom": "Fora MDR/IVDR",
-      "regim": "cap",
-      "hipotesis": {
-        "m05": "no_producte_sanitari"
-      },
-      "estat_esperat": "no_aplicable",
-      "classe_esperada": null,
-      "regles_esperades": [
-        "M06-G02"
-      ]
-    },
     {
       "id": "M06-C03",
       "nom": "Versió o finalitat canviada",
@@ -67,7 +37,8 @@
       "regles_esperades": [
         "M06-D01",
         "M06-G09",
-        "M06-G11"
+        "M06-G11",
+        "M06-G12"
       ]
     },
     {
@@ -252,224 +223,6 @@
       ]
     },
     {
-      "id": "M06-C17",
-      "nom": "IVD per idoneïtat de donacions",
-      "regim": "IVDR",
-      "hipotesis": {
-        "ivd_r1_donacions": true
-      },
-      "estat_esperat": "resolt",
-      "classe_esperada": "D",
-      "regles_esperades": [
-        "M06-V01",
-        "M06-G09"
-      ]
-    },
-    {
-      "id": "M06-C18",
-      "nom": "Compatibilitat immunològica sense marcador D",
-      "regim": "IVDR",
-      "hipotesis": {
-        "ivd_r2_compatibilitat": true
-      },
-      "estat_esperat": "resolt",
-      "classe_esperada": "C",
-      "regles_esperades": [
-        "M06-V04",
-        "M06-G09"
-      ]
-    },
-    {
-      "id": "M06-C19",
-      "nom": "Compatibilitat ABO",
-      "regim": "IVDR",
-      "hipotesis": {
-        "ivd_r2_compatibilitat": true,
-        "ivd_r2_marcador_d": true
-      },
-      "estat_esperat": "resolt",
-      "classe_esperada": "D",
-      "regles_esperades": [
-        "M06-V04",
-        "M06-V05",
-        "M06-G09"
-      ]
-    },
-    {
-      "id": "M06-C20",
-      "nom": "Proves genètiques humanes",
-      "regim": "IVDR",
-      "hipotesis": {
-        "ivd_r3_i": true
-      },
-      "estat_esperat": "resolt",
-      "classe_esperada": "C",
-      "regles_esperades": [
-        "M06-V14",
-        "M06-G09"
-      ]
-    },
-    {
-      "id": "M06-C21",
-      "nom": "Cribratge de càncer",
-      "regim": "IVDR",
-      "hipotesis": {
-        "ivd_r3_h": true
-      },
-      "estat_esperat": "resolt",
-      "classe_esperada": "C",
-      "regles_esperades": [
-        "M06-V13",
-        "M06-G09"
-      ]
-    },
-    {
-      "id": "M06-C22",
-      "nom": "Autodiagnòstic general",
-      "regim": "IVDR",
-      "hipotesis": {
-        "autodiagnostic": true,
-        "excepcio_autodiagnostic": "cap"
-      },
-      "estat_esperat": "resolt",
-      "classe_esperada": "C",
-      "regles_esperades": [
-        "M06-V19",
-        "M06-G09"
-      ]
-    },
-    {
-      "id": "M06-C23",
-      "nom": "Autodiagnòstic de glucosa en orina sense altra regla",
-      "regim": "IVDR",
-      "hipotesis": {
-        "autodiagnostic": true,
-        "excepcio_autodiagnostic": "glucosa_orina"
-      },
-      "estat_esperat": "resolt",
-      "classe_esperada": "B",
-      "regles_esperades": [
-        "M06-V20",
-        "M06-G09"
-      ]
-    },
-    {
-      "id": "M06-C24",
-      "nom": "Excepció d’autodiagnòstic no elimina altra regla C",
-      "regim": "IVDR",
-      "hipotesis": {
-        "autodiagnostic": true,
-        "excepcio_autodiagnostic": "glucosa_orina",
-        "ivd_r3_k": true
-      },
-      "estat_esperat": "resolt",
-      "classe_esperada": "C",
-      "regles_esperades": [
-        "M06-V20",
-        "M06-V16",
-        "M06-G09"
-      ]
-    },
-    {
-      "id": "M06-C25",
-      "nom": "Prova prop del pacient amb finalitat D",
-      "regim": "IVDR",
-      "hipotesis": {
-        "prop_pacient": true,
-        "ivd_r1_propagacio": true
-      },
-      "estat_esperat": "resolt",
-      "classe_esperada": "D",
-      "regles_esperades": [
-        "M06-V21",
-        "M06-V02",
-        "M06-G09"
-      ]
-    },
-    {
-      "id": "M06-C26",
-      "nom": "IVD residual amb exclusió documentada de regles 1–5",
-      "regim": "IVDR",
-      "hipotesis": {},
-      "estat_esperat": "resolt",
-      "classe_esperada": "B",
-      "regles_esperades": [
-        "M06-V23",
-        "M06-G11"
-      ]
-    },
-    {
-      "id": "M06-C27",
-      "nom": "IVD amb cribratge incomplet",
-      "regim": "IVDR",
-      "hipotesis": {
-        "cribratge_complet": false
-      },
-      "estat_esperat": "pendent_informacio",
-      "classe_esperada": null,
-      "regles_esperades": [
-        "M06-G04",
-        "M06-G11"
-      ]
-    },
-    {
-      "id": "M06-C28",
-      "nom": "Només controla instrument classe A",
-      "regim": "IVDR",
-      "hipotesis": {
-        "relacio": "nomes_control",
-        "classe_dispositiu": "A"
-      },
-      "estat_esperat": "resolt",
-      "classe_esperada": "A",
-      "regles_esperades": [
-        "M06-G06",
-        "M06-G11"
-      ]
-    },
-    {
-      "id": "M06-C29",
-      "nom": "Interpretació pròpia i control d’instrument IVD",
-      "regim": "IVDR",
-      "hipotesis": {
-        "relacio": "control_i_finalitat_propia",
-        "classe_dispositiu": "A",
-        "ivd_r3_h": true
-      },
-      "estat_esperat": "revisio_experta",
-      "classe_esperada": null,
-      "regles_esperades": [
-        "M06-G08",
-        "M06-V13"
-      ]
-    },
-    {
-      "id": "M06-C30",
-      "nom": "Al·legació Regla 5 per a software",
-      "regim": "IVDR",
-      "hipotesis": {
-        "ivd_r5": "allegada"
-      },
-      "estat_esperat": "revisio_experta",
-      "classe_esperada": null,
-      "regles_esperades": [
-        "M06-V22"
-      ]
-    },
-    {
-      "id": "M06-C31",
-      "nom": "Al·legació de material de control",
-      "regim": "IVDR",
-      "hipotesis": {
-        "ivd_controls": "allegat"
-      },
-      "estat_esperat": "revisio_experta",
-      "classe_esperada": null,
-      "regles_esperades": [
-        "M06-V24"
-      ]
-    },
-    {
       "id": "M06-C32",
       "nom": "Classe prèvia discrepant",
       "regim": "MDR",
@@ -529,167 +282,29 @@
     },
     {
       "id": "M06-C36",
-      "nom": "Determina càrrega infecciosa d’una malaltia mortal amb monitoratge crític per a la gestió del pacient",
-      "regim": "IVDR",
+      "nom": "Software mèdic fora de la cobertura MDR",
+      "regim": "MDR",
       "hipotesis": {
-        "ivd_r1_carrega": true
+        "fora_abast": true
       },
-      "estat_esperat": "resolt",
-      "classe_esperada": "D",
+      "estat_esperat": "no_aplicable",
+      "classe_esperada": null,
       "regles_esperades": [
-        "M06-V03",
-        "M06-G09",
-        "M06-G11"
+        "M06-G02"
       ]
     },
     {
       "id": "M06-C37",
-      "nom": "Detecta presència o exposició a agent de transmissió sexual",
-      "regim": "IVDR",
+      "nom": "Qualificació M05 pendent",
+      "regim": "MDR",
       "hipotesis": {
-        "ivd_r3_a": true
+        "m05": "pendent"
       },
-      "estat_esperat": "resolt",
-      "classe_esperada": "C",
+      "estat_esperat": "pendent_informacio",
+      "classe_esperada": null,
       "regles_esperades": [
-        "M06-V06",
-        "M06-G09",
-        "M06-G11"
-      ]
-    },
-    {
-      "id": "M06-C38",
-      "nom": "Detecta agent infecciós en sang o líquid cefalorraquidi sense risc alt o presumptament alt de propagació",
-      "regim": "IVDR",
-      "hipotesis": {
-        "ivd_r3_b": true
-      },
-      "estat_esperat": "resolt",
-      "classe_esperada": "C",
-      "regles_esperades": [
-        "M06-V07",
-        "M06-G09",
-        "M06-G11"
-      ]
-    },
-    {
-      "id": "M06-C39",
-      "nom": "Detecta agent infecciós i un resultat erroni comporta risc significatiu de mort o discapacitat greu per a individu, fetus, embrió o descendència",
-      "regim": "IVDR",
-      "hipotesis": {
-        "ivd_r3_c": true
-      },
-      "estat_esperat": "resolt",
-      "classe_esperada": "C",
-      "regles_esperades": [
-        "M06-V08",
-        "M06-G09",
-        "M06-G11"
-      ]
-    },
-    {
-      "id": "M06-C40",
-      "nom": "Cribratge prenatal de dones per determinar estat immunitari respecte d’agents transmissibles",
-      "regim": "IVDR",
-      "hipotesis": {
-        "ivd_r3_d": true
-      },
-      "estat_esperat": "resolt",
-      "classe_esperada": "C",
-      "regles_esperades": [
-        "M06-V09",
-        "M06-G09",
-        "M06-G11"
-      ]
-    },
-    {
-      "id": "M06-C41",
-      "nom": "Estat infecciós o immunitari amb risc que un resultat erroni generi decisions amb perill vital per al pacient o descendència",
-      "regim": "IVDR",
-      "hipotesis": {
-        "ivd_r3_e": true
-      },
-      "estat_esperat": "resolt",
-      "classe_esperada": "C",
-      "regles_esperades": [
-        "M06-V10",
-        "M06-G09",
-        "M06-G11"
-      ]
-    },
-    {
-      "id": "M06-C42",
-      "nom": "Diagnòstic d’acompanyament (companion diagnostic), amb qualificació específica documentada",
-      "regim": "IVDR",
-      "hipotesis": {
-        "ivd_r3_f": true
-      },
-      "estat_esperat": "resolt",
-      "classe_esperada": "C",
-      "regles_esperades": [
-        "M06-V11",
-        "M06-G09",
-        "M06-G11"
-      ]
-    },
-    {
-      "id": "M06-C43",
-      "nom": "Estadificació de malaltia amb risc que un resultat erroni generi decisions amb perill vital per al pacient o descendència",
-      "regim": "IVDR",
-      "hipotesis": {
-        "ivd_r3_g": true
-      },
-      "estat_esperat": "resolt",
-      "classe_esperada": "C",
-      "regles_esperades": [
-        "M06-V12",
-        "M06-G09",
-        "M06-G11"
-      ]
-    },
-    {
-      "id": "M06-C44",
-      "nom": "Monitoratge de medicaments, substàncies o components biològics amb risc que un resultat erroni generi decisions amb perill vital per al pacient o descendència",
-      "regim": "IVDR",
-      "hipotesis": {
-        "ivd_r3_j": true
-      },
-      "estat_esperat": "resolt",
-      "classe_esperada": "C",
-      "regles_esperades": [
-        "M06-V15",
-        "M06-G09",
-        "M06-G11"
-      ]
-    },
-    {
-      "id": "M06-C45",
-      "nom": "Cribratge de trastorns congènits en embrió o fetus",
-      "regim": "IVDR",
-      "hipotesis": {
-        "ivd_r3_l": true
-      },
-      "estat_esperat": "resolt",
-      "classe_esperada": "C",
-      "regles_esperades": [
-        "M06-V17",
-        "M06-G09",
-        "M06-G11"
-      ]
-    },
-    {
-      "id": "M06-C46",
-      "nom": "Cribratge de trastorns congènits neonatals quan no detectar-los i tractar-los pot causar perill vital o discapacitat greu",
-      "regim": "IVDR",
-      "hipotesis": {
-        "ivd_r3_m": true
-      },
-      "estat_esperat": "resolt",
-      "classe_esperada": "C",
-      "regles_esperades": [
-        "M06-V18",
-        "M06-G09",
-        "M06-G11"
+        "M06-G01",
+        "M06-G04"
       ]
     }
   ]

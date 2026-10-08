@@ -4,6 +4,9 @@ import subprocess
 import unittest
 from pathlib import Path
 
+from motor_cedial import m06
+from m06_fixtures import DESIGN, fixture
+
 
 ROOT = Path(__file__).resolve().parents[1]
 FORM = ROOT / 'formulari/index.html'
@@ -51,17 +54,58 @@ const ids = [...new Set([
   ...c.inHouseQuestions
 ])];
 const responses = Object.fromEntries(ids.map(id => [id, {declaracio:`declaracio-${id}`} ]));
+responses['M06-Q39'] = {declaracio:'Envia una ordre per ajustar el dispositiu després de confirmació professional.',evidencies_declarades:'E12 · especificació d’interfície, §4'};
+const ruleKeysForDeclaration = c.matrixGroups.cribratge_mdr.flatMap(group => group.criteris);
+responses['M06-Q12'] = {declaracio:Object.fromEntries(ruleKeysForDeclaration.map(rule => [rule, {
+  valor:'aplicable', justificacio:`Declaració ${rule}`, evidencies_declarades:`manual, §${rule}`
+}]))};
 c.load({format:'cedial-formulari-preparacio-1.0', identitat:{}, respostes:responses});
 const facts = c.snapshot();
 const carried = Object.values(facts).flatMap(f => Object.keys(f.declaracions_peticionari || {}));
 const reviewed = c.build();
+const ruleKeys = c.matrixRules.cribratge_mdr;
+const clinicalFacts = Object.fromEntries([
+  ['decisio_diagnostic_terapia',false],['monitoratge_fisiologic',false],
+  ['relacio','independent'],['contracepcio',false],['bucle_tancat',false]
+].map(([key,value])=>[key,{valor:value,estat:'verificat'}]));
+const engineScreen = c.buildM06Cribratge(clinicalFacts, 'Revisor prova', '2026-10-08');
+const pendingScreen = c.buildM06Cribratge({}).MDR;
+const overrideFacts = {...clinicalFacts,cribratge_mdr:{valor:{'9':{
+  valor:'aplicable',estat:'verificat',evidencies:['E1'],revisor:'Revisor prova',
+  data_revisio:'2026-10-08',justificacio:'Excepció documental.',manual_override:true
+}}}};
+const overrideScreen = c.buildM06Cribratge(overrideFacts,'Revisor prova','2026-10-08');
+const motorInput = JSON.parse(fs.readFileSync('exemples/M06/diagnostic-III.json','utf8'));
+const reviewedMotor = {...motorInput,fets:{...motorInput.fets,cribratge_mdr:{
+  valor:c.buildM06Cribratge(motorInput.fets).MDR,estat:'derivat',evidencies:[],justificacio:'Cribratge generat.'
+}}};
+const engineEntry = c.buildM06Entry(motorInput,reviewedMotor,'Revisor prova','2026-10-08');
+ const importedForReviewer = JSON.parse(JSON.stringify(motorInput));
+ importedForReviewer.cribratge.MDR['9']={valor:'aplicable',estat:'verificat',evidencies:['E-SINTETICA'],
+   revisor:'Revisor anterior',data_revisio:'2026-09-17',justificacio:'Excepció prèviament documentada.'};
+ c.load(importedForReviewer);
+const loadedMotorRows = Object.keys(c.snapshot().cribratge_mdr.valor);
+const preservedOverrides = Object.values(c.snapshot().cribratge_mdr.valor).filter(row=>row.manual_override).length;
+const preservedException = c.snapshot().cribratge_mdr.valor['9'].valor;
 const sample = value => ({evidencies:[{id:'E1',referencia:'Document',localitzador:'p.1'}],fets:{monitoratge_fisiologic:{valor:value,estat:'verificat',evidencies:['E1'],revisor:'R',data_revisio:'2026-10-04',justificacio:'Revisat'}}});
 const checks = {valid:c.validateReviewed(sample(false)),invalid:c.validateReviewed(sample('no')),
   missingEvidence:c.validateReviewed({...sample(true),evidencies:[]}),
   preserved:Object.keys(reviewed.fets).length===Object.keys(facts).length};
-process.stdout.write(JSON.stringify({ids, carried, checks, matrices:{
+ process.stdout.write(JSON.stringify({ids, carried, checks, matrices:{
   cribratge_mdr:c.matrixRules.cribratge_mdr,
-  cribratge_ivdr:c.matrixRules.cribratge_ivdr
+  groups:c.matrixGroups.cribratge_mdr,
+  applicantDeclarationPresent:Object.hasOwn(facts.cribratge_mdr,'declaracions_peticionari'),
+  loadedMotorRows,
+  preservedOverrides,
+  preservedException,
+  controlDetail:facts.control_dispositiu_detall,
+  controlDetailGuidance:c.guidanceFor('control_dispositiu_detall',{pregunta_id:'M06-Q39'})[0],
+  reviewerOutputEvidence:reviewed.respostes['M06-Q39']?.evidencies_declarades,
+  engineScreen,
+  pendingScreen,
+  overrideScreen,
+  engineEntry,
+  obsoleteRegimePresent:Object.hasOwn(c.matrixRules,'cribratge_ivdr')
 }}));
 '''
     result = subprocess.run(['node', '-e', node], cwd=ROOT, check=True,
@@ -86,21 +130,82 @@ class FormulariRevisorCoverageTests(unittest.TestCase):
         contract = reviewer_contract()
         self.assertEqual(sorted(contract['ids']), sorted(question_ids()))
 
-    def test_every_form_declaration_survives_reviewer_loading(self):
+    def test_every_applicant_declaration_survives_reviewer_loading(self):
         contract = reviewer_contract()
-        self.assertEqual(sorted(contract['carried']), sorted(question_ids()))
+        self.assertEqual(sorted(contract['carried']), sorted(set(question_ids()) - {'M06-Q12'}))
 
-    def test_m06_matrix_coverage_matches_engine_screen(self):
+    def test_control_detail_and_document_reference_reach_reviewer(self):
+        matrices = reviewer_contract()['matrices']
+        detail = matrices['controlDetail']
+        self.assertEqual(detail['declaracions_peticionari']['M06-Q39'],
+                         'Envia una ordre per ajustar el dispositiu després de confirmació professional.')
+        self.assertEqual(detail['evidencies'], [])
+        self.assertEqual(matrices['reviewerOutputEvidence'],
+                         'E12 · especificació d’interfície, §4')
+        self.assertIn('Documents que declara el peticionari (pendents de contrast)',
+                      REVISOR.read_text())
+        guidance = matrices['controlDetailGuidance']
+        self.assertIn('ordres o paràmetres', guidance['extreu'])
+        self.assertIn('conseqüències', guidance['extreu'])
+        self.assertIn('especificacions d’interfície', guidance['extreu'])
+
+    def test_m06_matrix_coverage_is_mdr_only(self):
         contract = reviewer_contract()
-        expected_mdr = [str(i) for i in range(1, 23) if i != 11] + ['11a', '11b', '11c']
-        expected_ivdr = ['1.1', '1.2', '1.3', '2', '2D'] + [f'3{c}' for c in 'abcdefghijklm'] + ['4a', '4b', '5', '6', '7'] + [f'IR1.{i}' for i in range(1, 11)]
+        expected_mdr = m06.SCREEN['MDR']
         self.assertEqual(contract['matrices']['cribratge_mdr'], expected_mdr)
-        self.assertEqual(contract['matrices']['cribratge_ivdr'], expected_ivdr)
+        self.assertFalse(contract['matrices']['obsoleteRegimePresent'])
+
+    def test_m06_matrix_groups_22_rules_and_preserves_engine_keys(self):
+        matrices = reviewer_contract()['matrices']
+        groups = matrices['groups']
+        self.assertEqual([group['regla'] for group in groups], [str(i) for i in range(1, 23)])
+        self.assertEqual(len(groups), 22)
+        self.assertEqual(sum(len(group['criteris']) for group in groups), 24)
+        self.assertEqual(groups[10]['criteris'], ['11a', '11b', '11c'])
+        flattened = [rule for group in groups for rule in group['criteris']]
+        self.assertEqual(set(flattened), set(m06.SCREEN['MDR']))
+        self.assertFalse(matrices['applicantDeclarationPresent'])
+        self.assertEqual(set(matrices['loadedMotorRows']), set(m06.SCREEN['MDR']))
+        self.assertEqual(matrices['preservedOverrides'],len(m06.SCREEN['MDR']))
+        self.assertEqual(matrices['preservedException'],'aplicable')
+
+    def test_reviewer_generates_rules_preserves_exceptions_and_exports_motor_contract(self):
+        matrices = reviewer_contract()['matrices']
+        matrix = matrices['engineScreen']['MDR']
+        self.assertEqual(set(matrix), set(m06.SCREEN['MDR']))
+        self.assertEqual(matrix['1']['valor'],'no_aplicable')
+        self.assertEqual(matrix['1']['estat'],'derivat')
+        self.assertEqual(matrix['1']['origen'],'abast_software')
+        self.assertEqual(matrix['1']['derivacio'],'M06-G12')
+        self.assertEqual(matrix['11a']['valor'],'no_aplicable')
+        self.assertEqual(matrix['11a']['estat'],'derivat')
+        self.assertEqual(matrix['11c']['valor'],'aplicable')
+        self.assertEqual(matrix['13']['valor'],'aplicable')
+        self.assertEqual(matrix['15']['valor'],'no_aplicable')
+        self.assertEqual(matrix['22']['valor'],'no_aplicable')
+        self.assertEqual(matrices['pendingScreen']['11a']['estat'],'desconegut')
+        exception = matrices['overrideScreen']['MDR']['9']
+        self.assertEqual(exception['valor'],'aplicable')
+        self.assertEqual(exception['estat'],'verificat')
+        self.assertNotIn('manual_override',exception)
+        data = fixture(next(case for case in DESIGN if case['id'] == 'M06-C04'))
+        data['data_avaluacio'] = '2026-10-08'
+        exported = matrices['engineEntry']
+        self.assertNotIn('cribratge_mdr', exported['fets'])
+        self.assertEqual(set(exported['cribratge']['MDR']), set(m06.SCREEN['MDR']))
+        m06.validate(exported)
+        self.assertEqual(m06.evaluate(exported)['classe_proposada'],'III')
+        data['cribratge']={'MDR':matrices['overrideScreen']['MDR']}
+        data['evidencies'].append({'id':'E1','referencia':'Document de prova','localitzador':'apartat 1'})
+        self.assertEqual(m06.evaluate(data)['estat'],'revisio_experta')
+        self.assertIn('M06-D08',{row['regla'] for row in m06.evaluate(data)['traca']})
 
     def test_reviewer_preserves_duplicate_question_declarations(self):
         html = REVISOR.read_text()
         self.assertIn('declaracions_peticionari', html)
-        self.assertIn('Declaració del peticionari', html)
+        self.assertIn('No hi ha cap declaració del peticionari: el cribratge es deriva', html)
+        self.assertIn('buildM06Cribratge', html)
+        self.assertIn('id="exportM06"', html)
 
 
 if __name__ == '__main__':

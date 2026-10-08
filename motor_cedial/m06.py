@@ -1,4 +1,4 @@
-"""M06 0.1.0: deterministic prototype implementing P-M06-001/P-M06-002."""
+"""M06 0.2.0: deterministic MDR software classification prototype."""
 from copy import deepcopy
 import hashlib
 import json
@@ -8,11 +8,11 @@ from . import m05
 from .m05 import InputError, PackageError, require, nonempty, valid_date, digest
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '0.1.0'
+VERSION = '0.2.0'
 SPEC = 'disseny/M06-classificacio-mdr-ivdr/taules-decisio.json'
 FORM = 'disseny/M06-classificacio-mdr-ivdr/formulari.json'
 SOURCES = 'referencies/04_notes/verificacio-m06-2026-09-17/fonts-verificades.json'
-CLASSES = {'MDR': ['I', 'IIa', 'IIb', 'III'], 'IVDR': ['A', 'B', 'C', 'D']}
+CLASSES = {'MDR': ['I', 'IIa', 'IIb', 'III']}
 MDR = [
     ('decisio_diagnostic_terapia', 'D01', 'IIa'),
     ('impacte_mort_irreversible', 'D02', 'III'),
@@ -21,24 +21,21 @@ MDR = [
     ('monitoratge_vital_perill_immediat', 'D05', 'IIb'),
     ('contracepcio', 'D06', 'IIb'),
 ]
-IVDR = [
-    ('ivd_r1_donacions', 'V01', 'D'), ('ivd_r1_propagacio', 'V02', 'D'),
-    ('ivd_r1_carrega', 'V03', 'D'), ('ivd_r2_compatibilitat', 'V04', 'C'),
-    ('ivd_r2_marcador_d', 'V05', 'D'),
-] + [('ivd_r3_' + letter, f'V{i:02}', 'C') for i, letter in enumerate('abcdefghijklm', 6)]
-EXCEPTIONS = ['cap', 'embaras', 'fertilitat', 'colesterol', 'glucosa_orina',
-              'eritrocits_orina', 'leucocits_orina', 'bacteris_orina']
-FACTS = {name: bool for name, _, _ in MDR + IVDR}
-FACTS.update(mateixa_unitat=bool, bucle_tancat=bool, autodiagnostic=bool, prop_pacient=bool,
-             relacio=['independent', 'nomes_control', 'control_i_finalitat_propia', 'accessori'],
-             excepcio_autodiagnostic=EXCEPTIONS, ivd_r5=['descartada', 'allegada'],
-             ivd_controls=['descartats', 'allegat'])
-SCREEN = {
-    'MDR': [str(i) for i in range(1, 23) if i != 11] + ['11a', '11b', '11c'],
-    'IVDR': ['1.1', '1.2', '1.3', '2', '2D'] + ['3' + c for c in 'abcdefghijklm'] +
-            ['4a', '4b', '5', '6', '7'] + ['IR1.' + str(i) for i in range(1, 11)],
-}
+FACTS = {name: bool for name, _, _ in MDR}
+FACTS.update(mateixa_unitat=bool, bucle_tancat=bool,
+             relacio=['independent', 'nomes_control', 'control_i_finalitat_propia', 'accessori'])
+SCREEN = {'MDR': [str(i) for i in range(1, 23) if i != 11] + ['11a', '11b', '11c']}
 OBS_KEYS = {'valor', 'estat', 'evidencies', 'revisor', 'data_revisio', 'justificacio'}
+DERIVED_KEYS = {'origen', 'derivacio'}
+AUTO_SCOPE_RULES = [str(i) for i in range(1, 11)] + ['12', '14', '16', '17', '18', '19', '20', '21']
+DERIVED_RULES = {
+    '11a': ('M06-D01', ['decisio_diagnostic_terapia']),
+    '11b': ('M06-D04', ['monitoratge_fisiologic']),
+    '11c': ('M06-D09', ['decisio_diagnostic_terapia', 'monitoratge_fisiologic', 'relacio']),
+    '13': ('M06-D09', ['decisio_diagnostic_terapia', 'monitoratge_fisiologic', 'relacio', 'contracepcio', 'bucle_tancat']),
+    '15': ('M06-D06', ['contracepcio']),
+    '22': ('M06-D07', ['bucle_tancat']),
+}
 
 
 def load_package(root=ROOT):
@@ -47,7 +44,11 @@ def load_package(root=ROOT):
         if lock['versio'] != VERSION or lock['modul'] != 'M06':
             raise PackageError('Versió de paquet M06 incompatible.')
         required = {SPEC, FORM, SOURCES, 'motor_cedial/contracte-m06.md',
-                    'disseny/decisions/P-M06-002-implementacio.md', 'motor_cedial/paquet-m05.lock.json'}
+                    'disseny/decisions/P-M06-001-classificacio.md',
+                    'disseny/decisions/P-M06-002-implementacio.md',
+                    'disseny/decisions/P-M06-003-cribratge-derivat.md',
+                    'disseny/decisions/P-SCOPE-001-software-mdr-only.md',
+                    'motor_cedial/paquet-m05.lock.json'}
         sources = json.loads((root / SOURCES).read_text())
         required |= {'referencies/' + x['fitxer'] for x in sources.values()}
         paths = [x['ruta'] for x in lock['fitxers']]
@@ -71,7 +72,7 @@ def validate(data):
                 'resultat_m05_sha256', 'evidencies', 'fets', 'cribratge'}
     require(isinstance(data, dict) and required <= set(data) <= required | {'dispositiu_controlat', 'classe_previa'},
             'M06: camps arrel absents o desconeguts.')
-    require(data['schema_version'] == 'M06-1.0' and nonempty(data['expedient']), 'Esquema o expedient invàlid.')
+    require(data['schema_version'] == 'M06-2.0' and nonempty(data['expedient']), 'Esquema o expedient invàlid.')
     require(valid_date(data['data_avaluacio']), 'Data M06 invàlida.')
     m05.validate(data['entrada_m05'])
     require(data['data_avaluacio'] >= data['entrada_m05']['data_avaluacio'], 'M06 no pot precedir M05.')
@@ -89,15 +90,30 @@ def validate(data):
         require(e['id'] not in ids, 'Evidència M06 duplicada.')
         ids.add(e['id'])
 
-    def observation(obs, allowed, name):
-        require(isinstance(obs, dict) and set(obs) <= OBS_KEYS, name + ': observació invàlida.')
-        require(obs.get('estat') in ['verificat', 'declarat', 'desconegut', 'contradictori'], name + ': estat invàlid.')
+    def observation(obs, allowed, name, screen=False):
+        keys = OBS_KEYS | DERIVED_KEYS if screen else OBS_KEYS
+        states = ['verificat', 'declarat', 'desconegut', 'contradictori'] + (['derivat'] if screen else [])
+        require(isinstance(obs, dict) and set(obs) <= keys, name + ': observació invàlida.')
+        require(obs.get('estat') in states, name + ': estat invàlid.')
         value = obs.get('valor')
         ok = type(value) is bool if allowed is bool else isinstance(value, str) and value in allowed
         require(value is None or ok, name + ': valor invàlid.')
         require(obs['estat'] != 'desconegut' or value is None, name + ': desconegut requereix null.')
         links = obs.get('evidencies', [])
         require(isinstance(links, list) and all(isinstance(x, str) and x in ids for x in links), name + ': evidència inexistent.')
+        if obs['estat'] == 'derivat':
+            rule = name.rsplit('.', 1)[-1]
+            require(screen and value is not None and nonempty(obs.get('justificacio')),
+                    name + ': derivació incompleta.')
+            require(not links and not obs.get('revisor') and not obs.get('data_revisio'),
+                    name + ': una derivació no pot aparentar revisió humana.')
+            if obs.get('origen') == 'abast_software':
+                require(rule in AUTO_SCOPE_RULES and obs.get('derivacio') == 'M06-G12' and value == 'no_aplicable',
+                        name + ': derivació d’abast no vàlida.')
+            else:
+                require(obs.get('origen') == 'fets_revisats' and rule in DERIVED_RULES and
+                        obs.get('derivacio') == DERIVED_RULES[rule][0],
+                        name + ': derivació de fets no vàlida.')
         for field in ['revisor', 'justificacio']:
             if field in obs:
                 require(nonempty(obs[field]), name + ': ' + field + ' invàlid.')
@@ -115,7 +131,7 @@ def validate(data):
     for regime, rows in screen.items():
         require(isinstance(rows, dict) and set(rows) <= set(SCREEN[regime]), 'Cribratge: regla desconeguda.')
         for name, obs in rows.items():
-            observation(obs, ['aplicable', 'no_aplicable'], 'cribratge.' + regime + '.' + name)
+            observation(obs, ['aplicable', 'no_aplicable'], 'cribratge.' + regime + '.' + name, screen=True)
     for key in ['dispositiu_controlat', 'classe_previa']:
         obj = data.get(key)
         if obj is None:
@@ -126,7 +142,7 @@ def validate(data):
         require(isinstance(obj, dict) and set(obj) == keys, key + ': camps invàlids.')
         require(isinstance(obj['unitat'], dict) and set(obj['unitat']) == unit_keys and
                 all(nonempty(x) for x in obj['unitat'].values()), key + ': unitat invàlida.')
-        require(isinstance(obj['regim'], str) and obj['regim'] in CLASSES and
+        require(isinstance(obj['regim'], str) and obj['regim'] == 'MDR' and
                 isinstance(obj['classe'], str) and obj['classe'] in CLASSES[obj['regim']], key + ': classe/règim invàlid.')
         observation(obj['revisio'], bool, key + '.revisio')
         if key == 'classe_previa':
@@ -161,7 +177,7 @@ def evaluate(data):
         if obs['estat'] == 'contradictori':
             issue(name, True)
             return None
-        if obs['estat'] != 'verificat':
+        if obs['estat'] not in ['verificat', 'derivat']:
             issue(name)
             return None
         return obs['valor']
@@ -198,15 +214,15 @@ def evaluate(data):
             if value is None:
                 continue
             applies = value == 'aplicable'
-            if regime == 'IVDR' and name in ['IR1.5', 'IR1.6'] and applies:
-                issue(label + ':calibrador_control', True)
-                fire('V24', 'La matriu al·lega calibrador/material de control: ' + name)
-            if name in expected:
+            if name in AUTO_SCOPE_RULES and applies:
+                issue(label + ':fora_abast', True)
+                fire('D08', 'Excepció d’aplicabilitat en una regla exclosa per la política d’abast: ' + name)
+            elif name in expected:
                 if expected[name] is not None and applies != expected[name]:
                     issue(label + ':discrepancia', True)
-            elif not name.startswith('IR') and applies:
+            elif applies:
                 issue(label + ':fora_cobertura', True)
-                fire('D08' if regime == 'MDR' else 'V22', 'Regla fora de cobertura detallada: ' + name)
+                fire('D08', 'Regla fora de cobertura detallada: ' + name)
 
     def classify():
         nonlocal not_applicable, previous_state
@@ -220,6 +236,10 @@ def evaluate(data):
             fire('D07', 'Sistema tancat amb unitat encara no delimitada.')
         if conflicts:
             fire('G03', 'La unitat/finalitat no coincideix amb M05 o és contradictòria.')
+            return
+        if upstream['estat'] == 'fora_abast':
+            not_applicable = True
+            fire('G02', 'La qualificació M05 és fora de l’abast MDR de l’eina.')
             return
         if upstream['estat'] in ['revisio_experta', 'fora_cobertura']:
             issue('M05', True)
@@ -262,13 +282,10 @@ def evaluate(data):
                 if device['regim'] != regime or reviewed is False:
                     issue('dispositiu_controlat', True)
                 elif reviewed is True:
-                    id = 'G06' if relation == 'nomes_control' else 'G07' if regime == 'MDR' else 'G08'
+                    id = 'G06' if relation == 'nomes_control' else 'G07'
                     candidate(device['classe'], id, ['relacio', 'dispositiu_controlat'])
-            if relation == 'control_i_finalitat_propia' and regime == 'IVDR':
-                issue('combinacio_IVDR', True)
-                fire('G08', 'Finalitat pròpia amb control IVD: revisió de la combinació.')
 
-        values, expected = {}, {}
+        values, expected = {}, {name: False for name in SCREEN['MDR']}
         if regime == 'MDR':
             for name in ['decisio_diagnostic_terapia', 'monitoratge_fisiologic', 'contracepcio', 'bucle_tancat']:
                 values[name] = read(name)
@@ -285,56 +302,20 @@ def evaluate(data):
                 fire('D07', 'Regla 22: candidata III del sistema; límit del software a revisar.')
             decision, monitoring = values['decisio_diagnostic_terapia'], values['monitoratge_fisiologic']
             residual = None if decision is None or monitoring is None else not decision and not monitoring and relation != 'nomes_control'
-            expected = {'11a': decision, '11b': monitoring, '11c': residual,
-                        '15': values['contracepcio'], '22': closed}
+            expected.update({'11a': decision, '11b': monitoring, '11c': residual,
+                             '15': values['contracepcio'], '22': closed})
             # Rule 13 overlaps the residual active-device route, but adds no lower-class shortcut.
-            expected['13'] = None if any(v is None for v in [decision, monitoring, values['contracepcio'], closed]) else bool(residual and not values['contracepcio'] and not closed)
+            expected['13'] = None if any(v is None for v in [decision, monitoring, relation, values['contracepcio'], closed]) else bool(residual and not values['contracepcio'] and not closed)
+            if any(row.get('estat') == 'derivat' and row.get('origen') == 'abast_software'
+                   for row in data['cribratge'].get(regime, {}).values()):
+                fire('G12', 'Exclusions estàndard derivades de l’abast software; la classe del dispositiu controlat es tracta separadament per la regla 3.3.')
             screen(expected)
             if residual is True and not candidates and not missing and not conflicts:
                 candidate('I', 'D09', ['cribratge.MDR'])
         else:
-            for name, _, _ in IVDR:
-                if name != 'ivd_r2_marcador_d':
-                    values[name] = read(name)
-            dependent('ivd_r2_marcador_d', 'ivd_r2_compatibilitat', values)
-            for name, id, cl in IVDR:
-                if values[name] is True:
-                    candidate(cl, id, [name])
-            selftest = read('autodiagnostic')
-            if selftest is True:
-                exception = read('excepcio_autodiagnostic')
-                if exception is not None:
-                    candidate('C' if exception == 'cap' else 'B', 'V19' if exception == 'cap' else 'V20',
-                              ['autodiagnostic', 'excepcio_autodiagnostic'])
-            elif selftest is False:
-                obs = data['fets'].get('excepcio_autodiagnostic', {})
-                if obs.get('estat') == 'verificat' and obs.get('valor') not in [None, 'cap']:
-                    read('excepcio_autodiagnostic')
-                    issue('excepcio_autodiagnostic:premissa', True)
-            near = read('prop_pacient')
-            if near is True:
-                fire('V21', 'L’entorn de prova no assigna una classe per si sol.')
-            r5, controls = read('ivd_r5'), read('ivd_controls')
-            if r5 == 'allegada':
-                issue('ivd_r5', True)
-                fire('V22', 'Revisar encaix específic de la Regla 5.')
-            if controls == 'allegat':
-                issue('ivd_controls', True)
-                fire('V24', 'Revisar calibrador/material de control i valors assignats.')
-            expected = {key: values[name] for key, (name, _, _) in zip(['1.1', '1.2', '1.3', '2', '2D'] + ['3' + c for c in 'abcdefghijklm'], IVDR)}
-            expected.update({'4a': selftest, '4b': near, '5': None if r5 is None else r5 == 'allegada',
-                             '7': None if controls is None else controls == 'allegat'})
-            # Near-patient testing does not remove Rule 6 as a residual possibility.
-            residual_values = list(values.values()) + [selftest, None if r5 is None else r5 == 'allegada']
-            residual = None if any(v is None for v in residual_values) else not any(residual_values) and relation != 'nomes_control'
-            expected['6'] = residual
-            screen(expected)
-            if residual is True and not candidates and not missing and not conflicts:
-                candidate('B', 'V23', ['cribratge.IVDR'])
+            raise InputError('M06 només classifica sota MDR.')
         if not own and any(v is True for v in values.values()):
             issue('qualificacio:funcions_propies', True)
-        if relation == 'nomes_control' and regime == 'IVDR' and selftest is True:
-            issue('nomes_control:autodiagnostic', True)
         if candidates:
             fire('G09', 'S’aplica la classe màxima de les candidates del mateix règim.')
         previous = data.get('classe_previa')
@@ -366,7 +347,7 @@ def evaluate(data):
     def question_ids(name):
         field = name.split(':')[0]
         if name.startswith('cribratge.'):
-            field = 'cribratge_mdr' if '.MDR.' in name else 'cribratge_ivdr'
+            field = 'cribratge_mdr'
         if field in ['M05', 'mateixa_unitat', 'regim']:
             field = 'unitat'
         return [questions_by_field.get(field, questions_by_field['revisio'])]
@@ -384,7 +365,7 @@ def evaluate(data):
         'regles_no_activades': sorted(set(rules) - {x['regla'] for x in trace}),
         'reproduccio': {'entrada_sha256': digest(data), 'paquet_sha256': digest(lock),
                        'motor_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
-                       'politica': 'P-M06-001/P-M06-002'},
+                       'politica': 'P-M06-001/P-M06-002/P-M06-003'},
         'seguent_modul': ['M07', 'M14'] if state == 'resolt' else [],
         'limits': ['Prototip no aprovat; no determina conformitat, obligacions, risc IA ni dictamen CEDIAL.',
                    'Fets i identitats declarats, no autenticats. Verificació jurídica final pendent.',

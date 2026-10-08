@@ -6,6 +6,7 @@
 - Tipus: `material_orientatiu`
 - Estat: `pendent_verificacio`
 - Versió i contingut validats: pendents.
+- Abast previst per a l'eina: només els apartats MDR pertinents al software; qualsevol contingut IVDR queda fora d'abast.
 - Regles executables aprovades a partir d’aquesta entrada: cap.
 
 ## Accés

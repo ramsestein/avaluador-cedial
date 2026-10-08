@@ -1,10 +1,12 @@
 # REF-DOC-012 — MDCG 2022-2 — Guidance on general principles of clinical evidence for IVDs
 
+**Arxiu fora d’abast.** Aquesta guia no s’utilitza en cap formulari, regla, motor ni paquet executable de l’eina software/MDR.
+
 [Índex general](../README.md) · [Catàleg](../cataleg-mdr-ivdr-ia.md)
 
-- Àrea: Evidència clínica
+- Àrea: Arxiu fora d’abast
 - Tipus: `material_orientatiu`
-- Estat: `pendent_verificacio`
+- Estat: `arxivat_fora_abast_eina_software_mdr`
 - Versió i contingut validats: pendents.
 - Regles executables aprovades a partir d’aquesta entrada: cap.
 

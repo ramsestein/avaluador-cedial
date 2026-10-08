@@ -57,6 +57,10 @@
     .screen-matrix { margin:.8rem 0 0; border:1px solid #cfe0e2; background:#fbfdfd; }
     .screen-matrix > summary { padding:.75rem .85rem; font-size:.95rem; }
     .screen-matrix .matrix-intro { margin:0 .85rem .75rem; color:var(--muted); font-size:.9rem; }
+    .screen-rule-group { border-top:1px solid var(--line); }
+    .screen-rule-group > h4 { margin:0; padding:.8rem .85rem .25rem; font-size:.98rem; }
+    .screen-rule-group .screen-row { padding-top:.65rem; }
+    .screen-row h5 { margin:0 0 .25rem; font-size:.93rem; }
     .screen-row { border-top:1px solid var(--line); padding:.85rem; }
     .screen-row h4 { margin:0 0 .25rem; font-size:.96rem; }
     .screen-row p { margin:.2rem 0 .65rem; color:var(--muted); font-size:.9rem; }
@@ -76,7 +80,7 @@
 <body>
   <header>
     <h1>Preparació d’expedient CEDIAL</h1>
-    <p>Recollida estructurada d’informació per a la qualificació, classificació i via MDR/IVDR, i per identificar sistemes d’IA. Les respostes del sol·licitant no són un dictamen ni una classificació.</p>
+    <p>Recollida estructurada d'informació per a la qualificació, classificació i via MDR de software, i per identificar sistemes d’IA. Les respostes del sol·licitant no són un dictamen ni una classificació.</p>
   </header>
   <main>
     <aside class="notice" role="note"><strong>Abans de començar.</strong> No incloguis dades identificatives de pacients. El formulari només guarda dades en aquest navegador fins que les exportis. Un revisor ha de contrastar les respostes amb les evidències abans de crear l’entrada del motor.</aside>
@@ -99,15 +103,14 @@
       </section>
 
       <details id="m05" open>
-        <summary>2. M05 · És un producte sanitari? MDR o IVDR?</summary>
+        <summary>2. M05 · El software és un producte sanitari MDR?</summary>
         <p class="module-note">Explica la finalitat prevista i l’ús. El text lliure ajuda a un revisor: no genera una conclusió automàtica.</p>
         <div class="questions" id="m05-questions"></div>
       </details>
 
       <details id="m06">
         <summary>3. M06 · Quina classe podria tenir?</summary>
-        <p class="module-note">Omple aquesta secció quan la funció pugui quedar sota MDR o IVDR. Les preguntes MDR i IVDR s’adapten a l’itinerari que selecciones, però el revisor n’haurà de confirmar el règim.</p>
-        <div class="field-grid"><div class="wide"><label for="possible-regime">Itinerari que vols documentar <span class="optional">(orientatiu)</span></label><select id="possible-regime" name="possible_regime"><option value="ambdos">MDR i IVDR: encara per determinar</option><option value="MDR">MDR</option><option value="IVDR">IVDR</option></select></div></div>
+        <p class="module-note">Aquesta eina només avalua software dins l’àmbit MDR. Els casos fora d’aquest abast requereixen una revisió reguladora externa.</p>
         <div class="questions" id="m06-questions"></div>
       </details>
 
@@ -184,49 +187,30 @@
       ['Q07','Mòduls','Hi ha diverses funcions o mòduls? Indica quins s’activen, com es connecten i quins són necessaris per al funcionament.'],
       ['Q08','Funcions','Quines operacions fa la funció avaluada?','emmagatzema|arxiva|comunica|cerca_simple|compressio_sense_perdua|calcula|interpreta|prediu|recomana|modifica_representacio|administra_terapia|controla_dispositiu|altres|desconegut','multiple'],
       ['Q09','Funcions','Si cerca, resumeix o modifica informació, com contribueix el resultat a l’actuació clínica?'], ['Q10','Funcions','El resultat s’utilitza per actuar sobre una persona concreta o només per a informació agregada/general?','individual|nomes_agregada_general|ambdues|desconegut'],
-      ['Q11','Finalitat','Quina funció prevista descriu millor el que fa? Explica la relació amb una malaltia, lesió o procés concret.','diagnostic|prevencio|monitoratge|prediccio_pronostic|tractament_alleujament|lesio_discapacitat|anatomia_proces_fisiologic_patologic|informacio_in_vitro|control_suport_concepcio|neteja_desinfeccio_esterilitzacio_dispositiu|gestio_administrativa|benestar_general|altres|desconegut','multiple'],
+      ['Q11','Finalitat','Quina funció prevista descriu millor el que fa? Explica la relació amb una malaltia, lesió o procés concret.','diagnostic|prevencio|monitoratge|prediccio_pronostic|tractament_alleujament|lesio_discapacitat|anatomia_proces_fisiologic_patologic|control_suport_concepcio|neteja_desinfeccio_esterilitzacio_dispositiu|gestio_administrativa|benestar_general|altres|desconegut','multiple'],
       ['Q12','Relació amb dispositius','La funció opera, ajusta, controla o influeix un equip o dispositiu? Quin i de quina manera?'], ['Q13','Relació amb dispositius','Està dissenyada específicament per permetre o ajudar directament la funció mèdica d’un dispositiu concret?'],
-      ['Q14','Relació amb dispositius','Forma part d’un producte combinat? Inclou alhora components mèdics i de diagnòstic in vitro, o altres components regulats?'],
-      ['Q15','Dades in vitro','Utilitza dades d’anàlisi de mostres humanes? Identifica mostres, proves i dispositius d’origen.'],
-      ['Q16','Dades in vitro','Per a què serveix la informació obtinguda d’aquestes dades?','estat_fisiologic_patologic|alteracio_congenita|predisposicio_malaltia|seguretat_compatibilitat_receptor|resposta_reaccio_tractament|definicio_monitoratge_terapia|cap|desconegut','multiple'],
-      ['Q17','Dades in vitro','El resultat es basa només en dades obtingudes de dispositius IVD o també en altres fonts? Detalla-les.','nomes_ivd|mixtes|sense_ivd|origen_pendent'],
-      ['Q18','Dades in vitro','Si combina fonts, quina aportació fa cadascuna per assolir la finalitat? Què passaria si no s’utilitzés?'],
+      ['Q14','Relació amb dispositius','Forma part d’un producte combinat o integra components regulats diferents? Identifica’ls i explica com s’utilitzen conjuntament.'],
       ['Q19','Fase i ús','És consulta, desenvolupament, recerca, pilot o ús assistencial? Els resultats poden influir decisions sobre persones?'],
       ['Q20','Fase i ús','Es desenvolupa i s’utilitza dins la mateixa entitat jurídica? Es comparteix o es preveu transferir a tercers?'],
-      ['Q21','Classificació prèvia','Existeix una qualificació MDR/IVDR anterior? Aporta qui la va emetre, la justificació, la versió i la finalitat cobertes.'],
+      ['Q21','Classificació prèvia','Existeix una qualificació MDR anterior? Aporta qui la va emetre, la justificació, la versió i la finalitat cobertes.'],
       ['Q22','Canvis','Què ha canviat respecte de la versió o finalitat avaluada anteriorment?'], ['Q23','Casos especials','Hi ha dubtes o circumstàncies no descrites: ús exclusiu de recerca, equip sense finalitat mèdica, producte combinat o desacord amb el fabricant?'],
       ['Q24','Evidències','Quins documents sustenten les respostes i on es troba la informació rellevant?']
     ];
     const m06common = [
       ['M06-Q01','unitat','Quin producte, versió, mòdul i finalitat exacta s’avaluen?'], ['M06-Q02','relacio','És independent, només controla/influeix en un dispositiu, combina control amb finalitat pròpia, o és accessori?','independent|nomes_control|control_i_finalitat_propia|accessori|desconegut'],
-      ['M06-Q03','dispositiu_controlat','Quin dispositiu controla, amb quina classe, règim i justificació?'], ['M06-Q04','decisions_context','Quina informació produeix, qui la utilitza, quines decisions modifica i quina població afecta?']
+      ['M06-Q03','dispositiu_controlat','Quin dispositiu MDR controla, amb quina classe i justificació?'], ['M06-Q39','control_dispositiu_detall','Si el software controla o influeix en un dispositiu, què fa exactament sobre el seu funcionament?'], ['M06-Q04','decisions_context','Quina informació produeix, qui la utilitza, quines decisions modifica i quina població afecta?']
     ];
     const mdr = [
       ['M06-Q05','decisio_diagnostic_terapia','Informació utilitzada en decisions de diagnòstic o tractament?'], ['M06-Q06','impacte_mort_irreversible','Les decisions basades en informació incorrecta poden causar mort o deteriorament irreversible?'],
       ['M06-Q07','impacte_greu_cirurgia','Les decisions basades en informació incorrecta poden causar deteriorament greu o intervenció quirúrgica?'], ['M06-Q08','monitoratge_fisiologic','Finalitat de monitoratge de processos fisiològics?'],
       ['M06-Q09','monitoratge_vital_perill_immediat','Monitoratge de paràmetres vitals les variacions dels quals poden comportar perill immediat?'], ['M06-Q10','contracepcio','Software amb finalitat anticonceptiva, sense component implantable/invasiu?'],
-      ['M06-Q11','bucle_tancat','Hi ha tractament actiu amb diagnòstic integrat que determina significativament la gestió del pacient?'], ['M06-Q12','cribratge_mdr','Per a cada Regla MDR 1–22, és aplicable, no aplicable, pendent o contradictòria, i per què?','aplicable|no_aplicable|pendent|contradictori']
+      ['M06-Q11','bucle_tancat','Hi ha tractament actiu amb diagnòstic integrat que determina significativament la gestió del pacient?'], ['M06-Q12','cribratge_mdr','El cribratge de les regles MDR es generarà durant la revisió a partir dels fets sobre la finalitat del software i la seva relació amb altres dispositius.']
     ];
-    const ivdr = [
-      ['M06-Q13','ivd_r1_donacions','Detecta presència/exposició a agent transmissible per valorar idoneïtat de sang, components, cèl·lules, teixits, òrgans o derivats?'], ['M06-Q14','ivd_r1_propagacio','Detecta presència/exposició a agent que causa malaltia mortal amb risc alt o presumptament alt de propagació?'],
-      ['M06-Q15','ivd_r1_carrega','Determina càrrega infecciosa d’una malaltia mortal amb monitoratge crític per a la gestió del pacient?'], ['M06-Q16','ivd_r2_compatibilitat','Grup sanguini, incompatibilitat fetomaterna o tipificació tissular per compatibilitat immunològica?'],
-      ['M06-Q17','ivd_r2_marcador_d','En el context de Regla 2 determina ABO1/2/3; RH1, RHW1, RH2/3/4/5; Kel1; JK1/2; FY1/2?'], ['M06-Q18','ivd_r3_a','Detecta presència o exposició a agent de transmissió sexual?'],
-      ['M06-Q19','ivd_r3_b','Detecta agent infecciós en sang o líquid cefalorraquidi sense risc alt de propagació?'], ['M06-Q20','ivd_r3_c','Detecta agent infecciós i un resultat erroni comporta risc significatiu de mort o discapacitat greu?'],
-      ['M06-Q21','ivd_r3_d','Cribratge prenatal de dones per determinar estat immunitari respecte d’agents transmissibles?'], ['M06-Q22','ivd_r3_e','Estat infecciós o immunitari amb risc de decisions amb perill vital per al pacient o descendència?'],
-      ['M06-Q23','ivd_r3_f','Diagnòstic d’acompanyament (companion diagnostic), amb qualificació específica documentada?'], ['M06-Q24','ivd_r3_g','Estadificació de malaltia amb risc de decisions amb perill vital?'],
-      ['M06-Q25','ivd_r3_h','Cribratge, diagnòstic o estadificació del càncer?'], ['M06-Q26','ivd_r3_i','Proves genètiques humanes?'],
-      ['M06-Q27','ivd_r3_j','Monitoratge de medicaments, substàncies o components biològics amb risc de decisions amb perill vital?'], ['M06-Q28','ivd_r3_k','Gestió de pacients amb malaltia o afecció potencialment mortal?'],
-      ['M06-Q29','ivd_r3_l','Cribratge de trastorns congènits en embrió o fetus?'], ['M06-Q30','ivd_r3_m','Cribratge de trastorns congènits neonatals quan no detectar-los i tractar-los pot causar perill vital o discapacitat greu?'],
-      ['M06-Q31','autodiagnostic','El fabricant preveu autodiagnòstic per persones no professionals?'], ['M06-Q32','excepcio_autodiagnostic','Quina excepció de la Regla 4(a) està documentada?','cap|embaras|fertilitat|colesterol|glucosa_orina|eritrocits_orina|leucocits_orina|bacteris_orina|desconegut'],
-      ['M06-Q33','prop_pacient','Es preveu prova prop del pacient?'], ['M06-Q34','ivd_r5','S’al·lega alguna categoria de la Regla 5? Quina i amb quin fonament?'],
-      ['M06-Q35','ivd_controls','S’al·lega funció de calibrador o material de control amb/sense valor assignat?'], ['M06-Q36','cribratge_ivdr','S’han revisat 1.1–1.10 i totes les regles 1–7, incloses totes les lletres i excepcions?','aplicable|no_aplicable|pendent|contradictori']
-    ];
-    const m06tail = [['M06-Q37','classe_previa','Hi ha classe declarada o avaluació anterior? Coincideixen producte, versió, finalitat i règim?'], ['M06-Q38','revisio','Qui revisa els fets i amb quines evidències i justificacions?']];
+    const m06tail = [['M06-Q37','classe_previa','Hi ha classe MDR declarada o avaluació anterior? Coincideixen producte, versió, finalitat i règim?'], ['M06-Q38','revisio','Qui revisa els fets i amb quines evidències i justificacions?']];
     const m07base = [
       ['Q-M07-mateixa_unitat','mateixa_unitat','La unitat, versió, finalitat i context coincideixen amb M06?'], ['Q-M07-rol_revisat','rol_revisat','S’han documentat i revisat el fabricant, les entitats i els rols rellevants per a aquesta via?'],
       ['Q-M07-via_solicitada','via_solicitada','Quina via es demana avaluar?','ordinaria|in_house|recerca|altra'], ['Q-M07-via_especial','via_especial','Hi ha règim transitori, producte a mida, derogació o una altra via especial al·legada?'],
       ['Q-M07-esteril','esteril','El producte es posa al mercat en condicions estèrils?'], ['Q-M07-funcio_mesura','funcio_mesura','Té funció de mesura reguladora?'], ['Q-M07-quirurgic_reutilitzable','quirurgic_reutilitzable','És un instrument quirúrgic reutilitzable?'],
-      ['Q-M07-extensio_documentacio_nacional','extensio_documentacio_nacional','L’Estat exigeix la documentació de 5(5)(g) també per a aquesta classe A/B/C?']
     ];
     const inHouse = [
       ['Q-M07-H01','institucio_ue','És una institució sanitària establerta a la UE?'], ['Q-M07-H02','fabricacio_us_intern','La institució fabrica i utilitza el producte exclusivament dins la mateixa institució?'],
@@ -235,7 +219,7 @@
       ['Q-M07-H07','equivalent','Està documentat que un producte equivalent disponible no cobreix adequadament la necessitat?'], ['Q-M07-H08','autoritat','Està coberta la informació a l’autoritat competent quan la requereixi?'],
       ['Q-M07-H09','declaracio_publica','Existeix la declaració pública amb tots els elements exigits?'], ['Q-M07-H10','documentacio','La documentació permet entendre instal·lacions, procés, disseny, rendiment i finalitat?'],
       ['Q-M07-H11','fabricacio_documentada','S’han adoptat les mesures per fabricar d’acord amb la documentació exigible?'], ['Q-M07-H12','seguiment','Es revisa l’experiència clínica i s’adopten les accions correctives necessàries?'],
-      ['Q-M07-H13','laboratori','El laboratori compleix EN ISO 15189 o les disposicions nacionals aplicables?'], ['Q-M07-H14','marc_nacional','Una revisió experta acredita que les exigències i restriccions nacionals aplicables estan resoltes?']
+      ['Q-M07-H14','marc_nacional','Una revisió experta acredita que les exigències i restriccions nacionals aplicables estan resoltes?']
     ];
     const m08 = [
       ['M08-Q01','unitat_delimitada','La solució, versió, funció, finalitat i context d’ús avaluats estan delimitats i coincideixen amb els documents revisats?', 'si|no|desconegut|contradictori'],
@@ -311,7 +295,6 @@
     ];
     const yesNoUnknown = 'si|no|desconegut|contradictori';
     const $ = (selector, root=document) => root.querySelector(selector);
-    const matrixContext = window.CEDIAL_M06_SCREEN_CONTEXT || {};
     const escape = value => String(value).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
     const basicRoot = $('#basic-fields');
     basic.forEach(([name,label,type,placeholder,required]) => {
@@ -326,8 +309,8 @@
       unitat: ['Ens cal saber exactament quina peça estem avaluant, no només el nom de la plataforma.', 'Indica la versió, funció o mòdul concret i la finalitat que té.', 'Fitxa versionada, manual o memòria tècnica.'],
       decisions_context: ['Descriu què pot canviar quan algú utilitza el resultat: una decisió clínica, una priorització, una alerta o només una consulta.', 'Explica la cadena informació → resultat → actuació i a quines persones pot afectar.', 'Flux assistencial, anàlisi de riscos i exemples de sortida.'],
       relacio: ['Aquesta pregunta serveix per saber si el software funciona sol, si controla un equip o si té una finalitat pròpia.', 'Si no ho saps, explica què fa el software i amb quin equip o dispositiu es connecta.', 'Arquitectura, interfícies, instruccions d’ús i documentació del dispositiu.'],
-      cribratge_mdr: ['Has de declarar, una per una, les regles MDR que podrien encaixar amb el producte.', 'No et demanem que decideixis una classe. Per cada regla, marca si creus que podria aplicar-se i explica quin element de la finalitat o del producte ho justifica.', 'Finalitat prevista, manual, arquitectura, descripció del dispositiu i documentació del fabricant.'],
-      cribratge_ivdr: ['Has de declarar, una per una, les disposicions i regles IVDR que podrien encaixar amb el producte.', 'No et demanem que decideixis una classe. Indica què fa el producte, mostra, analit, ús previst i risc d’un resultat erroni; el revisor en decidirà l’encaix.', 'Finalitat prevista, mostres/analits, instruccions d’ús, validació, manual i documentació del fabricant.'],
+      control_dispositiu_detall: ['Volem entendre la relació funcional real, sense que hagis de decidir quina regla MDR s’aplica.', 'Descriu quina funció del dispositiu es veu afectada, quines dades, ordres o paràmetres envia o modifica el software, si només mostra/transmet informació o també inicia, atura o ajusta el funcionament, quina confirmació humana hi ha i què podria passar si la sortida és errònia, tardana o no disponible.', 'Diagrama funcional o de control, especificació d’interfícies, instruccions d’ús i documentació tècnica del dispositiu o del fabricant. Indica versió i apartat/pàgina.'],
+      cribratge_mdr: ['El motor generarà el cribratge MDR a partir dels fets revisats.', 'Descriu amb precisió la finalitat del software i, si escau, com controla o influeix el dispositiu associat. No cal decidir quines regles MDR s’apliquen.', 'Finalitat prevista, arquitectura, instruccions d’ús i documentació del dispositiu controlat.'],
       via_solicitada: ['Tria la via que vols que es revisi: ús ordinari, ús intern de la institució, recerca o una altra.', 'Si no tens clar quina via correspon, tria “altra” i explica el cas a les notes; no cal decidir-ho tu.', 'Descripció de la fase, responsables, lloc d’ús i si es transfereix a tercers.'],
       arquitectura_descrita: ['No demanem el codi font: demanem entendre quines peces intervenen i com circula la informació.', 'Inclou entrades, processament, models, sortides, usuaris i connexions amb altres sistemes.', 'Diagrama d’arquitectura i flux de dades.'],
       inferencia: ['Pregunta si el sistema calcula o dedueix una sortida a partir de les dades, en lloc de limitar-se a executar una regla escrita explícitament.', 'Descriu què passa entre l’entrada i la sortida. Si no ho saps, indica quin model o component ho fa.', 'Documentació tècnica, fitxa del model, codi o explicació del proveïdor.'],
@@ -351,22 +334,18 @@
       Q11: ['Descriu la finalitat en relació amb salut, malaltia, lesió o procés fisiològic.', 'Pots seleccionar més d’una opció, però explica quina és la finalitat principal i quina actuació pot provocar el resultat.', 'Finalitat prevista, indicació d’ús, manual i materials clínics.'],
       Q12: ['Explica si el software controla o influeix en un dispositiu.', 'Identifica l’equip, què fa el software sobre aquest equip i si només transmet dades o també modifica el seu funcionament.', 'Diagrama d’integració, interfícies, instruccions d’ús i documentació del dispositiu.'],
       Q13: ['Comprova si el software està dissenyat específicament per ajudar la funció mèdica d’un dispositiu.', 'Indica el dispositiu concret i quina funció mèdica facilita. No confonguis una connexió tècnica genèrica amb una finalitat específica.', 'Finalitat prevista, arquitectura i documentació del dispositiu o fabricant.'],
-      Q14: ['Detecta si la solució combina components que podrien quedar sota règims diferents.', 'Descriu quins components són software, dispositiu mèdic, IVD o altres, i com s’utilitzen conjuntament.', 'Arquitectura completa, contractes, manuals i identificació dels components.'],
-      Q15: ['Comprova si la funció utilitza resultats d’anàlisis de mostres humanes.', 'Identifica la mostra, l’anàlisi o marcador i el dispositiu que produeix la dada. No n’hi ha prou amb dir “dades de laboratori”.', 'Flux de laboratori, especificació de dades, mostra i dispositiu d’origen.'],
-      Q16: ['Explica per a què serveix la informació obtinguda de la mostra.', 'Tria les finalitats que corresponguin i explica què es podria decidir o fer amb el resultat. Si no hi ha finalitat IVD, indica “cap”.', 'Finalitat prevista, analit o marcador, resultat i ús posterior.'],
-      Q17: ['Indica d’on provenen les dades que generen la sortida.', 'Tria “només IVD” només si la sortida depèn exclusivament de dades IVD. Si combina dades clíniques, imatges, qüestionaris o altres fonts, tria “mixtes”.', 'Mapa de dades, fonts, integracions i exemple de càlcul.'],
-      Q18: ['Explica el pes funcional de cada font de dades.', 'Descriu què aporta cada font, si alguna és imprescindible i què canviaria si s’eliminés. No cal calcular percentatges.', 'Arquitectura de dades, especificació del model i anàlisi funcional.'],
+      Q14: ['Detecta si la solució combina components regulats diferents.', 'Descriu quins components són software, dispositiu mèdic o altres productes regulats, i com s’utilitzen conjuntament.', 'Arquitectura completa, contractes, manuals i identificació dels components.'],
       Q19: ['Situa el projecte en la seva fase i descriu si pot influir en persones.', 'Indica si és consulta, desenvolupament, recerca, pilot o ús assistencial, i si el resultat es comunica o s’utilitza en decisions reals.', 'Protocol, pla de pilot, criteris d’èxit, circuit assistencial i controls d’ús.'],
       Q20: ['Aclareix si el desenvolupament i l’ús queden dins la mateixa entitat jurídica.', 'Indica qui fabrica, qui desplega, qui utilitza i si es comparteixen dades, software o resultats amb una altra entitat.', 'Entitats jurídiques, contractes, acords de dades i arquitectura de desplegament.'],
-      Q21: ['Indica si ja existeix una valoració anterior comparable.', 'Aporta autor, data, versió, finalitat i règim. No donis per bona una classificació anterior si la unitat o el context han canviat.', 'Informe o decisió anterior i documentació que permeti comparar-la.'],
+      Q21: ['Indica si ja existeix una valoració anterior comparable.', 'Aporta autor, data, versió, finalitat i règim MDR. No donis per bona una classificació anterior si la unitat o el context han canviat.', 'Informe o decisió anterior i documentació que permeti comparar-la.'],
       Q22: ['Descriu els canvis respecte de l’avaluació anterior.', 'Inclou canvis de versió, dades, model, finalitat, població, integracions, autonomia o entorn d’ús. Si no n’hi ha, indica com s’ha comprovat.', 'Control de canvis, versions, actes i comparativa tècnica.'],
       Q23: ['Assenyala qualsevol element que pugui requerir una revisió especial.', 'Inclou recerca, ús en condicions reals, productes combinats, equip sense finalitat mèdica, desacords amb el fabricant o qualsevol dubte que no encaixi en les preguntes.', 'Protocol, contracte, informe del proveïdor i notes del projecte.'],
       Q24: ['Fes una llista dels documents que permeten comprovar les respostes.', 'Per a cada document, indica el nom, la versió i l’apartat o pàgina. No incloguis dades identificatives de pacients.', 'Manuals, memòries, protocols, arquitectura, contractes i registres de versió.']
     };
     const moduleSources = {
-      M05: 'Referències de treball: MDR/IVDR i MDCG 2019-11. La qualificació final l’ha de confirmar el revisor.',
-      M06: 'Referències de treball: annex VIII del MDR/IVDR i guies MDCG de classificació. La lectura documental del projecte és parcial.',
-      M07: 'Referències de treball: art. 5(5) MDR/IVDR i MDCG 2023-1. Les vies especials i les exigències nacionals poden requerir revisió experta.',
+      M05: 'Referències de treball: MDR i MDCG 2019-11. La qualificació final l’ha de confirmar el revisor.',
+      M06: 'Referències de treball: annex VIII del MDR i guies MDCG de classificació. La lectura documental del projecte és parcial.',
+      M07: 'Referències de treball: art. 5(5) MDR i MDCG 2023-1. Les vies especials i les exigències nacionals poden requerir revisió experta.',
       M08: 'Referències de treball: art. 3(1) de l’AI Act i guia de la Comissió C(2025) 5053 final. Aquesta secció no decideix risc ni obligacions.',
       M09: 'Referències de treball: art. 2 de l’AI Act i la guia corresponent. Les exclusions no s’han d’assumir només perquè el projecte sigui recerca o pilot.',
       M10: 'Aquesta secció és un cribratge d’indicis. Una resposta afirmativa o dubtosa requereix revisió experta.',
@@ -377,8 +356,7 @@
     function contextualHow(field, catalog) {
       const f = field || '';
       if (['decisio_diagnostic_terapia','impacte_mort_irreversible','impacte_greu_cirurgia','monitoratge_fisiologic','monitoratge_vital_perill_immediat','contracepcio','bucle_tancat'].includes(f)) return 'Explica la cadena informació → decisió o actuació → conseqüència si la informació és incorrecta. Si és possible, dona un exemple de pacient o situació, sense incloure dades identificatives.';
-      if (f.startsWith('ivd_') || ['autodiagnostic','excepcio_autodiagnostic','prop_pacient'].includes(f)) return 'Indica la mostra o material analitzat, l’analit o marcador, l’usuari previst i què pot passar si el resultat és incorrecte. No dedueixis la resposta només perquè l’ús sigui domiciliari o perquè hi hagi dades de laboratori.';
-      if (['institucio_ue','fabricacio_us_intern','sense_transferencia','escala_no_industrial','annex_i','qualitat','equivalent','autoritat','declaracio_publica','documentacio','fabricacio_documentada','seguiment','laboratori','marc_nacional','mateixa_unitat','rol_revisat','via_solicitada','via_especial','esteril','funcio_mesura','quirurgic_reutilitzable','extensio_documentacio_nacional'].includes(f)) return 'Respon sobre el projecte concret i la seva entitat jurídica, no sobre una intenció futura. Indica quin document confirma la resposta i deixa “desconegut” si encara cal una revisió reguladora o nacional.';
+      if (['institucio_ue','fabricacio_us_intern','sense_transferencia','escala_no_industrial','annex_i','qualitat','equivalent','autoritat','declaracio_publica','documentacio','fabricacio_documentada','seguiment','marc_nacional','mateixa_unitat','rol_revisat','via_solicitada','via_especial','esteril','funcio_mesura','quirurgic_reutilitzable'].includes(f)) return 'Respon sobre el projecte concret i la seva entitat jurídica, no sobre una intenció futura. Indica quin document confirma la resposta i deixa “desconegut” si encara cal una revisió reguladora o nacional.';
       if (['arquitectura_descrita','sistema_maquina','autonomia','adaptabilitat','objectius','inferencia','tecnica','sortida','influencia_entorn','models_integrats','models'].includes(f)) return 'Descriu el funcionament tècnic observable: què entra, què fa el sistema, què surt, quin paper té la persona usuària i quins components o models intervenen. No cal donar una qualificació legal.';
       if (['actors_i_territori_revisats','proveidor_o_posada_mercat_ue','desplegador_ue','sortida_uses_ue','importador_o_distribuidor_ue','fabricant_producte_ue','persones_afectades_ue','finalitat_exclusiva_militar_defensa_seguretat','finalitat_mixta_o_no_exclosa','cooperacio_tercer_pais','garanties_drets_fonamentals','recerca_desenvolupament_premercat','prova_condicions_reals','recerca_cientifica_exclusiva','desplegador_persona_activitat_personal_no_professional'].includes(f)) return 'Identifica qui fa què, on està establert i on s’utilitza realment el resultat. Una activitat de recerca, pilot o codi obert no resol per si sola l’aplicació de l’AI Act; descriu la fase i l’ús efectiu.';
       if (['manipulacio_o_engany_danyificatiu','explotacio_vulnerabilitats_danyificativa','puntuacio_social_perjudicial','prediccio_delicte_només_perfilat','raspallat_facial_no_dirigit','inferència_emocio_feina_educacio','emocio_finalitat_medica_o_seguretat','categoritzacio_biometrica_atributs_sensibles','biometria_etiquetatge_filtratge_licit','rbi_temps_real_espai_public_aplicacio_llei','rbi_excepcio_i_autoritzacio_revisades'].includes(f)) return 'Descriu la pràctica concreta, les persones afectades, el mecanisme del sistema i el possible dany. No intentis decidir si és una infracció: si hi ha dubte, aporta els documents i deixa que ho revisi una persona experta.';
@@ -398,27 +376,26 @@
       if (catalog) return {what:catalog.pregunta, how:contextualHow(field,catalog), evidence:catalog.evidencia || 'Documentació del projecte o del proveïdor.', source:moduleSources[catalog.modul] || ''};
       return {what:'Explica aquest punt amb paraules teves.', how:contextualHow(field,catalog), evidence:'Documentació del projecte, manual o memòria tècnica.', source:moduleSources[module] || ''};
     }
-    function renderMatrix(id, field) {
-      const rows = matrixContext[field] || {};
-      return `<details class="screen-matrix"><summary>Declara cada regla per separat (${Object.keys(rows).length} elements)</summary><p class="matrix-intro">Aquesta és informació aportada pel peticionari, no una classificació ni una valoració. Pots deixar una regla sense respondre si no disposes d’informació.</p>${Object.entries(rows).map(([rule,[title,how]])=>`<div class="screen-row" data-screen-rule="${escape(rule)}"><h4>Regla ${escape(rule)} · ${escape(title)}</h4><p>${escape(how)}</p><div class="screen-row-grid"><label>La teva declaració<select name="${id}--${rule}--valor"><option value="">Sense resposta</option><option value="aplicable">Podria aplicar-se</option><option value="no_aplicable">No sembla aplicable</option><option value="desconegut">No ho sé</option><option value="contradictori">Hi ha informació contradictòria</option></select></label><label>Explicació o context<textarea name="${id}--${rule}--justificacio" placeholder="Quina característica del producte, finalitat o ús sustenta la teva resposta?"></textarea></label></div><label>Document o referència disponible <span class="optional">(opcional)</span><input name="${id}--${rule}--evidencies" placeholder="Ex.: manual, p. 12; E01 · memòria, §3"></label></div>`).join('')}</details>`;
-    }
     function renderQuestion(root, [id, field, text, options, mode], group) {
       const article = document.createElement('article'); article.className = `question ${group || ''}`; article.dataset.id = id;
+      const generatedScreen = id === 'M06-Q12';
       let body = '';
-      if (matrixContext[field]) {
-        article.dataset.matrix = field;
-        body = renderMatrix(id, field);
+      if (generatedScreen) {
+        article.classList.add('informative');
+        article.dataset.informative = 'true';
+        body = '<p class="notice">No cal declarar l’aplicabilitat de les regles. El revisor generarà la traça a partir dels fets revisats; les excepcions es deriven a revisió experta.</p>';
       } else if (options) {
         const multiple = mode === 'multiple';
         body = `<div class="choices">${options.split('|').map((o,i) => `<label><input type="${multiple?'checkbox':'radio'}" name="${id}" value="${escape(o)}">${escape(o.replaceAll('_',' '))}</label>`).join('')}</div>`;
       } else { body = `<textarea name="${id}" placeholder="Resposta del sol·licitant"></textarea>`; }
       const help = helpFor(field, group, id);
-      const generalEvidence = matrixContext[field] ? '' : `<div class="evidence"><label for="e-${id}">Documents o evidències <span class="optional">(IDs o referències)</span></label><input id="e-${id}" name="e-${id}" placeholder="Ex.: E01 · manual, p. 12; E02 · memòria, §3"></div>`;
-      article.innerHTML = `<div class="qid">${id} · ${field}</div><h3>${escape(text)}</h3><details class="question-help"><summary>Ajuda per respondre</summary><div class="help-body"><p><strong>Què vol dir?</strong> ${escape(help.what)}</p><p><strong>Com ho pots respondre?</strong> ${escape(help.how)}</p><p><strong>Quin document pot ajudar?</strong> ${escape(help.evidence)}</p>${help.source?`<p><strong>Nota del circuit:</strong> ${escape(help.source)}</p>`:''}</div></details>${body}${generalEvidence}`;
+      const generalEvidence = generatedScreen ? '' : `<div class="evidence"><label for="e-${id}">Documents o evidències <span class="optional">(IDs o referències)</span></label><input id="e-${id}" name="e-${id}" placeholder="Ex.: E01 · manual, p. 12; E02 · memòria, §3"></div>`;
+      const helpPanel = generatedScreen ? '' : `<details class="question-help"><summary>Ajuda per respondre</summary><div class="help-body"><p><strong>Què vol dir?</strong> ${escape(help.what)}</p><p><strong>Com ho pots respondre?</strong> ${escape(help.how)}</p><p><strong>Quin document pot ajudar?</strong> ${escape(help.evidence)}</p>${help.source?`<p><strong>Nota del circuit:</strong> ${escape(help.source)}</p>`:''}</div></details>`;
+      article.innerHTML = `<div class="qid">${id} · ${field}</div><h3>${escape(text)}</h3>${helpPanel}${body}${generalEvidence}`;
       root.append(article);
     }
     m05.forEach(q => renderQuestion($('#m05-questions'),q));
-    [...m06common,...mdr,...ivdr,...m06tail].forEach(q => renderQuestion($('#m06-questions'),q, mdr.includes(q) ? 'MDR' : ivdr.includes(q) ? 'IVDR' : 'common'));
+    [...m06common,...mdr,...m06tail].forEach(q => renderQuestion($('#m06-questions'),q, mdr.includes(q) ? 'MDR' : 'common'));
     [...m07base,...inHouse].forEach(q => renderQuestion($('#m07-questions'),q, inHouse.includes(q) ? 'in-house' : 'base'));
     m08.forEach(q => renderQuestion($('#m08-questions'),q, 'M08'));
     m09.forEach(q => renderQuestion($('#m09-questions'),q, 'M09'));
@@ -427,22 +404,23 @@
     m12.forEach(q => renderQuestion($('#m12-questions'),q, 'M12'));
     m13.forEach(q => renderQuestion($('#m13-questions'),q, 'M13'));
     function selectValue(name) { const nodes = [...document.querySelectorAll(`[name="${name}"]`)]; const selected=nodes.filter(n=>n.checked); return nodes[0]?.type === 'checkbox' ? selected.map(n=>n.value) : selected[0]?.value || document.querySelector(`[name="${name}"]`)?.value || ''; }
-    function matrixDeclaration(article) { const declaration={}; article.querySelectorAll('[data-screen-rule]').forEach(row=>{const rule=row.dataset.screenRule,id=article.dataset.id;const valor=$(`[name="${id}--${rule}--valor"]`,row)?.value||'';const justificacio=$(`[name="${id}--${rule}--justificacio"]`,row)?.value.trim()||'';const evidencies_declarades=$(`[name="${id}--${rule}--evidencies"]`,row)?.value.trim()||'';if(valor||justificacio||evidencies_declarades)declaration[rule]={valor,justificacio,evidencies_declarades};});return declaration; }
-    function articleResponse(article) { return article.dataset.matrix ? matrixDeclaration(article) : selectValue(article.dataset.id); }
-    function hasResponse(article) { const value=articleResponse(article); return typeof value==='object'&&!Array.isArray(value) ? Object.keys(value).length>0 : Array.isArray(value) ? value.length>0 : Boolean(value); }
+    function articleResponse(article) { return selectValue(article.dataset.id); }
+    function hasResponse(article) { if(article.dataset.informative==='true')return false;const value=articleResponse(article);return Array.isArray(value)?value.length>0:Boolean(value); }
     function updateVisibility() {
-      const regime = $('#possible-regime').value;
-      document.querySelectorAll('.MDR').forEach(x => x.classList.toggle('hidden',regime==='IVDR'));
-      document.querySelectorAll('.IVDR').forEach(x => x.classList.toggle('hidden',regime==='MDR'));
       const route = selectValue('Q-M07-via_solicitada');
       document.querySelectorAll('.in-house').forEach(x => x.classList.toggle('hidden',route !== 'in_house'));
+      const relation = selectValue('M06-Q02');
+      const controlDetailVisible = !['independent','accessori'].includes(relation);
+      ["M06-Q03","M06-Q39"].forEach(id => document.querySelector(`.question[data-id="${id}"]`)?.classList.toggle('hidden',!controlDetailVisible));
       updateSummary();
     }
     function data() {
       const answers = {};
       document.querySelectorAll('.question').forEach(article => {
         const id=article.dataset.id, response=articleResponse(article), evidence=$(`[name="e-${id}"]`,article)?.value || '';
-        if (hasResponse(article) || evidence) answers[id]={declaracio:response, evidencies_declarades:evidence};
+        if(["M06-Q03","M06-Q39"].includes(id)&&article.classList.contains('hidden'))return;
+        const pendingControlDetail=["M06-Q03","M06-Q39"].includes(id);
+        if (hasResponse(article) || evidence || pendingControlDetail) answers[id]={declaracio:response, evidencies_declarades:evidence};
       });
       const identity=Object.fromEntries(basic.map(([name])=>[name,$(`[name="${name}"]`)?.value || '']));
       return {format:'cedial-formulari-preparacio-1.0', creat_localment:new Date().toISOString(), estat:'declaracions_pendents_de_revisio', identitat:identity, respostes:answers, notes:$('#notes').value || '', revisio:{revisor:$('#reviewer').value || '',data:$('#review-date').value || '',estat:'no_validada'}, avís:'No és una entrada executable del motor ni un dictamen CEDIAL. Les declaracions s’han de contrastar amb evidències.'};
@@ -455,14 +433,13 @@
     }
     function updateSummary() {
       const completed=[...document.querySelectorAll('.question:not(.hidden)')].filter(hasResponse).length;
-      const visible=document.querySelectorAll('.question:not(.hidden)').length;
+      const visible=document.querySelectorAll('.question:not(.hidden):not(.informative)').length;
       const identity=basic.filter(([name,,, ,required])=>required && $(`[name="${name}"]`)?.value).length;
       const required=basic.filter(x=>x[4]).length;
       $('#summary').innerHTML=`<strong>Resum de preparació</strong><ul><li>${identity} de ${required} camps essencials d’identificació emplenats.</li><li>${completed} de ${visible} preguntes visibles tenen una resposta.</li><li>Les respostes s’exportaran com a <em>declaracions pendents de revisió</em>.</li></ul>`;
     }
     let timer; function autosave() { clearTimeout(timer); timer=setTimeout(()=>{ localStorage.setItem('cedial-formulari-preparacio',JSON.stringify(data())); $('#save-status').textContent='Desat localment.'; },250); updateSummary(); }
     $('#cedial-form').addEventListener('input',autosave); $('#cedial-form').addEventListener('change',updateVisibility);
-    $('#possible-regime').addEventListener('change',updateVisibility);
     $('#save').addEventListener('click',()=>{ localStorage.setItem('cedial-formulari-preparacio',JSON.stringify(data())); $('#save-status').textContent='Desat localment.'; });
     $('#export').addEventListener('click',()=>{ const blob=new Blob([JSON.stringify(data(),null,2)],{type:'application/json'}); const link=document.createElement('a'); link.href=URL.createObjectURL(blob); const id=$('input[name="expedient"]').value.trim()||'expedient-cedial'; link.download=`${id.replace(/[^a-zA-Z0-9._-]/g,'-')}-preparacio.json`; link.click(); URL.revokeObjectURL(link.href); });
     $('#import').addEventListener('change',event=>{ const file=event.target.files[0]; if(!file)return; const reader=new FileReader(); reader.onload=()=>{ try { applyData(JSON.parse(reader.result)); $('#save-status').textContent='Expedient importat.'; } catch(error) { alert(error.message); } }; reader.readAsText(file); });

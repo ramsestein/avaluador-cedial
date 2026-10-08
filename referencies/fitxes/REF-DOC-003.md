@@ -5,7 +5,8 @@
 - Àrea: Qualificació
 - Tipus: `material_orientatiu`
 - Estat: `verificacio_parcial_M05_M06`
-- Versió comprovada: Juny 2025 · rev.1; només apartats M05.
+- Versió comprovada: Juny 2025 · rev.1; per a aquesta eina només s'utilitzen apartats MDR pertinents a M05 i M06.
+- Els apartats de classificació IVDR de la guia són fora d'abast i no s'utilitzen com a criteris actius.
 - Regles executables aprovades a partir d’aquesta entrada: cap.
 
 ## Accés
@@ -28,7 +29,7 @@
 ## Verificació M06 · 17/09/2026
 
 - [PDF local](../01_documents/mdr-ivdr/mdcg_2019_11_rev1_2025-06.pdf).
-- Apartats: Seccions 4–5, classificació MDR i IVDR.
+- Apartats: Seccions 4–5; per a l'eina, només el contingut de classificació MDR.
 - Pàgines PDF: 17, 18, 19, 20, 21.
 - [Informe i límits](../04_notes/verificacio-m06-2026-09-17/README.md).
 - SHA-256: `ed60b2084a91648bf483eb6c33641e0635e51bfb9712f889124c279b1885f38d`.

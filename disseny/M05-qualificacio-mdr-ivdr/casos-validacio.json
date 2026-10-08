@@ -1,6 +1,6 @@
 {
   "modul": "M05",
-  "versio": "0.1.0",
+  "versio": "0.2.0",
   "estat": "casos_sintetics_pendents_validacio_experta_no_executats",
   "casos": [
     {
@@ -10,17 +10,6 @@
       "resultat_esperat": "NO_MDSW_VIA_ORDINARIA",
       "regles": [
         "M05-R09"
-      ]
-    },
-    {
-      "id": "T02",
-      "nom": "Cerca amb interpretació clínica",
-      "fets": "Cerca que interpreta dades individuals per suport diagnòstic; finalitat MDR validada, cap finalitat IVD ni via especial.",
-      "resultat_esperat": "MDSW_MDR",
-      "regles": [
-        "M05-R10",
-        "M05-R13",
-        "M05-R14"
       ]
     },
     {
@@ -42,50 +31,11 @@
       ]
     },
     {
-      "id": "T05",
-      "nom": "Interpretació IVD",
-      "fets": "MDSW propi validat, finalitat IVD i informació només de dispositius IVD.",
-      "resultat_esperat": "MDSW_IVDR",
-      "regles": [
-        "M05-R13",
-        "M05-R15"
-      ]
-    },
-    {
-      "id": "T06",
-      "nom": "Fonts mixtes amb predomini IVD",
-      "fets": "Finalitat amb encaix IVD, fonts mixtes; el revisor valida el predomini qualitatiu IVD.",
-      "resultat_esperat": "MDSW_IVDR",
-      "regles": [
-        "M05-R16"
-      ]
-    },
-    {
-      "id": "T07",
-      "nom": "Fonts mixtes amb predomini MDR",
-      "fets": "Finalitat MDR, fonts mixtes; predomini de dades de dispositius mèdics no IVD justificat.",
-      "resultat_esperat": "MDSW_MDR",
-      "regles": [
-        "M05-R17"
-      ]
-    },
-    {
       "id": "T08",
-      "nom": "Fonts mixtes sense justificació",
-      "fets": "MDSW confirmat però sense justificació de contribució de les fonts.",
-      "resultat_esperat": "REGIM_PENDENT; mantenir qualificació MDSW",
-      "regles": [
-        "M05-R18"
-      ]
-    },
-    {
-      "id": "T09",
-      "nom": "Entrenament amb analítiques",
-      "fets": "S’han usat analítiques només per entrenar; en ús processa una imatge mèdica no IVD per diagnòstic, finalitat MDR validada.",
-      "resultat_esperat": "MDSW_MDR; entrenament no activa R15",
-      "regles": [
-        "M05-R14"
-      ]
+      "nom": "Fonts mixtes, finalitat MDR confirmada",
+      "fets": "MDSW amb fonts mixtes; la qualificació es limita a la finalitat MDR documentada.",
+      "resultat_esperat": "MDSW_MDR",
+      "regles": []
     },
     {
       "id": "T10",
@@ -94,15 +44,6 @@
       "resultat_esperat": "ACCESSORI_MDR",
       "regles": [
         "M05-R06"
-      ]
-    },
-    {
-      "id": "T11",
-      "nom": "Control sense finalitat pròpia",
-      "fets": "Controla equip IVDR, relació de component validada i sense finalitat mèdica pròpia.",
-      "resultat_esperat": "SOFTWARE_CONTROL_REGULAT; règim IVDR",
-      "regles": [
-        "M05-R07"
       ]
     },
     {
@@ -124,31 +65,12 @@
       ]
     },
     {
-      "id": "T14",
-      "nom": "No software",
-      "fets": "Instrument físic sense unitat software delimitada.",
-      "resultat_esperat": "FORA_COBERTURA_M05, no fora MDR/IVDR",
-      "regles": [
-        "M05-R03"
-      ]
-    },
-    {
       "id": "T15",
       "nom": "Desenvolupament intern",
       "fets": "MDSW MDR ja qualificat, ús només dins Hospital.",
       "resultat_esperat": "MDSW_MDR i derivació M07; cap exempció automàtica",
       "regles": [
         "M05-R19"
-      ]
-    },
-    {
-      "id": "T16",
-      "nom": "RUO contradictori",
-      "fets": "Etiqueta només recerca i documentació amb finalitat diagnòstica IVD específica.",
-      "resultat_esperat": "REVISIO_EXPERTA; no excloure IVDR per etiqueta",
-      "regles": [
-        "M05-R01",
-        "M05-R05"
       ]
     },
     {
@@ -189,21 +111,22 @@
       ]
     },
     {
-      "id": "T21",
-      "nom": "Combinació integral",
-      "fets": "Producte integral amb components mèdics i IVD.",
-      "resultat_esperat": "REVISIO_EXPERTA; no aplicar ponderació de dades al producte integral",
-      "regles": [
-        "M05-R04"
-      ]
-    },
-    {
       "id": "T22",
       "nom": "Control amb règim desconegut",
       "fets": "Control regulat confirmat, però falta règim documentat de l’equip.",
       "resultat_esperat": "Control confirmat, règim pendent; no declarar no regulat",
       "regles": [
         "M05-R07"
+      ]
+    },
+    {
+      "id": "T23",
+      "nom": "Finalitat mèdica fora de MDR",
+      "fets": "Software amb finalitat mèdica documentada que no queda dins l’abast MDR d’aquesta eina.",
+      "resultat_esperat": "FORA_ABAST_MDR; no assignar classe MDR",
+      "regles": [
+        "M05-R13",
+        "M05-R21"
       ]
     }
   ]

@@ -16,7 +16,7 @@ class M06Tests(unittest.TestCase):
     def base(self, id='M06-C04'):
         return fixture(next(x for x in DESIGN if x['id'] == id))
 
-    def test_46_design_cases_and_rule_coverage(self):
+    def test_design_cases_and_rule_coverage(self):
         activated = set()
         for case in DESIGN:
             with self.subTest(case=case['id']):
@@ -39,7 +39,7 @@ class M06Tests(unittest.TestCase):
         self.assertEqual(a['mode'], 'prototip_no_aprovat')
 
     def test_absence_of_each_required_screen_row_blocks(self):
-        for id in ['M06-C04','M06-C26']:
+        for id in ['M06-C04','M06-C14']:
             data = self.base(id); regime = next(iter(data['cribratge']))
             for row in list(data['cribratge'][regime]):
                 with self.subTest(regime=regime, row=row):
@@ -64,8 +64,6 @@ class M06Tests(unittest.TestCase):
         for field in ['impacte_mort_irreversible','impacte_greu_cirurgia','monitoratge_vital_perill_immediat']:
             data = self.base('M06-C11'); data['fets'][field] = obs(True)
             self.assertEqual(m06.evaluate(data)['estat'], 'revisio_experta')
-        data = self.base('M06-C26'); data['fets']['ivd_r2_marcador_d'] = obs(True)
-        self.assertEqual(m06.evaluate(data)['estat'], 'revisio_experta')
 
     def test_forged_or_stale_m05_rejected(self):
         data = self.base(); data['resultat_m05_sha256'] = '0'*64
@@ -93,11 +91,43 @@ class M06Tests(unittest.TestCase):
         data = self.base(); data['cribratge']['MDR']['11a'] = obs('no_aplicable')
         self.assertEqual(m06.evaluate(data)['estat'], 'revisio_experta')
 
+    def test_derived_screen_is_traceable_and_reproduces_reviewed_facts(self):
+        data = self.base('M06-C04')
+        scope = {'valor':'no_aplicable','estat':'derivat','origen':'abast_software',
+                 'derivacio':'M06-G12','evidencies':[],
+                 'justificacio':'Exclusió d’abast per a la unitat software.'}
+        data['cribratge']['MDR'] = {name:deepcopy(scope) for name in m06.AUTO_SCOPE_RULES}
+        values = {'11a':'aplicable','11b':'no_aplicable','11c':'no_aplicable',
+                  '13':'no_aplicable','15':'no_aplicable','22':'no_aplicable'}
+        derivations = {'11a':'M06-D01','11b':'M06-D04','11c':'M06-D09',
+                       '13':'M06-D09','15':'M06-D06','22':'M06-D07'}
+        for rule,value in values.items():
+            data['cribratge']['MDR'][rule] = {
+                'valor':value,'estat':'derivat','origen':'fets_revisats',
+                'derivacio':derivations[rule],'evidencies':[],
+                'justificacio':'Derivat dels fets clínics revisats.'}
+        result = m06.evaluate(data)
+        self.assertEqual(result['estat'],'resolt')
+        self.assertEqual(result['classe_proposada'],'IIa')
+        bad = deepcopy(data)
+        bad['cribratge']['MDR']['9']['derivacio'] = 'M06-D01'
+        with self.assertRaises(m06.InputError):m06.evaluate(bad)
+        mismatch = deepcopy(data)
+        mismatch['cribratge']['MDR']['11a']['valor'] = 'no_aplicable'
+        self.assertEqual(m06.evaluate(mismatch)['estat'],'revisio_experta')
+
+    def test_scope_exception_routes_to_expert_review(self):
+        data = self.base('M06-C04')
+        data['cribratge']['MDR']['9'] = obs('aplicable')
+        result = m06.evaluate(data)
+        self.assertEqual(result['estat'],'revisio_experta')
+        self.assertIn('M06-D08',{row['regla'] for row in result['traca']})
+
     def test_control_missing_or_cross_regime(self):
         data = self.base('M06-C13'); del data['dispositiu_controlat']
         self.assertEqual(m06.evaluate(data)['estat'], 'pendent_informacio')
         data = self.base('M06-C13'); data['dispositiu_controlat'].update(regim='IVDR',classe='A')
-        self.assertEqual(m06.evaluate(data)['estat'], 'revisio_experta')
+        with self.assertRaises(m06.InputError): m06.evaluate(data)
 
     def test_previous_class_never_fills_missing_facts(self):
         data = self.base('M06-C33'); del data['fets']['impacte_mort_irreversible']
@@ -122,12 +152,20 @@ class M06Tests(unittest.TestCase):
             obj['unexpected'] = obs(False)
             with self.assertRaises(m06.InputError): m06.evaluate(data)
 
-    def test_calibrator_or_control_claim_in_matrix_requires_review(self):
-        for row in ['IR1.5', 'IR1.6']:
-            data = self.base('M06-C26'); data['cribratge']['IVDR'][row] = obs('aplicable')
-            result = m06.evaluate(data)
-            self.assertEqual(result['estat'], 'revisio_experta')
-            self.assertIn('M06-V24', {x['regla'] for x in result['traca']})
+    def test_ivdr_payload_is_rejected_not_classified(self):
+        data = self.base()
+        data['fets']['ivd_r3_i'] = obs(True)
+        with self.assertRaises(m06.InputError): m06.evaluate(data)
+        data = self.base()
+        data['cribratge']['IVDR'] = {}
+        with self.assertRaises(m06.InputError): m06.evaluate(data)
+
+    def test_out_of_scope_m05_result_never_gets_an_mdr_class(self):
+        data = fixture(next(x for x in DESIGN if x['id'] == 'M06-C36'))
+        result = m06.evaluate(data)
+        self.assertEqual(result['estat'], 'no_aplicable')
+        self.assertIsNone(result['classe_proposada'])
+        self.assertIn('M06-G02', {item['regla'] for item in result['traca']})
 
     def test_conflict_precedes_missing(self):
         data = self.base(); data['fets']['contracepcio'] = {'estat':'contradictori','valor':None}
@@ -136,7 +174,7 @@ class M06Tests(unittest.TestCase):
 
     def test_rule15_beats_residual_and_rule6_not_default(self):
         self.assertEqual(m06.evaluate(self.base('M06-C12'))['classe_proposada'],'IIb')
-        data = self.base('M06-C26'); data['cribratge'] = {}
+        data = self.base('M06-C04'); data['cribratge'] = {}
         self.assertIsNone(m06.evaluate(data)['classe_proposada'])
 
     def test_locked_file_mutation_and_manifest_omission_detected(self):
@@ -165,7 +203,7 @@ class M06Tests(unittest.TestCase):
             before=(out/'resultat.json').read_bytes()
             self.assertEqual(subprocess.run(cmd,cwd=ROOT,capture_output=True).returncode,2)
             self.assertEqual((out/'resultat.json').read_bytes(),before)
-            inp.write_text('{"schema_version":"M06-1.0","schema_version":"M06-1.0"}')
+            inp.write_text('{"schema_version":"M06-2.0","schema_version":"M06-2.0"}')
             self.assertEqual(subprocess.run(cmd,cwd=ROOT,capture_output=True).returncode,2)
 
 

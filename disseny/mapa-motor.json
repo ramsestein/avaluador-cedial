@@ -101,7 +101,6 @@
       ],
       "fonts_a_verificar": [
         "REF-DOC-001",
-        "REF-DOC-002",
         "REF-DOC-007"
       ],
       "dependencies": [
@@ -110,7 +109,7 @@
     },
     {
       "id": "M05",
-      "titol": "Qualificar producte sanitari i delimitar MDR/IVDR",
+      "titol": "Qualificar software sanitari dins l’àmbit MDR",
       "entrades": [
         "finalitat_prevista",
         "funcions",
@@ -124,7 +123,6 @@
       ],
       "fonts_a_verificar": [
         "REF-DOC-001",
-        "REF-DOC-002",
         "REF-DOC-003",
         "REF-DOC-016"
       ],
@@ -135,12 +133,12 @@
     },
     {
       "id": "M06",
-      "titol": "Classificar sota MDR o IVDR",
+      "titol": "Classificar software sota MDR",
       "entrades": [
         "qualificacio",
         "impacte_decisions",
         "monitoratge",
-        "finalitat_ivd"
+        "cribratge_regles_mdr"
       ],
       "sortides": [
         "classe_producte",
@@ -148,10 +146,8 @@
       ],
       "fonts_a_verificar": [
         "REF-DOC-001",
-        "REF-DOC-002",
         "REF-DOC-003",
-        "REF-DOC-004",
-        "REF-DOC-005"
+        "REF-DOC-004"
       ],
       "dependencies": [
         "M05"
@@ -178,7 +174,6 @@
       ],
       "fonts_a_verificar": [
         "REF-DOC-001",
-        "REF-DOC-002",
         "REF-DOC-017"
       ],
       "dependencies": [
@@ -353,11 +348,9 @@
       ],
       "fonts_a_verificar": [
         "REF-DOC-001",
-        "REF-DOC-002",
         "REF-DOC-006",
         "REF-DOC-007",
         "REF-DOC-011",
-        "REF-DOC-012",
         "REF-DOC-013",
         "REF-DOC-014",
         "REF-DOC-015"

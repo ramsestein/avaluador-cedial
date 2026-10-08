@@ -1,6 +1,6 @@
 # Mapa general del motor CEDIAL
 
-**MAPA-CEDIAL-001 · Versió 0.1.0 · 17/09/2026 · Proposta de disseny pendent de validació.**
+**MAPA-CEDIAL-001 · Versió 0.2.0 · 08/10/2026 · Proposta de disseny pendent de validació.**
 
 ## Síntesi
 
@@ -20,7 +20,7 @@ flowchart TD
     M01 --> M02["M02 · Fets, evidències i contradiccions"]
     M02 --> M03["M03 · Classificació nova o prèvia"]
     M02 --> M04["M04 · Actors i rols per règim"]
-    M03 --> M05["M05 · Producte sanitari? MDR / IVDR?"]
+    M03 --> M05["M05 · Software mèdic dins MDR?"]
     M05 --> M06["M06 · Classe del producte"]
     M06 --> M07["M07 · Via reguladora, in house i tercers"]
     M04 --> M07
@@ -45,7 +45,7 @@ flowchart TD
     M18 -. "Nou expedient d’avaluació vinculat" .-> M00
 ```
 
-Les fletxes representen dependències d’informació, no respostes afirmatives. Un mòdul pot retornar «no aplicable» i permetre continuar. Les branques MDR/IVDR i IA són independents fins als punts explícits d’interacció. El manifest enumera les dependències completes; el diagrama agrupa el recorregut per facilitar-ne la lectura.
+Les fletxes representen dependències d’informació, no respostes afirmatives. Un mòdul pot retornar «no aplicable» i permetre continuar. Les branques MDR de software i IA són independents fins als punts explícits d’interacció. El manifest enumera les dependències completes; el diagrama agrupa el recorregut per facilitar-ne la lectura.
 
 ## 2. Unitat d’avaluació
 
@@ -96,23 +96,23 @@ Els identificadors M00–M18 són estables. Els identificadors de fonts remeten 
 - Entrades: actors, activitats, contractes, modificacions, posada_servei.
 - Sortides: rols_per_actor_i_regim, rols_pendents.
 
-- Fonts a verificar: [REF-DOC-001](../referencies/fitxes/REF-DOC-001.md), [REF-DOC-002](../referencies/fitxes/REF-DOC-002.md), [REF-DOC-007](../referencies/fitxes/REF-DOC-007.md).
+- Fonts a verificar: [REF-DOC-001](../referencies/fitxes/REF-DOC-001.md), [REF-DOC-007](../referencies/fitxes/REF-DOC-007.md).
 
-### M05 · Qualificar producte sanitari i delimitar MDR/IVDR
+### M05 · Qualificar software sanitari dins MDR
 
 - Depèn de: M02, M03.
 - Entrades: finalitat_prevista, funcions, entrades_sortides, relacio_dispositius.
 - Sortides: qualificacio_per_modul, regim_producte, limits_qualificacio.
 
-- Fonts a verificar: [REF-DOC-001](../referencies/fitxes/REF-DOC-001.md), [REF-DOC-002](../referencies/fitxes/REF-DOC-002.md), [REF-DOC-003](../referencies/fitxes/REF-DOC-003.md), [REF-DOC-016](../referencies/fitxes/REF-DOC-016.md).
+- Fonts a verificar: [REF-DOC-001](../referencies/fitxes/REF-DOC-001.md), [REF-DOC-003](../referencies/fitxes/REF-DOC-003.md), [REF-DOC-016](../referencies/fitxes/REF-DOC-016.md).
 
-### M06 · Classificar sota MDR o IVDR
+### M06 · Classificar software sota MDR
 
 - Depèn de: M05.
-- Entrades: qualificacio, impacte_decisions, monitoratge, finalitat_ivd.
+- Entrades: qualificacio, impacte_decisions, monitoratge i matriu de cribratge MDR.
 - Sortides: classe_producte, regles_classificacio_aplicades.
 
-- Fonts a verificar: [REF-DOC-004](../referencies/fitxes/REF-DOC-004.md), [REF-DOC-005](../referencies/fitxes/REF-DOC-005.md).
+- Fonts a verificar: [REF-DOC-004](../referencies/fitxes/REF-DOC-004.md), [REF-DOC-003](../referencies/fitxes/REF-DOC-003.md).
 
 ### M07 · Determinar via reguladora del producte
 
@@ -120,7 +120,7 @@ Els identificadors M00–M18 són estables. Els identificadors de fonts remeten 
 - Entrades: fabricacio_us_intern, recerca, comercialitzacio, evidencies_excepcions.
 - Sortides: via_producte, avaluacio_tercers_requerida, condicions_via.
 
-- Fonts a verificar: [REF-DOC-001](../referencies/fitxes/REF-DOC-001.md), [REF-DOC-002](../referencies/fitxes/REF-DOC-002.md), [REF-DOC-017](../referencies/fitxes/REF-DOC-017.md).
+- Fonts a verificar: [REF-DOC-001](../referencies/fitxes/REF-DOC-001.md), [REF-DOC-017](../referencies/fitxes/REF-DOC-017.md).
 
 ### M08 · Identificar sistema d’IA i models
 
@@ -176,7 +176,7 @@ Els identificadors M00–M18 són estables. Els identificadors de fonts remeten 
 - Entrades: resultats_parcials, data_avaluacio, fase, dates_rellevants, politica_cedial.
 - Sortides: matriu_obligacions, obligacions_pendents_aplicabilitat.
 
-- Fonts a verificar: [REF-DOC-001](../referencies/fitxes/REF-DOC-001.md), [REF-DOC-002](../referencies/fitxes/REF-DOC-002.md), [REF-DOC-006](../referencies/fitxes/REF-DOC-006.md), [REF-DOC-007](../referencies/fitxes/REF-DOC-007.md), [REF-DOC-011](../referencies/fitxes/REF-DOC-011.md), [REF-DOC-012](../referencies/fitxes/REF-DOC-012.md), [REF-DOC-013](../referencies/fitxes/REF-DOC-013.md), [REF-DOC-014](../referencies/fitxes/REF-DOC-014.md), [REF-DOC-015](../referencies/fitxes/REF-DOC-015.md).
+- Fonts a verificar: [REF-DOC-001](../referencies/fitxes/REF-DOC-001.md), [REF-DOC-006](../referencies/fitxes/REF-DOC-006.md), [REF-DOC-007](../referencies/fitxes/REF-DOC-007.md), [REF-DOC-011](../referencies/fitxes/REF-DOC-011.md), [REF-DOC-013](../referencies/fitxes/REF-DOC-013.md), [REF-DOC-014](../referencies/fitxes/REF-DOC-014.md), [REF-DOC-015](../referencies/fitxes/REF-DOC-015.md).
 
 ### M15 · Verificar evidències i coordinar revisions
 
@@ -216,8 +216,8 @@ Els identificadors M00–M18 són estables. Els identificadors de fonts remeten 
 | Dimensió | Sortida proposada | Precaució de disseny |
 |---|---|---|
 | Qualificació producte | Producte sanitari / accessori / altra via regulada / fora d’àmbit / pendent | Incloure derivació per casos especials, combinacions i funcions no cobertes |
-| Règim producte | MDR / IVDR / cap dels dos / pendent | Justificació per funció; no inferir només del tipus de dades |
-| Classe | I, IIa, IIb, III o A, B, C, D; no aplicable; pendent | Classe sempre associada al règim i les regles emprades |
+| Règim producte | MDR / fora d’abast / pendent | Justificació per funció; no inferir només del tipus de dades |
+| Classe | I, IIa, IIb, III; no aplicable; pendent | Classe sempre associada al MDR i les regles emprades |
 | Via producte | Comercialització, recerca/investigació, in house o altra via a verificar | «Intern» o «pilot» són dades declarades, no excepcions acreditades |
 | Sistema IA | Sí / no / pendent | Els models integrats tenen fitxa pròpia |
 | Àmbit IA | Aplicable / exclusió justificada / pendent | Registrar l’abast exacte de qualsevol exclusió |
@@ -257,7 +257,7 @@ Situacions amb encaminament explícit:
 - **In house:** examinar condicions i via reguladora; no eliminar la qualificació de producte sanitari.
 - **Indici de pràctica prohibida:** pausa de la classificació ordinària IA i revisió experta. El motor pot conservar resultats independents i preparar un requeriment; no emet favorable mentre l’indici segueixi obert.
 - **Absència de producte sanitari:** continua la branca IA, inclosa la via de cas d’ús.
-- **Absència de sistema IA:** continua MDR/IVDR; revisar separadament qualsevol qüestió de models o activitats d’actors encara no resolta.
+- **Absència de sistema IA:** continua la revisió MDR; revisar separadament qualsevol qüestió de models o activitats d’actors encara no resolta.
 - **Conflicte entre regles o cap regla que cobreixi el cas:** revisió, sense triar silenciosament la primera coincidència.
 - **Canvi material:** nova avaluació vinculada que identifiqui què ha canviat; no sobreescriure dictàmens anteriors.
 
@@ -316,7 +316,7 @@ La skill assisteix la recollida i invoca el motor. Un model pot proposar extracc
 | DR-001 | Evidència mínima i responsable de validació de fets | M02–M03 |
 | DR-002 | Criteris de reutilització d’una classificació prèvia | M03 |
 | DR-003 | Delimitació de funcions/mòduls i gestió de finalitats múltiples | M02, M05–M08 |
-| DR-004 | Criteris normatius exactes, excepcions i cobertura de qualificació MDR/IVDR | M05 |
+| DR-004 | Criteris normatius exactes, excepcions i cobertura de qualificació MDR | M05 |
 | DR-005 | Validació dels rols i del règim in house | M04, M07 |
 | DR-006 | Gestió d’indicis de prohibició i autoritat per resoldre’ls | M10, M16 |
 | DR-007 | Condicions materials, precedència i límits de favorable condicionat | M15–M17 |

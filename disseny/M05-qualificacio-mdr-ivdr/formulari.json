@@ -1,7 +1,7 @@
 {
   "modul": "M05",
-  "versio": "0.1.0",
-  "estat": "proposta_no_aprovada",
+  "versio": "0.2.0",
+  "estat": "proposta_MDR_no_aprovada",
   "nota": "mostrar_quan és una especificació de comportament, no una expressió executable. Les respostes les valida un revisor.",
   "preguntes": [
     {
@@ -175,7 +175,6 @@
         "tractament_alleujament",
         "lesio_discapacitat",
         "anatomia_proces_fisiologic_patologic",
-        "informacio_in_vitro",
         "control_suport_concepcio",
         "neteja_desinfeccio_esterilitzacio_dispositiu",
         "gestio_administrativa",
@@ -221,7 +220,7 @@
     {
       "id": "Q14",
       "bloc": "Relació amb dispositius",
-      "pregunta": "Forma part d’un producte combinat? Inclou alhora components mèdics i de diagnòstic in vitro, o altres components regulats?",
+      "pregunta": "Forma part d’un producte combinat o inclou altres components regulats?",
       "tipus": "objecte",
       "opcions": [],
       "mostrar_quan": "sempre",
@@ -229,73 +228,6 @@
       "alimenta": [
         "combinacio_integral",
         "cas_especial"
-      ],
-      "permet_desconegut": true
-    },
-    {
-      "id": "Q15",
-      "bloc": "Dades in vitro",
-      "pregunta": "Utilitza dades d’anàlisi de mostres humanes? Identifica mostres, proves i dispositius d’origen.",
-      "tipus": "llista_objectes",
-      "opcions": [],
-      "mostrar_quan": "sempre",
-      "evidencia": "Mapa de dades; distingir dades d’entrenament de les entrades que generen el resultat en ús.",
-      "alimenta": [
-        "origen_ivd",
-        "fonts_dades"
-      ],
-      "permet_desconegut": true
-    },
-    {
-      "id": "Q16",
-      "bloc": "Dades in vitro",
-      "pregunta": "Per a què serveix la informació obtinguda d’aquestes dades?",
-      "tipus": "multiseleccio",
-      "opcions": [
-        "estat_fisiologic_patologic",
-        "alteracio_congenita",
-        "predisposicio_malaltia",
-        "seguretat_compatibilitat_receptor",
-        "resposta_reaccio_tractament",
-        "definicio_monitoratge_terapia",
-        "cap",
-        "desconegut"
-      ],
-      "mostrar_quan": "Q15 indica dades in vitro o el revisor identifica possible finalitat IVD",
-      "evidencia": "Finalitat declarada i exemple de sortida.",
-      "alimenta": [
-        "finalitat_ivd"
-      ],
-      "permet_desconegut": true
-    },
-    {
-      "id": "Q17",
-      "bloc": "Dades in vitro",
-      "pregunta": "El resultat es basa només en dades obtingudes de dispositius IVD o també en altres fonts? Detalla-les.",
-      "tipus": "seleccio_i_text",
-      "opcions": [
-        "nomes_ivd",
-        "mixtes",
-        "sense_ivd",
-        "origen_pendent"
-      ],
-      "mostrar_quan": "Q15 indica dades in vitro o hi ha possible finalitat IVD",
-      "evidencia": "Llista exhaustiva d’entrades en ús; identificar dades administratives auxiliars.",
-      "alimenta": [
-        "composicio_fonts"
-      ],
-      "permet_desconegut": true
-    },
-    {
-      "id": "Q18",
-      "bloc": "Dades in vitro",
-      "pregunta": "Si combina fonts, quina aportació fa cadascuna per assolir la finalitat? Què passaria si no s’utilitzés?",
-      "tipus": "taula",
-      "opcions": [],
-      "mostrar_quan": "Q17 = mixtes",
-      "evidencia": "Justificació qualitativa del fabricant/responsable. No calcular percentatges de columnes ni llindars.",
-      "alimenta": [
-        "predomini_qualitatiu"
       ],
       "permet_desconegut": true
     },
@@ -329,7 +261,7 @@
     {
       "id": "Q21",
       "bloc": "Classificació prèvia",
-      "pregunta": "Existeix una qualificació MDR/IVDR anterior? Aporta qui la va emetre, la justificació, la versió i la finalitat cobertes.",
+      "pregunta": "Existeix una qualificació MDR anterior? Aporta qui la va emetre, la justificació, la versió i la finalitat cobertes.",
       "tipus": "objecte",
       "opcions": [],
       "mostrar_quan": "sempre",
@@ -361,8 +293,7 @@
       "mostrar_quan": "sempre",
       "evidencia": "Descripció i documentació que permetin al revisor estudiar excepcions i límits.",
       "alimenta": [
-        "cas_especial",
-        "exclusio_ivdr"
+        "cas_especial"
       ],
       "permet_desconegut": true
     },

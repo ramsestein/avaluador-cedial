@@ -2,7 +2,7 @@
 
 Prototip local no aprovat. M08 és una funció determinista sobre una unitat, fets revisats i un paquet de fonts fixat; no consulta la xarxa ni models generatius.
 
-Camps obligatoris, sense altres camps: `schema_version` = `M08-1.0`, `expedient`, `data_avaluacio`, `unitat`, `evidencies`, `fets`, `models`. `unitat` té els sis textos M05: `id`, `solucio`, `versio`, `funcio`, `finalitat`, `context_us`. M08 no accepta un resultat M05 com a prova perquè les qualificacions MDR/IVDR i IA són independents.
+Camps obligatoris, sense altres camps: `schema_version` = `M08-1.0`, `expedient`, `data_avaluacio`, `unitat`, `evidencies`, `fets`, `models`. `unitat` té els sis textos M05: `id`, `solucio`, `versio`, `funcio`, `finalitat`, `context_us`. M08 no accepta un resultat M05 com a prova perquè la qualificació de software sanitari MDR i la qualificació d’IA són independents.
 
 Cada evidència té `id`, `referencia` i `localitzador`, no buits i amb IDs únics. Cada fet és una observació amb `valor`, `estat`, `evidencies`, `revisor`, `data_revisio`, `justificacio`. Estats: `verificat`, `declarat`, `desconegut`, `contradictori`. Un valor verificat exigeix evidència, revisor, justificació i data no posterior a l’avaluació. `desconegut` exigeix valor nul. Declarat no es tracta com verificat.
 

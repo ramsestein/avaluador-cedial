@@ -4,7 +4,7 @@ Punt d’entrada per trobar fonts, evidències i eines. **Les fonts de treball d
 
 ## Accés principal
 
-- [Catàleg complet de 24 entrades](cataleg-mdr-ivdr-ia.md): documents, portals i eines, amb fitxa individual.
+- [Catàleg de 24 entrades](cataleg-mdr-ivdr-ia.md): fonts actives i registres històrics, amb fitxa individual.
 - [Catàleg estructurat](cataleg-fonts.json): registre canònic de metadades, URLs, fitxers, estat i empremtes d’integritat.
 - [Pendents de verificació](04_notes/pendents-verificacio.md): qüestions que cal resoldre abans d’extreure regles.
 - [Aportació original](03_aportacions/2026-09-17-base-documental-mdr-ivdr-ia.txt): context, apartats proposats i prioritats, conservats íntegrament.
@@ -13,14 +13,14 @@ Punt d’entrada per trobar fonts, evidències i eines. **Les fonts de treball d
 
 | Pregunta | Fonts inicials |
 |---|---|
-| És producte sanitari? MDR o IVDR? | [MDR](fitxes/REF-DOC-001.md), [IVDR](fitxes/REF-DOC-002.md), [qualificació MDSW](fitxes/REF-DOC-003.md) |
-| Quina classe de producte sanitari? | [Classificació MDR](fitxes/REF-DOC-004.md), [classificació IVDR](fitxes/REF-DOC-005.md) |
+| El software té finalitat mèdica segons MDR? | [MDR](fitxes/REF-DOC-001.md), [qualificació de software](fitxes/REF-DOC-003.md) |
+| Quina classe MDR correspon al software? | [Classificació MDR](fitxes/REF-DOC-004.md), [MDR](fitxes/REF-DOC-001.md) |
 | És un sistema d’IA? | [Definició d’IA](fitxes/REF-DOC-008.md), [AI Act](fitxes/REF-DOC-007.md) |
-| Com es relacionen producte sanitari i alt risc IA? | [Interacció MDR/IVDR–IA](fitxes/REF-DOC-006.md), [Guideline Explorer](fitxes/REF-WEB-001.md) |
+| Com es relacionen MDR i alt risc IA? | [Interacció amb AI Act](fitxes/REF-DOC-006.md), [Guideline Explorer](fitxes/REF-WEB-001.md) |
 | Quines obligacions d’IA o transparència cal estudiar? | [AI Act](fitxes/REF-DOC-007.md), [transparència](fitxes/REF-DOC-020.md) |
 | Incorpora un model GPAI? | [Guia GPAI i PDF local](fitxes/REF-DOC-009.md), [codi de pràctiques](fitxes/REF-DOC-010.md) |
-| És desenvolupament intern hospitalari? | [Guia in house](fitxes/REF-DOC-017.md), [MDR](fitxes/REF-DOC-001.md), [IVDR](fitxes/REF-DOC-002.md) |
-| Quina evidència clínica s’ha de revisar? | [MDSW](fitxes/REF-DOC-011.md), [IVD](fitxes/REF-DOC-012.md) |
+| És desenvolupament intern hospitalari MDR? | [Guia in house](fitxes/REF-DOC-017.md), [MDR](fitxes/REF-DOC-001.md) |
+| Quina evidència clínica del software cal revisar? | [MDSW](fitxes/REF-DOC-011.md) |
 | Què cal revisar del cicle de vida? | [Ciberseguretat](fitxes/REF-DOC-013.md), [seguiment postcomercialització](fitxes/REF-DOC-014.md) |
 | Es distribueix en plataforma o combina hardware? | [Plataformes](fitxes/REF-DOC-015.md), [hardware](fitxes/REF-DOC-016.md) |
 | On comprovar noves versions de les guies? | [Repositori MDCG](fitxes/REF-DOC-018.md) |
@@ -28,9 +28,11 @@ Punt d’entrada per trobar fonts, evidències i eines. **Les fonts de treball d
 
 Aquesta taula orienta la consulta; no substitueix les regles d’aplicabilitat ni és una llista exhaustiva de normativa.
 
+Les fonts específiques d’IVD es conserven al catàleg i a l’arxiu documental, però estan marcades com a fora d’abast: no s’utilitzen en els formularis, regles, motors ni paquets executables d’aquesta eina. En les guies que cobreixen MDR i IVDR, només són actius els apartats MDR identificats a la fitxa o al mapa de fonts; qualsevol apartat IVDR queda fora d’abast.
+
 ## Organització
 
-- `01_documents/`: còpies locals de documents; PDF d’IA i els tres documents de base del mòdul M05.
+- `01_documents/`: còpies locals de documents actius i històrics; els paquets executables només fixen les fonts MDR que utilitzen.
 - `02_eines/`: matriu de treball i classificador, pendents d’auditoria.
 - `03_aportacions/`: material original aportat, sense alterar-ne el contingut.
 - `04_notes/`: instruccions de consulta, pendents i registre de reorganització.
@@ -52,11 +54,10 @@ Aquesta taula orienta la consulta; no substitueix les regles d’aplicabilitat n
 
 El [mapa general del motor CEDIAL](../disseny/mapa-general-motor-cedial.md) defineix els mòduls que utilitzaran aquestes fonts. És una proposta d’arquitectura, no una font normativa ni un conjunt de regles aprovades.
 
-- [M05 — qualificació MDR/IVDR](../disseny/M05-qualificacio-mdr-ivdr/README.md): taules, formulari i casos.
-- [Verificació documental M05](04_notes/verificacio-m05-2026-09-17/README.md): versions, apartats comprovats i límits.
-- [M06 — classificació MDR/IVDR](../disseny/M06-classificacio-mdr-ivdr/README.md): decisions, formulari, casos i flux.
-- [Verificació documental M06](04_notes/verificacio-m06-2026-09-17/README.md): apartats de classificació i dues guies noves, sense canviar el paquet M05.
-- [M07 — via reguladora](../disseny/M07-via-reguladora/README.md) i [verificació documental](04_notes/verificacio-m07-2026-09-17/README.md): art. 5(5), necessitat de tercers i guia in house; paquets M05/M06 preservats.
+- [M05 — qualificació de software MDR](../disseny/M05-qualificacio-mdr-ivdr/README.md): taules, formulari i casos.
+- [M06 — classificació de software MDR](../disseny/M06-classificacio-mdr-ivdr/README.md): decisions, formulari, casos i flux.
+- [M07 — via reguladora MDR](../disseny/M07-via-reguladora/README.md): art. 5(5), necessitat de tercers i guia in house.
+- [Límit d’abast i fonts arxivades](../disseny/decisions/P-SCOPE-001-software-mdr-only.md).
 - [M08 — sistema d’IA i models](../disseny/M08-sistema-ia/README.md) i [verificació documental](04_notes/verificacio-m08-2026-09-17/README.md): definició de l’art. 3(1), inferència i inventari de models; no determina àmbit, risc, GPAI ni obligacions.
 - [M09 — àmbit AI Act](../disseny/M09-ambit-ai-act/README.md) i [verificació documental](04_notes/verificacio-m09-2026-09-19/README.md): connexió amb la Unió i exclusions de l’article 2; no determina prohibicions, risc, GPAI, rols ni obligacions.
 - [M13 — disparadors de transparència i GPAI](../disseny/M13-transparencia-gpai/README.md) i [verificació documental](04_notes/verificacio-m13-2026-09-20/README.md): disparadors de revisió, no obligacions ni qualificació de rols.

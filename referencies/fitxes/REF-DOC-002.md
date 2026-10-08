@@ -1,12 +1,14 @@
 # REF-DOC-002 — Regulation (EU) 2017/746 — IVDR
 
+**Arxiu fora d’abast.** Aquesta font no s’utilitza en cap formulari, regla, motor ni paquet executable de l’eina software/MDR.
+
 Revisió M04 · 04/10/2026: art. 2(23), (25)–(30) i 16(1)–(2), pàgines PDF 6, 7 i 27. [Registre i límits](../04_notes/verificacio-m04-2026-10-04.md). Lectura local parcial; vigència final i aprovació pendents.
 
 [Índex general](../README.md) · [Catàleg](../cataleg-mdr-ivdr-ia.md)
 
 - Àrea: Marc legal
 - Tipus: `normativa`
-- Estat: `verificacio_parcial_M05_M06`
+- Estat: `arxivat_fora_abast_eina_software_mdr`
 - Versió comprovada: 02017R0746-20250110 · 005.001; només apartats M05.
 - Regles executables aprovades a partir d’aquesta entrada: cap.
 

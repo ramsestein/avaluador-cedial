@@ -1,13 +1,52 @@
-{"modul":"M00","versio":"0.1.0","estat":"prototip_no_aprovat","creat":"2026-09-20","fitxers":[
-{"ruta":"motor_cedial/contracte-m00.md","sha256":"288706ae257df472f80605bf8a392527ad7313867326071fb24d1b909e245be1"},
-{"ruta":"disseny/decisions/P-M00-001-context.md","sha256":"bb1fae8101efea3cb76f93f532a58ecbd268a28b31e31ee2cf9f87c959d43cd7"},
-{"ruta":"motor_cedial/paquet-m05.lock.json","sha256":"855546bb25796257fdc4d141d390e1b392b19d4fb7e87e4fb6a02c4453f837d2"},
-{"ruta":"motor_cedial/paquet-m06.lock.json","sha256":"5cf4ddae3b6f2f9fa236e8a6eb171748955a0b49366124fee43f439f4e56ee6e"},
-{"ruta":"motor_cedial/paquet-m07.lock.json","sha256":"256ff14abc80f58d1f1293b6dd6ac2bb77dbfc18e00331350dd1512a4e129588"},
-{"ruta":"motor_cedial/paquet-m08.lock.json","sha256":"cffdcca4ed2cbe9f3913fa78a59a35976a00cbf6c145af653920aab31c56c4b6"},
-{"ruta":"motor_cedial/paquet-m09.lock.json","sha256":"3a91f9e2fd1e9901d5f0b262fd28d5a9fe58986e90f0c38a8bc1bbebd331976b"},
-{"ruta":"motor_cedial/paquet-m10.lock.json","sha256":"c956cb0ea418512a45684b9a9a121a920406d53e62ee077e930b78fdbf54a8e8"},
-{"ruta":"motor_cedial/paquet-m11.lock.json","sha256":"3b315e03f66ff979e34a16285d0ec3ceefc471c03a8a24317448e964f5194e82"},
-{"ruta":"motor_cedial/paquet-m12.lock.json","sha256":"01daab5d6ac3252e2dc1b65868ba0c77470fcdc62c4c0d9870a0b275ad2f6ed4"},
-{"ruta":"motor_cedial/paquet-m13.lock.json","sha256":"891b56b80ed089b52240e3f9745a836a2df67aa81cba70e0c617bc95cb7ee1ff"}
-]}
+{
+  "modul": "M00",
+  "versio": "0.1.0",
+  "estat": "prototip_no_aprovat",
+  "creat": "2026-09-20",
+  "fitxers": [
+    {
+      "ruta": "motor_cedial/contracte-m00.md",
+      "sha256": "288706ae257df472f80605bf8a392527ad7313867326071fb24d1b909e245be1"
+    },
+    {
+      "ruta": "disseny/decisions/P-M00-001-context.md",
+      "sha256": "bb1fae8101efea3cb76f93f532a58ecbd268a28b31e31ee2cf9f87c959d43cd7"
+    },
+    {
+      "ruta": "motor_cedial/paquet-m05.lock.json",
+      "sha256": "3ddde8fd4e664b67ad0644c2a97814cc344922cfe701fbc9fa6a93929caf79f4"
+    },
+    {
+      "ruta": "motor_cedial/paquet-m06.lock.json",
+      "sha256": "14b689e11f48e9b06c56d086f852304fa542c0a196a504ed4fcb2d8a1fb52ad1"
+    },
+    {
+      "ruta": "motor_cedial/paquet-m07.lock.json",
+      "sha256": "6f5cd0b9471fbb09a732442671bad3bb042bd6a519209ef07e2767d9ccbd893f"
+    },
+    {
+      "ruta": "motor_cedial/paquet-m08.lock.json",
+      "sha256": "fb3b3c803f42e1fce5e107638ba56b4d7dc7acec043bb17d57ae0ae5d1ae6e4e"
+    },
+    {
+      "ruta": "motor_cedial/paquet-m09.lock.json",
+      "sha256": "48f79626e921b308fa5003f3480b0f4cdbce8ead04c0317cdcfad5654b0e6477"
+    },
+    {
+      "ruta": "motor_cedial/paquet-m10.lock.json",
+      "sha256": "dcafec9919d27d418dc6d23fbcb30fabc226e4823d03fc55c03941c7a30b9526"
+    },
+    {
+      "ruta": "motor_cedial/paquet-m11.lock.json",
+      "sha256": "07c6f6a78004a0a858b448fe5499a5301561e9c4e7c101eee176f8e9aaa08b13"
+    },
+    {
+      "ruta": "motor_cedial/paquet-m12.lock.json",
+      "sha256": "4045cd0cc59aaa36e3b9158aa8c11860d60557782d7ed8ebaf0b12ed872d7964"
+    },
+    {
+      "ruta": "motor_cedial/paquet-m13.lock.json",
+      "sha256": "d2d4519006f91790c38562b1efdc80cc44cf802bffe8fbab45b6d6bb08d54ae4"
+    }
+  ]
+}

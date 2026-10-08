@@ -4,13 +4,10 @@ Proves executables: `tests/test_m07.py`. Els antecedents es calculen amb M05/M06
 
 | Grup | Resultat que es comprova |
 |---|---|
-| MDR I, IIa, IIb, III; IVDR A, B, C, D | Necessitat de tercers en via ordinària |
+| MDR I, IIa, IIb, III | Necessitat de tercers en via ordinària |
 | Estèril, mesura i quirúrgic reutilitzable | Excepcions de classe I/A i manca de resposta |
-| In house MDR i IVDR complet | Via sustentada només amb totes les revisions aplicables |
+| In house MDR complet | Via sustentada només amb totes les revisions aplicables |
 | Cada condició MDR absent, declarada, falsa o contradictòria | Pendent o revisió; cap via alternativa automàtica |
-| IVDR 30/12/2030 i 31/12/2030 | Activació temporal exacta de 5(5)(d) |
-| IVDR documentació nacional sí/no/desconeguda i classe D | No ometre requisits ni assumir dret nacional |
-| IVDR laboratori absent | Pendent |
 | Recerca, altres i vies especials | Revisió sense inferir excepció |
 | M06 pendent, revisió o no aplicable | Propagació de dependències |
 | Unitat/expedient/rol no acreditats | Bloqueig del tancament |

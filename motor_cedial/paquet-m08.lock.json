@@ -7,7 +7,7 @@
     {"ruta":"disseny/M08-sistema-ia/formulari.json","sha256":"8c1c71a98cf0f4beaba2003c414bcd6f5cc4cbd934432c2b7ecac1b347b8ce67"},
     {"ruta":"disseny/M08-sistema-ia/taules-decisio.json","sha256":"391af85596dd96e1de6527926343900034d553514f84e5b4bf7879a209b39f9a"},
     {"ruta":"disseny/decisions/P-M08-001-sistema-ia.md","sha256":"42d047b9a7dd0a8b58996cabddcbcc3223b37b847848e4d6926e919943ea9b70"},
-    {"ruta":"motor_cedial/contracte-m08.md","sha256":"f7d9a30692bfcf7bb30d014840f601a2b1288d98217df0cb5e5c5ad55f395f86"},
+    {"ruta":"motor_cedial/contracte-m08.md","sha256":"670eda37cf40b4d76ceff26b76c5a3331127e3c538fdd16ce23cb2b371377767"},
     {"ruta":"referencies/01_documents/ai-act/commission-guidelines-ai-system-definition-2025-02.pdf","sha256":"fe39f41d061184a913c32f1f92aaaa30a096858fa168c6053e22a19eef58910e"},
     {"ruta":"referencies/04_notes/verificacio-m08-2026-09-17/fonts-verificades.json","sha256":"ba5e3ffa17de855cfa3218ffced55a65b819bb170934e707aec4cee9bfbc5634"}
   ]

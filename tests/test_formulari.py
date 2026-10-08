@@ -23,8 +23,14 @@ class FormulariTests(unittest.TestCase):
         ]
         expected = [q['id'] for source in sources for q in json.loads(source.read_text())['preguntes']]
         found = re.findall(r"\['((?:Q|M06-Q|M08-Q|M09-Q|M10-Q|M11-Q|M12-Q|M13-Q|Q-M07)[^']+)'", HTML)
-        self.assertEqual(len(expected), 144)
+        self.assertGreater(len(expected), 0)
         self.assertEqual(sorted(found), sorted(expected))
+
+    def test_active_forms_have_no_ivdr_rule_or_route(self):
+        self.assertNotIn('cribratge_ivdr', HTML)
+        self.assertNotIn('possible-regime', HTML)
+        self.assertNotIn('ivd_r', HTML)
+        self.assertNotIn('value="IVDR"', HTML)
 
     def test_form_is_explicitly_a_non_executable_preparation_record(self):
         self.assertIn('cedial-formulari-preparacio-1.0', HTML)
@@ -34,6 +40,27 @@ class FormulariTests(unittest.TestCase):
         self.assertNotIn('m06.evaluate', HTML)
         self.assertNotIn('m07.evaluate', HTML)
         self.assertNotIn('m08.evaluate', HTML)
+
+    def test_m06_q12_is_generated_internally_not_declared_by_petitioner(self):
+        self.assertIn('El cribratge de les regles MDR es generarà durant la revisió', HTML)
+        self.assertIn("const generatedScreen = id === 'M06-Q12'", HTML)
+        self.assertIn("article.classList.add('informative')", HTML)
+        self.assertNotIn('data-screen-rule', HTML)
+        self.assertNotIn('Declara les 22 regles MDR per separat', HTML)
+        self.assertIn('No cal declarar l’aplicabilitat de les regles', HTML)
+
+    def test_m06_device_control_details_are_conditional_and_descriptive(self):
+        design = json.loads((ROOT / 'disseny/M06-classificacio-mdr-ivdr/formulari.json').read_text())
+        question = next(q for q in design['preguntes'] if q['id'] == 'M06-Q39')
+        self.assertEqual(question['camp'], 'control_dispositiu_detall')
+        self.assertIn('no resolta', question['mostrar_si'])
+        self.assertIn('control/influència', question['mostrar_si'])
+        self.assertIn('M06-Q39', HTML)
+        self.assertIn('["M06-Q03","M06-Q39"]', HTML)
+        self.assertIn('if(["M06-Q03","M06-Q39"].includes(id)&&article.classList.contains(\'hidden\'))return', HTML)
+        self.assertIn('hasResponse(article) || evidence || pendingControlDetail', HTML)
+        self.assertIn('ordres o paràmetres', HTML)
+        self.assertIn('Diagrama funcional o de control', HTML)
 
     def test_no_network_dependency_is_declared(self):
         self.assertNotIn('fetch(', HTML)

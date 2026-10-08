@@ -4,9 +4,9 @@
 {"ruta":"motor_cedial/contracte-m13.md","sha256":"2d214323d3aaf50c232fa003152e9e90a6d357b35b0b89ca2ed93516817f0b0b"},
 {"ruta":"disseny/decisions/P-M13-001-disparadors.md","sha256":"c399ede36d1e3890283607bed30944bf819cb569d9eb73193620aa38ec1ee412"},
 {"ruta":"referencies/04_notes/verificacio-m13-2026-09-20/fonts-verificades.json","sha256":"dec7a6f5ceebc9aeffbc762daed608ff940144b39561acdd674e92e23ca44f3b"},
-{"ruta":"motor_cedial/paquet-m08.lock.json","sha256":"cffdcca4ed2cbe9f3913fa78a59a35976a00cbf6c145af653920aab31c56c4b6"},
-{"ruta":"motor_cedial/paquet-m09.lock.json","sha256":"3a91f9e2fd1e9901d5f0b262fd28d5a9fe58986e90f0c38a8bc1bbebd331976b"},
-{"ruta":"motor_cedial/paquet-m10.lock.json","sha256":"c956cb0ea418512a45684b9a9a121a920406d53e62ee077e930b78fdbf54a8e8"},
+{"ruta":"motor_cedial/paquet-m08.lock.json","sha256":"fb3b3c803f42e1fce5e107638ba56b4d7dc7acec043bb17d57ae0ae5d1ae6e4e"},
+{"ruta":"motor_cedial/paquet-m09.lock.json","sha256":"48f79626e921b308fa5003f3480b0f4cdbce8ead04c0317cdcfad5654b0e6477"},
+{"ruta":"motor_cedial/paquet-m10.lock.json","sha256":"dcafec9919d27d418dc6d23fbcb30fabc226e4823d03fc55c03941c7a30b9526"},
 {"ruta":"referencies/01_documents/ai-act/guidelines_on_the_scope_of_the_obligations_for_generalpurpose_ai_models_established_by_regulation_1cx2atxgq79us4n3x8jfgyy1qlm_118340-3.pdf","sha256":"6809d563ec3df310f55002d3fcfbcea748877f2b2215a07e62a31a3c4bba5517"},
 {"ruta":"referencies/01_documents/ai-act/guidelines_on_the_implementation_of_the_transparency_obligations_for_certain_ai_systems_under_article_50_of_the_ai_act_bzptwqhk0ikg1dtlddap41psfy_131215.pdf","sha256":"30861fc5de31205846f023068069c92fabc7271ebeac6af7bef68b97f0a33f66"}
 ]}

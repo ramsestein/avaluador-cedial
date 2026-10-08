@@ -1,5 +1,7 @@
 # Verificació parcial M07 · 17/09/2026
 
+**Registre històric.** L’anàlisi IVDR i el calendari que segueixen no formen part del paquet M07 actiu, que només avalua vies MDR.
+
 S’han llegit els textos locals oficials MDR (consolidació 19/07/2026), IVDR (10/01/2025), i la guia MDCG 2023-1 (gener 2023), descarregada de la Comissió. El manifest `fonts-verificades.json` registra SHA-256, pàgines i apartats; `extractes-lectura.txt` facilita la consulta i no substitueix els PDF.
 
 - MDR: art. 5(5), art. 52(1)–(8): condicions in house i necessitat de tercers per classe en via ordinària.

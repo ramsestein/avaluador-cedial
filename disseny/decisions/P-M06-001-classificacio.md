@@ -1,33 +1,25 @@
-# P-M06-001 — Classificació amb candidates i tancament explícit
+# P-M06-001 — Classificació MDR amb candidates i tancament explícit
 
-Data: 17/09/2026 · versió 0.1.0 · estat: proposta pendent de revisió.
+Data: 08/10/2026 · versió 0.2.0 · estat: proposta pendent de revisió. Abast vigent: [P-SCOPE-001](P-SCOPE-001-software-mdr-only.md).
 
 ## Decisió
 
-M06 separarà l’activació de regles de l’emissió de la classe proposada. Cada regla pot aportar una candidata; només el cribratge complet permet tancar el resultat. Les dades desconegudes no es tractaran com a negatives. Aquest comportament és una política tècnica proposada per evitar conclusions sense fonament suficient.
+M06 classifica software sota MDR. Només proposa una classe després de recalcular M05, comprovar la identitat de la unitat i revisar el cribratge complet de l'annex VIII MDR. Les candidates no són classe final mentre hi hagi fets pendents o contradictoris.
 
-La primera implementació detallada es limitarà a software. La resta de regles no s’eliminarà del cribratge: s’hi registrarà aplicabilitat, no aplicabilitat o revisió pendent. Els casos fora de cobertura es derivaran, conservant els càlculs parcials.
+Si M05 retorna `fora_abast` o `no_aplicable`, M06 retorna `no_aplicable` sense classe. No es pressuposa que el cas sigui MDR per defecte. Els camps que no pertanyen a l’esquema MDR es rebutgen.
 
 ## Fonament i límits
 
-- La prioritat de la classe més alta deriva de MDR Annex VIII 3.5 i IVDR Annex VIII 1.7–1.9.
-- La classificació pròpia dels accessoris i la relació de control provenen de MDR 3.2–3.3 i IVDR 1.2–1.4.
-- El mínim de classe en software MDR amb finalitat pròpia i control segueix MDCG 2019-11, secció 4.1. És una interpretació de guia identificada com a tal.
-- La derivació de combinacions IVDR amb finalitat pròpia/control, Regla 5, materials de control i altres regles encara no codificades és un límit d’aquesta implementació, no una prohibició ni una excepció de la normativa.
-- La informació per decidir, el perjudici possible, el monitoratge i les característiques dels assajos necessiten justificació revisada. Una puntuació genèrica de «risc baix/mitjà/alt» no substitueix aquests fets.
+- La classe més alta entre regles MDR aplicables deriva de l'annex VIII, punt 3.5.
+- La classificació pròpia dels accessoris i la relació de control segueixen l'annex VIII, punts 3.2–3.3.
+- El mínim de classe per a software MDR amb finalitat pròpia i control es tracta segons MDCG 2019-11, secció 4.1; és una interpretació de guia.
+- Regles MDR fora de la cobertura detallada requereixen revisió experta; no s'assigna automàticament una classe residual per absència de dades.
+- La informació per decidir, els impactes i el monitoratge exigeixen fets revisats, no una puntuació genèrica de risc.
 
-## Classe ja determinada
+## Classe prèvia i versions
 
-Es conserva la classificació aportada i se’n comprova la correspondència amb producte, versió i finalitat. La primera versió recalcula i compara; la reutilització sense recalcular queda per a una política posterior de M03. Una discrepància no anul·la automàticament el document aportat ni autoritza a canviar-lo.
-
-## Versions
-
-M06 té especificació i verificació documental pròpies. No modifica les fonts fixades ni el lock de M05. Les dues guies noves s’afegeixen amb nom de versió i empremta; les versions anteriors es conserven. El futur paquet executable haurà de congelar les dependències que utilitzi. Aprovar un paquet continua sent una actuació humana registrada; una empremta només en comprova el contingut.
-
-## Alternatives descartades
-
-No s’adopta l’assignació per nom de patologia, per presència d’IA, per ús hospitalari, per entorn de laboratori o per supervisió humana. Aquests elements poden informar la valoració, però no substitueixen les condicions de les regles.
+La classe prèvia es contrasta amb producte, versió, finalitat, regles i document. M06 recalcula i compara; una discrepància exigeix revisió i no modifica automàticament el document anterior. El paquet M06 fixa les seves pròpies fonts i dependència de M05.
 
 ## Validació pendent
 
-Els 46 casos són expectatives de disseny. Cal convertir-los a proves del motor, ampliar casos de combinacions i errors d’entrada i validar casos anonimitzats amb revisors CEDIAL. La verificació tècnica del paquet M05 no es transfereix a M06.
+Els casos sintètics i les proves del motor cobreixen la implementació MDR activa i la salvaguarda fora d'abast. La verificació tècnica no valida jurídicament les regles ni s'estén a vies fora de cobertura.

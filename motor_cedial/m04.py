@@ -5,17 +5,17 @@ from pathlib import Path
 from .m05 import InputError, PackageError, digest, nonempty, require, valid_date
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '0.2.0'
+VERSION = '0.3.0'
 DESIGN = 'disseny/M04-actors-rols/'
 STATES = {'verificat', 'declarat', 'desconegut', 'contradictori'}
-REGIMES = {'MDR', 'IVDR', 'AI_ACT', 'COMU'}
+REGIMES = {'MDR', 'AI_ACT', 'COMU'}
 
 
 def load_package(root=ROOT):
     try:
         lock = json.loads((root / 'motor_cedial/paquet-m04.lock.json').read_text())
         require(lock['modul'] == 'M04' and lock['versio'] == VERSION, 'Paquet M04 incompatible.')
-        required = {DESIGN + 'formulari.json', DESIGN + 'criteris-rols.json', 'motor_cedial/contracte-m04.md', 'disseny/decisions/P-M04-001-rols.md', 'referencies/04_notes/verificacio-m04-2026-10-04.md'}
+        required = {DESIGN + 'formulari.json', DESIGN + 'criteris-rols.json', 'motor_cedial/contracte-m04.md', 'disseny/decisions/P-M04-001-rols.md', 'disseny/decisions/P-SCOPE-001-software-mdr-only.md'}
         paths = [item['ruta'] for item in lock['fitxers']]
         require(set(paths) == required and len(paths) == len(required), 'Inventari M04 incomplet.')
         for item in lock['fitxers']:
@@ -80,7 +80,7 @@ def evaluate(data):
     reviewed_roles = [data['rols'][i] for i in reviewed]
     criteria = json.loads((ROOT / DESIGN / 'criteris-rols.json').read_text())['regims']
     transfer = {
-        'M07': {'rols_producte': [r for r in reviewed_roles if r['regim'] in {'MDR', 'IVDR'}], 'pendent': ['Revisar cobertura de fabricant, responsabilitats i via amb M06; no convertir automàticament en rol_revisat.']},
+        'M07': {'rols_producte': [r for r in reviewed_roles if r['regim'] == 'MDR'], 'pendent': ['Revisar cobertura de fabricant, responsabilitats i via amb M06; no convertir automàticament en rol_revisat.']},
         'M09': {'rols_ia': [r for r in reviewed_roles if r['regim'] == 'AI_ACT'], 'pendent': ['Completar mercat, establiment, lloc d’ús de sortides i exclusions; els rols no resolen actors_i_territori_revisats.']},
         'M13': {'rols_ia': [r for r in reviewed_roles if r['regim'] == 'AI_ACT'], 'pendent': ['Delimitar separadament sistema i models; no inferir proveïdor GPAI només per integració.']},
         'M14': {'rols_revisats': reviewed_roles, 'pendent': ['Completar fase, dates, M07/M10–M13 i paquet d’obligacions aprovat.']}

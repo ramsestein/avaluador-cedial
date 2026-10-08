@@ -13,7 +13,7 @@ def case(id='T02'):
     return copy.deepcopy(next(c['entrada'] for c in CASES if c['id'] == id))
 
 class M05Tests(unittest.TestCase):
-    def test_22_scenarios(self):
+    def test_synthetic_scenarios(self):
         for c in CASES:
             with self.subTest(c=c['id']):
                 result = evaluate(c['entrada'])
@@ -24,10 +24,11 @@ class M05Tests(unittest.TestCase):
 
     def test_every_rule_exercised(self):
         triggered = {t['regla'] for c in CASES for t in evaluate(c['entrada'])['traca']}
-        self.assertEqual(triggered, {f'M05-R{i:02}' for i in range(1, 21)})
+        expected = {r['id'] for r in json.loads((ROOT/'disseny/M05-qualificacio-mdr-ivdr/taules-decisio.json').read_text())['regles']}
+        self.assertEqual(triggered, expected)
 
     def test_missing_material_facts_never_default_negative(self):
-        for fact in ['unitat_delimitada','finalitat_coherent','es_software','cas_especial','ruo_conflictiu','finalitat_medica_propia','control_dispositiu','accio_mes_enlla','benefici_individual','finalitat_ivd','finalitat_mdr']:
+        for fact in ['unitat_delimitada','finalitat_coherent','es_software','cas_especial','finalitat_medica_propia','control_dispositiu','accio_mes_enlla','benefici_individual','finalitat_mdr']:
             with self.subTest(fact=fact):
                 d = case(); del d['fets'][fact]
                 r = evaluate(d)
@@ -71,15 +72,10 @@ class M05Tests(unittest.TestCase):
         with patch('socket.socket', side_effect=AssertionError('Network forbidden')):
             self.assertEqual(evaluate(case())['regim'], 'MDR')
 
-    def test_mixed_indeterminate_requires_expert(self):
-        d = case('T06'); d['fets']['predomini_qualitatiu']['valor'] = 'indeterminat'
-        r = evaluate(d)
-        self.assertEqual((r['estat'],r['qualificacio'],r['regim']), ('revisio_experta','mdsw_propi','pendent'))
-
-    def test_unknown_predominance_preserves_qualification(self):
-        r = evaluate(case('T08'))
-        self.assertEqual(r['qualificacio'], 'mdsw_propi')
-        self.assertIn('Q18', [q for m in r['mancances'] for q in m['preguntes']])
+    def test_non_mdr_medical_software_is_explicitly_out_of_scope(self):
+        r = evaluate(case('T23'))
+        self.assertEqual((r['estat'],r['qualificacio'],r['regim']), ('fora_abast','mdsw_propi','fora_abast'))
+        self.assertIn('M05-R21',[item['regla'] for item in r['traca']])
 
     def test_special_case_blocks_ordinary_negative(self):
         d = case('T01'); d['fets']['cas_especial']['valor'] = True
@@ -108,9 +104,9 @@ class M05Tests(unittest.TestCase):
         self.assertTrue(r['relacions']['control_dispositiu'])
 
     def test_unknown_device_relation_preserves_control(self):
-        d = case('T11'); del d['fets']['relacio_dispositiu']
+        d = case('T22'); del d['fets']['relacio_dispositiu']
         r = evaluate(d)
-        self.assertEqual((r['qualificacio'],r['regim'],r['estat']), ('software_control','IVDR','pendent_informacio'))
+        self.assertEqual((r['qualificacio'],r['regim'],r['estat']), ('software_control','pendent','pendent_informacio'))
 
     def test_inconsistent_accessory_component(self):
         d = case('T10'); d['fets']['relacio_dispositiu']['valor'] = 'component'
@@ -122,8 +118,8 @@ class M05Tests(unittest.TestCase):
         self.assertEqual(evaluate(d)['estat'], 'revisio_experta')
         d['qualificacio_previa']['regim'] = 'MDR'
         self.assertEqual(evaluate(d)['qualificacio_previa'], 'concordant_amb_recalcul')
-        del d['fets']['finalitat_ivd']
-        self.assertEqual(evaluate(d)['regim'], 'pendent')
+        d['fets']['finalitat_ivd']={'valor':True,'estat':'verificat','evidencies':['E01'],'revisor':'R','data_revisio':'2026-09-17','justificacio':'Legacy field'}
+        with self.assertRaises(InputError): evaluate(d)
 
     def test_prior_noncomparable_does_not_pollute_new_calculation(self):
         d = case('T18')
@@ -146,9 +142,13 @@ class M05Tests(unittest.TestCase):
     def test_lock_detects_modified_source(self):
         lock, _, _ = load_package()
         with tempfile.TemporaryDirectory() as folder:
-            root=Path(folder);(root/'motor_cedial').mkdir()
+            root=Path(folder)
+            for item in lock['fitxers']:
+                source=ROOT/item['ruta']; target=root/item['ruta']
+                target.parent.mkdir(parents=True,exist_ok=True)
+                target.write_bytes(source.read_bytes())
             (root/'motor_cedial/paquet-m05.lock.json').write_text(json.dumps(lock))
-            first=root/lock['fitxers'][0]['ruta'];first.parent.mkdir(parents=True)
+            first=root/lock['fitxers'][0]['ruta']
             first.write_text('changed')
             with self.assertRaises(PackageError):load_package(root)
 

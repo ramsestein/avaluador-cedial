@@ -1,14 +1,13 @@
-# M05 — Qualificació de software MDR/IVDR
+# M05 — Qualificació de software MDR
 
-**Versió 0.1.0 · 17/09/2026 · Mòdul funcional amb prototip executable de prova; pendent d’aprovació CEDIAL.**
+**Versió 0.2.0 · 08/10/2026 · Prototip de revisió, pendent d’aprovació CEDIAL.**
 
 ## Resultat del treball
 
-- Tres fonts oficials conservades localment: MDR consolidat 19/07/2026, IVDR consolidat 10/01/2025 i MDCG 2019-11 rev.1 de juny de 2025.
-- Apartats de qualificació comprovats amb localitzadors i empremtes; no s’ha validat íntegrament cada reglament.
-- 20 regles de decisió, 24 preguntes de formulari i 22 casos sintètics de validació.
+- Paquet actiu limitat a MDR i MDCG 2019-11 rev.1; l’IVDR no forma part de l’inventari executable.
+- 16 regles, 20 preguntes i 14 casos sintètics de disseny.
 - Separació de norma, guia interpretativa i política operativa proposada.
-- Sortides específiques per a MDSW propi, accessori, control de dispositiu, casos especials i informació pendent.
+- Sortides per a software amb finalitat mèdica MDR, accessori/control MDR, fora d’abast i informació pendent.
 
 ## Obrir els lliurables
 
@@ -21,7 +20,7 @@
 
 ## Abast
 
-M05 respon per funció i versió: **és MDSW propi, està regulat per una altra via, o no queda qualificat per la via ordinària? Quin règim correspon o què falta per determinar-lo?**
+M05 respon per funció i versió: **és software mèdic dins l’àmbit MDR, és un accessori/control MDR, queda fora de l’abast d’aquesta eina o quina informació falta?**
 
 No assigna classe I/IIa/IIb/III o A/B/C/D, no aplica Regla 11, no avalua conformitat ni concedeix exempcions in house. Aquestes tasques corresponen a M06, M07 i els mòduls d’obligacions i evidències. Tampoc determina si és IA ni el seu risc.
 
@@ -39,8 +38,8 @@ flowchart TD
     E -- "Avaluar finalitat pròpia" --> G["Acció, benefici individual i finalitat mèdica"]
     G -- "Criteri negatiu i vies especials descartades" --> N["No MDSW per aquest ús"]
     G -- "Criteris validats" --> H["MDSW propi"]
-    H --> I["Finalitat IVD i origen de dades"]
-    I --> J["MDR / IVDR / règim pendent"]
+    H --> I["Confirmar encaix MDR i límits de la conclusió"]
+    I --> J["MDR resolt o fora d'abast"]
     F --> K["Sortida amb traça i derivacions"]
     J --> K
     N --> K
@@ -50,7 +49,7 @@ En qualsevol node, un desconegut essencial genera pendent; una contradicció o u
 
 ## Entrades i qualitat de dades
 
-El sol·licitant omple Q01–Q24 segons les branques pertinents. Un revisor confirma els fets derivats, amb justificació documental. Aquest pas és necessari per expressar conceptes com «finalitat mèdica», «benefici individual» o «predomini qualitatiu» com a entrades reproduïbles.
+El sol·licitant omple les preguntes vigents segons les branques pertinents. Un revisor confirma els fets derivats, amb justificació documental. Aquest pas és necessari per expressar conceptes com «finalitat mèdica» i «benefici individual» com a entrades reproduïbles.
 
 Cap resposta sí/no ni cap nom comercial constitueix per si sol prova de qualificació. No es demana un marcatge CE com a requisit per poder qualificar un desenvolupament. La manca de proves de rendiment afecta la conformitat posterior, sense esborrar la finalitat declarada.
 
@@ -63,12 +62,12 @@ Cada resultat conté:
 - Identitat de solució/funció/versió, finalitat i context avaluats.
 - Estat: `resolt`, `pendent_informacio`, `revisio_experta` o `fora_cobertura`.
 - Qualificació: `mdsw_propi`, `accessori`, `software_control`, `no_mdsw_via_ordinaria` o `pendent`.
-- Règim: `MDR`, `IVDR`, `no_aplicable_via_avaluada` o `pendent`.
+- Règim: MDR o fora d’abast; no hi ha una branca IVDR.
 - Relacions amb equips, funcions, interfícies i límits de la conclusió.
 - Regles aplicades, fonts/versionat, fets verificats, evidències i responsables de revisió.
 - Mancances i preguntes pendents; derivacions a M06/M07/M08 quan pertoqui.
 
-No codificar totes les dimensions en una única etiqueta: un software de control pot estar identificat amb règim pendent. Una qualificació MDSW pot estar resolta sense poder distingir encara MDR/IVDR. `NO_MDSW_VIA_ORDINARIA` només es converteix en tancament quan les vies especials han estat descartades documentalment.
+No interpretar `fora_abast` com una conclusió que el software no sigui sanitari: significa que l’eina no qualifica aquest cas dins MDR. Si el cas requereix una altra via reguladora, cal una revisió externa; no es transforma ni es presumeix una qualificació MDR.
 
 ## Polítiques pendents de validació
 
@@ -81,12 +80,12 @@ La comprovació documental feta permet revisar les taules amb fonts locals. Aban
 
 ## Prototip executable disponible
 
-El [motor M05 v0.1.0](../../motor_cedial/README.md) executa les decisions sobre fets revisats, conserva la traça i genera un informe de prova. La taula JSON continua sent l’especificació textual; la implementació està en Python i fixada a aquest paquet documental.
+El [motor M05 v0.2.0](../../motor_cedial/README.md) executa les decisions sobre fets revisats, conserva la traça i genera un informe de prova. La taula JSON continua sent l’especificació textual; la implementació està en Python i fixada a aquest paquet documental MDR.
 
 - [Decisions tècniques i límits](../decisions/P-M05-001-prototip.md).
 - [Verificació tècnica](verificacio-tecnica.md).
-- [Exemple resolt](../../sortides/M05/demo-diagnostic-v0.1.0/informe.md).
-- [Exemple amb règim pendent](../../sortides/M05/demo-mixtes-v0.1.0/informe.md).
-- [Exemple de revisió experta](../../sortides/M05/demo-recerca-v0.1.0/informe.md).
+- [Exemple resolt](../../sortides/M05/demo-diagnostic-v0.2.0/informe.md).
+- [Criteri d’abast](../decisions/P-SCOPE-001-software-mdr-only.md).
+- [Exemple de revisió experta](../../sortides/M05/demo-recerca-v0.2.0/informe.md).
 
 Els casos de disseny s’han convertit en proves tècniques. Els resultats esperats continuen pendents de validació jurídica i institucional. El prototip no habilita dictàmens aprovats.

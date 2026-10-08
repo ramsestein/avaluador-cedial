@@ -4,7 +4,7 @@ L’entrada té exactament `schema_version`, `expedient`, `data_avaluacio`, `uni
 
 M04 valida el registre i retorna rols declarats/revisats, mancances i conflictes. No determina per si sol el rol jurídic ni les obligacions.
 
-Motor 0.2.0: les combinacions règim/rol es fixen a `disseny/M04-actors-rols/criteris-rols.json`. AI_ACT: proveidor, desplegador, fabricant de producte, importador, distribuidor i representant_autoritzat. MDR/IVDR: fabricant, importador, distribuidor, representant_autoritzat, institucio_sanitaria i usuari. COMU: integrador, investigador i altre (activitats internes, no rols regulats).
+Motor 0.3.0: les combinacions règim/rol es fixen a `disseny/M04-actors-rols/criteris-rols.json`. AI_ACT: proveidor, desplegador, fabricant de producte, importador, distribuidor i representant_autoritzat. MDR: fabricant, importador, distribuidor, representant_autoritzat, institucio_sanitaria i usuari. COMU: integrador, investigador i altre (activitats internes, no rols regulats).
 
 Un rol duplicat es rebutja. Un rol verificat necessita evidència sustentadora a `evidencies` i revisió completa. Inventari buit o actor sense rol: pendent. Contradicció d’un actor o rol: revisió experta amb prioritat davant de mancances. Es poden registrar múltiples rols d’un actor en files separades.
 

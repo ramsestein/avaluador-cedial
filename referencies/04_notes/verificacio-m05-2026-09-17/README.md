@@ -2,6 +2,8 @@
 
 **Data de consulta: 17/09/2026. Verificació documental d’abast delimitat; regles pendents d’aprovació CEDIAL.**
 
+**Registre històric de verificació.** Les entrades i l’anàlisi IVDR d’aquest informe no pertanyen a l’abast actiu; el paquet M05 actual només incorpora les fonts MDR enumerades al seu manifest.
+
 [Mòdul M05](../../../disseny/M05-qualificacio-mdr-ivdr/README.md) · [Catàleg](../../cataleg-mdr-ivdr-ia.md)
 
 ## Mètode i límits

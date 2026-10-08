@@ -1,5 +1,5 @@
 {
-  "schema_version": "M06-1.0",
+  "schema_version": "M06-2.0",
   "expedient": "M06-C06-SINTETIC",
   "data_avaluacio": "2026-09-17",
   "unitat": {
@@ -11,7 +11,7 @@
     "context_us": "Simulació tècnica; cap ús assistencial."
   },
   "entrada_m05": {
-    "schema_version": "1.0",
+    "schema_version": "2.0",
     "data_avaluacio": "2026-09-17",
     "unitat": {
       "id": "M06-C06-UNITAT",
@@ -72,16 +72,6 @@
         "data_revisio": "2026-09-17",
         "justificacio": "Hipòtesi sintètica per validar el flux; no és una validació clínica ni institucional."
       },
-      "ruo_conflictiu": {
-        "valor": false,
-        "estat": "verificat",
-        "evidencies": [
-          "E-SINTETICA"
-        ],
-        "revisor": "REVISOR FICTICI — prova tècnica",
-        "data_revisio": "2026-09-17",
-        "justificacio": "Hipòtesi sintètica per validar el flux; no és una validació clínica ni institucional."
-      },
       "finalitat_medica_propia": {
         "valor": true,
         "estat": "verificat",
@@ -132,16 +122,6 @@
         "data_revisio": "2026-09-17",
         "justificacio": "Hipòtesi sintètica per validar el flux; no és una validació clínica ni institucional."
       },
-      "finalitat_ivd": {
-        "valor": false,
-        "estat": "verificat",
-        "evidencies": [
-          "E-SINTETICA"
-        ],
-        "revisor": "REVISOR FICTICI — prova tècnica",
-        "data_revisio": "2026-09-17",
-        "justificacio": "Hipòtesi sintètica per validar el flux; no és una validació clínica ni institucional."
-      },
       "finalitat_mdr": {
         "valor": true,
         "estat": "verificat",
@@ -154,7 +134,7 @@
       }
     }
   },
-  "resultat_m05_sha256": "7cda049b06736b08b22d6d820bdf66255d791384d88d24b4d5cb587e1a69ae1f",
+  "resultat_m05_sha256": "2d5fa00c9869f9ff01ec6c1f726f268165f141b132a786652aafa0c1f122e7d1",
   "evidencies": [
     {
       "id": "E-SINTETICA",

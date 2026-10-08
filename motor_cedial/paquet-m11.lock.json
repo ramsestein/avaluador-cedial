@@ -1,8 +1,32 @@
-{"modul":"M11","versio":"0.1.0","estat":"prototip_no_aprovat","creat":"2026-09-20","fitxers":[
-{"ruta":"disseny/M11-alt-risc-producte/taules-decisio.json","sha256":"7cb1958260ae414f4110d7c92ad346c44179104e0c7fb7eb5cbae137ed12b5b8"},
-{"ruta":"disseny/M11-alt-risc-producte/formulari.json","sha256":"95805f0a55a2949abc0c2fd38998c3c83af2e2f2925fea6f708be65c3adbd018"},
-{"ruta":"motor_cedial/contracte-m11.md","sha256":"83ed53fb7ce7d5ec775bba956f8538b13a156ad06a3c2d39073414bde461a040"},
-{"ruta":"motor_cedial/paquet-m07.lock.json","sha256":"256ff14abc80f58d1f1293b6dd6ac2bb77dbfc18e00331350dd1512a4e129588"},
-{"ruta":"motor_cedial/paquet-m09.lock.json","sha256":"3a91f9e2fd1e9901d5f0b262fd28d5a9fe58986e90f0c38a8bc1bbebd331976b"},
-{"ruta":"motor_cedial/paquet-m10.lock.json","sha256":"c956cb0ea418512a45684b9a9a121a920406d53e62ee077e930b78fdbf54a8e8"}
-]}
+{
+  "modul": "M11",
+  "versio": "0.1.0",
+  "estat": "prototip_no_aprovat",
+  "creat": "2026-09-20",
+  "fitxers": [
+    {
+      "ruta": "disseny/M11-alt-risc-producte/taules-decisio.json",
+      "sha256": "7cb1958260ae414f4110d7c92ad346c44179104e0c7fb7eb5cbae137ed12b5b8"
+    },
+    {
+      "ruta": "disseny/M11-alt-risc-producte/formulari.json",
+      "sha256": "95805f0a55a2949abc0c2fd38998c3c83af2e2f2925fea6f708be65c3adbd018"
+    },
+    {
+      "ruta": "motor_cedial/contracte-m11.md",
+      "sha256": "83ed53fb7ce7d5ec775bba956f8538b13a156ad06a3c2d39073414bde461a040"
+    },
+    {
+      "ruta": "motor_cedial/paquet-m07.lock.json",
+      "sha256": "6f5cd0b9471fbb09a732442671bad3bb042bd6a519209ef07e2767d9ccbd893f"
+    },
+    {
+      "ruta": "motor_cedial/paquet-m09.lock.json",
+      "sha256": "48f79626e921b308fa5003f3480b0f4cdbce8ead04c0317cdcfad5654b0e6477"
+    },
+    {
+      "ruta": "motor_cedial/paquet-m10.lock.json",
+      "sha256": "dcafec9919d27d418dc6d23fbcb30fabc226e4823d03fc55c03941c7a30b9526"
+    }
+  ]
+}

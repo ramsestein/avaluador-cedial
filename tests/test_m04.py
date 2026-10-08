@@ -51,6 +51,8 @@ class M04Tests(unittest.TestCase):
         with self.assertRaises(m04.InputError): m04.evaluate(data)
         data = entry(); data['actors'][0]['revisio']['evidencies'] = ['NO']
         with self.assertRaises(m04.InputError): m04.evaluate(data)
+        data = entry(); data['rols'][0].update(regim='IVDR', rol='fabricant')
+        with self.assertRaises(m04.InputError): m04.evaluate(data)
 
     def test_deterministic_without_network_or_mutation(self):
         data = entry(); original = deepcopy(data)

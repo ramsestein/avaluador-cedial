@@ -16,13 +16,13 @@ ROOT = Path(__file__).resolve().parents[1]
 def entry(regime='MDR', hypotheses=None, via='ordinaria'):
     upstream = fixture({'id':'M07-SINTETIC', 'nom':'Producte fictici M07',
                         'regim':regime, 'hipotesis':hypotheses or {}})
-    data = {'schema_version':'M07-1.0', 'expedient':upstream['expedient'],
+    data = {'schema_version':'M07-2.0', 'expedient':upstream['expedient'],
         'data_avaluacio':upstream['data_avaluacio'], 'unitat':deepcopy(upstream['unitat']),
         'entrada_m06':upstream, 'resultat_m06_sha256':m05.digest(m06.evaluate(upstream)),
         'evidencies':deepcopy(upstream['evidencies']), 'fets':{}}
     for field, value in [('mateixa_unitat',True),('rol_revisat',True),('via_solicitada',via),
                          ('via_especial',False),('esteril',False),('funcio_mesura',False),
-                         ('quirurgic_reutilitzable',False),('extensio_documentacio_nacional',False)]:
+                         ('quirurgic_reutilitzable',False)]:
         data['fets'][field]=obs(value)
     if via == 'in_house':
         for row in json.loads((ROOT/(m07.DESIGN+'taules-decisio.json')).read_text())['condicions_in_house']:
@@ -34,18 +34,14 @@ class M07Tests(unittest.TestCase):
     def test_real_chain_ordinary_classes(self):
         cases=[('MDR',{},'I',False),('MDR',{'decisio_diagnostic_terapia':True},'IIa',True),
             ('MDR',{'decisio_diagnostic_terapia':True,'impacte_greu_cirurgia':True},'IIb',True),
-            ('MDR',{'decisio_diagnostic_terapia':True,'impacte_mort_irreversible':True},'III',True),
-            ('IVDR',{},'B',True),('IVDR',{'ivd_r3_i':True},'C',True),
-            ('IVDR',{'ivd_r1_donacions':True},'D',True),
-            ('IVDR',{'relacio':'nomes_control','classe_dispositiu':'A'},'A',False)]
+            ('MDR',{'decisio_diagnostic_terapia':True,'impacte_mort_irreversible':True},'III',True)]
         for regime,h,cl,third in cases:
             with self.subTest(regime=regime,cl=cl):
                 r=m07.evaluate(entry(regime,h))
                 self.assertEqual((r['estat'],r['classe_proposada'],r['avaluacio_tercers_requerida']),('resolt',cl,third))
 
     def test_special_low_class_features(self):
-        for regime,h,fields in [('MDR',{},['esteril','funcio_mesura','quirurgic_reutilitzable']),
-                ('IVDR',{'relacio':'nomes_control','classe_dispositiu':'A'},['esteril'])]:
+        for regime,h,fields in [('MDR',{},['esteril','funcio_mesura','quirurgic_reutilitzable'])]:
             for field in fields:
                 with self.subTest(regime=regime,field=field):
                     data=entry(regime,h); data['fets'][field]=obs(True)
@@ -53,12 +49,11 @@ class M07Tests(unittest.TestCase):
                     del data['fets'][field]
                     self.assertIsNone(m07.evaluate(data)['avaluacio_tercers_requerida'])
 
-    def test_inhouse_fully_reviewed_both_regimes(self):
-        for regime in ['MDR','IVDR']:
-            r=m07.evaluate(entry(regime,via='in_house'))
-            self.assertEqual(r['estat'],'resolt')
-            self.assertEqual(r['via_producte'],'in_house_art_5_5')
-            self.assertIs(r['avaluacio_tercers_requerida'],False)
+    def test_inhouse_fully_reviewed_mdr(self):
+        r=m07.evaluate(entry(via='in_house'))
+        self.assertEqual(r['estat'],'resolt')
+        self.assertEqual(r['via_producte'],'in_house_art_5_5')
+        self.assertIs(r['avaluacio_tercers_requerida'],False)
 
     def test_each_required_inhouse_fact_missing_declared_false_conflicting(self):
         base=entry(via='in_house')
@@ -75,28 +70,10 @@ class M07Tests(unittest.TestCase):
                     self.assertIsNone(r['via_producte'])
                     self.assertIsNone(r['avaluacio_tercers_requerida'])
 
-    def test_ivdr_equivalence_date_boundary(self):
-        data=entry('IVDR',via='in_house'); del data['fets']['equivalent']
-        data['data_avaluacio']='2030-12-30'
-        r=m07.evaluate(data)
-        self.assertEqual(r['estat'],'resolt')
-        self.assertEqual(next(c for c in r['condicions_via'] if c['fet']=='equivalent')['estat'],'futura')
-        data['data_avaluacio']='2030-12-31'
-        self.assertEqual(m07.evaluate(data)['estat'],'pendent_informacio')
-        data['fets']['equivalent']=obs(True)
-        self.assertEqual(m07.evaluate(data)['estat'],'resolt')
-
-    def test_ivdr_national_documentation_and_class_d(self):
-        data=entry('IVDR',via='in_house'); del data['fets']['documentacio']
-        self.assertEqual(m07.evaluate(data)['estat'],'resolt')
-        data['fets']['extensio_documentacio_nacional']=obs(True)
-        self.assertEqual(m07.evaluate(data)['estat'],'pendent_informacio')
-        del data['fets']['extensio_documentacio_nacional']
-        self.assertEqual(m07.evaluate(data)['estat'],'pendent_informacio')
-        data=entry('IVDR',{'ivd_r1_donacions':True},via='in_house'); del data['fets']['documentacio']
-        self.assertEqual(m07.evaluate(data)['estat'],'pendent_informacio')
-        data=entry('IVDR',via='in_house'); del data['fets']['laboratori']
-        self.assertEqual(m07.evaluate(data)['estat'],'pendent_informacio')
+    def test_ivdr_m05_input_is_rejected(self):
+        data=entry()
+        data['entrada_m06']['entrada_m05']['fets']['regim_dispositiu']=obs('IVDR')
+        with self.assertRaises(m07.InputError): m07.evaluate(data)
 
     def test_special_routes_never_imply_exemption(self):
         for via in ['recerca','altra','ordinaria','in_house']:

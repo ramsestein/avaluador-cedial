@@ -1,44 +1,48 @@
 {
   "modul": "M06",
-  "versio": "0.1.0",
+  "versio": "0.2.0",
   "estat": "prototip_no_aprovat",
-  "politica": "P-M06-001/P-M06-002",
+  "politica": "P-M06-001/P-M06-002/P-M06-003/P-SCOPE-001",
   "fitxers": [
     {
       "ruta": "disseny/M06-classificacio-mdr-ivdr/formulari.json",
-      "sha256": "eda0914e0f2e28374d99ef00ce99af3e6bd788e78329ed017bbf108c34a1cb6e"
+      "sha256": "68315e14959b86d5954d52f632c4abcc96f41972b109c0d5a5fc1f36d62dc5d1"
     },
     {
       "ruta": "disseny/M06-classificacio-mdr-ivdr/taules-decisio.json",
-      "sha256": "d26b032e1c88b47e9f63f4fd6fc8ed3aa18c71f4328c591185d6686f93b04390"
+      "sha256": "bf86524f99c79055f23b9efefd6056ca1a2219390b0a99d4e2520c9946ae36e3"
+    },
+    {
+      "ruta": "disseny/decisions/P-M06-001-classificacio.md",
+      "sha256": "329d0a1ab112bdfeb0fc74c63990c3bd3e1e8f9c8a732246a2898eb207bcfe4b"
     },
     {
       "ruta": "disseny/decisions/P-M06-002-implementacio.md",
-      "sha256": "e9e048258fd87413ca457a8c1ab3b60d9be3659f36da93763df633e9feb1be6a"
+      "sha256": "e6a77d99cb10bad23bca844c21bee2f6bbc89e60460b93371e9c7d105afa93f6"
+    },
+    {
+      "ruta": "disseny/decisions/P-M06-003-cribratge-derivat.md",
+      "sha256": "32fd68db593fd4ead50c0b807aa357c79b1878c58f5dd0b5d2f45877329fc2db"
+    },
+    {
+      "ruta": "disseny/decisions/P-SCOPE-001-software-mdr-only.md",
+      "sha256": "88e2c644b03b1534f4b1122098ba14df85007df43919739f5bbf5065be749e71"
     },
     {
       "ruta": "motor_cedial/contracte-m06.md",
-      "sha256": "760f0faed1109acf3e05ab548dac53f1a2f955e44953be30b1a9919bf2937421"
+      "sha256": "26f0bb9bc38decc3c13887df0baf3b6df8891e2ed1a28c7cdee9472c680247e2"
     },
     {
       "ruta": "motor_cedial/paquet-m05.lock.json",
-      "sha256": "855546bb25796257fdc4d141d390e1b392b19d4fb7e87e4fb6a02c4453f837d2"
+      "sha256": "3ddde8fd4e664b67ad0644c2a97814cc344922cfe701fbc9fa6a93929caf79f4"
     },
     {
       "ruta": "referencies/01_documents/mdr-ivdr/02017R0745-20260719.pdf",
       "sha256": "a8cca6f45159c678e2562ad5ad9140f4d1caad9b074ed97d78bc2b2347f912d0"
     },
     {
-      "ruta": "referencies/01_documents/mdr-ivdr/02017R0746-20250110.pdf",
-      "sha256": "c090a9ca8f2bd477a65a433dfb8a4589f00491462294306ede65b5943c5e0613"
-    },
-    {
       "ruta": "referencies/01_documents/mdr-ivdr/mdcg_2019_11_rev1_2025-06.pdf",
       "sha256": "ed60b2084a91648bf483eb6c33641e0635e51bfb9712f889124c279b1885f38d"
-    },
-    {
-      "ruta": "referencies/01_documents/mdr-ivdr/mdcg_2020_16_rev5_2026-09.pdf",
-      "sha256": "dda56c14cfa2d9de85592762e38f69918de24781830a52e6a01efed52409e449"
     },
     {
       "ruta": "referencies/01_documents/mdr-ivdr/mdcg_2021_24_rev1_2026-04.pdf",
@@ -46,7 +50,7 @@
     },
     {
       "ruta": "referencies/04_notes/verificacio-m06-2026-09-17/fonts-verificades.json",
-      "sha256": "53fd6e40cbed8092686938180c645a4887d4e5d00b844948deafad494e6a528f"
+      "sha256": "d9a290e5b2db620d0112b5909a956a17747e351db62e63b20d39bb8ae82507a5"
     }
   ]
 }

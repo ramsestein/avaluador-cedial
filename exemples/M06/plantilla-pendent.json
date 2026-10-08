@@ -1,5 +1,5 @@
 {
-  "schema_version": "M06-1.0",
+  "schema_version": "M06-2.0",
   "expedient": "PENDENT-EMPLENAR",
   "data_avaluacio": "2026-09-17",
   "unitat": {
@@ -11,7 +11,7 @@
     "context_us": "Simulació tècnica; cap ús assistencial."
   },
   "entrada_m05": {
-    "schema_version": "1.0",
+    "schema_version": "2.0",
     "data_avaluacio": "2026-09-17",
     "unitat": {
       "id": "M06-C01-UNITAT",
@@ -27,7 +27,7 @@
     },
     "fets": {}
   },
-  "resultat_m05_sha256": "6587e9132975eec5c0b03371f7d8c557abb0d9bc1793bb99bff156b330c5b20b",
+  "resultat_m05_sha256": "7085720f8d2744c5af66cbaaa99c82dfba62ea1d8d7df03fcdaffa62fbd3adde",
   "evidencies": [],
   "fets": {},
   "cribratge": {}

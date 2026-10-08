@@ -10,7 +10,7 @@
 
 ## Quan consultar-lo
 
-Consultar aquesta font quan es preparin o revisin criteris de classificació d'alt risc de l'AI Act, exemples d'aplicació, excepcions o dubtes interpretatius. Comprovar si l'apartat pertinent tracta la qüestió concreta; no assumir que el portal cobreix totes les obligacions de l'AI Act o la qualificació MDR/IVDR.
+Consultar aquesta font quan es preparin o revisin criteris de classificació d'alt risc de l'AI Act, exemples d'aplicació, excepcions o dubtes interpretatius. Comprovar si l'apartat pertinent tracta la qüestió concreta; no assumir que el portal cobreix totes les obligacions de l'AI Act o la qualificació MDR.
 
 ## Com utilitzar-lo
 

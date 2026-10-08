@@ -41,6 +41,8 @@ class ReviewerGuideTests(unittest.TestCase):
         self.assertIn('objecte propi',questions['M06-Q37']['extreu'])
         self.assertIn('no acredita',questions['Q20']['extreu'])
         self.assertIn('No hi ha paquet',questions['M14-Q01']['destinacio'])
+        self.assertIn('no és una dada classificatòria executable',
+                      questions['M06-Q39']['extreu'])
 
     def test_runtime_resolves_context_and_unknown_facts_safely(self):
         code=r'''

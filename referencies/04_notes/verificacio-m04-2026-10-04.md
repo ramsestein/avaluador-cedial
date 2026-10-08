@@ -1,5 +1,7 @@
 # Verificació parcial M04 · 04/10/2026
 
+**Registre històric.** La lectura d’IVDR descrita a continuació no forma part dels criteris M04 actius ni del seu paquet executable; vegeu [P-SCOPE-001](../../disseny/decisions/P-SCOPE-001-software-mdr-only.md).
+
 Objecte: connectar la declaració Q02 amb un inventari revisat per actor/règim i amb les dependències M07/M09/M13/M14. Lectura acotada, sense aprovació jurídica de regles ni obligacions.
 
 | Font canònica | Versió consultada | Apartats | Suport i abast |

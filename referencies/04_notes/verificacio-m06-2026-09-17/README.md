@@ -1,10 +1,10 @@
 # Verificació documental parcial per a M06
 
-Consulta: 17/09/2026. Àmbit: classificació de software MDR/IVDR. Cap regla aprovada ni dictamen emès.
+Consulta: 17/09/2026. Registre històric; l’abast executable actual és classificació de software MDR. Cap regla aprovada ni dictamen emès.
 
 ## Fonts i procedència
 
-Les còpies MDR, IVDR i MDCG 2019-11 procedeixen del paquet documental [M05](../verificacio-m05-2026-09-17/README.md), sense modificar-ne els bytes. S’han llegit els nous apartats detallats al [registre estructurat](fonts-verificades.json). Els extractes amb pàgina PDF són a [extractes-lectura.txt](extractes-lectura.txt).
+El paquet executable M06 actual només utilitza les fonts MDR reflectides al seu manifest. Aquest registre conserva la verificació anterior i les seves referències IVDR com a historial; no les incorpora al motor.
 
 Les dues guies de classificació s’han localitzat al [repositori oficial MDCG](https://health.ec.europa.eu/medical-devices-sector/new-regulations/guidance-mdcg-endorsed-documents-and-other-guidance_en), que enumera MDCG 2021-24 rev.1 (abril 2026), MDCG 2020-16 rev.5 (setembre 2026) i MDCG 2019-11 rev.1 (juny 2025). S’han descarregat els PDF enllaçats pel repositori i comprovat portada i apartats. Aquesta consulta no és un mecanisme d’actualització automàtica.
 

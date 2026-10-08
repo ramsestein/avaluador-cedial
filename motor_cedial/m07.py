@@ -7,7 +7,7 @@ from . import m06
 from .m05 import InputError, PackageError, require, nonempty, valid_date, digest
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '0.1.0'
+VERSION = '0.2.0'
 DESIGN = 'disseny/M07-via-reguladora/'
 SOURCES = 'referencies/04_notes/verificacio-m07-2026-09-17/fonts-verificades.json'
 
@@ -19,6 +19,7 @@ def load_package(root=ROOT):
         sources = json.loads((root / SOURCES).read_text())
         required = {DESIGN + 'taules-decisio.json', DESIGN + 'formulari.json', SOURCES,
                     'motor_cedial/contracte-m07.md', 'disseny/decisions/P-M07-001-via.md',
+                    'disseny/decisions/P-SCOPE-001-software-mdr-only.md',
                     'motor_cedial/paquet-m06.lock.json'}
         required |= {'referencies/' + s['fitxer'] for s in sources.values()}
         paths = [x['ruta'] for x in lock['fitxers']]
@@ -40,7 +41,7 @@ def validate(data, questions):
     keys = {'schema_version', 'expedient', 'data_avaluacio', 'unitat', 'entrada_m06',
             'resultat_m06_sha256', 'evidencies', 'fets'}
     require(isinstance(data, dict) and set(data) == keys, 'Camps M07 absents o desconeguts.')
-    require(data['schema_version'] == 'M07-1.0' and nonempty(data['expedient']), 'Esquema/expedient M07 invàlid.')
+    require(data['schema_version'] == 'M07-2.0' and nonempty(data['expedient']), 'Esquema/expedient M07 invàlid.')
     require(valid_date(data['data_avaluacio']), 'Data M07 invàlida.')
     m06.validate(data['entrada_m06'])
     require(data['data_avaluacio'] >= data['entrada_m06']['data_avaluacio'], 'M07 no pot precedir M06.')
@@ -119,7 +120,7 @@ def evaluate(data):
             return
         if upstream['estat'] == 'no_aplicable':
             no_app = True
-            fire('G02', 'La classificació MDR/IVDR no és aplicable a aquesta unitat.')
+            fire('G02', 'La classificació MDR no és aplicable o és fora de l’abast de l’eina.')
             return
         require(upstream['estat'] == 'resolt' and regime in m06.CLASSES and cl in m06.CLASSES[regime], 'Resultat M06 no admès.')
         if data['data_avaluacio'] < '2024-05-26':
@@ -142,35 +143,22 @@ def evaluate(data):
             if regime == 'MDR' and cl != 'I':
                 third, scope = True, 'segons_classe_i_procediment'
                 fire('O01', 'Classe MDR ' + cl + ': requereix organisme notificat.')
-            elif regime == 'IVDR' and cl != 'A':
-                third, scope = True, 'segons_classe_i_procediment'
-                fire('O03', 'Classe IVDR ' + cl + ': requereix organisme notificat.')
             else:
-                names = ['esteril'] + (['funcio_mesura', 'quirurgic_reutilitzable'] if regime == 'MDR' else [])
+                names = ['esteril', 'funcio_mesura', 'quirurgic_reutilitzable']
                 values = {n: read(n) for n in names}
                 third = any(v is True for v in values.values()) if all(v is not None for v in values.values()) else None
                 scope = ', '.join(n for n, v in values.items() if v is True) if third else 'sense_organisme_notificat' if third is False else None
-                fire('O02' if regime == 'MDR' else 'O04', 'Revisió dels supòsits especials de classe ' + cl + '.')
+                fire('O02', 'Revisió dels supòsits especials de classe ' + cl + '.')
             return
         fire('H00', 'Revisió de les condicions de l’article 5(5).')
-        extension = read('extensio_documentacio_nacional') if regime == 'IVDR' and cl != 'D' else None
         for row in tables['condicions_in_house']:
-            applies, due = True, None
-            kind = row['aplicabilitat']
-            if kind == 'ivdr' and regime != 'IVDR':
-                applies = False
-            elif kind == 'equivalent' and regime == 'IVDR' and data['data_avaluacio'] < '2030-12-31':
-                applies, due = False, '2030-12-31'
-            elif kind == 'documentacio' and regime == 'IVDR' and cl != 'D':
-                applies = extension
-            value = read(row['camp']) if applies is True else None
-            status = ('pendent_aplicabilitat' if applies is None else 'futura' if due else 'no_aplicable') if applies is not True else 'verificada' if value is True else 'no_acreditada' if value is False else 'pendent'
-            if applies is True and value is False:
+            value = read(row['camp'])
+            status = 'verificada' if value is True else 'no_acreditada' if value is False else 'pendent'
+            if value is False:
                 conflicts.add(row['camp'])
             conditions.append({'regla': row['id'], 'fet': row['camp'], 'estat': status,
-                'exigible_des_de': due, 'font': 'REF-DOC-001' if regime == 'MDR' else 'REF-DOC-002',
-                'localitzador': row['articles'][regime], 'naturalesa': row['naturalesa'],
-                'evidencia_esperada': row['evidencia'], 'observacio': used.get(row['camp']) if applies is True else None})
+                'font': 'REF-DOC-001', 'localitzador': row['articles']['MDR'], 'naturalesa': row['naturalesa'],
+                'evidencia_esperada': row['evidencia'], 'observacio': used.get(row['camp'])})
         if conflicts:
             inhouse = 'no_acreditada'
         elif missing:
@@ -195,7 +183,7 @@ def evaluate(data):
         'reproduccio': {'entrada_sha256': digest(data), 'paquet_sha256': digest(lock),
             'motor_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(), 'politica': 'P-M07-001'},
         'limits': ['No és un dictamen ni una autorització d’ús; no acredita CE ni conformitat global.',
-            'Tercers es refereix només a l’avaluació de conformitat MDR/IVDR de la via resolta; M11 ha de valorar separadament AI Act.',
+            'Tercers es refereix només a l’avaluació de conformitat MDR de la via resolta; M11 ha de valorar separadament AI Act.',
             'M04 encara no és executable: els actors i rols requereixen revisió documental externa registrada.',
             'Normativa nacional no codificada: requereix informe expert per resoldre in house.',
             'Paquet normatiu congelat a 17/09/2026; dates posteriors són càlculs amb aquest paquet, sense comprovació automàtica de vigència.',

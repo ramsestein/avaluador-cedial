@@ -1,12 +1,12 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "2.0",
   "data_avaluacio": "2026-09-17",
   "unitat": {
     "id": "T16",
     "solucio": "EXEMPLE SINTÈTIC",
     "versio": "demo-1",
     "funcio": "Suport diagnòstic fictici",
-    "finalitat": "Hipòtesi de prova: suport diagnòstic individual sense finalitat IVD.",
+    "finalitat": "Hipòtesi de prova: suport diagnòstic individual.",
     "context_us": "Simulació tècnica; cap ús assistencial."
   },
   "evidencies": [
@@ -60,16 +60,6 @@
       "data_revisio": "2026-09-17",
       "justificacio": "Hipòtesi sintètica per validar el flux; no és una validació clínica ni institucional."
     },
-    "ruo_conflictiu": {
-      "valor": true,
-      "estat": "verificat",
-      "evidencies": [
-        "E-SINTETICA"
-      ],
-      "revisor": "REVISOR FICTICI — prova tècnica",
-      "data_revisio": "2026-09-17",
-      "justificacio": "Hipòtesi sintètica per validar el flux; no és una validació clínica ni institucional."
-    },
     "finalitat_medica_propia": {
       "valor": true,
       "estat": "verificat",
@@ -112,16 +102,6 @@
     },
     "benefici_individual": {
       "valor": true,
-      "estat": "verificat",
-      "evidencies": [
-        "E-SINTETICA"
-      ],
-      "revisor": "REVISOR FICTICI — prova tècnica",
-      "data_revisio": "2026-09-17",
-      "justificacio": "Hipòtesi sintètica per validar el flux; no és una validació clínica ni institucional."
-    },
-    "finalitat_ivd": {
-      "valor": false,
       "estat": "verificat",
       "evidencies": [
         "E-SINTETICA"
