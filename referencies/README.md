@@ -1,6 +1,6 @@
 # Base documental CEDIAL
 
-Punt d’entrada per trobar fonts, evidències i eines. **Onze fonts tenen verificació parcial per als prototips M05–M13: MDR, IVDR, quatre guies MDCG, articles seleccionats de l’AI Act i tres guies de la Comissió. La resta continua pendent.**
+Punt d’entrada per trobar fonts, evidències i eines. **Les fonts de treball del catàleg es consideren verificades per al projecte a 08/10/2026, dins l’abast documentat de cada fitxa. La vigència s’ha de revisar cada sis mesos; la pròxima revisió prevista és el 08/04/2027. Aquesta verificació no aprova automàticament cap regla ni dictamen.**
 
 ## Accés principal
 

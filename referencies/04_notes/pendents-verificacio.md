@@ -1,5 +1,11 @@
 # Pendents de verificació
 
+## Decisió de projecte — 08/10/2026
+
+Les fonts del catàleg canònic es consideren **verificades com a fonts de treball** a 08/10/2026, dins l’abast i les limitacions documentats a cada fitxa. Aquesta decisió confirma la base documental per continuar el desenvolupament del prototip, però no equival a l’aprovació jurídica de les fonts ni de les regles que se’n puguin extreure.
+
+La vigència, les modificacions i l’estat d’aplicació de les fonts s’han de revisar cada sis mesos. La pròxima revisió general queda prevista per al **08/04/2027**. Les fonts noves o modificades s’han de verificar quan s’incorporin, sense esperar aquesta revisió general.
+
 ## Actualització 04/10/2026 — M04
 
 Lectura parcial de definicions d’actors/rols i canvis de responsabilitat AI Act/MDR/IVDR, registrada a [verificacio-m04-2026-10-04.md](verificacio-m04-2026-10-04.md). Q02 disposa de registre estructurat i exportació M04. Resten pendents aprovació jurídica del catàleg, vigència final MDR/IVDR, exhaustivitat per cas i matriu M14. No hi ha atribució automàtica del rol a partir de text ni de l’activitat genèrica d’integració.
