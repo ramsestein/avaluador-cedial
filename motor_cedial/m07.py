@@ -184,7 +184,7 @@ def evaluate(data):
             'motor_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(), 'politica': 'P-M07-001'},
         'limits': ['No és un dictamen ni una autorització d’ús; no acredita CE ni conformitat global.',
             'Tercers es refereix només a l’avaluació de conformitat MDR de la via resolta; M11 ha de valorar separadament AI Act.',
-            'M04 encara no és executable: els actors i rols requereixen revisió documental externa registrada.',
+            'M07 no llegeix el resultat de M04: rol_revisat es revisa a partir dels traspassos de M04 i no se’n deriva automàticament.',
             'Normativa nacional no codificada: requereix informe expert per resoldre in house.',
             'Paquet normatiu congelat a 17/09/2026; dates posteriors són càlculs amb aquest paquet, sense comprovació automàtica de vigència.',
             'No autentica documents ni revisors; cobertura limitada de vies especials i recerca.']}
