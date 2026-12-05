@@ -1,0 +1,33 @@
+name: Proves
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  proves:
+    name: Proves (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # Windows comprova que les empremtes dels paquets no depenen dels finals de línia:
+        # els executors de Windows fan el checkout amb core.autocrlf=true.
+        os: [ubuntu-latest, windows-latest]
+        # 3.9 és la versió mínima documentada; 3.12 és la que s’utilitza habitualment.
+        python: ['3.9', '3.12']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      # Els tests del revisor i del pipeline executen el JavaScript amb node.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Executa la bateria de proves
+        run: python -m unittest discover -s tests -v
