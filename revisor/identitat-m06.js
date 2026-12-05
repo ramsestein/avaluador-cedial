@@ -5,7 +5,9 @@
   if (!contract || !contract.load) return;
   const originalLoad = contract.load;
   contract.load = value => {
-    const input = JSON.parse(JSON.stringify(value || {}));
+    // Anything that is not a JSON object is rejected by the reviewer itself, before it touches the session.
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return originalLoad(value);
+    const input = JSON.parse(JSON.stringify(value));
     const answers = input.respostes || {};
     const q01 = answers.Q01;
     if (q01) {
@@ -44,5 +46,7 @@
     };
     reader.onerror = () => { document.getElementById('status').textContent = `No s’ha pogut llegir ${selected.name}`; };
     reader.readAsText(selected);
+    // Allow choosing the same file again, for example after editing it.
+    event.target.value = '';
   };
 })();

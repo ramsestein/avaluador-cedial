@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pipeline CEDIAL</title>
   <style>
-    :root{font:16px system-ui,sans-serif;color:#17202a;background:#f5f7fa}body{max-width:1100px;margin:0 auto;padding:24px}section{background:#fff;border:1px solid #d8dee8;border-radius:12px;padding:20px;margin-bottom:16px}h1{margin:0 0 6px}button,.file{border:1px solid #62748a;background:#fff;border-radius:7px;padding:9px 13px;cursor:pointer}.primary{background:#185abc;color:#fff;border-color:#185abc}.file input{display:none}.muted{color:#5d6b7a}.notice{padding:12px;background:#fff8df;border-left:4px solid #d59b00;border-radius:5px}.success{padding:12px;background:#e8f6ed;border-left:4px solid #218739;border-radius:5px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.module{border:1px solid #d8dee8;border-radius:8px;padding:14px;margin-top:10px}.module.ready{border-color:#218739;background:#f5fff8}.module.stop{border-color:#d59b00;background:#fffaf0}code{background:#eef2f7;padding:2px 5px;border-radius:4px;word-break:break-all}@media(max-width:700px){.grid{grid-template-columns:1fr}}
+    :root{font:16px system-ui,sans-serif;color:#17202a;background:#f5f7fa}body{max-width:1100px;margin:0 auto;padding:24px}section{background:#fff;border:1px solid #d8dee8;border-radius:12px;padding:20px;margin-bottom:16px}h1{margin:0 0 6px}button,.file{border:1px solid #62748a;background:#fff;border-radius:7px;padding:9px 13px;cursor:pointer}.primary{background:#185abc;color:#fff;border-color:#185abc}.file input{display:none}.muted{color:#5d6b7a}.hidden{display:none}.portal{margin:0 0 10px;font-size:.92rem}.notice{padding:12px;background:#fff8df;border-left:4px solid #d59b00;border-radius:5px}.success{padding:12px;background:#e8f6ed;border-left:4px solid #218739;border-radius:5px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.module{border:1px solid #d8dee8;border-radius:8px;padding:14px;margin-top:10px}.module.ready{border-color:#218739;background:#f5fff8}.module.stop{border-color:#d59b00;background:#fffaf0}code{background:#eef2f7;padding:2px 5px;border-radius:4px;word-break:break-all}pre{white-space:pre-wrap}pre code{display:block;padding:10px}@media(max-width:700px){.grid{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
   <section>
+    <p class="portal"><a href="../index.html">← Portal de l’Avaluador CEDIAL</a></p>
     <h1>Pipeline CEDIAL</h1>
-    <p class="muted">Carrega el resultat d’un mòdul i identifica els passos següents que poden continuar sense nous inputs.</p>
+    <p class="muted">Carrega el resultat d’un mòdul, o una entrada preparada pel revisor, i identifica els passos següents.</p>
     <label class="file">Carrega JSON <input id="file" type="file" accept="application/json"></label>
     <button id="clear">Neteja</button>
     <p id="status" class="muted">Encara no hi ha cap expedient carregat.</p>
@@ -25,6 +26,7 @@
     <h2>Com continuar</h2>
     <p id="next" class="muted">El pipeline no executa Python dins del navegador. Genera el següent comandament perquè el motor conservi la traça i les validacions del contracte.</p>
     <pre id="command"><code>—</code></pre>
+    <p class="muted">A Windows, l’ordre sol ser <code>python</code> en lloc de <code>python3</code>. La carpeta de <code>--sortida</code> ha de ser nova.</p>
   </section>
 <script>
 (() => {
@@ -32,23 +34,65 @@
   // Every value read from the loaded JSON is escaped before it is inserted as HTML.
   const html=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const chain={M00:['M01'],M01:['M02'],M02:['M03','M04','M05','M08'],M03:['M05','M08'],M04:['M07','M09','M13','M14'],M05:['M06','M08'],M06:['M07'],M07:['M11','M14'],M08:['M09','M13'],M09:['M10'],M10:['M11','M12','M13'],M11:['M14'],M12:['M14'],M13:['M14'],M14:['M15'],M15:['M16'],M16:['M17'],M17:['M18'],M18:['M00']};
-  const titles={M00:'Context reproduïble',M01:'Admissió',M02:'Fets',M03:'Classificacions prèvies',M04:'Actors i rols','M04-INPUT':'Entrada M04 revisada',M05:'Qualificació MDR','M05-INPUT':'Entrada M05 revisada',M06:'Classificació MDR',M07:'Via reguladora',M08:'Sistema d’IA',M09:'Àmbit AI Act',M10:'Prohibicions',M11:'Alt risc per producte',M12:'Alt risc per ús',M13:'Transparència/GPAI',M14:'Obligacions',M15:'Evidències',M16:'Proposta',M17:'Validació',M18:'Seguiment'};
+  const titles={M00:'Context reproduïble',M01:'Admissió',M02:'Fets',M03:'Classificacions prèvies',M04:'Actors i rols',M05:'Qualificació MDR',M06:'Classificació MDR',M07:'Via reguladora',M08:'Sistema d’IA',M09:'Àmbit AI Act',M10:'Prohibicions',M11:'Alt risc per producte',M12:'Alt risc per ús',M13:'Transparència/GPAI',M14:'Obligacions',M15:'Evidències',M16:'Proposta',M17:'Validació',M18:'Seguiment'};
+  // Antecedents that the entry of each module must embed, and the field that carries each fingerprint
+  // (motor_cedial/contracte-*.md). The engine recomputes every antecedent and rejects a wrong fingerprint.
+  const antecedents={M06:{M05:'resultat_m05_sha256'},M07:{M06:'resultat_m06_sha256'},M09:{M08:'resultat_m08_sha256'},M10:{M09:'resultat_m09_sha256'},M11:{M07:'sha_m07',M09:'sha_m09',M10:'sha_m10'},M12:{M09:'sha_m09',M10:'sha_m10'},M13:{M08:'sha_m08',M09:'sha_m09',M10:'sha_m10'},M15:{M14:'resultat_m14_sha256'},M16:{M15:'resultat_m15_sha256'}};
+  // States in which the modules that embed this result would stop as well.
+  const blocking={pendent_informacio:'falta informació',revisio_experta:'cal una revisió experta'};
+  // States in which the engine closes the route inside this tool.
+  const ending={fora_abast:'la unitat queda fora de l’abast d’aquesta eina',fora_cobertura:'el producte queda fora de la cobertura d’aquesta eina'};
+  // Module names and states come from the loaded file: look them up as own keys only («constructor», «__proto__»…).
+  const own=(table,key)=>Object.prototype.hasOwnProperty.call(table,key)?table[key]:undefined;
   let data=null;
-  function moduleOf(v){if(v.schema_version==='M04-1.0'&&v.actors&&v.rols)return 'M04-INPUT';if(v.schema_version==='1.0'&&v.unitat&&v.fets)return 'M05-INPUT';return v.modul||v.resultat?.modul||v.resultat_m05?.modul||v.resultat_m06?.modul||''}
-  function state(v){return v.estat||v.resultat?.estat||''}
-  function render(v){
-    const mod=moduleOf(v), st=state(v), explicit=Array.isArray(v.seguent_modul)?v.seguent_modul:[];
-    const nexts=explicit.length?explicit:(mod==='M05-INPUT'?['M05'] :mod==='M04-INPUT'?['M04']:(chain[mod]||[]));
-    $('summary').className=''; $('summary').innerHTML=`<div class="grid"><div><strong>Mòdul carregat</strong><br><code>${html(mod||'no identificat')}</code> · ${html(titles[mod]||'Format no reconegut')}</div><div><strong>Estat</strong><br>${html(st||'no indicat')}</div><div><strong>Expedient</strong><br>${html(v.expedient||v.unitat?.id||'no indicat')}</div><div><strong>Traça</strong><br>${v.reproduccio?.entrada_sha256?'Present':'No disponible'}</div></div>`;
-    if(!mod){$('pipeline').innerHTML='<div class="notice">No puc identificar el mòdul. Carrega un resultat del motor, no el JSON inicial del formulari.</div>'; $('command').innerHTML='<code>—</code>'; return}
-    $('pipeline').innerHTML=`<div class="module ready"><strong>${html(mod)}</strong> · ${html(titles[mod]||'')}<br><span class="muted">Resultat carregat: ${html(st||'estat no indicat')}</span></div>` + (nexts.length?nexts.map(n=>`<div class="module ${needsInput(n)?'stop':'ready'}"><strong>${html(n)}</strong> · ${html(titles[n]||'')}<br><span class="muted">${needsInput(n)?'Requereix nous camps o una revisió abans de continuar.':'Pot rebre antecedents quan el contracte d’entrada estigui complet.'}</span></div>`).join(''):'<div class="notice">No hi ha cap següent mòdul declarat.</div>');
-    const n=nexts[0]; $('next').textContent=n?(needsInput(n)?`El següent mòdul és ${n}, però el pipeline s’atura perquè necessita informació nova o una revisió específica.`:`El següent mòdul proposat és ${n}. Executa’l i torna a carregar el seu resultat.`):'No hi ha cap pas següent automàtic.';
-    $('command').innerHTML=n&&(!needsInput(n)||mod==='M04-INPUT')?`<code>python3 -m motor_cedial /ruta/al/entrada-revisada.json --modul ${html(n)} --sortida sortides/${html(String(n).toUpperCase())}/prova-${html(String(n).toLowerCase())}-001</code>`:'<code>Cal completar manualment l’entrada abans d’executar el mòdul següent.</code>';
-    if(mod==='M04-INPUT')$('next').textContent='Has carregat una entrada M04 preparada pel revisor. Executa M04 amb aquest fitxer; el motor comprovarà les revisions i retornarà els traspassos per als mòduls següents.';
+  const isObject=v=>Boolean(v)&&typeof v==='object'&&!Array.isArray(v);
+  // An entry prepared for a module (not a result): M05 uses schema 2.0, the others «MXX-n.n».
+  // The reviewer's own records («registre-supervisio.json», «…-entrada-revisada.json») and the applicant's form
+  // are not engine entries, even when they keep the schema of the entry they were loaded from.
+  const recordOf=v=>v.tipus==='registre-supervisio-cedial-1.0'||isObject(v.revisio)&&isObject(v.fets)?'registre':v.format==='cedial-formulari-preparacio-1.0'?'formulari':'';
+  function inputOf(v){if(v.modul||typeof v.schema_version!=='string'||recordOf(v))return '';if(v.schema_version==='2.0'&&isObject(v.unitat)&&isObject(v.fets))return 'M05';const found=/^(M\d\d)-\d/.exec(v.schema_version)?.[1]||'';return own(titles,found)?found:''}
+  function moduleOf(v){const input=inputOf(v);if(input)return input+'-INPUT';const found=v.modul||v.resultat?.modul||v.resultat_m05?.modul||v.resultat_m06?.modul||'';return typeof found==='string'?found:''}
+  function state(v){const found=v.estat||v.resultat?.estat||'';return typeof found==='string'?found:''}
+  function nextModules(v,mod){
+    if(mod.endsWith('-INPUT'))return [mod.slice(0,3)];
+    // After M18 a new cycle only starts when the follow-up asks for a re-evaluation.
+    if(mod==='M18'&&v.necessitat_nova_avaluacio!==true)return [];
+    // The engine's own declaration wins, also when it is empty (M06 and M08 declare no next module unless resolved).
+    if(Array.isArray(v.seguent_modul))return v.seguent_modul.filter(m=>typeof m==='string');
+    // M05 declares its routes in «derivacions»: module names, or a note when the unit leaves the tool's scope.
+    if(mod==='M05'&&Array.isArray(v.derivacions))return v.derivacions.filter(m=>typeof m==='string'&&own(titles,m));
+    return own(chain,mod)||[];
   }
-  function needsInput(m){return ['M00','M01','M02','M03','M04','M07','M14','M15','M16','M17','M18'].includes(m)}
-  $('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{data=JSON.parse(r.result);$('status').textContent=`Carregat: ${f.name}`;render(data)}catch(err){$('status').textContent='JSON invàlid: '+err.message}};r.readAsText(f)};
-  $('clear').onclick=()=>{data=null;$('file').value='';$('status').textContent='Encara no hi ha cap expedient carregat.';$('summary').className='hidden';$('pipeline').innerHTML='<p class="muted">Carrega un JSON per començar.</p>';$('command').innerHTML='<code>—</code>'};
+  function entryHint(n){const needs=own(antecedents,n);return needs?'La seva entrada ha d’incorporar '+Object.entries(needs).map(([m,key])=>`<code>entrada_${m.toLowerCase()}</code> amb <code>${key}</code>`).join(', ')+'.':'Cal preparar la seva entrada segons el contracte del mòdul.'}
+  // A file name with spaces or parentheses must be quoted to be pasted in a terminal.
+  const quoted=name=>/^[\w.\/-]+$/.test(name)?name:'"'+name.replace(/"/g,'\\"')+'"';
+  const command=(file,n)=>`python3 -m motor_cedial ${html(quoted(file))} --modul ${html(n)} --sortida sortides/${html(String(n).toUpperCase())}/prova-${html(String(n).toLowerCase())}-001`;
+  function reset(message){data=null;$('status').textContent=message;$('summary').className='hidden';$('summary').innerHTML='';$('pipeline').innerHTML='<p class="muted">Carrega un JSON per començar.</p>';$('next').textContent='El pipeline no executa Python dins del navegador. Genera el següent comandament perquè el motor conservi la traça i les validacions del contracte.';$('command').innerHTML='<code>—</code>'}
+  function render(v,fileName=''){
+    if(!isObject(v))throw Error('el fitxer no conté un objecte JSON d’un resultat o d’una entrada del motor.');
+    const mod=moduleOf(v),isInput=mod.endsWith('-INPUT'),target=isInput?mod.slice(0,3):'',st=state(v),nexts=nextModules(v,mod);
+    const name=m=>own(titles,m)||'';
+    const title=isInput?`Entrada ${target} · ${name(target)}`:name(mod)||'Format no reconegut';
+    $('summary').className=''; $('summary').innerHTML=`<div class="grid"><div><strong>Mòdul carregat</strong><br><code>${html(mod||'no identificat')}</code> · ${html(title)}</div><div><strong>Estat</strong><br>${html(isInput?'entrada pendent d’executar':st||'no indicat')}</div><div><strong>Expedient</strong><br>${html(v.expedient||v.unitat?.id||'no indicat')}</div><div><strong>Traça</strong><br>${v.reproduccio?.entrada_sha256?'Present':'No disponible'}</div></div>`;
+    if(!mod){const record=recordOf(v);$('pipeline').innerHTML=record==='registre'?'<div class="notice">Aquest fitxer és un registre de revisió del revisor, no una entrada del motor. Al revisor, exporta l’entrada del mòdul («Exporta entrada del motor M05», «… M06» o «Exporta actors i rols per a M04»), executa-la i carrega aquí el <code>resultat.json</code>.</div>':record==='formulari'?'<div class="notice">Aquest fitxer és el formulari del peticionari. Primer s’ha de contrastar al revisor, que n’exporta l’entrada del motor.</div>':'<div class="notice">No puc identificar el mòdul. Carrega un <code>resultat.json</code> del motor o una entrada exportada pel revisor.</div>'; $('next').textContent='No hi ha cap pas següent.'; $('command').innerHTML='<code>—</code>'; return}
+    if(isInput){
+      $('pipeline').innerHTML=`<div class="module ready"><strong>${html(target)}</strong> · ${html(name(target))}<br><span class="muted">Has carregat l’entrada d’aquest mòdul: encara no s’ha executat.</span></div>`;
+      $('next').textContent=`Has carregat una entrada de ${target} preparada per executar. Executa ${target} amb aquest fitxer: el motor en comprovarà el contracte i les revisions. Després carrega aquí el resultat.json que escrigui.`;
+      $('command').innerHTML=`<code>${command(fileName||'/ruta/a/entrada-'+target.toLowerCase()+'.json',target)}</code>`;
+      return;
+    }
+    const blocked=own(blocking,st),ended=own(ending,st);
+    const pending=Array.isArray(v.preguntes_pendents)?v.preguntes_pendents.length:0;
+    $('pipeline').innerHTML=`<div class="module ${blocked?'stop':'ready'}"><strong>${html(mod)}</strong> · ${html(name(mod))}<br><span class="muted">Resultat carregat: ${html(st||'estat no indicat')}</span></div>`
+      +(blocked?`<div class="notice">Aquest resultat no està resolt: ${html(blocked)}${pending?` (${pending} qüestions pendents a l’informe)`:''}. Resol-ho i torna a executar ${html(mod)} abans de continuar: els mòduls que n’incorporen el resultat quedarien igualment aturats.</div>`:'')
+      +(nexts.length?nexts.map(n=>`<div class="module stop"><strong>${html(n)}</strong> · ${html(name(n))}<br><span class="muted">${entryHint(n)}</span></div>`).join(''):`<div class="notice">${ended?`El resultat tanca el recorregut: ${html(ended)}. El motor no declara cap mòdul següent.`:mod==='M18'?'Seguiment actiu: no cal cap pas nou fins que hi hagi canvis, incidents o fonts noves.':'El motor no declara cap mòdul següent per a aquest resultat.'}</div>`);
+    if(!nexts.length){$('next').textContent='No hi ha cap pas següent automàtic.'; $('command').innerHTML='<code>—</code>'; return}
+    $('next').textContent=(blocked?`Abans de continuar, resol el resultat de ${mod}. `:'')+`El pipeline no fabrica entrades: prepara la de cada mòdul següent segons el seu contracte i executa-la. L’empremta que demana l’entrada és la que la CLI mostra en executar ${mod} («Empremta del resultat»).`;
+    $('command').innerHTML=`<code>${nexts.map(n=>command('/ruta/a/entrada-'+String(n).toLowerCase()+'.json',n)).join('\n')}</code>`;
+  }
+  window.CEDIAL_PIPELINE={moduleOf,render,antecedents};
+  $('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const parsed=JSON.parse(r.result);render(parsed,f.name);data=parsed;$('status').textContent=`Carregat: ${f.name}`}catch(err){reset('No s’ha pogut carregar '+f.name+': '+err.message)}};r.onerror=()=>reset('No s’ha pogut llegir '+f.name);r.readAsText(f);e.target.value=''};
+  $('clear').onclick=()=>{$('file').value='';reset('Encara no hi ha cap expedient carregat.')};
 })();
 </script>
 </body>

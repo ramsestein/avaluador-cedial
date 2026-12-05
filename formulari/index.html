@@ -75,10 +75,12 @@
     footer { color:var(--muted); font-size:.9rem; margin-top:2rem; }
     @media (max-width:680px) { .field-grid,.review-grid,.screen-row-grid { grid-template-columns:1fr; } .progress { grid-template-columns:repeat(2,1fr); } }
     @media print { body { background:#fff; font-size:11pt; } header { background:#fff; color:#000; padding:0 0 1rem; } header p { color:#333; } .toolbar,.progress,.notice,footer,.evidence,.review,.module-note { display:none!important; } details { border:0; break-inside:avoid; } details:not([open]) { display:block; } details:not([open]) .questions { display:none; } section { border:0; } }
+    .portal-link{margin:0 0 8px;font-size:.9rem}.portal-link a{color:inherit}
   </style>
 </head>
 <body>
   <header>
+    <p class="portal-link"><a href="../index.html">← Portal de l’Avaluador CEDIAL</a></p>
     <h1>Preparació d’expedient CEDIAL</h1>
     <p>Recollida estructurada d'informació per a la qualificació, classificació i via MDR de software, i per identificar sistemes d’IA. Les respostes del sol·licitant no són un dictamen ni una classificació.</p>
   </header>
@@ -89,6 +91,7 @@
       <button type="button" class="secondary" id="export">Descarrega l’expedient</button>
       <label class="file-button">Importa un expedient<input id="import" type="file" accept="application/json"></label>
       <button type="button" class="secondary" id="print">Imprimeix el resum</button>
+      <button type="button" class="secondary" id="clear">Buida el formulari</button>
       <span class="save-status" id="save-status" aria-live="polite"></span>
     </div>
     <nav class="progress" aria-label="Seccions del formulari">
@@ -302,7 +305,9 @@
       wrapper.innerHTML = `<label for="${name}">${label}${required ? ' <span aria-hidden="true">*</span>' : ' <span class="optional">(opcional)</span>'}</label>${type === 'textarea' ? `<textarea id="${name}" name="${name}" placeholder="${escape(placeholder)}"${required?' required':''}></textarea>` : `<input id="${name}" name="${name}" type="${type}" placeholder="${escape(placeholder)}"${required?' required':''}>`}`;
       basicRoot.append(wrapper);
     });
-    $('#data_avaluacio').value = new Date().toISOString().slice(0,10);
+    // Local calendar date (toISOString alone would give the UTC date, a day off around midnight).
+    function defaultDate() { const now=new Date(); $('#data_avaluacio').value = new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10); }
+    defaultDate();
     const petitionerHelp = {
       finalitat: ['Explica què fa la funció, per a qui i en quin moment s’utilitza. No cal utilitzar vocabulari jurídic.', 'Descriu un exemple real o previst: quina informació rep, què retorna i què farà la persona usuària.', 'Fitxa del producte, manual, memòria del projecte o flux de treball.'],
       context_us: ['Indica on i com s’utilitzarà: hospital, laboratori, recerca, pilot o altre entorn.', 'Explica qui l’utilitza, si afecta persones, si està connectat a altres sistemes i quins límits té.', 'Protocol, diagrama de flux, pla pilot o document de desplegament.'],
@@ -403,7 +408,8 @@
     m11.forEach(q => renderQuestion($('#m11-questions'),q, 'M11'));
     m12.forEach(q => renderQuestion($('#m12-questions'),q, 'M12'));
     m13.forEach(q => renderQuestion($('#m13-questions'),q, 'M13'));
-    function selectValue(name) { const nodes = [...document.querySelectorAll(`[name="${name}"]`)]; const selected=nodes.filter(n=>n.checked); return nodes[0]?.type === 'checkbox' ? selected.map(n=>n.value) : selected[0]?.value || document.querySelector(`[name="${name}"]`)?.value || ''; }
+    // An unanswered choice has no value: never fall back to the first option of the group.
+    function selectValue(name) { const nodes = [...document.querySelectorAll(`[name="${name}"]`)]; const selected=nodes.filter(n=>n.checked); if (nodes[0]?.type === 'checkbox') return selected.map(n=>n.value); if (nodes[0]?.type === 'radio') return selected[0]?.value || ''; return nodes[0]?.value || ''; }
     function articleResponse(article) { return selectValue(article.dataset.id); }
     function hasResponse(article) { if(article.dataset.informative==='true')return false;const value=articleResponse(article);return Array.isArray(value)?value.length>0:Boolean(value); }
     function updateVisibility() {
@@ -414,12 +420,15 @@
       ["M06-Q03","M06-Q39"].forEach(id => document.querySelector(`.question[data-id="${id}"]`)?.classList.toggle('hidden',!controlDetailVisible));
       updateSummary();
     }
-    function data() {
+    function data(draft=false) {
       const answers = {};
       document.querySelectorAll('.question').forEach(article => {
         const id=article.dataset.id, response=articleResponse(article), evidence=$(`[name="e-${id}"]`,article)?.value || '';
-        if(["M06-Q03","M06-Q39"].includes(id)&&article.classList.contains('hidden'))return;
-        const pendingControlDetail=["M06-Q03","M06-Q39"].includes(id);
+        // A question hidden by an earlier answer keeps its answer in the local draft, so that it comes back
+        // if the question is shown again, but it is left out of the exported expedient.
+        const hidden=article.classList.contains('hidden');
+        if(hidden&&!draft)return;
+        const pendingControlDetail=!hidden&&["M06-Q03","M06-Q39"].includes(id);
         if (hasResponse(article) || evidence || pendingControlDetail) answers[id]={declaracio:response, evidencies_declarades:evidence};
       });
       const identity=Object.fromEntries(basic.map(([name])=>[name,$(`[name="${name}"]`)?.value || '']));
@@ -427,9 +436,14 @@
     }
     function applyData(value) {
       if (!value || value.format !== 'cedial-formulari-preparacio-1.0') throw new Error('El fitxer no és un expedient d’aquest formulari.');
-      Object.entries(value.identitat || {}).forEach(([name,v])=> { const field=$(`[name="${name}"]`); if(field) field.value=v; });
-      Object.entries(value.respostes || {}).forEach(([id,a]) => { const article=document.querySelector(`.question[data-id="${id}"]`); if(article?.dataset.matrix&&a.declaracio&&typeof a.declaracio==='object'){Object.entries(a.declaracio).forEach(([rule,row])=>{const value=$(`[name="${id}--${rule}--valor"]`,article),why=$(`[name="${id}--${rule}--justificacio"]`,article),evidence=$(`[name="${id}--${rule}--evidencies"]`,article);if(value)value.value=row.valor||'';if(why)why.value=row.justificacio||'';if(evidence)evidence.value=row.evidencies_declarades||'';});return;}const nodes=[...document.querySelectorAll(`[name="${id}"]`)];const values=Array.isArray(a.declaracio)?a.declaracio:[a.declaracio];nodes.forEach(n=>{if(n.type==='checkbox'||n.type==='radio')n.checked=values.includes(n.value);else n.value=a.declaracio||'';});const evidence=$(`[name="e-${id}"]`);if(evidence)evidence.value=a.evidencies_declarades||'';});
+      if ([value.identitat, value.respostes].some(part => part != null && (typeof part !== 'object' || Array.isArray(part)))) throw new Error('El fitxer no té l’estructura d’un expedient d’aquest formulari.');
+      // An imported expedient replaces the current one: answers of the previous one must not survive.
+      $('#cedial-form').reset(); defaultDate();
+      const unmatched = [];
+      Object.entries(value.identitat || {}).forEach(([name,v])=> { const field=$(`[name="${name}"]`); if(field) field.value=v ?? ''; });
+      Object.entries(value.respostes || {}).forEach(([id,answer]) => { const a=answer&&typeof answer==='object'?answer:{}; const article=document.querySelector(`.question[data-id="${id}"]`); if(!article){unmatched.push(id);return;} if(article?.dataset.matrix&&a.declaracio&&typeof a.declaracio==='object'){Object.entries(a.declaracio).forEach(([rule,row])=>{const value=$(`[name="${id}--${rule}--valor"]`,article),why=$(`[name="${id}--${rule}--justificacio"]`,article),evidence=$(`[name="${id}--${rule}--evidencies"]`,article);if(value)value.value=row.valor||'';if(why)why.value=row.justificacio||'';if(evidence)evidence.value=row.evidencies_declarades||'';});return;}const nodes=[...document.querySelectorAll(`[name="${id}"]`)];const values=Array.isArray(a.declaracio)?a.declaracio:[a.declaracio];const options=nodes.filter(n=>n.type==='checkbox'||n.type==='radio').map(n=>n.value);const given=values.filter(v=>v!=null&&v!=='');if(nodes.length?options.length&&given.some(v=>!options.includes(v)):given.length)unmatched.push(id);nodes.forEach(n=>{if(n.type==='checkbox'||n.type==='radio')n.checked=values.includes(n.value);else n.value=typeof a.declaracio==='string'?a.declaracio:'';});const evidence=$(`[name="e-${id}"]`);if(evidence)evidence.value=a.evidencies_declarades||'';});
       $('#notes').value=value.notes||''; $('#reviewer').value=value.revisio?.revisor||''; $('#review-date').value=value.revisio?.data||''; updateVisibility();
+      return unmatched;
     }
     function updateSummary() {
       const completed=[...document.querySelectorAll('.question:not(.hidden)')].filter(hasResponse).length;
@@ -438,13 +452,16 @@
       const required=basic.filter(x=>x[4]).length;
       $('#summary').innerHTML=`<strong>Resum de preparació</strong><ul><li>${identity} de ${required} camps essencials d’identificació emplenats.</li><li>${completed} de ${visible} preguntes visibles tenen una resposta.</li><li>Les respostes s’exportaran com a <em>declaracions pendents de revisió</em>.</li></ul>`;
     }
-    let timer; function autosave() { clearTimeout(timer); timer=setTimeout(()=>{ localStorage.setItem('cedial-formulari-preparacio',JSON.stringify(data())); $('#save-status').textContent='Desat localment.'; },250); updateSummary(); }
+    const DRAFT='cedial-formulari-preparacio';
+    function persist() { try { localStorage.setItem(DRAFT,JSON.stringify(data(true))); $('#save-status').textContent='Desat localment.'; return true; } catch (_) { $('#save-status').textContent='No s’ha pogut desar en aquest navegador. Descarrega l’expedient per conservar-lo.'; return false; } }
+    let timer; function autosave() { clearTimeout(timer); timer=setTimeout(persist,250); updateSummary(); }
     $('#cedial-form').addEventListener('input',autosave); $('#cedial-form').addEventListener('change',updateVisibility);
-    $('#save').addEventListener('click',()=>{ localStorage.setItem('cedial-formulari-preparacio',JSON.stringify(data())); $('#save-status').textContent='Desat localment.'; });
+    $('#save').addEventListener('click',persist);
     $('#export').addEventListener('click',()=>{ const blob=new Blob([JSON.stringify(data(),null,2)],{type:'application/json'}); const link=document.createElement('a'); link.href=URL.createObjectURL(blob); const id=$('input[name="expedient"]').value.trim()||'expedient-cedial'; link.download=`${id.replace(/[^a-zA-Z0-9._-]/g,'-')}-preparacio.json`; link.click(); URL.revokeObjectURL(link.href); });
-    $('#import').addEventListener('change',event=>{ const file=event.target.files[0]; if(!file)return; const reader=new FileReader(); reader.onload=()=>{ try { applyData(JSON.parse(reader.result)); $('#save-status').textContent='Expedient importat.'; } catch(error) { alert(error.message); } }; reader.readAsText(file); });
+    $('#import').addEventListener('change',event=>{ const file=event.target.files[0]; if(!file)return; const reader=new FileReader(); reader.onload=()=>{ try { const unmatched=applyData(JSON.parse(reader.result)); clearTimeout(timer); persist(); $('#save-status').textContent=unmatched.length?`Expedient importat. ${unmatched.length} respostes no corresponen a cap pregunta o opció d’aquest formulari i han quedat sense resposta: ${unmatched.join(', ')}.`:'Expedient importat.'; } catch(error) { alert('No s’ha pogut importar el fitxer: '+error.message); } event.target.value=''; }; reader.onerror=()=>alert('No s’ha pogut llegir el fitxer.'); reader.readAsText(file); });
+    $('#clear').addEventListener('click',()=>{ if(!confirm('S’esborraran totes les respostes desades en aquest navegador. Descarrega abans l’expedient si el vols conservar. Vols continuar?'))return; clearTimeout(timer); $('#cedial-form').reset(); defaultDate(); try { localStorage.removeItem(DRAFT); } catch (_) { /* storage unavailable */ } updateVisibility(); $('#save-status').textContent='Formulari buit.'; });
     $('#print').addEventListener('click',()=>window.print());
-    try { const saved=localStorage.getItem('cedial-formulari-preparacio'); if(saved) { applyData(JSON.parse(saved)); $('#save-status').textContent='S’ha recuperat el darrer esborrany local.'; } } catch (_) { /* Browser storage unavailable: the form still works. */ }
+    try { const saved=localStorage.getItem(DRAFT); if(saved) { applyData(JSON.parse(saved)); $('#save-status').textContent='S’ha recuperat el darrer esborrany local.'; } } catch (_) { /* Browser storage unavailable: the form still works. */ }
     updateVisibility();
   })();
   </script>
