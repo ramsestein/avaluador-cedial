@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Expedient sintètic recorregut pels 19 mòduls de l’Avaluador CEDIAL.">
+  <title>Avaluador CEDIAL · Expedient d’exemple</title>
+  <style>
+    :root { --ink:#15252d; --muted:#5e6c73; --line:#d7e1e3; --paper:#fff; --wash:#f5f8f8; --brand:#006e72; --brand-dark:#005155; --warning:#8a5200; --warning-bg:#fff4df; --focus:#dceff0; }
+    * { box-sizing:border-box; }
+    [hidden] { display:none !important; }
+    body { margin:0; color:var(--ink); background:var(--wash); font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    header { background:var(--brand-dark); color:#fff; padding:1.6rem max(1.2rem,calc((100vw - 1180px)/2)) 2.2rem; }
+    header a { color:#d9eeee; }
+    header .crumb { margin:0 0 1rem; font-size:.92rem; }
+    header h1 { margin:0; font-size:clamp(1.65rem,3vw,2.3rem); letter-spacing:-.03em; }
+    header p.sub { max-width:760px; margin:.5rem 0 0; color:#d9eeee; }
+    main { max-width:1180px; padding:1.2rem 1.2rem 4rem; margin:auto; }
+    .notice { margin:1rem 0; padding:.9rem 1.1rem; border-left:4px solid var(--warning); border-radius:4px; background:var(--warning-bg); color:#533800; }
+    .panel { background:var(--paper); border:1px solid var(--line); border-radius:9px; padding:1.15rem 1.25rem; }
+    .unit { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem 1.6rem; margin:0; }
+    .unit div.wide { grid-column:1/-1; }
+    dt { color:var(--muted); font-size:.8rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; }
+    dd { margin:0; }
+    .meta { color:var(--muted); font-size:.88rem; margin:.9rem 0 0; }
+    .layout { display:grid; grid-template-columns:300px minmax(0,1fr); gap:1rem; margin-top:1rem; align-items:start; }
+    nav { position:sticky; top:1rem; max-height:calc(100vh - 2rem); overflow-y:auto; padding:2px; }
+    nav h2 { margin:1rem 0 .35rem; color:var(--muted); font-size:.8rem; letter-spacing:.04em; text-transform:uppercase; }
+    nav h2:first-child { margin-top:0; }
+    nav button { display:flex; justify-content:space-between; align-items:center; gap:.5rem; width:100%; margin:0 0 .3rem; padding:.5rem .65rem; border:1px solid var(--line); border-radius:7px; background:var(--paper); color:inherit; font:inherit; text-align:left; cursor:pointer; }
+    nav button:hover { border-color:var(--brand); }
+    nav button[aria-current="true"] { border-color:var(--brand); background:var(--focus); font-weight:650; }
+    button:focus, a:focus { outline:3px solid var(--focus); outline-offset:2px; border-color:var(--brand); }
+    .badge { flex:none; border-radius:999px; padding:.08rem .55rem; font-size:.76rem; font-weight:700; white-space:nowrap; background:#e9eef0; color:#3d4b52; }
+    .badge.ok { background:#e2f3e8; color:#17603a; }
+    .badge.pending { background:var(--warning-bg); color:#7a4700; }
+    .badge.review { background:#fbe9e7; color:#8f2a20; }
+    article .group { margin:0; color:var(--brand-dark); font-size:.82rem; font-weight:750; letter-spacing:.04em; text-transform:uppercase; }
+    article h2 { margin:.1rem 0 .3rem; font-size:1.45rem; }
+    article .lead { margin:0 0 1rem; color:var(--muted); }
+    .facts { display:flex; flex-wrap:wrap; gap:.6rem 2rem; margin:0 0 1rem; }
+    .files { margin:0 0 1rem; font-size:.94rem; }
+    main a { color:var(--brand-dark); }
+    .report { border-top:1px solid var(--line); padding-top:.4rem; overflow-wrap:anywhere; }
+    .report h3 { font-size:1.15rem; margin:1.1rem 0 .4rem; }
+    .report h4, .report h5 { font-size:1rem; margin:1.1rem 0 .3rem; }
+    .report ul { margin:.3rem 0 .8rem; padding-left:1.25rem; }
+    .report li { margin:.2rem 0; }
+    code { background:#eaf1f2; padding:.1rem .32rem; border-radius:4px; font-size:.88em; }
+    .table-wrap { overflow-x:auto; }
+    table { border-collapse:collapse; margin:.4rem 0 .9rem; font-size:.94rem; }
+    th, td { text-align:left; padding:.4rem .7rem; border:1px solid var(--line); vertical-align:top; }
+    .pager { display:flex; justify-content:space-between; gap:.6rem; margin:1.2rem 0 0; }
+    .pager button { border:1px solid var(--brand); border-radius:6px; background:#fff; color:var(--brand-dark); padding:.5rem .85rem; font:inherit; font-weight:650; cursor:pointer; }
+    .pager button:hover { background:var(--focus); }
+    @media (max-width:820px) { .layout { grid-template-columns:1fr; } .unit { grid-template-columns:1fr; } nav { position:static; max-height:none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <p class="crumb"><a href="../index.html">← Portal de l’Avaluador CEDIAL</a></p>
+    <h1>Expedient d’exemple</h1>
+    <p class="sub">Un cas fictici recorregut pels 19 mòduls, amb l’informe que el motor genera a cada pas.</p>
+  </header>
+  <main>
+    <aside class="notice" role="note"><strong>Cas sintètic · prototip no aprovat.</strong> La solució, els documents i les persones d’aquest expedient no existeixen. Els resultats mostren com treballa el motor; no són cap dictamen del CEDIAL ni cap valoració d’un producte real.</aside>
+    <div id="missing" class="panel" hidden>
+      <p><strong>Aquesta còpia no té la demostració generada.</strong></p>
+      <p>La demostració es calcula amb el motor en construir el portal. Des de l’arrel del repositori, executa <code>python portal/construeix.py</code> i obre <code>_site/demo/index.html</code>.</p>
+    </div>
+    <div id="content" hidden>
+      <section class="panel" aria-label="Unitat avaluada">
+        <dl class="unit" id="unit"></dl>
+        <p class="meta" id="meta"></p>
+      </section>
+      <div class="layout">
+        <nav id="nav" aria-label="Mòduls de l’expedient"></nav>
+        <article id="detail" class="panel" aria-live="polite"></article>
+      </div>
+    </div>
+  </main>
+<script src="dades.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  // Every value is escaped before it is inserted as HTML.
+  const html = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  // The engine reports already escape &, < and > in free text: undo only that double escape.
+  const text = value => html(value).replace(/&amp;(amp|lt|gt);/g, '&$1;');
+  const inline = value => text(value).split('`').map((part, index) =>
+    index % 2 ? `<code>${part}</code>` : part.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')).join('');
+  const cells = row => row.trim().replace(/\\\|/g, '\u0000').replace(/^\||\|$/g, '').split('|').map(cell => cell.trim().replace(/\u0000/g, '|'));
+
+  function table(rows) {
+    const headed = rows.length > 1 && /^\|?[\s:|-]+\|?$/.test(rows[1].trim());
+    const head = headed ? `<thead><tr>${cells(rows[0]).map(cell => `<th scope="col">${inline(cell)}</th>`).join('')}</tr></thead>` : '';
+    const body = rows.slice(headed ? 2 : 0).map(row => `<tr>${cells(row).map(cell => `<td>${inline(cell)}</td>`).join('')}</tr>`).join('');
+    return `<div class="table-wrap"><table>${head}<tbody>${body}</tbody></table></div>`;
+  }
+
+  // Minimal renderer for the Markdown subset the engine reports use: headings, lists, tables, bold and code.
+  function markdown(source) {
+    const out = [];
+    let list = [], rows = [], para = [];
+    const flush = () => {
+      if (list.length) out.push(`<ul>${list.map(item => `<li>${inline(item)}</li>`).join('')}</ul>`);
+      if (rows.length) out.push(table(rows));
+      if (para.length) out.push(`<p>${inline(para.join(' '))}</p>`);
+      list = []; rows = []; para = [];
+    };
+    for (const raw of String(source ?? '').split(/\r?\n/)) {
+      const line = raw.trimEnd();
+      const heading = /^(#{1,3}) (.*)$/.exec(line);
+      if (!line.trim()) flush();
+      else if (heading) { flush(); const level = heading[1].length + 2; out.push(`<h${level}>${inline(heading[2])}</h${level}>`); }
+      else if (line.startsWith('- ')) { if (rows.length || para.length) flush(); list.push(line.slice(2)); }
+      else if (line.startsWith('|')) { if (list.length || para.length) flush(); rows.push(line); }
+      else { if (list.length || rows.length) flush(); para.push(line.trim()); }
+    }
+    flush();
+    return out.join('\n');
+  }
+
+  const STATES = {resolt:['ok','Resolt'], sistema_ia:['ok','Sistema d’IA'], seguiment_actiu:['ok','Seguiment actiu'],
+    proposta_preparada:['ok','Proposta preparada'], registre_preparat:['ok','Registre preparat'],
+    pendent_informacio:['pending','Pendent'], revisio_experta:['review','Revisió experta'],
+    reavaluacio_requerida:['review','Reavaluació requerida']};
+  const badge = state => { const [kind, label] = STATES[state] || ['', state]; return `<span class="badge ${kind}">${html(label)}</span>`; };
+  const isModule = code => /^M\d\d$/.test(String(code));
+
+  function detail(item, previous, next) {
+    const files = isModule(item.modul) ? `<p class="files">Fitxers d’aquest pas: ${['entrada.json', 'resultat.json', 'informe.md'].map(name =>
+      `<a href="${item.modul}/${name}" download="${item.modul}-${name}">${name}</a>`).join(' · ')}. Pots carregar <code>resultat.json</code> al <a href="../pipeline/index.html">pipeline</a> per veure quins mòduls segueixen.</p>` : '';
+    const pager = [previous, next].map((other, index) => other && isModule(other.modul)
+      ? `<button type="button" data-modul="${other.modul}">${index ? `${html(other.modul)} →` : `← ${html(other.modul)}`}</button>` : '<span></span>').join('');
+    return `<p class="group">${html(item.grup)}</p><h2>${html(item.modul)} · ${html(item.titol)}</h2><p class="lead">${html(item.descripcio)}</p>` +
+      `<dl class="facts"><div><dt>Estat</dt><dd>${badge(item.estat)}</dd></div><div><dt>Conclusió</dt><dd><code>${html(item.conclusio)}</code></dd></div><div><dt>Règim</dt><dd>${html(item.regim)}</dd></div></dl>` +
+      (item.nota ? `<p class="notice">${html(item.nota)}</p>` : '') + files +
+      `<div class="report">${markdown(item.informe)}</div><div class="pager">${pager}</div>`;
+  }
+
+  window.CEDIAL_DEMO_VISOR = {markdown, inline, detail};
+
+  const data = window.CEDIAL_DEMO;
+  if (!data || !Array.isArray(data.moduls) || !data.moduls.length) { $('missing').hidden = false; return; }
+  const modules = data.moduls;
+
+  function show(code, focus) {
+    const index = Math.max(0, modules.findIndex(item => item.modul === code));
+    const item = modules[index];
+    $('detail').innerHTML = detail(item, modules[index - 1], modules[index + 1]);
+    $('nav').querySelectorAll('button').forEach(button => button.setAttribute('aria-current', String(button.dataset.modul === item.modul)));
+    if (location.hash !== '#' + item.modul) history.replaceState(null, '', '#' + item.modul);
+    // Bring the report into view only when its start is off screen (long report or narrow layout).
+    const top = focus ? $('detail').getBoundingClientRect().top : 0;
+    if (top < 0 || top > window.innerHeight * 0.5) $('detail').scrollIntoView({block: 'start'});
+  }
+
+  const unit = data.unitat || {};
+  $('unit').innerHTML = [['Solució', unit.solucio, true], ['Funció', unit.funcio, true], ['Finalitat prevista', unit.finalitat, true],
+    ['Context d’ús', unit.context_us, true], ['Versió', unit.versio], ['Expedient', data.expedient]]
+    .map(([label, value, wide]) => `<div${wide ? ' class="wide"' : ''}><dt>${html(label)}</dt><dd>${html(value)}</dd></div>`).join('');
+  $('meta').textContent = `Data d’avaluació: ${data.data_avaluacio || '—'}.` + (data.versio ? ` Calculat amb el motor del commit ${data.versio}.` : '');
+  let group = null;
+  $('nav').innerHTML = modules.map(item => {
+    const title = item.grup !== group ? `<h2>${html(group = item.grup)}</h2>` : '';
+    return `${title}<button type="button" data-modul="${html(item.modul)}"><span>${html(item.modul)} · ${html(item.titol)}</span>${badge(item.estat)}</button>`;
+  }).join('');
+  const onClick = event => { const button = event.target.closest('button[data-modul]'); if (button) show(button.dataset.modul, true); };
+  $('nav').addEventListener('click', onClick);
+  $('detail').addEventListener('click', onClick);
+  window.addEventListener('hashchange', () => show(location.hash.slice(1)));
+  $('content').hidden = false;
+  show(location.hash.slice(1));
+})();
+</script>
+</body>
+</html>

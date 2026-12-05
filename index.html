@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Portal de l’Avaluador CEDIAL: eines locals per preparar, revisar i seguir expedients de software sanitari.">
+  <title>Avaluador CEDIAL</title>
+  <style>
+    :root { --ink:#15252d; --muted:#5e6c73; --line:#d7e1e3; --paper:#fff; --wash:#f5f8f8; --brand:#006e72; --brand-dark:#005155; --warning:#8a5200; --warning-bg:#fff4df; --focus:#dceff0; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:var(--wash); font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    header { background:var(--brand-dark); color:#fff; padding:2.7rem max(1.2rem,calc((100vw - 1080px)/2)); }
+    header h1 { margin:0; font-size:clamp(1.8rem,3.4vw,2.6rem); letter-spacing:-.03em; }
+    header p { max-width:760px; margin:.6rem 0 0; color:#d9eeee; font-size:1.08rem; }
+    main { max-width:1080px; padding:1.5rem 1.2rem 4rem; margin:auto; }
+    h2 { font-size:1.35rem; margin:2.2rem 0 .4rem; }
+    .lead { color:var(--muted); margin:0 0 1rem; max-width:780px; }
+    .notice { margin:1.3rem 0; padding:1rem 1.1rem; border-left:4px solid var(--warning); border-radius:4px; background:var(--warning-bg); color:#533800; }
+    .steps { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; counter-reset:pas; }
+    .steps li { counter-increment:pas; background:var(--paper); border:1px solid var(--line); border-radius:9px; padding:1.1rem 1.25rem 1.25rem; display:flex; flex-direction:column; }
+    .steps h3 { margin:0 0 .15rem; font-size:1.12rem; }
+    .steps h3::before { content:counter(pas); display:inline-grid; place-items:center; width:1.7rem; height:1.7rem; margin-right:.55rem; border-radius:50%; background:var(--brand); color:#fff; font-size:.9rem; }
+    .who { color:var(--brand-dark); font-size:.82rem; font-weight:750; letter-spacing:.04em; text-transform:uppercase; margin:0 0 .5rem; }
+    .steps p { margin:0 0 .8rem; }
+    .steps .action { margin-top:auto; }
+    a.button { display:inline-block; border-radius:6px; background:var(--brand); color:#fff; padding:.58rem .95rem; font-weight:650; text-decoration:none; }
+    a.button:hover { background:var(--brand-dark); }
+    a.button.secondary { color:var(--brand-dark); background:#fff; border:1px solid var(--brand); }
+    a.button.secondary:hover { background:var(--focus); }
+    a:focus { outline:3px solid var(--focus); outline-offset:2px; }
+    main a:not(.button) { color:var(--brand-dark); }
+    code { background:#eaf1f2; padding:.12rem .35rem; border-radius:4px; font-size:.9em; }
+    pre { margin:.2rem 0 .8rem; padding:.7rem .8rem; background:#eaf1f2; border-radius:6px; overflow-x:auto; font-size:.86rem; }
+    pre code { background:none; padding:0; }
+    .panel { background:var(--paper); border:1px solid var(--line); border-radius:9px; padding:1.15rem 1.25rem; }
+    .panel p { margin:0 0 .8rem; }
+    .panel p:last-child { margin-bottom:0; }
+    .table-wrap { overflow-x:auto; background:var(--paper); border:1px solid var(--line); border-radius:9px; }
+    table { border-collapse:collapse; width:100%; font-size:.95rem; }
+    th, td { text-align:left; padding:.55rem .9rem; border-top:1px solid var(--line); vertical-align:top; }
+    thead th { border-top:0; color:var(--muted); font-size:.82rem; letter-spacing:.04em; text-transform:uppercase; }
+    tbody th { white-space:nowrap; color:var(--brand-dark); }
+    tr.group th { background:#eef4f4; color:var(--ink); font-size:.86rem; }
+    footer { color:var(--muted); font-size:.88rem; margin-top:2.5rem; }
+    @media (max-width:720px) { .steps { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Avaluador CEDIAL</h1>
+    <p>Motor traçable per avaluar software sanitari: qualificació i classificació MDR, via reguladora i anàlisi separada de l’AI Act.</p>
+  </header>
+  <main>
+    <aside class="notice" role="note"><strong>Prototip no aprovat.</strong> Aquest portal no emet dictàmens del CEDIAL. Les regles estan pendents d’aprovació jurídica i institucional, i tots els exemples són sintètics. No hi introdueixis dades identificatives de pacients.</aside>
+
+    <h2>Com es tramita un expedient</h2>
+    <p class="lead">Cada pas produeix un fitxer JSON que és l’entrada del pas següent. Les tres eines web funcionen íntegrament en aquest navegador i no envien cap dada a cap servidor.</p>
+    <ol class="steps">
+      <li>
+        <h3>Formulari</h3>
+        <p class="who">Persona sol·licitant</p>
+        <p>Recull les declaracions sobre la solució, la finalitat prevista i el context d’ús, i en descarrega un JSON de preparació. Desa un esborrany només en aquest navegador.</p>
+        <p class="action"><a class="button" href="formulari/index.html">Obre el formulari</a></p>
+      </li>
+      <li>
+        <h3>Revisor</h3>
+        <p class="who">Persona revisora</p>
+        <p>Contrasta cada declaració amb les evidències, en registra l’estat i la justificació, i exporta les entrades de M04, M05 i M06 per al motor.</p>
+        <p class="action"><a class="button" href="revisor/index.html">Obre el revisor</a></p>
+      </li>
+      <li>
+        <h3>Motor</h3>
+        <p class="who">Ordinador controlat, amb Python</p>
+        <p>Aplica regles versionades i escriu el resultat, la traça i un informe llegible. No s’executa en aquest portal: cal una còpia del repositori i Python 3.9 o posterior.</p>
+        <pre><code>python -m motor_cedial entrada.json --modul M05 --sortida sortides/expedient/M05</code></pre>
+        <p class="who">A macOS i Linux l’ordre sol ser <code>python3</code>. A partir de M06, cada entrada incorpora la del mòdul anterior i l’empremta del seu resultat, que el motor mostra en acabar.</p>
+      </li>
+      <li>
+        <h3>Pipeline</h3>
+        <p class="who">Persona revisora</p>
+        <p>Carrega el resultat d’un mòdul i indica quins mòduls segueixen, què ha d’incorporar la seva entrada i amb quin comandament s’executen.</p>
+        <p class="action"><a class="button" href="pipeline/index.html">Obre el pipeline</a></p>
+      </li>
+    </ol>
+
+    <h2>Expedient d’exemple</h2>
+    <div class="panel">
+      <p>Un cas fictici recorregut pels 19 mòduls, amb l’informe que el motor genera a cada pas i els fitxers d’entrada i de resultat. Mostra què es resol i què queda pendent expressament mentre les regles no estiguin aprovades.</p>
+      <p><a class="button" href="demo/index.html">Mostra l’expedient d’exemple</a></p>
+      <p>Per provar el revisor sense omplir el formulari, descarrega el <a href="exemples/formulari-peticionari-complet-sintetic.json" download>formulari sintètic complet</a> i carrega’l al revisor.</p>
+    </div>
+
+    <h2>Què fa cada mòdul</h2>
+    <p class="lead">Els mòduls són una cadena d’informació, no una cadena de respostes positives: un mòdul pot concloure «no aplicable», quedar pendent o derivar a revisió experta.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Mòdul</th><th scope="col">Funció</th><th scope="col">Control principal</th></tr></thead>
+        <tbody>
+          <tr class="group"><th colspan="3" scope="colgroup">Base comuna</th></tr>
+          <tr><th scope="row">M00</th><td>Fixar data, versions, expedient i empremtes</td><td>Fa reproduïble l’avaluació.</td></tr>
+          <tr><th scope="row">M01</th><td>Admetre i delimitar l’expedient</td><td>Separa la preparació tècnica de l’admissió institucional.</td></tr>
+          <tr><th scope="row">M02</th><td>Estructurar fets i evidències</td><td>Distingeix verificat, declarat, desconegut i contradictori.</td></tr>
+          <tr><th scope="row">M03</th><td>Revisar classificacions prèvies</td><td>Només reutilitza dimensions comparables i acreditades.</td></tr>
+          <tr><th scope="row">M04</th><td>Inventariar actors i rols</td><td>No infereix automàticament el rol jurídic.</td></tr>
+          <tr class="group"><th colspan="3" scope="colgroup">Producte sanitari (MDR)</th></tr>
+          <tr><th scope="row">M05</th><td>Qualificar el software dins l’MDR</td><td>Treballa per funció i finalitat prevista.</td></tr>
+          <tr><th scope="row">M06</th><td>Classificar el software MDR</td><td>Conserva la regla aplicada i la informació pendent.</td></tr>
+          <tr><th scope="row">M07</th><td>Determinar la via reguladora</td><td>Estudia l’ús intern, la recerca, la comercialització i els tercers.</td></tr>
+          <tr class="group"><th colspan="3" scope="colgroup">Intel·ligència artificial (AI Act)</th></tr>
+          <tr><th scope="row">M08</th><td>Identificar el sistema d’IA i els models</td><td>Separa el sistema final dels models integrats.</td></tr>
+          <tr><th scope="row">M09</th><td>Determinar l’àmbit de l’AI Act</td><td>Comprova la connexió territorial i les exclusions.</td></tr>
+          <tr><th scope="row">M10</th><td>Cribrar pràctiques prohibides</td><td>Un indici no resolt deriva a revisió experta.</td></tr>
+          <tr><th scope="row">M11</th><td>Examinar l’alt risc per producte</td><td>Aplica la via vinculada a un producte regulat.</td></tr>
+          <tr><th scope="row">M12</th><td>Examinar l’alt risc per cas d’ús</td><td>Revisa la via de l’annex III i el filtre corresponent.</td></tr>
+          <tr><th scope="row">M13</th><td>Identificar transparència i GPAI</td><td>Genera disparadors de revisió, no obligacions finals.</td></tr>
+          <tr class="group"><th colspan="3" scope="colgroup">Governança</th></tr>
+          <tr><th scope="row">M14</th><td>Compondre obligacions</td><td>Només treballa amb un paquet normatiu aprovat.</td></tr>
+          <tr><th scope="row">M15</th><td>Verificar evidències</td><td>Comprova la cobertura documental i les derivacions.</td></tr>
+          <tr><th scope="row">M16</th><td>Preparar la proposta</td><td>No adopta cap conclusió institucional.</td></tr>
+          <tr><th scope="row">M17</th><td>Registrar la validació institucional</td><td>La decisió pertany al CEDIAL.</td></tr>
+          <tr><th scope="row">M18</th><td>Fer el seguiment</td><td>Obre una reavaluació si hi ha canvis, incidents o fonts noves.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <footer>Avaluador CEDIAL · prototip. Les comprovacions tècniques no substitueixen l’aprovació jurídica i institucional de les regles.</footer>
+  </main>
+</body>
+</html>

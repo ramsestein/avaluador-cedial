@@ -3,6 +3,7 @@
 Projecte per construir un motor traçable per a software: qualificació i classificació MDR, vies reguladores aplicables i anàlisi separada d’AI Act.
 
 - [Manual complet del projecte](MANUAL-CEDIAL.md): arquitectura, ús, controls, desplegament i gestió de canvis normatius.
+- [Portal web](portal/README.md): pàgina d’entrada, formulari, revisor, pipeline i un expedient d’exemple, publicables a GitHub Pages. En local, obre [index.html](index.html).
 
 ## On continuar
 

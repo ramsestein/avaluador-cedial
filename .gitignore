@@ -9,6 +9,7 @@ tmp/
 .*-build/
 *-build/
 output/
+_site/
 presentations-output/
 presentation-output/
 *.pptx
