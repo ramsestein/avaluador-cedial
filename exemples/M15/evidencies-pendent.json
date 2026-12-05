@@ -1,9 +1,36 @@
 {
-  "schema_version": "M15-1.0",
-  "expedient": "EXP-PROVA-M15",
+  "schema_version": "M15-2.0",
+  "expedient": "EXP-PROVA-M14-M16",
   "data_avaluacio": "2026-09-27",
-  "unitat": {"id": "U-PROVA", "solucio": "Solució prova", "versio": "0.1", "funcio": "assistència", "finalitat": "avaluació tècnica", "context_us": "pilot"},
-  "obligacions": [],
+  "unitat": {
+    "id": "U-PROVA",
+    "solucio": "Solució prova",
+    "versio": "0.1",
+    "funcio": "assistència",
+    "finalitat": "avaluació tècnica",
+    "context_us": "pilot"
+  },
+  "entrada_m14": {
+    "schema_version": "M14-1.0",
+    "expedient": "EXP-PROVA-M14-M16",
+    "data_avaluacio": "2026-09-27",
+    "unitat": {
+      "id": "U-PROVA",
+      "solucio": "Solució prova",
+      "versio": "0.1",
+      "funcio": "assistència",
+      "finalitat": "avaluació tècnica",
+      "context_us": "pilot"
+    },
+    "resultats_parcials": {},
+    "fase": "pre-implantacio",
+    "rols_revisats": [],
+    "paquet_obligacions": {
+      "estat": "pendent"
+    },
+    "dates_rellevants": {}
+  },
+  "resultat_m14_sha256": "d9af96e60be865bffa805752f4262140c2d6ba31e4ac9ce63e9b68be7ab21c3f",
   "evidencies": [],
   "revisions": [],
   "derivacions": []

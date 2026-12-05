@@ -1,11 +1,12 @@
 {
   "modul": "M16",
-  "versio": "0.1.0",
+  "versio": "0.2.0",
   "estat": "prototip_no_aprovat",
   "preguntes": [
     {"id": "M16-Q01", "camp": "resultats", "tipus": "objecte", "pregunta": "Quins resultats versionats dels mòduls anteriors s’incorporen?"},
     {"id": "M16-Q02", "camp": "bloquejos", "tipus": "llista", "pregunta": "Quins bloquejos o qüestions pendents impedeixen una proposta?"},
     {"id": "M16-Q03", "camp": "politica_conclusio", "tipus": "objecte", "pregunta": "Quina política institucional aprovada governa la conclusió?"},
-    {"id": "M16-Q04", "camp": "plantilla_versionada", "tipus": "objecte", "pregunta": "Quina plantilla aprovada s’utilitza?"}
+    {"id": "M16-Q04", "camp": "plantilla_versionada", "tipus": "objecte", "pregunta": "Quina plantilla aprovada s’utilitza?"},
+    {"id": "M16-Q05", "camp": "entrada_m15", "tipus": "objecte", "pregunta": "Quina entrada M15, amb l’empremta del seu resultat, acredita la verificació d’evidències?"}
   ]
 }

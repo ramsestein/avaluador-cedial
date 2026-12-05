@@ -1,1 +1,1 @@
-{"modul":"M14","versio":"0.1.0","estat":"prototip_no_aprovat","regles":[],"nota":"No hi ha regles normatives aprovades per executar M14."}
+{"modul":"M14","versio":"0.2.0","estat":"prototip_no_aprovat","regles":[],"paquets_aprovats":[],"nota":"No hi ha regles normatives aprovades per executar M14. Un paquet d’obligacions només compta com a aprovat si figura a paquets_aprovats d’aquest fitxer bloquejat; declarar-lo aprovat a l’entrada no ho acredita."}

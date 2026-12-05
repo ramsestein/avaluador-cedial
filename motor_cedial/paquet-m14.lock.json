@@ -1,7 +1,8 @@
 {
   "modul": "M14",
-  "versio": "0.1.0",
+  "versio": "0.2.0",
   "estat": "prototip_no_aprovat",
+  "creat": "2026-12-05",
   "fitxers": [
     {
       "ruta": "disseny/M14-obligacions/formulari.json",
@@ -9,11 +10,11 @@
     },
     {
       "ruta": "disseny/M14-obligacions/taules-decisio.json",
-      "sha256": "15673c0ddcfd0f639f7cb42c0eafe47601064b9dee0b98729743f2dace3968af"
+      "sha256": "bf551fe9a01487921c7c17213252507f354e2a9934d1710b31c65c97483ee742"
     },
     {
       "ruta": "motor_cedial/contracte-m14.md",
-      "sha256": "f93eee313831ea38db3f2ac7b6222e36abdc6d04da19c00b55c6adae7a66aac5"
+      "sha256": "9c7e20c25ae63e95993b0228703796729386998455b070d832517050f07efcc0"
     }
   ]
 }
