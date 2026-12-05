@@ -1,0 +1,37 @@
+name: Proves
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  proves:
+    name: Proves (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # Windows comprova que les empremtes dels paquets no depenen dels finals de línia:
+        # els executors de Windows fan el checkout amb core.autocrlf=true.
+        # 3.9 és la versió mínima documentada. Ubuntu 26.04 (ubuntu-latest) ja no la
+        # proporciona, per això aquesta combinació s’executa a Ubuntu 24.04.
+        include:
+          - {os: ubuntu-latest, python: '3.12'}
+          - {os: windows-latest, python: '3.12'}
+          - {os: ubuntu-24.04, python: '3.9'}
+          - {os: windows-latest, python: '3.9'}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      # Els tests del revisor i del pipeline executen el JavaScript amb node.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Executa la bateria de proves
+        run: python -m unittest discover -s tests -v

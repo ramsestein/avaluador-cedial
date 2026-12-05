@@ -25,7 +25,7 @@ def entry(regime='MDR', hypotheses=None, via='ordinaria'):
                          ('quirurgic_reutilitzable',False)]:
         data['fets'][field]=obs(value)
     if via == 'in_house':
-        for row in json.loads((ROOT/(m07.DESIGN+'taules-decisio.json')).read_text())['condicions_in_house']:
+        for row in json.loads((ROOT/(m07.DESIGN+'taules-decisio.json')).read_text(encoding='utf-8'))['condicions_in_house']:
             data['fets'][row['camp']]=obs(True)
     return data
 
@@ -147,7 +147,7 @@ class M07Tests(unittest.TestCase):
     def test_tampering_does_not_repair_lock(self):
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory)
-            lock=json.loads((ROOT/'motor_cedial/paquet-m07.lock.json').read_text())
+            lock=json.loads((ROOT/'motor_cedial/paquet-m07.lock.json').read_text(encoding='utf-8'))
             paths=[e['ruta'] for e in lock['fitxers']]+['motor_cedial/paquet-m07.lock.json']
             for path in paths:
                 dest=root/path; dest.parent.mkdir(parents=True,exist_ok=True); shutil.copyfile(ROOT/path,dest)
@@ -163,7 +163,7 @@ class M07Tests(unittest.TestCase):
             cmd=[sys.executable,'-m','motor_cedial',str(source),'--modul','M07','--sortida',str(out)]
             result=subprocess.run(cmd,cwd=ROOT,capture_output=True,text=True)
             self.assertEqual(result.returncode,0,result.stderr)
-            self.assertIn('Organisme notificat',(out/'informe.md').read_text())
+            self.assertIn('Organisme notificat',(out/'informe.md').read_text(encoding='utf-8'))
             self.assertEqual(subprocess.run(cmd,cwd=ROOT,capture_output=True).returncode,2)
 
 

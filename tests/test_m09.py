@@ -92,7 +92,7 @@ class M09Tests(unittest.TestCase):
             with self.assertRaises(m09.InputError):
                 m09.evaluate(invalid)
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory); lock = json.loads((ROOT / 'motor_cedial/paquet-m09.lock.json').read_text())
+            root = Path(directory); lock = json.loads((ROOT / 'motor_cedial/paquet-m09.lock.json').read_text(encoding='utf-8'))
             for path in [row['ruta'] for row in lock['fitxers']] + ['motor_cedial/paquet-m09.lock.json']:
                 destination = root / path; destination.parent.mkdir(parents=True, exist_ok=True); shutil.copyfile(ROOT / path, destination)
             before = (root / 'motor_cedial/paquet-m09.lock.json').read_bytes()

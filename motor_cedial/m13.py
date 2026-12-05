@@ -19,9 +19,9 @@ FACTS = {'mateixa_unitat', 'interaccio_directa_persona', 'origen_artificial_obvi
 
 def load_package(root=ROOT):
     try:
-        lock = json.loads((root / 'motor_cedial/paquet-m13.lock.json').read_text())
+        lock = json.loads((root / 'motor_cedial/paquet-m13.lock.json').read_text(encoding='utf-8'))
         require(lock['modul'] == 'M13' and lock['versio'] == VERSION, 'Paquet M13 incompatible.')
-        sources = json.loads((root / SOURCES).read_text())
+        sources = json.loads((root / SOURCES).read_text(encoding='utf-8'))
         required = {DESIGN + 'taules-decisio.json', DESIGN + 'formulari.json', SOURCES,
                     'motor_cedial/contracte-m13.md', 'disseny/decisions/P-M13-001-disparadors.md', 'motor_cedial/paquet-m08.lock.json',
                     'motor_cedial/paquet-m09.lock.json', 'motor_cedial/paquet-m10.lock.json'}
@@ -33,8 +33,8 @@ def load_package(root=ROOT):
             require(root.resolve() in path.parents and path.is_file(), 'Fitxer M13 absent o fora del paquet.')
             require(hashlib.sha256(path.read_bytes()).hexdigest() == row['sha256'],
                     'Paquet M13 modificat: ' + row['ruta'])
-        table = json.loads((root / (DESIGN + 'taules-decisio.json')).read_text())
-        questions = json.loads((root / (DESIGN + 'formulari.json')).read_text())['preguntes']
+        table = json.loads((root / (DESIGN + 'taules-decisio.json')).read_text(encoding='utf-8'))
+        questions = json.loads((root / (DESIGN + 'formulari.json')).read_text(encoding='utf-8'))['preguntes']
         return lock, {row['id']: row for row in table['regles']}, questions, sources
     except (OSError, KeyError, TypeError, InputError, json.JSONDecodeError) as exc:
         raise PackageError('No es pot llegir M13: ' + str(exc)) from exc

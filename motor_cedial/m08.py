@@ -22,10 +22,10 @@ PROVENANCE = ['propi', 'proveidor_extern', 'codi_obert', 'API_externa', 'descone
 
 def load_package(root=ROOT):
     try:
-        lock = json.loads((root / 'motor_cedial/paquet-m08.lock.json').read_text())
+        lock = json.loads((root / 'motor_cedial/paquet-m08.lock.json').read_text(encoding='utf-8'))
         if lock['modul'] != 'M08' or lock['versio'] != VERSION:
             raise PackageError('Versió de paquet M08 incompatible.')
-        sources = json.loads((root / SOURCES).read_text())
+        sources = json.loads((root / SOURCES).read_text(encoding='utf-8'))
         required = {DESIGN + 'taules-decisio.json', DESIGN + 'formulari.json', SOURCES,
                     'motor_cedial/contracte-m08.md', 'disseny/decisions/P-M08-001-sistema-ia.md',
                     'referencies/' + sources['REF-DOC-008']['fitxer']}
@@ -38,8 +38,8 @@ def load_package(root=ROOT):
                 raise PackageError('Fitxer M08 absent o fora del paquet: ' + entry['ruta'])
             if hashlib.sha256(path.read_bytes()).hexdigest() != entry['sha256']:
                 raise PackageError('Paquet M08 modificat: revisar i versionar ' + entry['ruta'])
-        table = json.loads((root / (DESIGN + 'taules-decisio.json')).read_text())
-        questions = json.loads((root / (DESIGN + 'formulari.json')).read_text())['preguntes']
+        table = json.loads((root / (DESIGN + 'taules-decisio.json')).read_text(encoding='utf-8'))
+        questions = json.loads((root / (DESIGN + 'formulari.json')).read_text(encoding='utf-8'))['preguntes']
         return lock, {r['id']: r for r in table['regles']}, questions, sources
     except (OSError, KeyError, TypeError, json.JSONDecodeError) as exc:
         raise PackageError('No es pot llegir el paquet M08: ' + str(exc)) from exc

@@ -40,7 +40,7 @@ DERIVED_RULES = {
 
 def load_package(root=ROOT):
     try:
-        lock = json.loads((root / 'motor_cedial/paquet-m06.lock.json').read_text())
+        lock = json.loads((root / 'motor_cedial/paquet-m06.lock.json').read_text(encoding='utf-8'))
         if lock['versio'] != VERSION or lock['modul'] != 'M06':
             raise PackageError('Versió de paquet M06 incompatible.')
         required = {SPEC, FORM, SOURCES, 'motor_cedial/contracte-m06.md',
@@ -49,7 +49,7 @@ def load_package(root=ROOT):
                     'disseny/decisions/P-M06-003-cribratge-derivat.md',
                     'disseny/decisions/P-SCOPE-001-software-mdr-only.md',
                     'motor_cedial/paquet-m05.lock.json'}
-        sources = json.loads((root / SOURCES).read_text())
+        sources = json.loads((root / SOURCES).read_text(encoding='utf-8'))
         required |= {'referencies/' + x['fitxer'] for x in sources.values()}
         paths = [x['ruta'] for x in lock['fitxers']]
         if set(paths) != required or len(paths) != len(required):
@@ -60,8 +60,8 @@ def load_package(root=ROOT):
                 raise PackageError('Fitxer absent o fora del paquet: ' + entry['ruta'])
             if hashlib.sha256(path.read_bytes()).hexdigest() != entry['sha256']:
                 raise PackageError('Paquet M06 modificat; cal revisar i versionar: ' + entry['ruta'])
-        rules = json.loads((root / SPEC).read_text())['regles']
-        questions = json.loads((root / FORM).read_text())['preguntes']
+        rules = json.loads((root / SPEC).read_text(encoding='utf-8'))['regles']
+        questions = json.loads((root / FORM).read_text(encoding='utf-8'))['preguntes']
         return lock, {r['id']: r for r in rules}, sources, questions
     except (OSError, KeyError, TypeError, json.JSONDecodeError) as exc:
         raise PackageError('No es pot llegir el paquet M06: ' + str(exc)) from exc

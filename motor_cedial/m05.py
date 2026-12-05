@@ -104,10 +104,10 @@ def validate(data):
 
 def load_package(root=ROOT):
     lock_path = root / 'motor_cedial/paquet-m05.lock.json'
-    lock = json.loads(lock_path.read_text())
+    lock = json.loads(lock_path.read_text(encoding='utf-8'))
     if lock.get('versio') != 'M05-0.2.0-prototip' or lock.get('modul') != 'M05':
         raise PackageError('Versió de paquet M05 incompatible.')
-    sources = json.loads((root / SOURCES).read_text())
+    sources = json.loads((root / SOURCES).read_text(encoding='utf-8'))
     required = {SPEC, 'disseny/M05-qualificacio-mdr-ivdr/formulari.json', SOURCES,
                 'motor_cedial/contracte-entrada.md', 'disseny/decisions/P-M05-001-prototip.md',
                 'disseny/decisions/P-SCOPE-001-software-mdr-only.md'}
@@ -121,7 +121,7 @@ def load_package(root=ROOT):
             raise PackageError('Font/fitxer absent o fora del paquet: ' + item['ruta'])
         if hashlib.sha256(path.read_bytes()).hexdigest() != item['sha256']:
             raise PackageError('El paquet ha canviat; cal revisió i nou versionat: ' + item['ruta'])
-    rules = json.loads((root / SPEC).read_text())['regles']
+    rules = json.loads((root / SPEC).read_text(encoding='utf-8'))['regles']
     return lock, {r['id']: r for r in rules}, sources
 
 def evaluate(data):
@@ -335,6 +335,6 @@ def report(result):
     lines += ['- ' + text for text in result['limits']]
     lines += ['', '## Fonts fixades del paquet', '']
     for source_id, source in sorted(result['fonts'].items()):
-        local_path = ROOT / 'referencies' / source['fitxer']
-        lines.append(f"- {source_id}: [{source['titol']}](<{local_path}>) · {source['versio']}. Apartats: {source['apartats']}.")
+        # Ruta relativa a l’arrel del projecte: l’informe no ha de dependre de la màquina on s’executa.
+        lines.append(f"- {source_id}: {source['titol']} (`referencies/{source['fitxer']}`) · {source['versio']}. Apartats: {source['apartats']}.")
     return '\n'.join(lines) + '\n'

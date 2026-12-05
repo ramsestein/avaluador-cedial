@@ -139,7 +139,7 @@ class M08Tests(unittest.TestCase):
 
     def test_lock_detects_change_without_repairing_it(self):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory); lock = json.loads((ROOT/'motor_cedial/paquet-m08.lock.json').read_text())
+            root = Path(directory); lock = json.loads((ROOT/'motor_cedial/paquet-m08.lock.json').read_text(encoding='utf-8'))
             for path in [entry['ruta'] for entry in lock['fitxers']] + ['motor_cedial/paquet-m08.lock.json']:
                 destination = root/path; destination.parent.mkdir(parents=True, exist_ok=True); shutil.copyfile(ROOT/path, destination)
             before = (root/'motor_cedial/paquet-m08.lock.json').read_bytes()

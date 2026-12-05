@@ -25,7 +25,7 @@ def question_ids():
         ROOT / 'disseny/M12-alt-risc-cas-us/formulari.json',
         ROOT / 'disseny/M13-transparencia-gpai/formulari.json',
     ]
-    return [q['id'] for path in paths for q in json.loads(path.read_text())['preguntes']]
+    return [q['id'] for path in paths for q in json.loads(path.read_text(encoding='utf-8'))['preguntes']]
 
 
 def reviewer_contract():
@@ -109,7 +109,7 @@ const checks = {valid:c.validateReviewed(sample(false)),invalid:c.validateReview
 }}));
 '''
     result = subprocess.run(['node', '-e', node], cwd=ROOT, check=True,
-                            capture_output=True, text=True)
+                            capture_output=True, text=True, encoding='utf-8')
     return json.loads(result.stdout)
 
 
@@ -122,7 +122,7 @@ class FormulariRevisorCoverageTests(unittest.TestCase):
         self.assertTrue(checks['preserved'])
 
     def test_form_contains_every_canonical_question(self):
-        html = FORM.read_text()
+        html = FORM.read_text(encoding='utf-8')
         found = re.findall(r"\['((?:Q|M06-Q|M08-Q|M09-Q|M10-Q|M11-Q|M12-Q|M13-Q|Q-M07)[^']+)'", html)
         self.assertEqual(sorted(found), sorted(question_ids()))
 
@@ -143,7 +143,7 @@ class FormulariRevisorCoverageTests(unittest.TestCase):
         self.assertEqual(matrices['reviewerOutputEvidence'],
                          'E12 · especificació d’interfície, §4')
         self.assertIn('Documents que declara el peticionari (pendents de contrast)',
-                      REVISOR.read_text())
+                      REVISOR.read_text(encoding='utf-8'))
         guidance = matrices['controlDetailGuidance']
         self.assertIn('ordres o paràmetres', guidance['extreu'])
         self.assertIn('conseqüències', guidance['extreu'])
@@ -201,7 +201,7 @@ class FormulariRevisorCoverageTests(unittest.TestCase):
         self.assertIn('M06-D08',{row['regla'] for row in m06.evaluate(data)['traca']})
 
     def test_reviewer_preserves_duplicate_question_declarations(self):
-        html = REVISOR.read_text()
+        html = REVISOR.read_text(encoding='utf-8')
         self.assertIn('declaracions_peticionari', html)
         self.assertIn('No hi ha cap declaració del peticionari: el cribratge es deriva', html)
         self.assertIn('buildM06Cribratge', html)

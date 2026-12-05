@@ -500,9 +500,9 @@
   ],
   "regim": "MDR",
   "reproduccio": {
-    "entrada_sha256": "59891360dfabeaffc2659bb7d63a0f4c264877ca500d5cdd5fff1c485a3fb321",
-    "motor_sha256": "bcfb8f39769ee0c530477929ec83eed3a36a08877c8cbf9433c643dcae6759bc",
-    "paquet_sha256": "4bce956d9fd1bee829e56e4376330050ea45f8ac155db8e23d556653f73f9cc4",
+    "entrada_sha256": "14d43e693d3c79f829c03abac9402594f9db0fd0124a5cc3ad9c9cbe2cb15f67",
+    "motor_sha256": "1f687e718674ecdfb9a84b0cbea535051ecec4aacd3b5fb364225c1b0178b7e2",
+    "paquet_sha256": "21aabe41818257d28a1e50ab0f6b242625ff1156dd58bed18b6aa2e247e87e82",
     "politica": "P-M07-001"
   },
   "resultat_m06": {
@@ -1254,13 +1254,14 @@
       "M06-G05",
       "M06-G06",
       "M06-G07",
-      "M06-G10"
+      "M06-G10",
+      "M06-G12"
     ],
     "reproduccio": {
-      "entrada_sha256": "e5918e82dda2c1fa627ca7791f15dd137814208b9f22ef5ebb7f9167ad406c40",
-      "motor_sha256": "d388e370b0bf9ae2ddeb667d26779605dd7b79629ebeb55b830caf1ce48b5a25",
-      "paquet_sha256": "a25081092b6db7a5885b1410434c0eb6007b6b88d514c55c7020a02643270de4",
-      "politica": "P-M06-001/P-M06-002"
+      "entrada_sha256": "1d7ed842ef3ea05782a346cdd79c1c0ca17e84edac37eb91378372462abe620f",
+      "motor_sha256": "0edeb4b759e63d0147e6b880aa79aad0742d902423e00e0bce1f53634a437c91",
+      "paquet_sha256": "74bfdea4ee132da33fd1204e62b7181f2a5e3cfd10065639227427ee4e4d6f61",
+      "politica": "P-M06-001/P-M06-002/P-M06-003"
     },
     "resultat_m05": {
       "context": {
@@ -1454,7 +1455,7 @@
       },
       "reproduccio": {
         "entrada_sha256": "51a21fae52a604b736da86312c8b995274aa795ab79a9966215e94905d80d15e",
-        "motor_sha256": "ce85989f5329347971cabb898e7a56234e7a7ede0b20b644b1a929dbef559864",
+        "motor_sha256": "79b020fb519b1b7f9281f26ed3bf07cbcbf03f06e4d95c51122e24987bb11dad",
         "paquet": "M05-0.2.0-prototip",
         "paquet_sha256": "5b3a6a5c585d4cf8081f3d9b88901d71d98509150dac53b141854c5c19d16aa1",
         "politica": "P-M05-001/P-SCOPE-001"
@@ -1498,7 +1499,7 @@
       },
       "versio_motor": "0.2.0"
     },
-    "resultat_m05_sha256": "672274f13f0e304b50c7b1f9564a134dcbf772c9c283ffa7b69d97253422ffa8",
+    "resultat_m05_sha256": "d72c7dcd4bafe3ffbc2efe76a77b7c37bf7691e94aeb44a210f7d4ca0ffd4587",
     "seguent_modul": [
       "M07",
       "M14"
@@ -1536,7 +1537,7 @@
     },
     "versio_motor": "0.2.0"
   },
-  "resultat_m06_sha256": "3cdb90aa6aed0182cb79e9bcf84d2ef6195bd6c5caab728c35e669b05e1a2f51",
+  "resultat_m06_sha256": "176129c3f8c2bce0787dc569955ea351856c82500805870cdc533225ceb46ab2",
   "traca": [
     {
       "localitzador": "MDR art. 5(5)",

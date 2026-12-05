@@ -7,7 +7,7 @@ from unittest.mock import patch
 from motor_cedial.m05 import evaluate, canonical, report, load_package, InputError, PackageError, ROOT
 from motor_cedial.__main__ import no_duplicates
 
-CASES = json.loads((ROOT / 'tests/casos_m05.json').read_text())['casos']
+CASES = json.loads((ROOT / 'tests/casos_m05.json').read_text(encoding='utf-8'))['casos']
 
 def case(id='T02'):
     return copy.deepcopy(next(c['entrada'] for c in CASES if c['id'] == id))
@@ -24,7 +24,7 @@ class M05Tests(unittest.TestCase):
 
     def test_every_rule_exercised(self):
         triggered = {t['regla'] for c in CASES for t in evaluate(c['entrada'])['traca']}
-        expected = {r['id'] for r in json.loads((ROOT/'disseny/M05-qualificacio-mdr-ivdr/taules-decisio.json').read_text())['regles']}
+        expected = {r['id'] for r in json.loads((ROOT/'disseny/M05-qualificacio-mdr-ivdr/taules-decisio.json').read_text(encoding='utf-8'))['regles']}
         self.assertEqual(triggered, expected)
 
     def test_missing_material_facts_never_default_negative(self):

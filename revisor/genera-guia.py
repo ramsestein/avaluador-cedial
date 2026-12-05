@@ -84,9 +84,9 @@ PURPOSE = {
 def build():
  result = {}
  for path in sorted((ROOT/'disseny').glob('M*/formulari.json')):
-  form=json.loads(path.read_text()); module=form.get('modul',path.parent.name[:3])
+  form=json.loads(path.read_text(encoding='utf-8')); module=form.get('modul',path.parent.name[:3])
   table=path.with_name('taules-decisio.json')
-  rules=json.loads(table.read_text()).get('regles',[]) if table.exists() else []
+  rules=json.loads(table.read_text(encoding='utf-8')).get('regles',[]) if table.exists() else []
   for q in form.get('preguntes',[]):
    id=q['id']; field=q.get('camp',id); predicate=q['pregunta']; detail=DETAILS.get(field,'')
    if id in M05: field,predicate,detail=M05[id]
@@ -125,6 +125,7 @@ def build():
  return {'versio':'2.0.0','estat':'ajuda_operativa_no_aprovacio_juridica','preguntes':result,'fets_addicionals':extra}
 
 if __name__=='__main__':
+ sys.stdout.reconfigure(encoding='utf-8',newline='\n')
  payload=json.dumps(build(),ensure_ascii=False,separators=(',',':'))
  if '--javascript' in sys.argv[1:]:
   print('window.CEDIAL_REVIEW_GUIDE = '+payload+';')

@@ -46,7 +46,7 @@ Cap dins la cobertura del prototip.
 
 ## Reproducció
 
-- entrada_sha256: `268f4fab9553391f9ce2f3586ff6deb3f81cb88cf22ebbc23f04ace79e4e824e`
-- paquet_sha256: `4bce956d9fd1bee829e56e4376330050ea45f8ac155db8e23d556653f73f9cc4`
-- motor_sha256: `bcfb8f39769ee0c530477929ec83eed3a36a08877c8cbf9433c643dcae6759bc`
+- entrada_sha256: `38405084adfb7cbf02082afed1f6a851bba64d2b444e64f5fea0da765f7c569c`
+- paquet_sha256: `21aabe41818257d28a1e50ab0f6b242625ff1156dd58bed18b6aa2e247e87e82`
+- motor_sha256: `1f687e718674ecdfb9a84b0cbea535051ecec4aacd3b5fb364225c1b0178b7e2`
 - politica: `P-M07-001`

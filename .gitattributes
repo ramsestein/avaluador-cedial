@@ -1,0 +1,9 @@
+# Els paquets del motor fixen empremtes SHA-256 dels bytes dels fitxers.
+# Cal el mateix final de línia (LF) a tots els sistemes, també a Windows.
+* text=auto eol=lf
+
+*.pdf binary
+*.png binary
+*.jpg binary
+*.xlsx binary
+*.docx binary

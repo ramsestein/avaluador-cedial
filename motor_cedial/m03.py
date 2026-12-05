@@ -12,7 +12,7 @@ FACTS = {'mateixa_unitat', 'mateix_context', 'mateix_regim', 'emissor_identifica
 
 def load_package(root=ROOT):
     try:
-        lock = json.loads((root / 'motor_cedial/paquet-m03.lock.json').read_text())
+        lock = json.loads((root / 'motor_cedial/paquet-m03.lock.json').read_text(encoding='utf-8'))
         require(lock['modul'] == 'M03' and lock['versio'] == VERSION, 'Paquet M03 incompatible.')
         required = {DESIGN + 'formulari.json', 'motor_cedial/contracte-m03.md'}
         paths = [item['ruta'] for item in lock['fitxers']]
@@ -22,7 +22,7 @@ def load_package(root=ROOT):
             require(root.resolve() in path.parents and path.is_file() and
                     hashlib.sha256(path.read_bytes()).hexdigest() == item['sha256'],
                     'Paquet M03 modificat: ' + item['ruta'])
-        return lock, json.loads((root / (DESIGN + 'formulari.json')).read_text())['preguntes']
+        return lock, json.loads((root / (DESIGN + 'formulari.json')).read_text(encoding='utf-8'))['preguntes']
     except (OSError, KeyError, TypeError, InputError, json.JSONDecodeError) as exc:
         raise PackageError('No es pot llegir M03: ' + str(exc)) from exc
 

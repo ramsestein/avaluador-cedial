@@ -14,9 +14,9 @@ SOURCES = 'referencies/04_notes/verificacio-m07-2026-09-17/fonts-verificades.jso
 
 def load_package(root=ROOT):
     try:
-        lock = json.loads((root / 'motor_cedial/paquet-m07.lock.json').read_text())
+        lock = json.loads((root / 'motor_cedial/paquet-m07.lock.json').read_text(encoding='utf-8'))
         require(lock['modul'] == 'M07' and lock['versio'] == VERSION, 'Paquet M07 incompatible.')
-        sources = json.loads((root / SOURCES).read_text())
+        sources = json.loads((root / SOURCES).read_text(encoding='utf-8'))
         required = {DESIGN + 'taules-decisio.json', DESIGN + 'formulari.json', SOURCES,
                     'motor_cedial/contracte-m07.md', 'disseny/decisions/P-M07-001-via.md',
                     'disseny/decisions/P-SCOPE-001-software-mdr-only.md',
@@ -31,8 +31,8 @@ def load_package(root=ROOT):
                 raise PackageError('Fitxer M07 absent o fora del paquet.')
             if hashlib.sha256(path.read_bytes()).hexdigest() != entry['sha256']:
                 raise PackageError('Paquet M07 modificat: revisar i versionar ' + entry['ruta'])
-        return (lock, json.loads((root / (DESIGN + 'taules-decisio.json')).read_text()),
-                json.loads((root / (DESIGN + 'formulari.json')).read_text())['preguntes'], sources)
+        return (lock, json.loads((root / (DESIGN + 'taules-decisio.json')).read_text(encoding='utf-8')),
+                json.loads((root / (DESIGN + 'formulari.json')).read_text(encoding='utf-8'))['preguntes'], sources)
     except (OSError, KeyError, TypeError, InputError, json.JSONDecodeError) as exc:
         raise PackageError('No es pot llegir el paquet M07: ' + str(exc)) from exc
 

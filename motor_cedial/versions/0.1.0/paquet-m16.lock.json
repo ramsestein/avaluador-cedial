@@ -1,0 +1,10 @@
+{
+  "modul": "M16",
+  "versio": "0.1.0",
+  "estat": "prototip_no_aprovat",
+  "fitxers": [
+    {"ruta": "disseny/M16-proposta-dictamen/formulari.json", "sha256": "4a60d8cf780f8da8a9cbb372db7034f64371963b6a9d685f89d89a3dabce225b"},
+    {"ruta": "disseny/M16-proposta-dictamen/taules-decisio.json", "sha256": "67d71f635ad2cea341cbb91106033e46593ab98687ff5f9712bb0a2713244904"},
+    {"ruta": "motor_cedial/contracte-m16.md", "sha256": "7bd0f1bebe60c3db4ef0fc6a7c76c9f992426bcd5a750389f52e392331c4ff28"}
+  ]
+}

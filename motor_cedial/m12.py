@@ -17,7 +17,7 @@ CASES = {'cap', 'biometria', 'infraestructura_critica', 'educacio', 'ocupacio',
 
 def load_package(root=ROOT):
     try:
-        lock = json.loads((root / 'motor_cedial/paquet-m12.lock.json').read_text())
+        lock = json.loads((root / 'motor_cedial/paquet-m12.lock.json').read_text(encoding='utf-8'))
         require(lock['modul'] == 'M12' and lock['versio'] == VERSION, 'Paquet M12 incompatible.')
         required = {DESIGN + 'taules-decisio.json', DESIGN + 'formulari.json',
                     'motor_cedial/contracte-m12.md', 'motor_cedial/paquet-m09.lock.json',
@@ -29,8 +29,8 @@ def load_package(root=ROOT):
             require(root.resolve() in path.parents and path.is_file(), 'Fitxer M12 absent o fora del paquet.')
             require(hashlib.sha256(path.read_bytes()).hexdigest() == item['sha256'],
                     'Paquet M12 modificat: ' + item['ruta'])
-        table = json.loads((root / (DESIGN + 'taules-decisio.json')).read_text())
-        questions = json.loads((root / (DESIGN + 'formulari.json')).read_text())['preguntes']
+        table = json.loads((root / (DESIGN + 'taules-decisio.json')).read_text(encoding='utf-8'))
+        questions = json.loads((root / (DESIGN + 'formulari.json')).read_text(encoding='utf-8'))['preguntes']
         return lock, {row['id']: row for row in table['regles']}, questions
     except (OSError, KeyError, TypeError, InputError, json.JSONDecodeError) as exc:
         raise PackageError('No es pot llegir M12: ' + str(exc)) from exc

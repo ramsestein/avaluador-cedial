@@ -5,7 +5,7 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-HTML = (ROOT / 'formulari/index.html').read_text()
+HTML = (ROOT / 'formulari/index.html').read_text(encoding='utf-8')
 
 
 class FormulariTests(unittest.TestCase):
@@ -21,7 +21,7 @@ class FormulariTests(unittest.TestCase):
             ROOT / 'disseny/M12-alt-risc-cas-us/formulari.json',
             ROOT / 'disseny/M13-transparencia-gpai/formulari.json',
         ]
-        expected = [q['id'] for source in sources for q in json.loads(source.read_text())['preguntes']]
+        expected = [q['id'] for source in sources for q in json.loads(source.read_text(encoding='utf-8'))['preguntes']]
         found = re.findall(r"\['((?:Q|M06-Q|M08-Q|M09-Q|M10-Q|M11-Q|M12-Q|M13-Q|Q-M07)[^']+)'", HTML)
         self.assertGreater(len(expected), 0)
         self.assertEqual(sorted(found), sorted(expected))
@@ -50,7 +50,7 @@ class FormulariTests(unittest.TestCase):
         self.assertIn('No cal declarar l’aplicabilitat de les regles', HTML)
 
     def test_m06_device_control_details_are_conditional_and_descriptive(self):
-        design = json.loads((ROOT / 'disseny/M06-classificacio-mdr-ivdr/formulari.json').read_text())
+        design = json.loads((ROOT / 'disseny/M06-classificacio-mdr-ivdr/formulari.json').read_text(encoding='utf-8'))
         question = next(q for q in design['preguntes'] if q['id'] == 'M06-Q39')
         self.assertEqual(question['camp'], 'control_dispositiu_detall')
         self.assertIn('no resolta', question['mostrar_si'])

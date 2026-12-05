@@ -34,7 +34,7 @@ process.stdout.write(JSON.stringify({entry,m05entry,errors,badErrors,missingErro
   original:revised.respostes.Q02.declaracio,carried:revised.fets.Q02.declaracions_peticionari.Q02,
   markup:a.control(revised.fets.Q02.valor)}));
 '''
-    result = subprocess.run(['node', '-e', script], cwd=ROOT, capture_output=True, text=True, check=True)
+    result = subprocess.run(['node', '-e', script], cwd=ROOT, capture_output=True, text=True, encoding='utf-8', check=True)
     return json.loads(result.stdout)
 
 
@@ -52,7 +52,7 @@ class RevisorActorsTests(unittest.TestCase):
         self.assertEqual(self.result['original'], self.result['carried'])
 
     def test_browser_criteria_match_canonical_json(self):
-        self.assertEqual(self.result['criteria'], json.loads((ROOT/'disseny/M04-actors-rols/criteris-rols.json').read_text()))
+        self.assertEqual(self.result['criteria'], json.loads((ROOT/'disseny/M04-actors-rols/criteris-rols.json').read_text(encoding='utf-8')))
 
     def test_m04_input_is_recognized_by_pipeline(self):
         script = r'''
@@ -64,7 +64,7 @@ code=code.replace('function needsInput(m)', 'global.pipelineTest={moduleOf,rende
 const data=JSON.parse(process.argv[1]);pipelineTest.render(data);
 process.stdout.write(JSON.stringify({module:pipelineTest.moduleOf(data),command:elements.command.innerHTML}));
 '''
-        result = subprocess.run(['node', '-e', script, json.dumps(self.result['entry'])], cwd=ROOT, capture_output=True, text=True, check=True)
+        result = subprocess.run(['node', '-e', script, json.dumps(self.result['entry'])], cwd=ROOT, capture_output=True, text=True, encoding='utf-8', check=True)
         data = json.loads(result.stdout)
         self.assertEqual(data['module'], 'M04-INPUT')
         self.assertIn('--modul M04', data['command'])

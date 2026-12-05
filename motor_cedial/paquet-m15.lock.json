@@ -1,10 +1,24 @@
 {
   "modul": "M15",
-  "versio": "0.1.0",
+  "versio": "0.2.0",
   "estat": "prototip_no_aprovat",
+  "creat": "2026-12-05",
   "fitxers": [
-    {"ruta": "disseny/M15-evidencies/formulari.json", "sha256": "259d9ca1a3d0ff24bdb8ba3555364ab285196fae4154825131057263d632cc66"},
-    {"ruta": "disseny/M15-evidencies/taules-decisio.json", "sha256": "0771e125c7a3f4a38c4b76d7bbdab162f1165ef4b434566103a42b8b708142d7"},
-    {"ruta": "motor_cedial/contracte-m15.md", "sha256": "7415b40f4c78f3cc5228670012d5c0b7b4ba8965b58bfe354d9c7b3d250a39c2"}
+    {
+      "ruta": "disseny/M15-evidencies/formulari.json",
+      "sha256": "b7904c823c03ab0309ef2e5fdda94d9002b5107e4c23dbd1607d315957a19cae"
+    },
+    {
+      "ruta": "disseny/M15-evidencies/taules-decisio.json",
+      "sha256": "0771e125c7a3f4a38c4b76d7bbdab162f1165ef4b434566103a42b8b708142d7"
+    },
+    {
+      "ruta": "motor_cedial/contracte-m15.md",
+      "sha256": "b94b30f3703548c72d5b5b4aea3d620787f5620b7a38df04094854dbed00492d"
+    },
+    {
+      "ruta": "motor_cedial/paquet-m14.lock.json",
+      "sha256": "4ab3ee6326ff36344450aae168fd9e2800155ab568693b392e2f227276761977"
+    }
   ]
 }

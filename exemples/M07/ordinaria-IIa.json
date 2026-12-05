@@ -146,7 +146,7 @@
         }
       }
     },
-    "resultat_m05_sha256": "672274f13f0e304b50c7b1f9564a134dcbf772c9c283ffa7b69d97253422ffa8",
+    "resultat_m05_sha256": "d72c7dcd4bafe3ffbc2efe76a77b7c37bf7691e94aeb44a210f7d4ca0ffd4587",
     "evidencies": [
       {
         "id": "E-SINTETICA",
@@ -491,7 +491,7 @@
       }
     }
   },
-  "resultat_m06_sha256": "326dd3f17e8503eea57a29f542e7b0236cbf9eee0fa76cc377f694e580d909c7",
+  "resultat_m06_sha256": "8e4c9114ce78c7ad874e01b882b5f2c9958435c6affcea3b38ef08338a561df3",
   "evidencies": [
     {
       "id": "E-SINTETICA",

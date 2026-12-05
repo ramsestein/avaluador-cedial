@@ -67,7 +67,7 @@ Exemples disponibles:
 python3 -m unittest discover -s tests -v
 ```
 
-La bateria executa els casos sintètics MDR i les salvaguardes addicionals. Vegeu el [registre de verificació tècnica](../disseny/M05-qualificacio-mdr-ivdr/verificacio-tecnica.md).
+La bateria executa els casos sintètics MDR i les salvaguardes addicionals. També executa tots els exemples de `exemples/` i comprova que `sortides/` coincideix amb el motor actual. Les empremtes dels resultats inclouen l’empremta del codi del motor; si un canvi les altera, `python tests/actualitza_exemples.py` les recalcula i regenera les sortides. Cal revisar el diff abans de confirmar-lo: una diferència fora de les empremtes és un canvi de resultat. La integració contínua ([`.github/workflows/tests.yml`](../.github/workflows/tests.yml)) executa aquesta bateria a Linux i Windows amb Python 3.9 i 3.12 a cada pull request i a cada canvi de `main`. Vegeu el [registre de verificació tècnica](../disseny/M05-qualificacio-mdr-ivdr/verificacio-tecnica.md).
 
 ## Disseny i manteniment
 
@@ -144,13 +144,13 @@ M13 fixa M08, M09 i M10 i retorna disparadors de revisió per a l’article 50 i
 
 ## Obligacions M14
 
-M14 és una porta segura per compondre obligacions a partir d’un paquet normatiu identificat i aprovat. En aquesta versió no hi ha regles aprovades: sense paquet retorna `pendent_informacio` i no interpreta una matriu buida com absència d’obligacions.
+M14 és una porta segura per compondre obligacions a partir d’un paquet normatiu identificat i aprovat. Un paquet només compta com a aprovat si figura al registre `paquets_aprovats` del paquet M14 bloquejat; declarar-lo aprovat a l’entrada no basta. En aquesta versió (0.2.0) no hi ha regles ni paquets aprovats: retorna sempre `pendent_informacio` i no interpreta una matriu buida com absència d’obligacions.
 
 - [Contracte M14](contracte-m14.md), [paquet M14](paquet-m14.lock.json) i [disseny M14](../disseny/M14-obligacions/README.md).
 
 ## Evidències, proposta i validació M15–M17
 
-M15 comprova la cobertura documental de cada obligació que arribi de M14. M16 pot preparar una proposta només quan existeixen una política i una plantilla aprovades i M15 és conforme; la seva conclusió continua sent `valoracio_pendent`. M17 només registra una decisió que ja ha adoptat el CEDIAL i no la pot generar.
+M15 recalcula M14 amb la seva empremta i comprova la cobertura documental de cada obligació de la matriu M14; no accepta obligacions escrites a l’entrada. M16 recalcula M15 de la mateixa manera i pot preparar una proposta només quan M15 és conforme i la política i la plantilla figuren com a aprovades al paquet M16 bloquejat; la seva conclusió continua sent `valoracio_pendent`. M17 només registra una decisió que ja ha adoptat el CEDIAL i no la pot generar.
 
 - [Contracte M15](contracte-m15.md), [paquet M15](paquet-m15.lock.json) i [disseny M15](../disseny/M15-evidencies/README.md).
 - [Contracte M16](contracte-m16.md), [paquet M16](paquet-m16.lock.json) i [disseny M16](../disseny/M16-proposta-dictamen/README.md).

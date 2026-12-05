@@ -13,7 +13,7 @@ REGIMES = {'MDR', 'AI_ACT', 'COMU'}
 
 def load_package(root=ROOT):
     try:
-        lock = json.loads((root / 'motor_cedial/paquet-m04.lock.json').read_text())
+        lock = json.loads((root / 'motor_cedial/paquet-m04.lock.json').read_text(encoding='utf-8'))
         require(lock['modul'] == 'M04' and lock['versio'] == VERSION, 'Paquet M04 incompatible.')
         required = {DESIGN + 'formulari.json', DESIGN + 'criteris-rols.json', 'motor_cedial/contracte-m04.md', 'disseny/decisions/P-M04-001-rols.md', 'disseny/decisions/P-SCOPE-001-software-mdr-only.md'}
         paths = [item['ruta'] for item in lock['fitxers']]
@@ -39,7 +39,7 @@ def _review(value, name, evidence_ids, evaluation_date):
 
 
 def validate(data):
-    criteria = json.loads((ROOT / DESIGN / 'criteris-rols.json').read_text())['regims']
+    criteria = json.loads((ROOT / DESIGN / 'criteris-rols.json').read_text(encoding='utf-8'))['regims']
     required = {'schema_version', 'expedient', 'data_avaluacio', 'unitat', 'actors', 'evidencies', 'rols'}
     require(isinstance(data, dict) and set(data) == required, 'M04: camps arrel invàlids.')
     require(data['schema_version'] == 'M04-1.0' and nonempty(data['expedient']) and valid_date(data['data_avaluacio']), 'M04: capçalera invàlida.')
@@ -78,7 +78,7 @@ def evaluate(data):
     actor_conflicts = [a['id'] for a in data['actors'] if a['revisio']['estat'] == 'contradictori']
     status = 'revisio_experta' if conflicts or actor_conflicts else 'pendent_informacio' if pending or actors_without_role or not data['actors'] or not data['rols'] else 'resolt'
     reviewed_roles = [data['rols'][i] for i in reviewed]
-    criteria = json.loads((ROOT / DESIGN / 'criteris-rols.json').read_text())['regims']
+    criteria = json.loads((ROOT / DESIGN / 'criteris-rols.json').read_text(encoding='utf-8'))['regims']
     transfer = {
         'M07': {'rols_producte': [r for r in reviewed_roles if r['regim'] == 'MDR'], 'pendent': ['Revisar cobertura de fabricant, responsabilitats i via amb M06; no convertir automàticament en rol_revisat.']},
         'M09': {'rols_ia': [r for r in reviewed_roles if r['regim'] == 'AI_ACT'], 'pendent': ['Completar mercat, establiment, lloc d’ús de sortides i exclusions; els rols no resolen actors_i_territori_revisats.']},
