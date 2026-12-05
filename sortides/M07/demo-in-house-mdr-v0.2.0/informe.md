@@ -39,7 +39,7 @@ Cap dins la cobertura del prototip.
 
 - No és un dictamen ni una autorització d’ús; no acredita CE ni conformitat global.
 - Tercers es refereix només a l’avaluació de conformitat MDR de la via resolta; M11 ha de valorar separadament AI Act.
-- M04 encara no és executable: els actors i rols requereixen revisió documental externa registrada.
+- M07 no llegeix el resultat de M04: rol_revisat es revisa a partir dels traspassos de M04 i no se’n deriva automàticament.
 - Normativa nacional no codificada: requereix informe expert per resoldre in house.
 - Paquet normatiu congelat a 17/09/2026; dates posteriors són càlculs amb aquest paquet, sense comprovació automàtica de vigència.
 - No autentica documents ni revisors; cobertura limitada de vies especials i recerca.
@@ -48,5 +48,5 @@ Cap dins la cobertura del prototip.
 
 - entrada_sha256: `38405084adfb7cbf02082afed1f6a851bba64d2b444e64f5fea0da765f7c569c`
 - paquet_sha256: `21aabe41818257d28a1e50ab0f6b242625ff1156dd58bed18b6aa2e247e87e82`
-- motor_sha256: `1f687e718674ecdfb9a84b0cbea535051ecec4aacd3b5fb364225c1b0178b7e2`
+- motor_sha256: `5da22324729f93c81cd16c790ec055848743e06347689b691c171818a5b8ed77`
 - politica: `P-M07-001`
