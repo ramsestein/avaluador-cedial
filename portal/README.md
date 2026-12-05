@@ -37,7 +37,7 @@ El constructor només reescriu carpetes que ha creat ell mateix (les marca amb `
 
 ## Publicar-lo a GitHub Pages
 
-El workflow [`.github/workflows/portal.yml`](../.github/workflows/portal.yml) construeix el lloc a cada *pull request* (per comprovar que es pot construir) i, a `main`, el publica **només si GitHub Pages està activat**. Mentre no ho estigui, el workflow acaba bé i deixa un avís.
+El workflow [`.github/workflows/portal.yml`](../.github/workflows/portal.yml) construeix el lloc a cada *pull request* (per comprovar que es pot construir). A `main`, passa primer la bateria de proves i el publica **només si les proves passen i GitHub Pages està activat**: amb una prova en vermell el workflow falla i no es publica res. Mentre GitHub Pages no estigui activat, el workflow acaba bé i deixa un avís.
 
 Per activar-lo, una persona administradora del repositori ha d’anar a **Settings → Pages → Build and deployment → Source** i triar **GitHub Actions**. La publicació es fa en el següent *push* a `main`, o manualment des d’**Actions → Portal → Run workflow**.
 
