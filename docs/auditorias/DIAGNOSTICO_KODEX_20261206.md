@@ -3,6 +3,7 @@
 > **Qué es:** una foto del repositorio frente a los 82 controles y los 95 documentos de Kodex. **No es** el dictamen de ninguna puerta de Kodex: esas auditorías (`T-F01-01`, `T-F02-02`…) no se han ejecutado.
 > **Qué se ha comparado:** `ailabclinic/avaluador-cedial` @ `4de2ff5` (rama `feat/portal-web`, Pull Request #3) con `ailabclinic/kodex` @ `6b201fb` (rama `plantilla-estructura`).
 > **Quién y cuándo:** un agente de IA, el 2026-12-06, a petición de un miembro del equipo. La decisión sobre cada punto es de los responsables del proyecto.
+> **Actualización (2026-12-06):** con el diagnóstico ya cerrado, la Pull Request #6 propone correcciones para los puntos 6 y 9 de §4.3 y para parte del 8 y del 10. Está sin fusionar. Se anotan en §4.4; salvo las remisiones a ese apartado, el documento no se ha modificado y sigue describiendo `4de2ff5`.
 
 ## 1. Respuesta
 
@@ -83,7 +84,7 @@ Son puntos donde el control de Kodex está cubierto en lo sustancial o tiene un 
 
 ### 4.3. Hallazgos concretos que conviene atender ya
 
-Salen de los borradores de `docs/generada/`, que dan el detalle y la evidencia. Van de más a menos urgente. Ninguno se ha corregido aquí.
+Salen de los borradores de `docs/generada/`, que dan el detalle y la evidencia. Van de más a menos urgente. Ninguno se ha corregido aquí; los que tienen después una corrección propuesta remiten a §4.4.
 
 | # | Hallazgo | Dónde está el detalle |
 |---:|---|---|
@@ -92,15 +93,33 @@ Salen de los borradores de `docs/generada/`, que dan el detalle y la evidencia. 
 | 3 | **Nombres de dos personas y dos borradores de dictamen en el repositorio**, sin marca de sintético, dentro de dos scripts que nada usa ni prueba (`build_veuclin_cat_dictamen.py:211-215`). Los scripts cargan código de la caché de una herramienta de agente y no consta qué documentación recibió su proveedor. Si las personas y los proyectos son reales solo puede confirmarlo alguien del proyecto | `docs/generada/revision_seguridad.md` H-05 y H-10; `docs/generada/revision_uso_ia.md` IA-02; Q-013 |
 | 4 | **Uso de IA en el desarrollo sin autorización documentada.** 9 de los 13 commits de trabajo declaran coautoría de un modelo, y los 4 restantes, que aportan el 96 % de las líneas, tienen indicios de herramienta de agente. No hay lista de herramientas permitidas, ni política de datos, ni evidencia de revisión humana independiente de esos cambios, que incluyen controles de seguridad | `docs/generada/revision_uso_ia.md` IA-01, IA-03 e IA-04; Q-010 |
 | 5 | **Dos decisiones regulatorias abiertas que afectan al resultado.** Un mismo hecho (`mateixa_unitat`) alimenta las entradas de seis módulos con un único valor, y la política de cribado deriva como no aplicables las reglas 9 y 10 de clasificación, que el mismo documento marca pendientes de validación experta (`disseny/decisions/P-M06-003-cribratge-derivat.md:29-31`) | `docs/generada/registro_defectos.md` §4, DEF-031 y DEF-037; Q-016 |
-| 6 | **El pipeline propone un comando de terminal con valores del fichero cargado sin validar** (`pipeline/index.html:68-69`). El escapado HTML es correcto, pero un `resultat.json` manipulado puede hacer que la página muestre un comando peligroso para copiar | `docs/generada/revision_seguridad.md` H-01 |
+| 6 | **El pipeline propone un comando de terminal con valores del fichero cargado sin validar** (`pipeline/index.html:68-69`). El escapado HTML es correcto, pero un `resultat.json` manipulado puede hacer que la página muestre un comando peligroso para copiar | `docs/generada/revision_seguridad.md` H-01. Corrección propuesta: §4.4 |
 | 7 | **Las revisiones y decisiones no llevan autenticación ni firma, y M14, M17 y M18 no recalculan sus antecedentes.** El resto de la cadena sí lo hace por huella | `docs/generada/revision_seguridad.md` H-02; D-04 |
-| 8 | **El contrato de entrada de M07 contradice a su validador, el código cita tres políticas que no existen y una entrada mal formada termina con una traza** en lugar de un rechazo limpio | D-09, D-08 y D-15 (§6) |
-| 9 | **Seguir los comandos de ejemplo del README hace fallar la batería**, porque escriben en `sortides/` | D-21 (§6) |
-| 10 | **El portal puede publicarse sin que pasen los tests**, y un sitio de GitHub Pages es público aunque el repositorio sea privado. El formulario de ejemplo sitúa su caso ficticio en un hospital real (`portal/README.md:21-22`) | `docs/generada/revision_seguridad.md` H-06 y H-13; `docs/generada/despliegue.md`; Q-012 |
+| 8 | **El contrato de entrada de M07 contradice a su validador, el código cita tres políticas que no existen y una entrada mal formada termina con una traza** en lugar de un rechazo limpio | D-09, D-08 y D-15 (§6). Corrección propuesta para D-09 y D-15: §4.4 |
+| 9 | **Seguir los comandos de ejemplo del README hace fallar la batería**, porque escriben en `sortides/` | D-21 (§6). Corrección propuesta: §4.4 |
+| 10 | **El portal puede publicarse sin que pasen los tests**, y un sitio de GitHub Pages es público aunque el repositorio sea privado. El formulario de ejemplo sitúa su caso ficticio en un hospital real (`portal/README.md:21-22`) | `docs/generada/revision_seguridad.md` H-06 y H-13; `docs/generada/despliegue.md`; Q-012. Corrección propuesta para H-06: §4.4 |
 | 11 | **El borrador del formulario queda en el navegador sin cifrar y sin caducidad** (`formulari/index.html:455-456`), con nombres y texto libre. Frente a datos de pacientes solo hay un aviso | `docs/generada/revision_seguridad.md` H-04; Q-009 |
 | 12 | **Lo que más ha fallado es lo que menos se mide.** 21 de los 37 defectos registrados están en las tres herramientas web, cuyo JavaScript se prueba con un DOM simulado: no hay medición de cobertura ni prueba automática en un navegador real. Los registros de verificación del propio repositorio están desfasados (D-07) | `docs/generada/informe_calidad.md` §3.3; `docs/generada/testing.md` |
 
 La revisión de seguridad no encuentra hallazgos críticos ni altos para el uso actual —un prototipo local, sin servidor y con ejemplos declarados sintéticos—: cinco de severidad media, cinco baja y cinco informativos. No se ha ejecutado ningún escáner, así que esa lista es una lectura del código, no el resultado de un análisis.
+
+### 4.4. Correcciones propuestas después del diagnóstico
+
+Apartado añadido el 2026-12-06, con el diagnóstico ya cerrado. La Pull Request #6 (rama `fix/troballes-diagnostic` @ `54b21f0`) propone correcciones para cinco de los hallazgos de código. Está **abierta y sin fusionar**, y se apoya en las Pull Requests #3 y #4, que tampoco lo están. Hasta que se integre, lo que este documento dice de `4de2ff5` sigue siendo cierto en `main` y en la rama comparada.
+
+| Punto de §4.3 | Referencia | Qué cambia la corrección | Commit | Qué queda abierto |
+|---:|---|---|---|---|
+| 6 | H-01 | Al comando propuesto solo llegan módulos de M00 a M18 y nombres de fichero hechos de caracteres que una terminal trata como texto literal. Con cualquier otro nombre, la página muestra una ruta de ejemplo y un aviso. Los módulos que no reconoce se nombran en un aviso y no generan ningún comando | `0937700` | Nada conocido |
+| 8 | D-09 | El contrato de M07 declara `M07-2.0`, con una nota de corrección fechada. El contrato forma parte de un paquete con huella: cambia la del paquete M07 y, por inclusión, las de M11 y M00, sin cambio de versión del módulo | `aa5571b` | La huella de paquete de un resultado de M07, M11 o M00 calculado antes deja de coincidir. Que ese sea el camino debe confirmarlo quien responde de los paquetes |
+| 8 | D-15 y parte de H-12 | La línea de órdenes rechaza la entrada mal formada con un mensaje de una línea y código de salida 2, sin escribir ningún fichero. Cubre también los números no finitos, los enteros desmesurados y el anidamiento excesivo. La opción nueva `--depura` conserva la traza | `bf54e7f` | Los validadores siguen sin comprobar el tipo de algunos campos (al menos diez puntos en ocho módulos): el rechazo se hace en la línea de órdenes para no cambiar la huella de ningún resultado. De H-12 siguen abiertos los límites de tamaño de la entrada y la consulta de tablas del revisor |
+| 9 | D-21 | El test solo cuenta como salidas publicadas las que Git sigue: una ejecución local en `sortides/` ya no hace fallar la batería | `d3f24fa` | Los comandos de ejemplo siguen escribiendo en `sortides/`, donde esas carpetas quedan como ficheros sin seguimiento |
+| 10 | H-06 y D-27 | El workflow del portal pasa la batería antes de construir el sitio en todos los casos en que puede publicar (`main` y ejecución manual). Si la batería falla, no se publica | `c67f7c8` | `main` sigue sin proteger (CT-01) |
+
+- **Sin corrección.** Del punto 8, D-08 (las tres políticas citadas que no existen). Del punto 10, H-13 y Q-012 (el caso ficticio situado en un hospital real).
+- **Además.** La misma Pull Request añade un test (`54b21f0`) que comprueba que los 19 contratos de entrada nombran la `schema_version` que acepta su validador, para que una discordancia como D-09 no vuelva a pasar inadvertida.
+- **Verificado.** La batería pasa de 215 a 230 tests, y cada test nuevo falla con el código anterior. Las comprobaciones automáticas de la Pull Request pasaron en `54b21f0`: la batería en Python 3.9 y 3.12, en Linux y en Windows, y la construcción del sitio. El pipeline se probó además en un navegador real cargando ficheros con nombres y contenidos hostiles.
+- **No verificado.** El paso nuevo del workflow del portal solo se ejecuta cuando el sitio puede publicarse, así que no se ha ejercitado desde la Pull Request. La búsqueda de entradas mal formadas llegó hasta tres niveles de profundidad de cada entrada.
+- **Efecto en las cifras de este diagnóstico: ninguno.** Los ocho controles incumplidos son de proceso y de configuración (§4.1), y ningún control puede pasar a `PASS` sin la evidencia de una tarea de Kodex y la confirmación del responsable técnico. Los borradores de `docs/generada/` y la fila CT-43 del checklist siguen describiendo `4de2ff5`: conviene regenerarlos cuando la Pull Request #6 se integre.
 
 ## 5. Los 95 documentos de la matriz
 
@@ -208,7 +227,7 @@ Resumen: **38 de los 95** documentos tienen un borrador en su ruta y 57 no tiene
 
 ## 6. Discordancias detectadas
 
-Diferencias entre lo que dice la documentación del repositorio y lo que hace el código, encontradas al redactar los borradores. No se ha corregido ninguna: en Kodex son preguntas para los responsables.
+Diferencias entre lo que dice la documentación del repositorio y lo que hace el código, encontradas al redactar los borradores. No se ha corregido ninguna: en Kodex son preguntas para los responsables. Cuatro (D-09, D-15, D-21 y D-27) tienen después una corrección propuesta en otra Pull Request, sin fusionar (§4.4).
 
 Son 27. Cada documento de `docs/generada/` termina con las suyas, con más detalle. Las señaladas con † se han deducido leyendo el código, sin ejecutarlo.
 
@@ -229,13 +248,13 @@ Son 27. Cada documento de `docs/generada/` termina con las suyas, con más detal
 
 | # | El contrato dice | El validador hace |
 |---|---|---|
-| D-09 | `schema_version` de M07 es `M07-1.0` (`motor_cedial/contracte-m07.md:5`) | Exige `M07-2.0` (`motor_cedial/m07.py:44`): una entrada escrita según el contrato se rechaza. Comprobado por ejecución |
+| D-09 | `schema_version` de M07 es `M07-1.0` (`motor_cedial/contracte-m07.md:5`) | Exige `M07-2.0` (`motor_cedial/m07.py:44`): una entrada escrita según el contrato se rechaza. Comprobado por ejecución. Corrección propuesta: §4.4 |
 | D-10 | Con `models_integrats` falso, la lista `models` «ha de ser buida» (`motor_cedial/contracte-m08.md:11`) | No la rechaza: anota una contradicción y el resultado pasa a revisión experta (`motor_cedial/m08.py:110`, `motor_cedial/m08.py:121-122`) |
 | D-11 | Cada hecho de M02 tiene `valor`, `estat` y `evidencies` (`motor_cedial/contracte-m02.md:3`) | Solo exige `estat` (`motor_cedial/m02.py:48-56`). Comprobado por ejecución |
 | D-12 | Las observaciones de M10 siguen el contrato de M09 (`motor_cedial/contracte-m10.md:5`) | M10 no exige revisor ni justificación, ni comprueba que la huella sea hexadecimal (`motor_cedial/m10.py:24`, `motor_cedial/m10.py:28-29`), cosa que M09 sí hace (`motor_cedial/m09.py:60`, `motor_cedial/m09.py:76-80`) |
 | D-13 | Los contratos de M09 y M10 listan juntos estados y conclusiones, y no mencionan `resolt` (`motor_cedial/contracte-m09.md:11`, `motor_cedial/contracte-m10.md:7`) | El código separa estado y conclusión, y devuelve `resolt` (`motor_cedial/m09.py:169-182`, `motor_cedial/m10.py:50-53`) |
 | D-14 | Las claves duplicadas se rechazan (`motor_cedial/contracte-entrada.md:15`) | Solo las rechaza el cargador de la línea de órdenes (`motor_cedial/__main__.py:80`), no la validación del módulo (`motor_cedial/m05.py:54-56`) |
-| D-15 | Una entrada inválida termina con un mensaje y código de salida 2 (`motor_cedial/__main__.py:90-92`) | En M01 y M02, una lista donde se espera un texto provoca un error que la línea de órdenes no captura: traza y código 1 (`motor_cedial/m01.py:35`, `motor_cedial/m02.py:51`). Comprobado por ejecución en esos dos módulos |
+| D-15 | Una entrada inválida termina con un mensaje y código de salida 2 (`motor_cedial/__main__.py:90-92`) | En M01 y M02, una lista donde se espera un texto provoca un error que la línea de órdenes no captura: traza y código 1 (`motor_cedial/m01.py:35`, `motor_cedial/m02.py:51`). Comprobado por ejecución en esos dos módulos. Corrección propuesta: §4.4 |
 
 ### 6.3. Manual y README frente al repositorio
 
@@ -246,7 +265,7 @@ Son 27. Cada documento de `docs/generada/` termina con las suyas, con más detal
 | D-18 | La tabla de carpetas lista ocho (`MANUAL-CEDIAL.md:70-79`) | Faltan `revisor/`, `pipeline/`, `portal/`, `demo/`, `assets/` y `.github/` |
 | D-19 | El prototipo funciona con «la biblioteca estàndard» (`MANUAL-CEDIAL.md:229`) | Dos scripts de la raíz importan `docx` y uno carga un módulo de fuera del repositorio (`build_patient_discovery_dictamen.py:4`, `build_veuclin_cat_dictamen.py:4`, `build_patient_discovery_dictamen.py:13-22`). Ningún documento ni test los menciona |
 | D-20 | La batería «executa tots els exemples de `exemples/`» (`motor_cedial/README.md:70`) | Recorre solo `exemples/MXX/*.json` y excluye uno (`tests/actualitza_exemples.py:25-28`, `tests/actualitza_exemples.py:46-51`). Dos ejemplos de la raíz de `exemples/` no aparecen en ningún test |
-| D-21 | Los comandos de ejemplo escriben en `sortides/MXX/…` (`motor_cedial/README.md:12`, `motor_cedial/README.md:46`, `pipeline/index.html:69`) | Un test exige que `sortides/` contenga exactamente las salidas publicadas (`tests/test_exemples.py:21-23`): seguir el README hace fallar la batería † |
+| D-21 | Los comandos de ejemplo escriben en `sortides/MXX/…` (`motor_cedial/README.md:12`, `motor_cedial/README.md:46`, `pipeline/index.html:69`) | Un test exige que `sortides/` contenga exactamente las salidas publicadas (`tests/test_exemples.py:21-23`): seguir el README hace fallar la batería †. Corrección propuesta: §4.4 |
 
 ### 6.4. Herramientas web y portal
 
@@ -257,7 +276,7 @@ Son 27. Cada documento de `docs/generada/` termina con las suyas, con más detal
 | D-24 | Pie del formulario: «M05–M10» (`formulari/index.html:173`) | Hay bloques de preguntas hasta M13 (`formulari/index.html:152-156`, `formulari/README.md:5`) |
 | D-25 | «Cada pas produeix un fitxer JSON que és l’entrada del pas següent» (`index.html:57`) | El revisor solo exporta las entradas de M04, M05 y M06 (`revisor/index.html:22-24`); las demás se montan a mano. La Pull Request #4, abierta, añade el montaje de M06 |
 | D-26 | «Una pregunta sense resposta no s’exporta» (`MANUAL-CEDIAL.md:293`) | También se exporta si solo tiene texto de evidencias, y M06-Q03 y M06-Q39 siempre que estén visibles (`formulari/index.html:431-432`) |
-| D-27 | Un test garantiza que solo se publica la lista cerrada (`portal/README.md:17`) | El workflow que publica no ejecuta la batería ni espera al de tests (`.github/workflows/portal.yml:25-52`). Con `main` sin proteger, un cambio con tests en rojo podría publicarse † |
+| D-27 | Un test garantiza que solo se publica la lista cerrada (`portal/README.md:17`) | El workflow que publica no ejecuta la batería ni espera al de tests (`.github/workflows/portal.yml:25-52`). Con `main` sin proteger, un cambio con tests en rojo podría publicarse †. Corrección propuesta: §4.4 |
 
 ## 7. Plan propuesto para llegar a cumplir
 
