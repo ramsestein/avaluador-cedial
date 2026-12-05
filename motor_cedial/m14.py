@@ -7,7 +7,7 @@ ROOT=Path(__file__).resolve().parents[1]; VERSION='0.1.0'; DESIGN='disseny/M14-o
 
 def load_package(root=ROOT):
     try:
-        lock=json.loads((root/'motor_cedial/paquet-m14.lock.json').read_text())
+        lock=json.loads((root/'motor_cedial/paquet-m14.lock.json').read_text(encoding='utf-8'))
         require(lock['modul']=='M14' and lock['versio']==VERSION,'Paquet M14 incompatible.')
         required={DESIGN+'formulari.json',DESIGN+'taules-decisio.json','motor_cedial/contracte-m14.md'}
         paths=[x['ruta'] for x in lock['fitxers']]; require(set(paths)==required and len(paths)==len(required),'Inventari M14 incomplet.')

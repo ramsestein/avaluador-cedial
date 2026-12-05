@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]; VERSION = '0.1.0'; DESIGN = 'disseny
 
 def load_package(root=ROOT):
     try:
-        lock = json.loads((root / 'motor_cedial/paquet-m16.lock.json').read_text()); require(lock['modul'] == 'M16' and lock['versio'] == VERSION, 'Paquet M16 incompatible.')
+        lock = json.loads((root / 'motor_cedial/paquet-m16.lock.json').read_text(encoding='utf-8')); require(lock['modul'] == 'M16' and lock['versio'] == VERSION, 'Paquet M16 incompatible.')
         required = {DESIGN + 'formulari.json', DESIGN + 'taules-decisio.json', 'motor_cedial/contracte-m16.md'}; paths = [row['ruta'] for row in lock['fitxers']]
         require(set(paths) == required and len(paths) == len(required), 'Inventari M16 incomplet.')
         for row in lock['fitxers']:

@@ -13,7 +13,7 @@ REFERRALS = {'privacitat', 'CEIm', 'seguretat', 'arquitectura', 'compres', 'juri
 
 def load_package(root=ROOT):
     try:
-        lock = json.loads((root / 'motor_cedial/paquet-m01.lock.json').read_text())
+        lock = json.loads((root / 'motor_cedial/paquet-m01.lock.json').read_text(encoding='utf-8'))
         require(lock['modul'] == 'M01' and lock['versio'] == VERSION, 'Paquet M01 incompatible.')
         required = {DESIGN + 'formulari.json', 'motor_cedial/contracte-m01.md'}
         paths = [item['ruta'] for item in lock['fitxers']]

@@ -12,7 +12,7 @@ LOCKS = [f'motor_cedial/paquet-m{number:02d}.lock.json' for number in range(5, 1
 
 def load_package(root=ROOT):
     try:
-        lock = json.loads((root / 'motor_cedial/paquet-m00.lock.json').read_text())
+        lock = json.loads((root / 'motor_cedial/paquet-m00.lock.json').read_text(encoding='utf-8'))
         required = {'motor_cedial/contracte-m00.md', 'disseny/decisions/P-M00-001-context.md', *LOCKS}
         require(lock['modul'] == 'M00' and lock['versio'] == VERSION, 'Paquet M00 incompatible.')
         paths = [item['ruta'] for item in lock['fitxers']]
@@ -39,7 +39,7 @@ def evaluate(data):
     packages = []
     for item in lock['fitxers']:
         if item['ruta'] in LOCKS:
-            package = json.loads((ROOT / item['ruta']).read_text())
+            package = json.loads((ROOT / item['ruta']).read_text(encoding='utf-8'))
             module = package.get('modul') or 'M' + item['ruta'].split('paquet-m', 1)[1][:2]
             packages.append({'modul': module, 'versio': package['versio'],
                              'estat': package['estat'], 'lock_sha256': item['sha256']})

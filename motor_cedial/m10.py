@@ -10,12 +10,12 @@ FACTS={'mateixa_unitat','manipulacio_o_engany_danyificatiu','explotacio_vulnerab
 
 def load_package(root=ROOT):
  try:
-  lock=json.loads((root/'motor_cedial/paquet-m10.lock.json').read_text()); require(lock['modul']=='M10' and lock['versio']==VERSION,'Paquet M10 incompatible.')
-  src=json.loads((root/SOURCES).read_text()); required={DESIGN+'taules-decisio.json',DESIGN+'formulari.json',SOURCES,'motor_cedial/contracte-m10.md','motor_cedial/paquet-m09.lock.json'}|{'referencies/'+v['fitxer'] for v in src.values() if 'fitxer' in v}
+  lock=json.loads((root/'motor_cedial/paquet-m10.lock.json').read_text(encoding='utf-8')); require(lock['modul']=='M10' and lock['versio']==VERSION,'Paquet M10 incompatible.')
+  src=json.loads((root/SOURCES).read_text(encoding='utf-8')); required={DESIGN+'taules-decisio.json',DESIGN+'formulari.json',SOURCES,'motor_cedial/contracte-m10.md','motor_cedial/paquet-m09.lock.json'}|{'referencies/'+v['fitxer'] for v in src.values() if 'fitxer' in v}
   paths=[x['ruta'] for x in lock['fitxers']]; require(set(paths)==required and len(paths)==len(required),'Inventari M10 incomplet.')
   for x in lock['fitxers']:
    p=(root/x['ruta']).resolve(); require(root.resolve() in p.parents and p.is_file(),'Fitxer M10 absent.'); require(hashlib.sha256(p.read_bytes()).hexdigest()==x['sha256'],'Paquet M10 modificat: '+x['ruta'])
-  table=json.loads((root/(DESIGN+'taules-decisio.json')).read_text()); return lock,{x['id']:x for x in table['regles']},src
+  table=json.loads((root/(DESIGN+'taules-decisio.json')).read_text(encoding='utf-8')); return lock,{x['id']:x for x in table['regles']},src
  except (OSError,KeyError,TypeError,InputError,json.JSONDecodeError) as e: raise PackageError('No es pot llegir M10: '+str(e)) from e
 
 def validate(data):

@@ -190,7 +190,7 @@
   },
   "reproduccio": {
     "entrada_sha256": "4296f74874a30154403b9c17bc998fb8c4985ac6e825287aa1886fe0b1afafe8",
-    "motor_sha256": "ce85989f5329347971cabb898e7a56234e7a7ede0b20b644b1a929dbef559864",
+    "motor_sha256": "79b020fb519b1b7f9281f26ed3bf07cbcbf03f06e4d95c51122e24987bb11dad",
     "paquet": "M05-0.2.0-prototip",
     "paquet_sha256": "5b3a6a5c585d4cf8081f3d9b88901d71d98509150dac53b141854c5c19d16aa1",
     "politica": "P-M05-001/P-SCOPE-001"

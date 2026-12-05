@@ -24,9 +24,9 @@ FACTS = {
 
 def load_package(root=ROOT):
     try:
-        lock = json.loads((root / 'motor_cedial/paquet-m09.lock.json').read_text())
+        lock = json.loads((root / 'motor_cedial/paquet-m09.lock.json').read_text(encoding='utf-8'))
         require(lock['modul'] == 'M09' and lock['versio'] == VERSION, 'Paquet M09 incompatible.')
-        sources = json.loads((root / SOURCES).read_text())
+        sources = json.loads((root / SOURCES).read_text(encoding='utf-8'))
         required = {DESIGN + 'taules-decisio.json', DESIGN + 'formulari.json', SOURCES,
                     'motor_cedial/contracte-m09.md', 'disseny/decisions/P-M09-001-ambit.md',
                     'motor_cedial/paquet-m08.lock.json'}
@@ -37,8 +37,8 @@ def load_package(root=ROOT):
             path = (root / entry['ruta']).resolve()
             require(root.resolve() in path.parents and path.is_file(), 'Fitxer M09 absent o fora del paquet.')
             require(hashlib.sha256(path.read_bytes()).hexdigest() == entry['sha256'], 'Paquet M09 modificat: revisar i versionar ' + entry['ruta'])
-        table = json.loads((root / (DESIGN + 'taules-decisio.json')).read_text())
-        questions = json.loads((root / (DESIGN + 'formulari.json')).read_text())['preguntes']
+        table = json.loads((root / (DESIGN + 'taules-decisio.json')).read_text(encoding='utf-8'))
+        questions = json.loads((root / (DESIGN + 'formulari.json')).read_text(encoding='utf-8'))['preguntes']
         return lock, {row['id']: row for row in table['regles']}, questions, sources
     except (OSError, KeyError, TypeError, InputError, json.JSONDecodeError) as exc:
         raise PackageError('No es pot llegir el paquet M09: ' + str(exc)) from exc

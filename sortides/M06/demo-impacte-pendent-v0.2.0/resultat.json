@@ -768,13 +768,14 @@
     "M06-G05",
     "M06-G06",
     "M06-G07",
-    "M06-G10"
+    "M06-G10",
+    "M06-G12"
   ],
   "reproduccio": {
-    "entrada_sha256": "9f564e03e9f53b6ccb7a19048064c222f8fb4877cac0bdffc745c30de2388851",
-    "motor_sha256": "d388e370b0bf9ae2ddeb667d26779605dd7b79629ebeb55b830caf1ce48b5a25",
-    "paquet_sha256": "a25081092b6db7a5885b1410434c0eb6007b6b88d514c55c7020a02643270de4",
-    "politica": "P-M06-001/P-M06-002"
+    "entrada_sha256": "12bc7f857f8b2697f5b22f4b77c1e016cc3d0bf6868e6c69301f788f3f2051e6",
+    "motor_sha256": "0edeb4b759e63d0147e6b880aa79aad0742d902423e00e0bce1f53634a437c91",
+    "paquet_sha256": "74bfdea4ee132da33fd1204e62b7181f2a5e3cfd10065639227427ee4e4d6f61",
+    "politica": "P-M06-001/P-M06-002/P-M06-003"
   },
   "resultat_m05": {
     "context": {
@@ -968,7 +969,7 @@
     },
     "reproduccio": {
       "entrada_sha256": "b03836a346e706b4e56d81c59181990d1179cd3c8ec63bb2d51e81c7a46cbcb3",
-      "motor_sha256": "ce85989f5329347971cabb898e7a56234e7a7ede0b20b644b1a929dbef559864",
+      "motor_sha256": "79b020fb519b1b7f9281f26ed3bf07cbcbf03f06e4d95c51122e24987bb11dad",
       "paquet": "M05-0.2.0-prototip",
       "paquet_sha256": "5b3a6a5c585d4cf8081f3d9b88901d71d98509150dac53b141854c5c19d16aa1",
       "politica": "P-M05-001/P-SCOPE-001"
@@ -1012,7 +1013,7 @@
     },
     "versio_motor": "0.2.0"
   },
-  "resultat_m05_sha256": "fd7fd3d05fdfcd896126f360c8acdd07de99f980f5adbb7858d70afaac4df385",
+  "resultat_m05_sha256": "a58072243c70c4381041a78d6235af39dae01c946fdca7e8f65487ca44c83f66",
   "seguent_modul": [],
   "traca": [
     {

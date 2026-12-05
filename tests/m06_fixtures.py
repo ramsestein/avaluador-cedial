@@ -5,7 +5,7 @@ from pathlib import Path
 from motor_cedial import m05, m06
 
 ROOT = Path(__file__).resolve().parents[1]
-DESIGN = json.loads((ROOT/'disseny/M06-classificacio-mdr-ivdr/casos-validacio.json').read_text())['casos']
+DESIGN = json.loads((ROOT/'disseny/M06-classificacio-mdr-ivdr/casos-validacio.json').read_text(encoding='utf-8'))['casos']
 
 
 def obs(value):
@@ -22,7 +22,7 @@ def refresh(data):
 def fixture(case):
     h = case['hipotesis']
     regime = 'MDR'
-    previous = deepcopy(json.loads((ROOT/'exemples/M05/diagnostic-sintetic.json').read_text()))
+    previous = deepcopy(json.loads((ROOT/'exemples/M05/diagnostic-sintetic.json').read_text(encoding='utf-8')))
     relation = h.get('relacio', 'independent')
     previous['unitat'].update(id=case['id']+'-UNITAT', funcio=case['nom'],
         finalitat='Hipòtesi sintètica '+case['id']+': '+case['nom']+'. Règim de prova '+regime+'; relació '+relation+'.')

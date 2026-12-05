@@ -45,7 +45,7 @@
 
 ## Reproducció
 
-- entrada_sha256: `59891360dfabeaffc2659bb7d63a0f4c264877ca500d5cdd5fff1c485a3fb321`
-- paquet_sha256: `4bce956d9fd1bee829e56e4376330050ea45f8ac155db8e23d556653f73f9cc4`
-- motor_sha256: `bcfb8f39769ee0c530477929ec83eed3a36a08877c8cbf9433c643dcae6759bc`
+- entrada_sha256: `14d43e693d3c79f829c03abac9402594f9db0fd0124a5cc3ad9c9cbe2cb15f67`
+- paquet_sha256: `21aabe41818257d28a1e50ab0f6b242625ff1156dd58bed18b6aa2e247e87e82`
+- motor_sha256: `1f687e718674ecdfb9a84b0cbea535051ecec4aacd3b5fb364225c1b0178b7e2`
 - politica: `P-M07-001`

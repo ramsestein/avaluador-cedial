@@ -470,7 +470,7 @@
         "valor": "independent"
       }
     },
-    "resultat_m05_sha256": "672274f13f0e304b50c7b1f9564a134dcbf772c9c283ffa7b69d97253422ffa8",
+    "resultat_m05_sha256": "d72c7dcd4bafe3ffbc2efe76a77b7c37bf7691e94aeb44a210f7d4ca0ffd4587",
     "schema_version": "M06-2.0",
     "unitat": {
       "context_us": "Simulació tècnica; cap ús assistencial.",
@@ -681,7 +681,7 @@
       "valor": "in_house"
     }
   },
-  "resultat_m06_sha256": "3cdb90aa6aed0182cb79e9bcf84d2ef6195bd6c5caab728c35e669b05e1a2f51",
+  "resultat_m06_sha256": "176129c3f8c2bce0787dc569955ea351856c82500805870cdc533225ceb46ab2",
   "schema_version": "M07-2.0",
   "unitat": {
     "context_us": "Simulació tècnica; cap ús assistencial.",

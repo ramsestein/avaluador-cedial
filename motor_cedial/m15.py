@@ -9,7 +9,7 @@ DESIGN = 'disseny/M15-evidencies/'
 
 def load_package(root=ROOT):
     try:
-        lock = json.loads((root / 'motor_cedial/paquet-m15.lock.json').read_text())
+        lock = json.loads((root / 'motor_cedial/paquet-m15.lock.json').read_text(encoding='utf-8'))
         require(lock['modul'] == 'M15' and lock['versio'] == VERSION, 'Paquet M15 incompatible.')
         required = {DESIGN + 'formulari.json', DESIGN + 'taules-decisio.json', 'motor_cedial/contracte-m15.md'}
         paths = [row['ruta'] for row in lock['fitxers']]

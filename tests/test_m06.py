@@ -26,7 +26,7 @@ class M06Tests(unittest.TestCase):
                 rules = {x['regla'] for x in result['traca']}
                 self.assertTrue(set(case['regles_esperades']) <= rules, set(case['regles_esperades'])-rules)
                 activated |= rules
-        all_rules = {r['id'] for r in json.loads((ROOT/m06.SPEC).read_text())['regles']}
+        all_rules = {r['id'] for r in json.loads((ROOT/m06.SPEC).read_text(encoding='utf-8'))['regles']}
         self.assertEqual(activated, all_rules)
 
     def test_deterministic_without_mutation_or_network(self):
@@ -178,7 +178,7 @@ class M06Tests(unittest.TestCase):
         self.assertIsNone(m06.evaluate(data)['classe_proposada'])
 
     def test_locked_file_mutation_and_manifest_omission_detected(self):
-        lock = json.loads((ROOT/'motor_cedial/paquet-m06.lock.json').read_text())
+        lock = json.loads((ROOT/'motor_cedial/paquet-m06.lock.json').read_text(encoding='utf-8'))
         with tempfile.TemporaryDirectory() as d:
             temp = Path(d)
             for entry in lock['fitxers']:
@@ -186,9 +186,9 @@ class M06Tests(unittest.TestCase):
                 shutil.copyfile(ROOT/entry['ruta'],target)
             path = temp/'motor_cedial/paquet-m06.lock.json'; path.write_text(json.dumps(lock))
             m06.load_package(temp)
-            table = temp/m06.SPEC; original = table.read_text(); table.write_text(original+' ')
+            table = temp/m06.SPEC; original = table.read_bytes(); table.write_bytes(original+b' ')
             with self.assertRaises(m06.PackageError): m06.load_package(temp)
-            table.write_text(original)
+            table.write_bytes(original); m06.load_package(temp)
             lock['fitxers'].pop(); path.write_text(json.dumps(lock))
             with self.assertRaises(m06.PackageError): m06.load_package(temp)
 
@@ -199,7 +199,7 @@ class M06Tests(unittest.TestCase):
             cmd=[sys.executable,'-m','motor_cedial',str(inp),'--modul','M06','--sortida',str(out)]
             result=subprocess.run(cmd,cwd=ROOT,capture_output=True,text=True)
             self.assertEqual(result.returncode,0,result.stderr)
-            self.assertIn('IIa',(out/'informe.md').read_text())
+            self.assertIn('IIa',(out/'informe.md').read_text(encoding='utf-8'))
             before=(out/'resultat.json').read_bytes()
             self.assertEqual(subprocess.run(cmd,cwd=ROOT,capture_output=True).returncode,2)
             self.assertEqual((out/'resultat.json').read_bytes(),before)

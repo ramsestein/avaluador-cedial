@@ -1,23 +1,24 @@
 import json
 import subprocess
+import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
 def guide():
-    js=(ROOT/'revisor/guia-extraccio.js').read_text()
+    js=(ROOT/'revisor/guia-extraccio.js').read_text(encoding='utf-8')
     return json.loads(js.split('window.CEDIAL_REVIEW_GUIDE = ',1)[1].rstrip(';\n'))
 
 class ReviewerGuideTests(unittest.TestCase):
     def test_generated_bundle_matches_versioned_design(self):
-        result=subprocess.run(['python3','revisor/genera-guia.py'],cwd=ROOT,
-                              capture_output=True,text=True,check=True)
+        result=subprocess.run([sys.executable,'revisor/genera-guia.py'],cwd=ROOT,
+                              capture_output=True,text=True,encoding='utf-8',check=True)
         self.assertEqual(json.loads(result.stdout),guide())
 
     def test_every_question_has_extraction_value_destination_and_trace(self):
         expected={q['id'] for p in (ROOT/'disseny').glob('M*/formulari.json')
-                  for q in json.loads(p.read_text()).get('preguntes',[])}
+                  for q in json.loads(p.read_text(encoding='utf-8')).get('preguntes',[])}
         actual=guide()['preguntes']
         self.assertEqual(set(actual),expected)
         for id,g in actual.items():
@@ -60,7 +61,7 @@ process.stdout.write(JSON.stringify({
  derived:c.guidanceFor('control_dispositiu',{})[0].extreu
 }));
 '''
-        r=subprocess.run(['node','-e',code],cwd=ROOT,capture_output=True,text=True,check=True)
+        r=subprocess.run(['node','-e',code],cwd=ROOT,capture_output=True,text=True,encoding='utf-8',check=True)
         data=json.loads(r.stdout)
         self.assertEqual(data['scoped'],['M11'])
         self.assertEqual(data['combined'],2)
@@ -70,7 +71,7 @@ process.stdout.write(JSON.stringify({
         self.assertIn('Q12',data['derived'])
 
     def test_m05_relation_options_match_engine_not_m06(self):
-        text=(ROOT/'revisor/index.html').read_text()
+        text=(ROOT/'revisor/index.html').read_text(encoding='utf-8')
         self.assertIn("enumFacts.relacio_dispositiu=['component','accessori']",text)
 
 if __name__=='__main__':

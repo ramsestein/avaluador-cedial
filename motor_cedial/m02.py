@@ -13,7 +13,7 @@ STATES = {'verificat', 'declarat', 'desconegut', 'contradictori'}
 
 def load_package(root=ROOT):
     try:
-        lock = json.loads((root / 'motor_cedial/paquet-m02.lock.json').read_text())
+        lock = json.loads((root / 'motor_cedial/paquet-m02.lock.json').read_text(encoding='utf-8'))
         require(lock['modul'] == 'M02' and lock['versio'] == VERSION, 'Paquet M02 incompatible.')
         required = {DESIGN + 'formulari.json', 'motor_cedial/contracte-m02.md'}
         paths = [item['ruta'] for item in lock['fitxers']]

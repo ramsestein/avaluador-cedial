@@ -23,7 +23,7 @@ Cap mancança de dades requerida en el recorregut executat. Això no acredita co
 - Data fixada: 2026-10-08.
 - Entrada: `ee7b2864d1e262f8c9e2711bea9406c0cc7687c0d74d57e05c5117c4e5972869`.
 - Paquet: `5b3a6a5c585d4cf8081f3d9b88901d71d98509150dac53b141854c5c19d16aa1`.
-- Motor: `ce85989f5329347971cabb898e7a56234e7a7ede0b20b644b1a929dbef559864`.
+- Motor: `79b020fb519b1b7f9281f26ed3bf07cbcbf03f06e4d95c51122e24987bb11dad`.
 
 ## Límits
 
@@ -32,5 +32,5 @@ Cap mancança de dades requerida en el recorregut executat. Això no acredita co
 
 ## Fonts fixades del paquet
 
-- S01: [MDR — text consolidat](</Users/xborrat/Documents/Avaluador CEDIAL/referencies/01_documents/mdr-ivdr/02017R0745-20260719.pdf>) · 02017R0745-20260719 · 007.001. Apartats: Art. 1(1)–(7), art. 2(1), 2(2), 2(12), art. 5(4)–(5).
-- S03: [MDCG 2019-11 rev.1](</Users/xborrat/Documents/Avaluador CEDIAL/referencies/01_documents/mdr-ivdr/mdcg_2019_11_rev1_2025-06.pdf>) · Juny 2025 · rev.1. Apartats: Seccions 2, 3–3.4, figures 1–2, secció 7.
+- S01: MDR — text consolidat (`referencies/01_documents/mdr-ivdr/02017R0745-20260719.pdf`) · 02017R0745-20260719 · 007.001. Apartats: Art. 1(1)–(7), art. 2(1), 2(2), 2(12), art. 5(4)–(5).
+- S03: MDCG 2019-11 rev.1 (`referencies/01_documents/mdr-ivdr/mdcg_2019_11_rev1_2025-06.pdf`) · Juny 2025 · rev.1. Apartats: Seccions 2, 3–3.4, figures 1–2, secció 7.
