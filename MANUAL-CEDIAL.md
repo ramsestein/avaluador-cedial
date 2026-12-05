@@ -252,6 +252,8 @@ resultat.json    resultat estructurat i traça
 informe.md       resum llegible per una persona revisora
 ```
 
+Si l’entrada no es pot avaluar (no és un JSON vàlid, no compleix el contracte del mòdul o el paquet de regles ha canviat), el programa no escriu cap fitxer, mostra una sola línia que comença per «No s’ha completat l’avaluació:» i acaba amb el codi de sortida 2. Quan el missatge parla d’un tipus de valor inesperat, l’opció `--depura` repeteix l’execució mostrant la traça de Python.
+
 ### 7.3. Proves ràpides
 
 Hi ha exemples executables a [`exemples/M14-18-README.md`](exemples/M14-18-README.md):
