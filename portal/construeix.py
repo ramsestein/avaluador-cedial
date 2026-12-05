@@ -26,7 +26,7 @@ if str(ROOT) not in sys.path:
 from motor_cedial.__main__ import serialize  # noqa: E402
 from portal import expedient_demo  # noqa: E402
 
-# Únics fitxers del repositori que es publiquen. Les eines HTML no carreguen res més.
+# Únics fitxers del repositori que es publiquen. Les pàgines no carreguen res més.
 PUBLICAT = [
     'index.html',
     'demo/index.html',
@@ -40,6 +40,7 @@ PUBLICAT = [
     'revisor/m06-cribratge.js',
     'pipeline/index.html',
     'exemples/formulari-peticionari-complet-sintetic.json',
+    'marca/clinic-barcelona.png',
 ]
 # Fitxer que identifica una carpeta escrita per aquest programa: només aquestes es poden reescriure.
 MARCA = '.portal-cedial'

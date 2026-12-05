@@ -14,12 +14,13 @@ Tot s’executa al navegador de qui visita el lloc: cap pàgina envia dades a ca
 
 ## Què es publica i què no
 
-Només es publica la llista tancada `PUBLICAT` de [construeix.py](construeix.py) (les pàgines anteriors, els scripts del revisor i un formulari d’exemple) i la carpeta `demo/` generada. **No** es publiquen el codi del motor, les fonts normatives, el disseny, les sortides ni els tests. `tests/test_portal.py` falla si el lloc conté cap altre fitxer.
+Només es publica la llista tancada `PUBLICAT` de [construeix.py](construeix.py) (les pàgines anteriors, els scripts del revisor, un formulari d’exemple i el logotip) i la carpeta `demo/` generada. **No** es publiquen el codi del motor, les fonts normatives, el disseny, les sortides ni els tests. `tests/test_portal.py` falla si el lloc conté cap altre fitxer.
 
 Abans d’activar la publicació cal tenir present que:
 
 - Un lloc de GitHub Pages és **públic** encara que el repositori sigui privat (i, en un repositori privat, GitHub Pages requereix un pla de pagament).
 - El formulari d’exemple (`exemples/formulari-peticionari-complet-sintetic.json`) és fictici, però el seu text situa el pilot en un hospital real. Convé revisar-lo abans de fer-lo públic.
+- Totes les pàgines mostren el logotip «Clínic Barcelona» (`marca/clinic-barcelona.png`) al costat de l’etiqueta «Prototip no aprovat». El fitxer és la variant del peu de pàgina del web públic de l’hospital (PNG de 173 × 66 px, descarregat el 06/12/2026). És una marca de l’hospital i el seu avís legal en reserva l’ús: abans de publicar el lloc cal l’autorització de qui gestiona la marca, i convé substituir-lo pel fitxer oficial.
 - El portal és un prototip: no emet dictàmens i no s’hi han d’introduir dades identificatives de pacients. Les eines desen l’esborrany només al navegador (`localStorage`) de cada persona.
 
 ## Construir-lo en local

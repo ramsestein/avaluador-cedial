@@ -10,6 +10,9 @@
     * { box-sizing:border-box; }
     body { margin:0; color:var(--ink); background:var(--wash); font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
     header { background:var(--brand-dark); color:#fff; padding:2.7rem max(1.2rem,calc((100vw - 1080px)/2)); }
+    .identitat { display:flex; align-items:center; justify-content:space-between; gap:1rem; background:var(--paper); border-bottom:1px solid var(--line); padding:.7rem max(1.2rem,calc((100vw - 1080px)/2)); }
+    .identitat img { display:block; height:40px; width:auto; }
+    .identitat span { color:var(--muted); font-size:.8rem; font-weight:700; letter-spacing:.05em; text-transform:uppercase; }
     header h1 { margin:0; font-size:clamp(1.65rem,3vw,2.4rem); letter-spacing:-.03em; }
     header p { max-width:760px; margin:.55rem 0 0; color:#d9eeee; }
     main { max-width:1080px; padding:1.5rem 1.2rem 4rem; margin:auto; }
@@ -79,6 +82,10 @@
   </style>
 </head>
 <body>
+  <div class="identitat">
+    <img src="../marca/clinic-barcelona.png" width="105" height="40" alt="Clínic Barcelona">
+    <span>Prototip no aprovat</span>
+  </div>
   <header>
     <p class="portal-link"><a href="../index.html">← Portal de l’Avaluador CEDIAL</a></p>
     <h1>Preparació d’expedient CEDIAL</h1>

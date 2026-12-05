@@ -65,7 +65,7 @@ class PortalTests(unittest.TestCase):
         self.assertEqual(self.published, sorted(set(construeix.PUBLICAT) | demo))
         # Ni el motor, ni les fonts, ni el disseny, ni les sortides, ni els tests: només les eines i un exemple.
         self.assertEqual({path.split('/')[0] for path in files(self.site)},
-                         {'index.html', 'demo', 'formulari', 'revisor', 'pipeline', 'exemples', '.nojekyll', construeix.MARCA})
+                         {'index.html', 'demo', 'formulari', 'revisor', 'pipeline', 'exemples', 'marca', '.nojekyll', construeix.MARCA})
         self.assertEqual([path for path in files(self.site) if path.startswith('exemples/')],
                          ['exemples/formulari-peticionari-complet-sintetic.json'])
 
@@ -83,6 +83,20 @@ class PortalTests(unittest.TestCase):
                 with self.subTest(pagina=rel, enllac=target):
                     resolved = (self.site / rel).parent.joinpath(target.split('#')[0]).resolve()
                     self.assertTrue(resolved.is_file() and self.site.resolve() in resolved.parents, target)
+
+    def test_every_page_shows_the_logo_next_to_the_prototype_label(self):
+        pages = [path for path in files(self.site) if path.endswith('.html')]
+        self.assertEqual(pages, ['demo/index.html', 'formulari/index.html', 'index.html', 'pipeline/index.html', 'revisor/index.html'])
+        for rel in pages:
+            with self.subTest(pagina=rel):
+                text = (self.site / rel).read_text(encoding='utf-8')
+                prefix = '' if rel == 'index.html' else '../'
+                # El logotip no apareix mai sense l’avís que el portal és un prototip.
+                self.assertRegex(text, r'<img src="' + re.escape(prefix) + r'marca/clinic-barcelona\.png" width="105" height="40" '
+                                       r'alt="Clínic Barcelona">\s*<span[^>]*>Prototip no aprovat</span>')
+                self.assertEqual(text.count('marca/clinic-barcelona.png'), 1)
+        self.assertEqual((self.site / 'marca/clinic-barcelona.png').read_bytes()[:8], b'\x89PNG\r\n\x1a\n')
+        self.assertEqual([path for path in files(self.site) if path.startswith('marca/')], ['marca/clinic-barcelona.png'])
 
     def test_demo_is_the_engine_output_for_the_19_modules(self):
         moduls = self.dades['moduls']
