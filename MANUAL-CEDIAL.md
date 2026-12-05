@@ -275,7 +275,30 @@ python3 -m motor_cedial exemples/M18/seguiment-sense-canvis.json \
 
 Els primers quatre casos queden pendents expressament. M18 retorna `seguiment_actiu` perquè no hi ha canvis, incidents ni fonts noves.
 
-En acabar, mostra una línia amb l’estat i la conclusió i una altra amb l’**empremta del resultat** (sha256). Els mòduls que incorporen aquest resultat com a antecedent (M06, M07, M09–M13, M15 i M16) l’han de declarar a la seva entrada, juntament amb l’entrada del mòdul anterior: el motor torna a calcular l’antecedent i rebutja una empremta que no coincideixi. El [pipeline](pipeline/index.html) indica, per a cada mòdul següent, quins antecedents i quin camp d’empremta calen.
+En acabar, mostra una línia amb l’estat i la conclusió i una altra amb l’**empremta del resultat** (sha256). Els mòduls que incorporen aquest resultat com a antecedent (M06, M07, M09–M13, M15 i M16) l’han de declarar a la seva entrada, juntament amb l’entrada del mòdul anterior: el motor torna a calcular l’antecedent i rebutja una empremta que no coincideixi. El [pipeline](pipeline/index.html) indica, per a cada mòdul següent, quins antecedents i quin camp d’empremta calen. Per a M06, el revisor munta aquesta entrada a partir dels fitxers de l’execució de M05 (vegeu 7.3.1); per als altres mòduls encara s’ha de preparar segons el contracte.
+
+### 7.3.1. De M05 a M06 sense editar JSON
+
+L’entrada de M06 incorpora l’entrada M05 completa (`entrada_m05`) i l’empremta del resultat que el motor n’ha calculat (`resultat_m05_sha256`). El revisor la munta a partir dels dos fitxers de l’execució de M05; no cal copiar cap empremta ni editar cap fitxer:
+
+1. Al [revisor](revisor/index.html), carrega la preparació del formulari, contrasta els fets de M05 i prem «Exporta entrada del motor M05».
+2. Executa-la amb el motor:
+
+   ```sh
+   python3 -m motor_cedial EXPEDIENT-M05-entrada.json --modul M05 --sortida sortides/EXPEDIENT/M05
+   ```
+
+3. Al revisor, a «Entrada M06 a partir de M05», tria l’entrada M05 que has executat (el fitxer exportat o la còpia `entrada.json` de la carpeta de sortida) i el `resultat.json` de la mateixa carpeta, indica l’expedient i prem «Munta l’entrada M06».
+4. Revisa els fets de M06 —la comparació d’identitat de M06-Q01 i els fets de M06-Q02 a M06-Q11— i prem «Exporta entrada del motor M06».
+5. Executa-la:
+
+   ```sh
+   python3 -m motor_cedial EXPEDIENT-M06-entrada.json --modul M06 --sortida sortides/EXPEDIENT/M06
+   ```
+
+El revisor comprova que el resultat correspon a l’entrada carregada (`reproduccio.entrada_sha256`) i, si no, el rebutja i explica per què. L’empremta que hi incorpora és la que el motor mostra a «Empremta del resultat»: el càlcul del navegador (`revisor/antecedents.js`) es contrasta a les proves, byte a byte, amb el de Python sobre tots els exemples i sortides del repositori. El motor continua sense executar-se al navegador. Quan executa M06 torna a calcular M05 i rebutja qualsevol empremta que no sigui la del seu propi resultat; per això el `resultat.json` ha de ser de la mateixa còpia del motor i del mateix paquet de regles amb què s’executarà M06.
+
+Si la sessió del revisor és de la mateixa unitat (la preparació del formulari o un registre de supervisió), se’n conserven les declaracions i les revisions; si no, la sessió comença només amb els fets de M06 i les evidències de l’entrada M05. La decisió «coincident» o «discrepància» de M06-Q01 s’exporta com el fet `mateixa_unitat` del motor, amb l’estat, les evidències i la justificació d’aquella fila. Un resultat M05 que no està resolt es pot incorporar, amb un avís: M06 quedarà igualment aturat. Si després es canvia un fet de M05, cal tornar a exportar M05, executar-la i muntar M06 de nou, perquè l’entrada incorporada és la que es va executar.
 
 ### 7.4. Formulari HTML
 

@@ -63,7 +63,9 @@
     if(mod==='M05'&&Array.isArray(v.derivacions))return v.derivacions.filter(m=>typeof m==='string'&&own(titles,m));
     return own(chain,mod)||[];
   }
-  function entryHint(n){const needs=own(antecedents,n);return needs?'La seva entrada ha d’incorporar '+Object.entries(needs).map(([m,key])=>`<code>entrada_${m.toLowerCase()}</code> amb <code>${key}</code>`).join(', ')+'.':'Cal preparar la seva entrada segons el contracte del mòdul.'}
+  // The reviewer builds the M06 entry from the executed M05 entry and its result; the other entries are still prepared by hand.
+  const assembled=n=>n==='M06';
+  function entryHint(n){const needs=own(antecedents,n);if(!needs)return 'Cal preparar la seva entrada segons el contracte del mòdul.';return 'La seva entrada ha d’incorporar '+Object.entries(needs).map(([m,key])=>`<code>entrada_${m.toLowerCase()}</code> amb <code>${key}</code>`).join(', ')+'.'+(assembled(n)?' El <a href="../revisor/index.html#antecedents">revisor</a> la munta a partir de l’entrada M05 executada i d’aquest <code>resultat.json</code>.':'')}
   // A file name with spaces or parentheses must be quoted to be pasted in a terminal.
   const quoted=name=>/^[\w.\/-]+$/.test(name)?name:'"'+name.replace(/"/g,'\\"')+'"';
   const command=(file,n)=>`python3 -m motor_cedial ${html(quoted(file))} --modul ${html(n)} --sortida sortides/${html(String(n).toUpperCase())}/prova-${html(String(n).toLowerCase())}-001`;
@@ -87,7 +89,10 @@
       +(blocked?`<div class="notice">Aquest resultat no està resolt: ${html(blocked)}${pending?` (${pending} qüestions pendents a l’informe)`:''}. Resol-ho i torna a executar ${html(mod)} abans de continuar: els mòduls que n’incorporen el resultat quedarien igualment aturats.</div>`:'')
       +(nexts.length?nexts.map(n=>`<div class="module stop"><strong>${html(n)}</strong> · ${html(name(n))}<br><span class="muted">${entryHint(n)}</span></div>`).join(''):`<div class="notice">${ended?`El resultat tanca el recorregut: ${html(ended)}. El motor no declara cap mòdul següent.`:mod==='M18'?'Seguiment actiu: no cal cap pas nou fins que hi hagi canvis, incidents o fonts noves.':'El motor no declara cap mòdul següent per a aquest resultat.'}</div>`);
     if(!nexts.length){$('next').textContent='No hi ha cap pas següent automàtic.'; $('command').innerHTML='<code>—</code>'; return}
-    $('next').textContent=(blocked?`Abans de continuar, resol el resultat de ${mod}. `:'')+`El pipeline no fabrica entrades: prepara la de cada mòdul següent segons el seu contracte i executa-la. L’empremta que demana l’entrada és la que la CLI mostra en executar ${mod} («Empremta del resultat»).`;
+    const fingerprint=`L’empremta que demana l’entrada és la que la CLI mostra en executar ${mod} («Empremta del resultat»).`;
+    $('next').textContent=(blocked?`Abans de continuar, resol el resultat de ${mod}. `:'')+(nexts.some(assembled)
+      ?`L’entrada de M06 es munta al revisor, a «Entrada M06 a partir de M05»: carrega-hi l’entrada ${mod} que has executat i aquest resultat.json; el revisor comprova que es corresponen i hi incorpora l’empremta. Les entrades dels altres mòduls s’han de preparar segons el seu contracte. `
+      :'Prepara l’entrada de cada mòdul següent segons el seu contracte i executa-la: el revisor només munta la de M06. ')+fingerprint;
     $('command').innerHTML=`<code>${nexts.map(n=>command('/ruta/a/entrada-'+String(n).toLowerCase()+'.json',n)).join('\n')}</code>`;
   }
   window.CEDIAL_PIPELINE={moduleOf,render,antecedents};

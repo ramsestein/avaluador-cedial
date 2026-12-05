@@ -102,6 +102,19 @@ class PipelineTests(unittest.TestCase):
                 for anterior, empremta in self.antecedents.get(modul, {}).items():
                     self.assertIn(empremta, entrada)
 
+    def test_m06_entry_is_built_by_the_reviewer_and_the_others_by_contract(self):
+        m05 = self.views['resultat-M05']
+        self.assertIn('M06', m05['next'])
+        self.assertIn('L’entrada de M06 es munta al revisor', m05['hint'])
+        self.assertIn('El revisor la munta a partir de l’entrada M05 executada', m05['listed'])
+        for modul in MODULS:
+            vista = self.views['resultat-' + modul]
+            with self.subTest(modul=modul):
+                self.assertNotIn('no fabrica entrades', vista['hint'])
+                if 'M06' not in vista['next']:
+                    self.assertNotIn('es munta al revisor', vista['hint'])
+                    self.assertNotIn('El revisor la munta', vista['listed'])
+
     def test_reviewer_records_and_the_form_are_not_presented_as_engine_entries(self):
         for name, missatge in [('registre', 'registre de revisió'), ('entrada-revisada', 'registre de revisió'), ('formulari', 'formulari del peticionari')]:
             with self.subTest(fitxer=name):
