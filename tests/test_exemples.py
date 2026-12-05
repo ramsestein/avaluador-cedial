@@ -1,10 +1,30 @@
 """Els exemples documentats s’han de poder executar i les sortides publicades han de coincidir amb el motor."""
 import re
+import shutil
+import subprocess
+import tempfile
 import unittest
+from pathlib import Path
 
 from actualitza_exemples import ROOT, SORTIDES, engine_examples, evaluate_module, expected_outputs, read_json
 
 FIX = 'Executa `python tests/actualitza_exemples.py` i revisa el diff abans de confirmar-lo.'
+
+
+def published_files(root=ROOT):
+    """Fitxers de `sortides/` que formen part del repositori: els que Git segueix.
+
+    Les ordres d’exemple dels README i del pipeline escriuen proves locals a `sortides/MXX/…`. No són sortides
+    publicades i no han de fer fallar la bateria. Sense Git (una còpia descarregada) no es poden distingir, i es
+    miren tots els fitxers de la carpeta.
+    """
+    present = sorted(path.relative_to(root).as_posix() for path in (root / 'sortides').glob('M*/*/*') if path.is_file())
+    try:
+        listed = subprocess.run(['git', 'ls-files', '-z', '--', 'sortides'], cwd=root, capture_output=True, check=True)
+    except (OSError, subprocess.CalledProcessError):
+        return present
+    tracked = set(listed.stdout.decode('utf-8').split(chr(0)))
+    return [rel for rel in present if rel in tracked] or present
 
 
 class ExemplesTests(unittest.TestCase):
@@ -19,8 +39,23 @@ class ExemplesTests(unittest.TestCase):
                     self.fail(rel + ': ' + str(exc) + ' ' + FIX)
 
     def test_every_published_output_is_mapped(self):
-        folders = {path.parent.relative_to(ROOT).as_posix() for path in (ROOT / 'sortides').glob('M*/*/resultat.json')}
+        folders = {rel.rsplit('/', 1)[0] for rel in published_files() if rel.endswith('/resultat.json')}
         self.assertEqual(folders, set(SORTIDES))
+
+    @unittest.skipUnless(shutil.which('git'), 'cal Git per distingir les sortides publicades de les proves locals')
+    def test_local_runs_are_not_published_outputs(self):
+        # Les ordres d’exemple escriuen a `sortides/MXX/…`: una prova local no és una sortida publicada.
+        publicada, local = 'sortides/M05/demo/resultat.json', 'sortides/M05/nova-prova/resultat.json'
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for rel in [publicada, local]:
+                (root / rel).parent.mkdir(parents=True)
+                (root / rel).write_text('{}', encoding='utf-8')
+            # Fora d’un repositori no es poden distingir: es miren totes.
+            self.assertEqual(published_files(root), [publicada, local])
+            for command in [['git', 'init', '-q'], ['git', 'add', '--', publicada]]:
+                subprocess.run(command, cwd=root, capture_output=True, check=True)
+            self.assertEqual(published_files(root), [publicada])
 
     def test_published_outputs_match_engine(self):
         for case in SORTIDES:
@@ -31,9 +66,11 @@ class ExemplesTests(unittest.TestCase):
 
     def test_outputs_do_not_embed_machine_paths(self):
         pattern = re.compile(r'/Users/|/home/|\b[A-Za-z]:\\')
-        for path in (ROOT / 'sortides').glob('M*/*/*'):
-            with self.subTest(fitxer=path.relative_to(ROOT).as_posix()):
-                self.assertIsNone(pattern.search(path.read_text(encoding='utf-8')))
+        published = published_files()
+        self.assertGreaterEqual(len(published), 3 * len(SORTIDES))
+        for rel in published:
+            with self.subTest(fitxer=rel):
+                self.assertIsNone(pattern.search((ROOT / rel).read_text(encoding='utf-8')))
 
 
 if __name__ == '__main__':
