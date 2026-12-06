@@ -289,7 +289,7 @@ L’entrada de M06 incorpora l’entrada M05 completa (`entrada_m05`) i l’empr
    ```
 
 3. Al revisor, a «Entrada M06 a partir de M05», tria l’entrada M05 que has executat (el fitxer exportat o la còpia `entrada.json` de la carpeta de sortida) i el `resultat.json` de la mateixa carpeta, indica l’expedient i prem «Munta l’entrada M06».
-4. Revisa els fets de M06 —la comparació d’identitat de M06-Q01 i els fets de M06-Q02 a M06-Q11— i prem «Exporta entrada del motor M06».
+4. Revisa els fets de M06 —la comparació d’identitat de M06-Q01 i els fets de M06-Q02 a M06-Q11—. Si el software controla un dispositiu o hi influeix, omple’n els camps a M06-Q03; si hi ha una classificació anterior, a M06-Q37. Prem «Exporta entrada del motor M06».
 5. Executa-la:
 
    ```sh
@@ -299,6 +299,8 @@ L’entrada de M06 incorpora l’entrada M05 completa (`entrada_m05`) i l’empr
 El revisor comprova que el resultat correspon a l’entrada carregada (`reproduccio.entrada_sha256`) i, si no, el rebutja i explica per què. L’empremta que hi incorpora és la que el motor mostra a «Empremta del resultat»: el càlcul del navegador (`revisor/antecedents.js`) es contrasta a les proves, byte a byte, amb el de Python sobre tots els exemples i sortides del repositori. El motor continua sense executar-se al navegador. Quan executa M06 torna a calcular M05 i rebutja qualsevol empremta que no sigui la del seu propi resultat; per això el `resultat.json` ha de ser de la mateixa còpia del motor i del mateix paquet de regles amb què s’executarà M06.
 
 Si la sessió del revisor és de la mateixa unitat (la preparació del formulari o un registre de supervisió), se’n conserven les declaracions i les revisions; si no, la sessió comença només amb els fets de M06 i les evidències de l’entrada M05. La decisió «coincident» o «discrepància» de M06-Q01 s’exporta com el fet `mateixa_unitat` del motor, amb l’estat, les evidències i la justificació d’aquella fila. Un resultat M05 que no està resolt es pot incorporar, amb un avís: M06 quedarà igualment aturat. Si després es canvia un fet de M05, cal tornar a exportar M05, executar-la i muntar M06 de nou, perquè l’entrada incorporada és la que es va executar.
+
+Els dos objectes opcionals de l’entrada M06 tampoc no s’escriuen com a JSON. A M06-Q03 (`dispositiu_controlat`) i a M06-Q37 (`classe_previa`) el revisor mostra els camps que el contracte defineix: la identitat de la unitat (sis camps), el règim, la classe i, per a la classificació anterior, l’autor, la data i les regles aplicades, una per línia. L’estat, les evidències i la justificació de la fila s’exporten com la `revisio` de l’objecte, amb la resposta (Sí o No) a la pregunta de si la documentació l’acredita; el revisor i la data són els de la capçalera. Amb tots els camps buits l’objecte no s’exporta. Un objecte a mig omplir es conserva al registre de supervisió, però no es pot exportar a M06 fins que es completa o es buida, i el missatge diu què hi falta. La identitat de la classificació anterior ha de coincidir exactament amb la de la unitat avaluada —hi ha un botó per copiar-la—: si no, el motor la tracta com a no comparable. Quan es carrega una entrada M06 o un registre que ja porta aquests objectes, es mostren en els mateixos camps; si porten camps que el contracte no defineix, es conserven i s’avisa fins que la persona revisora demana treure’ls.
 
 ### 7.4. Formulari HTML
 

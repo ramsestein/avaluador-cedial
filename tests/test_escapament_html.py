@@ -25,7 +25,7 @@ const script=file=>fs.readFileSync(file,'utf8').match(/<script>\r?\n([\s\S]*?)\r
 const markup=()=>created.map(e=>String(e.innerHTML)).join('\n');
 
 // Revisor: identitat, evidències, claus de fets, etiquetes, declaracions i valors estructurats maliciosos.
-for(const file of ['cataleg-fets.js','m06-cribratge.js','criteris-rols.js','actors-rols.js','guia-extraccio.js','antecedents.js'])
+for(const file of ['cataleg-fets.js','m06-cribratge.js','criteris-rols.js','actors-rols.js','guia-extraccio.js','antecedents.js','objectes-m06.js'])
   vm.runInThisContext(fs.readFileSync('revisor/'+file,'utf8'));
 vm.runInThisContext(script('revisor/index.html'));
 created.length=0;
@@ -35,6 +35,17 @@ window.CEDIAL_REVISOR_CONTRACT.load({
   fets:{[evil]:{valor:{text:'</textarea>'+evil},estat:'declarat',pregunta:evil,pregunta_id:evil,declaracio:[evil]}}
 });
 let revisor=markup();
+// Revisor: els dos objectes opcionals de M06, amb cada camp, la llista de regles i claus sobreres malicioses;
+// després, com a valor sense estructura d’una sessió antiga.
+const unit={id:evil,solucio:evil,versio:evil,funcio:'</textarea>'+evil,finalitat:evil,context_us:evil,[evil]:evil};
+const object={unitat:unit,regim:evil,classe:evil,autor:evil,data:evil,regles:['</textarea>'+evil],[evil]:evil,
+  revisio:{valor:evil,estat:evil,evidencies:[evil],revisor:evil,data_revisio:evil,justificacio:'</textarea>'+evil,[evil]:evil}};
+for(const value of [object,evil]){
+  created.length=0;
+  window.CEDIAL_REVISOR_CONTRACT.load({schema_version:'M06-2.0',unitat:unit,evidencies:[],fets:{},dispositiu_controlat:value,
+    classe_previa:value});
+  revisor+='\n'+markup();
+}
 // Revisor: una entrada M05 i un resultat maliciosos, muntats com a antecedent de M06 amb un expedient maliciós,
 // i un resultat que es rebutja amb un missatge que en cita el mòdul.
 global.FileReader=class{readAsText(file){this.result=file.text;this.onload()}};
@@ -78,6 +89,16 @@ class EscapamentHtmlTests(unittest.TestCase):
         html = self.markup['revisor']
         self.assertIn('&lt;img src=x onerror=alert(1)&gt;', html)
         self.assertNotIn('<img', html)
+
+    def test_revisor_escapa_els_objectes_opcionals_de_m06(self):
+        html = self.markup['revisor']
+        escapat = '&quot;&gt;&lt;img src=x onerror=alert(1)&gt;'
+        # Els camps de text, els desplegables amb un valor fora de la llista, la llista de regles i els avisos.
+        self.assertIn('data-key="id" value="' + escapat + '"', html)
+        self.assertIn('<option value="' + escapat + '" selected>' + escapat + ' (no admès pel motor)</option>', html)
+        self.assertIn('<textarea data-key="regles" placeholder="Per exemple: Annex VIII, regla 11">&lt;/textarea&gt;' + escapat, html)
+        self.assertIn('camps que el motor no admet: <code>' + escapat + '</code>', html)
+        self.assertIn('fins que omplis o buidis els camps: <code>' + escapat + '</code>', html)
 
     def test_revisor_munta_antecedents_maliciosos_sense_injectar_html(self):
         muntat, rebutjat = self.markup['attached']

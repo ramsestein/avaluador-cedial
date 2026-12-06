@@ -18,7 +18,7 @@ Prototip local de supervisió humana universal. Obre `index.html` directament al
 4. Desa el `registre-supervisio.json` per conservar la traça.
 5. Exporta tots els fets revisats a `*-entrada-revisada.json`. L’exportació conserva les declaracions originals i comprova tipus, estats, referències d’evidència i metadades dels fets verificats, incloses les files del cribratge.
 6. Per a M05, utilitza el botó separat «Exporta entrada del motor M05» i executa-la amb el motor.
-7. Per a M06, a «Entrada M06 a partir de M05» tria l’entrada M05 que has executat i el `resultat.json` que el motor n’ha escrit, indica l’expedient i prem «Munta l’entrada M06». Revisa els fets de M06 i utilitza «Exporta entrada del motor M06».
+7. Per a M06, a «Entrada M06 a partir de M05» tria l’entrada M05 que has executat i el `resultat.json` que el motor n’ha escrit, indica l’expedient i prem «Munta l’entrada M06». Revisa els fets de M06 —i, si escau, omple els camps del dispositiu controlat (M06-Q03) i de la classificació anterior (M06-Q37)— i utilitza «Exporta entrada del motor M06».
 
 ## Antecedents: de M05 a M06
 
@@ -28,4 +28,14 @@ L’entrada de M06 incorpora l’entrada M05 (`entrada_m05`) i l’empremta del 
 
 Si la sessió carregada és de la mateixa unitat, se’n conserven les declaracions i les revisions; si no, se substitueix per una sessió amb els fets de M06. La comparació d’identitat de M06-Q01 («coincident» o «discrepància») s’exporta com el fet `mateixa_unitat`; sense aquesta fila —per exemple, en carregar directament una entrada `M06-2.0`— es fa servir el fet `mateixa_unitat` tal com consta al fitxer. L’entrada M05 incorporada és la que es va executar: un canvi posterior als fets de M05 exigeix tornar a exportar M05, executar-la i muntar M06 de nou.
 
-La interfície detecta `fets`, `respostes` i `preguntes_pendents`. El registre complet és una base de fets revisats, no una entrada executable universal: les dependències dels mòduls posteriors a M06 s’han de completar segons el contracte corresponent. Els valors declarats poden quedar pendents; només els verificats acrediten una revisió completa. Els textos de context i les justificacions són descriptius; els objectes i inventaris requereixen JSON del tipus corresponent. La validació del revisor comprova el tipus general; la forma interna exacta dels objectes la valida cada motor.
+## Objectes opcionals de M06
+
+`objectes-m06.js` dibuixa amb camps els dos objectes opcionals de l’entrada M06, que abans s’havien d’escriure com a JSON: `dispositiu_controlat` (M06-Q03) i `classe_previa` (M06-Q37). Els camps són els de `motor_cedial/contracte-m06.md`: la identitat de la unitat (`id`, `solucio`, `versio`, `funcio`, `finalitat`, `context_us`), el règim (`MDR`), la classe (`I`, `IIa`, `IIb`, `III`) i, per a la classificació anterior, `autor`, `data` i `regles` (una per línia). La fila es revisa com qualsevol altre fet: el seu estat, les evidències i la justificació s’exporten com l’observació `revisio` de l’objecte, amb la resposta (Sí o No) a la pregunta de si la documentació l’acredita; el revisor i la data són els de la capçalera.
+
+- Amb tots els camps buits, l’objecte no s’exporta. «Buida tots els camps» també torna la fila a `desconegut`.
+- Un objecte a mig omplir es conserva al registre encara que la fila sigui `desconegut`, però «Exporta entrada del motor M06» el rebutja i diu què hi falta: el motor no admet objectes incomplets.
+- La identitat de `classe_previa` ha de coincidir exactament amb la de la unitat avaluada, o el motor la tracta com a no comparable; «Copia la identitat de la unitat avaluada» la transcriu.
+- En carregar una entrada `M06-2.0` o un registre que ja porta aquests objectes, es mostren en els camps i l’observació que portaven passa a ser la revisió de la fila. Sense tocar-los, es tornen a exportar iguals.
+- Res no es descarta en silenci: un valor fora de les llistes es mostra marcat com a no admès, els camps que el contracte no defineix es conserven amb un avís fins que es marca «Treu-los», i un valor antic sense estructura queda visible fins que s’omplen o es buiden els camps.
+
+La interfície detecta `fets`, `respostes` i `preguntes_pendents`. El registre complet és una base de fets revisats, no una entrada executable universal: les dependències dels mòduls posteriors a M06 s’han de completar segons el contracte corresponent. Els valors declarats poden quedar pendents; només els verificats acrediten una revisió completa. Els textos de context i les justificacions són descriptius; els altres objectes i inventaris requereixen JSON del tipus corresponent, tret dels actors i rols de Q02 i d’aquests dos objectes de M06, que tenen camps propis. La validació del revisor comprova el tipus general; la forma interna exacta dels objectes la valida cada motor.
