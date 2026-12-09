@@ -33,6 +33,7 @@ PUBLICAT = [
     'formulari/index.html',
     'revisor/index.html',
     'revisor/actors-rols.js',
+    'revisor/antecedents.js',
     'revisor/cataleg-fets.js',
     'revisor/criteris-rols.js',
     'revisor/guia-extraccio.js',
