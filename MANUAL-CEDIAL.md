@@ -242,6 +242,8 @@ python3 -m motor_cedial ENTRADA.json \
   --sortida CARPETA_NOVA
 ```
 
+A Windows l’ordre sol ser `python` en lloc de `python3`.
+
 La carpeta de sortida ha de ser nova. El programa no sobreescriu una sortida existent. Hi escriu:
 
 ```text
@@ -273,6 +275,8 @@ python3 -m motor_cedial exemples/M18/seguiment-sense-canvis.json \
 
 Els primers quatre casos queden pendents expressament. M18 retorna `seguiment_actiu` perquè no hi ha canvis, incidents ni fonts noves.
 
+En acabar, mostra una línia amb l’estat i la conclusió i una altra amb l’**empremta del resultat** (sha256). Els mòduls que incorporen aquest resultat com a antecedent (M06, M07, M09–M13, M15 i M16) l’han de declarar a la seva entrada, juntament amb l’entrada del mòdul anterior: el motor torna a calcular l’antecedent i rebutja una empremta que no coincideixi. El [pipeline](pipeline/index.html) indica, per a cada mòdul següent, quins antecedents i quin camp d’empremta calen.
+
 ### 7.4. Formulari HTML
 
 Es pot obrir `formulari/index.html` directament en un navegador. El formulari:
@@ -286,13 +290,17 @@ Es pot obrir `formulari/index.html` directament en un navegador. El formulari:
 
 No s’hi han d’introduir dades identificatives de pacients. En un desplegament real caldran autenticació, permisos, xifrat, retenció i registre d’accés.
 
+Una pregunta sense resposta no s’exporta: el formulari no assigna cap valor per defecte. Importar un expedient substitueix el que hi havia, i el formulari avisa de les respostes que no corresponen a cap pregunta o opció. Les respostes de preguntes condicionals que queden ocultes es conserven a l’esborrany però no s’exporten.
+
+El [revisor](revisor/index.html) i el [pipeline](pipeline/index.html) són també fitxers HTML locals, i [index.html](index.html) és la pàgina d’entrada que els enllaça (vegeu [portal/README.md](portal/README.md)).
+
 ### 7.5. Executar la suite
 
 ```sh
 python3 -m unittest discover -s tests -v
 ```
 
-La suite actual valida 140 casos. Abans d’acceptar una modificació s’han d’executar totes les proves, no només les del mòdul modificat.
+La suite cobreix els 19 mòduls, els exemples publicats, les tres eines HTML (executades amb `node`) i la construcció del portal. Abans d’acceptar una modificació s’han d’executar totes les proves, no només les del mòdul modificat.
 
 ## 8. Punts de control obligatoris
 
@@ -344,6 +352,8 @@ La primera implantació hauria de ser offline o en una màquina controlada:
 - cap dada identificativa de pacients en exemples o proves.
 
 És la forma més senzilla de provar el circuit sense convertir encara el prototip en un servei assistencial.
+
+El portal estàtic (`portal/`, vegeu [portal/README.md](portal/README.md)) permet compartir la pàgina d’entrada, les tres eines HTML i un expedient d’exemple des de GitHub Pages sense desplegar cap servei: tot s’executa al navegador de qui el visita i el motor continua executant-se en local. Un lloc de GitHub Pages és públic encara que el repositori sigui privat.
 
 ### 9.2. Servei intern
 

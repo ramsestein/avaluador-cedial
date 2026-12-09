@@ -3,7 +3,7 @@ import importlib
 import json
 from pathlib import Path
 import sys
-from .m05 import InputError, PackageError
+from .m05 import InputError, PackageError, digest
 
 MODULES = ['M%02d' % n for n in range(19)]
 
@@ -24,6 +24,48 @@ def evaluate_module(modul, data):
 def serialize(value):
     return json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2) + '\n'
 
+# Etiqueta del resum quan el mòdul arriba a l’estat indicat; altrament, «pendent/revisió».
+SUMMARY_BY_STATE = {
+    'M01': ('resolt', 'expedient_delimitat'), 'M02': ('resolt', 'fets_validats'),
+    'M03': ('resolt', 'dimensions_reutilitzables'), 'M04': ('resolt', 'rols_revisats'),
+    'M14': ('resolt', 'obligacions_compostes'), 'M15': ('resolt', 'evidencies_verificades'),
+    'M16': ('proposta_preparada', 'proposta_preparada'), 'M17': ('registre_preparat', 'registre_preparat'),
+}
+# Camp booleà del resultat i etiquetes per a cert i fals; un valor nul és «pendent/revisió».
+SUMMARY_BY_FLAG = {
+    'M08': ('es_sistema_ia', 'sistema_ia', 'no_sistema_ia'),
+    'M11': ('alt_risc_via_producte', 'alt_risc_via_producte', 'no_alt_risc_via_producte'),
+    'M12': ('alt_risc_via_us', 'alt_risc_via_us', 'no_alt_risc_via_us'),
+}
+
+def summary(modul, result):
+    """Conclusió i règim d’un resultat, tal com els mostra la CLI en una línia."""
+    pending = 'pendent/revisió'
+    if modul == 'M00':
+        outcome = 'context_fixat'
+    elif modul in SUMMARY_BY_STATE:
+        state, label = SUMMARY_BY_STATE[modul]
+        outcome = label if result['estat'] == state else pending
+    elif modul in SUMMARY_BY_FLAG:
+        field, yes, no = SUMMARY_BY_FLAG[modul]
+        outcome = yes if result.get(field) is True else no if result.get(field) is False else pending
+    elif modul == 'M07':
+        outcome = result.get('via_producte') or 'pendent/no aplicable'
+    elif modul == 'M09':
+        outcome = result.get('ambit_ia') or pending
+    elif modul == 'M10':
+        outcome = result.get('estat_cribratge') or pending
+    elif modul == 'M13':
+        outcome = '; '.join(result.get('disparadors_transparencia', [])) or 'sense_disparador'
+    elif modul == 'M18':
+        outcome = 'reavaluacio_requerida' if result['necessitat_nova_avaluacio'] else 'seguiment_actiu'
+    else:
+        outcome = result.get('qualificacio', result.get('classe_proposada') or 'pendent/no aplicable')
+    common = {'M00', 'M01', 'M02', 'M03', 'M04'}
+    governance = {'M14', 'M15', 'M16', 'M17', 'M18'}
+    regime = result.get('regim', 'base comuna' if modul in common else 'MDR + AI Act' if modul in governance else 'AI Act')
+    return outcome, regime
+
 def write_utf8(path, text):
     with open(path, 'w', encoding='utf-8', newline='\n') as handle:
         handle.write(text)
@@ -41,9 +83,10 @@ def main():
         for filename, value in [('entrada.json', data), ('resultat.json', result)]:
             write_utf8(args.sortida / filename, serialize(value))
         write_utf8(args.sortida / 'informe.md', report_text)
-        outcome = ('context_fixat') if args.modul == 'M00' else ('expedient_delimitat' if args.modul == 'M01' and result['estat'] == 'resolt' else 'pendent/revisió') if args.modul == 'M01' else ('rols_revisats' if args.modul == 'M04' and result['estat'] == 'resolt' else 'pendent/revisió') if args.modul == 'M04' else ('dimensions_reutilitzables' if args.modul == 'M03' and result['estat'] == 'resolt' else 'pendent/revisió') if args.modul == 'M03' else ('fets_validats' if args.modul == 'M02' and result['estat'] == 'resolt' else 'pendent/revisió') if args.modul == 'M02' else ('obligacions_compostes' if args.modul == 'M14' and result['estat'] == 'resolt' else 'pendent/revisió') if args.modul == 'M14' else ('evidencies_verificades' if args.modul == 'M15' and result['estat'] == 'resolt' else 'pendent/revisió') if args.modul == 'M15' else ('proposta_preparada' if args.modul == 'M16' and result['estat'] == 'proposta_preparada' else 'pendent/revisió') if args.modul == 'M16' else ('registre_preparat' if args.modul == 'M17' and result['estat'] == 'registre_preparat' else 'pendent/revisió') if args.modul == 'M17' else ('reavaluacio_requerida' if args.modul == 'M18' and result['necessitat_nova_avaluacio'] else 'seguiment_actiu') if args.modul == 'M18' else (result.get('via_producte') or 'pendent/no aplicable') if args.modul == 'M07' else ('alt_risc_via_producte' if result.get('alt_risc_via_producte') is True else 'no_alt_risc_via_producte' if result.get('alt_risc_via_producte') is False else 'pendent/revisió') if args.modul == 'M11' else ('alt_risc_via_us' if result.get('alt_risc_via_us') is True else 'no_alt_risc_via_us' if result.get('alt_risc_via_us') is False else 'pendent/revisió') if args.modul == 'M12' else ('; '.join(result.get('disparadors_transparencia', [])) or 'sense_disparador') if args.modul == 'M13' else (result.get('estat_cribratge') or 'pendent/revisió') if args.modul == 'M10' else (result.get('ambit_ia') or 'pendent/revisió') if args.modul == 'M09' else ('sistema_ia' if result.get('es_sistema_ia') is True else 'no_sistema_ia' if result.get('es_sistema_ia') is False else 'pendent/revisió') if args.modul == 'M08' else result.get('qualificacio', result.get('classe_proposada') or 'pendent/no aplicable')
-        regime = result.get('regim', 'base comuna' if args.modul in {'M00', 'M01', 'M02', 'M03', 'M04'} else 'MDR + AI Act' if args.modul in {'M14', 'M15', 'M16', 'M17', 'M18'} else 'AI Act')
+        outcome, regime = summary(args.modul, result)
         print(f"{result['estat']}: {outcome} / {regime}. Prototip no aprovat.")
+        # Els mòduls que incorporen aquest resultat com a antecedent n’han de declarar l’empremta.
+        print('Empremta del resultat (sha256): ' + digest(result))
     except (InputError, PackageError, OSError, UnicodeError, json.JSONDecodeError) as exc:
         print('No s’ha completat l’avaluació: ' + str(exc), file=sys.stderr)
         return 2

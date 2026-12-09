@@ -58,9 +58,9 @@ class RevisorActorsTests(unittest.TestCase):
         script = r'''
 const fs=require('fs'),vm=require('vm');
 const elements={};const element=()=>({value:'',innerHTML:'',textContent:'',className:''});
-global.document={getElementById:id=>elements[id]||(elements[id]=element())};
-let code=fs.readFileSync('pipeline/index.html','utf8').match(/<script>\r?\n([\s\S]*?)\r?\n<\/script>/)[1];
-code=code.replace('function needsInput(m)', 'global.pipelineTest={moduleOf,render};function needsInput(m)');vm.runInThisContext(code);
+global.window={};global.document={getElementById:id=>elements[id]||(elements[id]=element())};
+const code=fs.readFileSync('pipeline/index.html','utf8').match(/<script>\r?\n([\s\S]*?)\r?\n<\/script>/)[1];
+vm.runInThisContext(code);const pipelineTest=window.CEDIAL_PIPELINE;
 const data=JSON.parse(process.argv[1]);pipelineTest.render(data);
 process.stdout.write(JSON.stringify({module:pipelineTest.moduleOf(data),command:elements.command.innerHTML}));
 '''

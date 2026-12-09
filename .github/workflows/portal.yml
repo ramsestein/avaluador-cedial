@@ -1,0 +1,68 @@
+name: Portal
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portal-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  construeix:
+    name: Construeix el lloc
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      publica: ${{ steps.pages.outputs.publica }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      # Només la llista tancada de portal/construeix.py i la demostració calculada pel motor.
+      - name: Construeix el lloc
+        run: python portal/construeix.py --sortida _site
+      # El lloc només es publica des de main i si una persona administradora ha activat GitHub Pages
+      # amb l’origen «GitHub Actions». Si no, el workflow acaba bé i deixa un avís.
+      - name: Comprova si GitHub Pages està activat
+        id: pages
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tipus="$(gh api "repos/${GITHUB_REPOSITORY}/pages" --jq .build_type 2>/dev/null || true)"
+          if [ "$tipus" = "workflow" ]; then
+            echo "publica=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "publica=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Portal no publicat::GitHub Pages no està activat amb l’origen «GitHub Actions» (Settings → Pages). El lloc s’ha construït però no s’ha publicat. Vegeu portal/README.md."
+          fi
+      - name: Prepara l’artefacte de GitHub Pages
+        if: steps.pages.outputs.publica == 'true'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  publica:
+    name: Publica a GitHub Pages
+    needs: construeix
+    if: needs.construeix.outputs.publica == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publica
+        id: deployment
+        uses: actions/deploy-pages@v5

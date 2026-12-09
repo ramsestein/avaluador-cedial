@@ -1,0 +1,153 @@
+"""El lloc del portal només publica la llista tancada de fitxers i una demostració calculada pel motor."""
+import json
+import re
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+from portal import construeix, expedient_demo
+
+ROOT = Path(__file__).resolve().parents[1]
+MODULS = ['M%02d' % n for n in range(19)]
+# Estat i conclusió de cada mòdul de l’expedient sintètic: un canvi aquí és un canvi de comportament del motor.
+ESPERAT = {
+    'M00': ('resolt', 'context_fixat'), 'M01': ('resolt', 'expedient_delimitat'), 'M02': ('resolt', 'fets_validats'),
+    'M03': ('resolt', 'dimensions_reutilitzables'), 'M04': ('resolt', 'rols_revisats'), 'M05': ('resolt', 'mdsw_propi'),
+    'M06': ('resolt', 'IIa'), 'M07': ('resolt', 'ordinaria'), 'M08': ('sistema_ia', 'sistema_ia'),
+    'M09': ('resolt', 'dins_ambit'), 'M10': ('resolt', 'sense_indici_identificat'), 'M11': ('resolt', 'alt_risc_via_producte'),
+    'M12': ('resolt', 'no_alt_risc_via_us'), 'M13': ('resolt', 'sense_disparador'),
+    'M14': ('pendent_informacio', 'pendent/revisió'), 'M15': ('pendent_informacio', 'pendent/revisió'),
+    'M16': ('pendent_informacio', 'pendent/revisió'), 'M17': ('pendent_informacio', 'pendent/revisió'),
+    'M18': ('seguiment_actiu', 'seguiment_actiu'),
+}
+
+NODE = r'''
+const fs=require('fs'),vm=require('vm');
+const site=process.argv[1],evil=process.argv[2];
+const elements={};
+const element=()=>({hidden:true,innerHTML:'',textContent:'',dataset:{},addEventListener:()=>{},querySelectorAll:()=>[],
+  getBoundingClientRect:()=>({top:0}),scrollIntoView:()=>{},setAttribute:()=>{}});
+global.window={addEventListener:()=>{},innerHeight:800};
+global.document={getElementById:id=>elements[id]||(elements[id]=element())};
+global.location={hash:'#M07'};global.history={replaceState:()=>{}};
+vm.runInThisContext(fs.readFileSync(site+'/demo/dades.js','utf8'));
+vm.runInThisContext(fs.readFileSync(site+'/demo/index.html','utf8').match(/<script>\r?\n([\s\S]*?)\r?\n<\/script>/)[1]);
+const visor=window.CEDIAL_DEMO_VISOR;
+const hostile={modul:evil,titol:evil,grup:evil,descripcio:evil,nota:evil,estat:evil,conclusio:evil,regim:evil,
+  informe:'# '+evil+'\n\n- '+evil+'\n\n| '+evil+' | `'+evil+'` |\n|---|---|\n| **'+evil+'** | x |\n\n'+evil};
+process.stdout.write(JSON.stringify({buttons:(elements.nav.innerHTML.match(/<button /g)||[]).length,
+  shown:elements.detail.innerHTML.slice(0,400),contentHidden:elements.content.hidden,missingHidden:document.getElementById('missing').hidden,
+  hostile:visor.detail(hostile,hostile,hostile),
+  markdown:visor.markdown('# Títol\n\nText amb **negreta**, `codi` i 1 &lt; 2.\n\n- un\n- dos\n\n| a | b |\n|---|---|\n| 1 | x \\| y |')}));
+'''
+
+
+def files(folder):
+    return sorted(path.relative_to(folder).as_posix() for path in folder.rglob('*') if path.is_file())
+
+
+class PortalTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.site = Path(cls.tmp.name) / 'lloc'
+        cls.published = construeix.construeix(cls.site, versio='prova')
+        cls.dades = json.loads((cls.site / 'demo/dades.js').read_text(encoding='utf-8').split('window.CEDIAL_DEMO = ', 1)[1].rstrip().rstrip(';'))
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_site_contains_only_the_allowlist_and_the_generated_demo(self):
+        demo = {'demo/dades.js'} | {'demo/%s/%s' % (modul, name) for modul in MODULS for name in ['entrada.json', 'resultat.json', 'informe.md']}
+        self.assertEqual(set(files(self.site)), set(construeix.PUBLICAT) | demo | {'.nojekyll', construeix.MARCA})
+        self.assertEqual(self.published, sorted(set(construeix.PUBLICAT) | demo))
+        # Ni el motor, ni les fonts, ni el disseny, ni les sortides, ni els tests: només les eines i un exemple.
+        self.assertEqual({path.split('/')[0] for path in files(self.site)},
+                         {'index.html', 'demo', 'formulari', 'revisor', 'pipeline', 'exemples', 'marca', '.nojekyll', construeix.MARCA})
+        self.assertEqual([path for path in files(self.site) if path.startswith('exemples/')],
+                         ['exemples/formulari-peticionari-complet-sintetic.json'])
+
+    def test_published_files_are_byte_identical_copies(self):
+        for rel in construeix.PUBLICAT:
+            with self.subTest(fitxer=rel):
+                self.assertEqual((self.site / rel).read_bytes(), (ROOT / rel).read_bytes())
+
+    def test_every_link_resolves_inside_the_site_and_nothing_is_loaded_from_the_network(self):
+        for rel in [path for path in files(self.site) if path.endswith('.html')]:
+            text = (self.site / rel).read_text(encoding='utf-8')
+            self.assertNotRegex(text, r'(?:src|href|action)\s*=\s*["\'](?:https?:)?//', rel)
+            self.assertNotRegex(text, r'\bfetch\(|XMLHttpRequest|\bimport\(|@import|url\(', rel)
+            for target in re.findall(r'(?:href|src)="([^"#$][^"]*)"', text):
+                with self.subTest(pagina=rel, enllac=target):
+                    resolved = (self.site / rel).parent.joinpath(target.split('#')[0]).resolve()
+                    self.assertTrue(resolved.is_file() and self.site.resolve() in resolved.parents, target)
+
+    def test_every_page_shows_the_logo_next_to_the_prototype_label(self):
+        pages = [path for path in files(self.site) if path.endswith('.html')]
+        self.assertEqual(pages, ['demo/index.html', 'formulari/index.html', 'index.html', 'pipeline/index.html', 'revisor/index.html'])
+        for rel in pages:
+            with self.subTest(pagina=rel):
+                text = (self.site / rel).read_text(encoding='utf-8')
+                prefix = '' if rel == 'index.html' else '../'
+                # El logotip no apareix mai sense l’avís que el portal és un prototip.
+                self.assertRegex(text, r'<img src="' + re.escape(prefix) + r'marca/clinic-barcelona\.png" width="105" height="40" '
+                                       r'alt="Clínic Barcelona">\s*<span[^>]*>Prototip no aprovat</span>')
+                self.assertEqual(text.count('marca/clinic-barcelona.png'), 1)
+        self.assertEqual((self.site / 'marca/clinic-barcelona.png').read_bytes()[:8], b'\x89PNG\r\n\x1a\n')
+        self.assertEqual([path for path in files(self.site) if path.startswith('marca/')], ['marca/clinic-barcelona.png'])
+
+    def test_demo_is_the_engine_output_for_the_19_modules(self):
+        moduls = self.dades['moduls']
+        self.assertEqual([item['modul'] for item in moduls], MODULS)
+        self.assertEqual({item['modul']: (item['estat'], item['conclusio']) for item in moduls}, ESPERAT)
+        self.assertEqual(self.dades['versio'], 'prova')
+        for pas in expedient_demo.executa():
+            folder = self.site / 'demo' / pas['modul']
+            with self.subTest(modul=pas['modul']):
+                self.assertEqual(json.loads((folder / 'resultat.json').read_text(encoding='utf-8')), pas['resultat'])
+                self.assertEqual(json.loads((folder / 'entrada.json').read_text(encoding='utf-8')), pas['entrada'])
+                self.assertEqual((folder / 'informe.md').read_text(encoding='utf-8'), pas['informe'])
+                self.assertFalse(pas['resultat'].get('habilitat_per_dictamens', False))
+
+    def test_build_is_reproducible_and_embeds_no_machine_paths(self):
+        again = Path(self.tmp.name) / 'segon'
+        construeix.construeix(again, versio='prova')
+        self.assertEqual(files(again), files(self.site))
+        pattern = re.compile(r'/Users/|/home/|\b[A-Za-z]:\\\\?[A-Za-z]')
+        for rel in files(self.site):
+            with self.subTest(fitxer=rel):
+                self.assertEqual((again / rel).read_bytes(), (self.site / rel).read_bytes())
+                if rel.startswith('demo/'):
+                    self.assertIsNone(pattern.search((self.site / rel).read_text(encoding='utf-8')))
+
+    def test_builder_never_writes_over_the_repository_or_foreign_folders(self):
+        for target in [ROOT, ROOT.parent]:
+            with self.subTest(sortida=str(target)), self.assertRaises(construeix.ErrorPortal):
+                construeix.construeix(target)
+        foreign = Path(self.tmp.name) / 'alie'
+        foreign.mkdir()
+        (foreign / 'document.txt').write_text('no és del portal', encoding='utf-8')
+        with self.assertRaises(construeix.ErrorPortal):
+            construeix.construeix(foreign)
+        self.assertEqual(files(foreign), ['document.txt'])
+        construeix.construeix(self.site, versio='prova')  # una carpeta pròpia sí que es pot tornar a escriure
+
+    def test_demo_viewer_renders_the_reports_and_escapes_every_value(self):
+        evil = '"><img src=x onerror=alert(1)>'
+        result = subprocess.run(['node', '-e', NODE, str(self.site), evil], cwd=ROOT, capture_output=True, text=True, encoding='utf-8', check=True)
+        out = json.loads(result.stdout)
+        self.assertEqual(out['buttons'], 19)
+        self.assertIn('M07', out['shown'])
+        self.assertFalse(out['contentHidden'])
+        self.assertTrue(out['missingHidden'])
+        self.assertNotIn('<img', out['hostile'])
+        self.assertIn('&lt;img src=x onerror=alert(1)&gt;', out['hostile'])
+        for fragment in ['<strong>negreta</strong>', '<code>codi</code>', '1 &lt; 2', '<li>un</li>', '<td>x | y</td>']:
+            self.assertIn(fragment, out['markdown'])
+        self.assertNotIn('&amp;lt;', out['markdown'])
+
+
+if __name__ == '__main__':
+    unittest.main()

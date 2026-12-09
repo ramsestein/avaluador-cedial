@@ -33,6 +33,7 @@
     for(const r of data.rols){if(!r){errors.push('Q02: rol invàlid');continue}const key=[r.actor_id,r.regim,r.rol].join('/');if(!actorIds.has(r.actor_id)||!criteria.regims[r.regim]?.[r.rol]||roleIds.has(key)||!r.activitat_sustentadora?.trim())errors.push('Rol '+key+': combinació invàlida, duplicada o activitat absent');roleIds.add(key);if(list(r.evidencies).some(e=>!known.has(e))||r.revisio?.estat==='verificat'&&!list(r.evidencies).length)errors.push('Rol '+key+': evidència absent o inexistent');reviewCheck(r.revisio,'Rol '+key)}
     return errors;
   }
-  function buildM04(reviewed){const data=reviewed.fets?.Q02?.valor||{actors:[],rols:[]};return {schema_version:'M04-1.0',expedient:reviewed.expedient||reviewed.identitat?.expedient||reviewed.unitat?.id||'',data_avaluacio:reviewed.data_avaluacio||reviewed.revisio?.data||'',unitat:reviewed.unitat,actors:data.actors,evidencies:reviewed.evidencies||[],rols:data.rols}}
+  // The engine rejects a review dated after the evaluation: the evaluation is never dated before its latest review.
+  function buildM04(reviewed){const data=reviewed.fets?.Q02?.valor||{actors:[],rols:[]};const dates=[reviewed.data_avaluacio||reviewed.revisio?.data,...[...list(data.actors),...list(data.rols)].map(r=>r?.revisio?.data_revisio)].filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d||'')).sort();return {schema_version:'M04-1.0',expedient:reviewed.expedient||reviewed.identitat?.expedient||reviewed.unitat?.id||'',data_avaluacio:dates.pop()||'',unitat:reviewed.unitat,actors:data.actors,evidencies:reviewed.evidencies||[],rols:data.rols}}
   window.CEDIAL_ACTORS={control,read,bind,validate,buildM04};
 })();
