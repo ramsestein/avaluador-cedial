@@ -4,6 +4,7 @@
 > **Qué se ha comparado:** `ailabclinic/avaluador-cedial` @ `4de2ff5` (rama `feat/portal-web`, Pull Request #3) con `ailabclinic/kodex` @ `6b201fb` (rama `plantilla-estructura`).
 > **Quién y cuándo:** un agente de IA, el 2026-12-06, a petición de un miembro del equipo. La decisión sobre cada punto es de los responsables del proyecto.
 > **Actualización (2026-12-06):** con el diagnóstico ya cerrado, la Pull Request #6 propone correcciones para los puntos 6 y 9 de §4.3 y para parte del 8 y del 10. Está sin fusionar. Se anotan en §4.4; salvo las remisiones a ese apartado, el documento no se ha modificado y sigue describiendo `4de2ff5`.
+> **Nota del 2026-12-09:** este borrador describe el commit `4de2ff5`. Después, el alcance pasó a ser una aplicación web completa, con el motor ejecutándose en el navegador ([README de docs](../README.md), «Actualización del 2026-12-09»), y las Pull Requests #3 a #7 se integraron en la rama principal. Lo que aquí se afirma sobre el portal sin motor y sobre la línea de órdenes como único modo de evaluar está superado; el resto no se ha revisado contra el código actual.
 
 ## 1. Respuesta
 

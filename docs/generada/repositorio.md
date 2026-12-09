@@ -4,6 +4,7 @@
 > **Describe:** `ailabclinic/avaluador-cedial` @ `4de2ff5` (rama `feat/portal-web`) y la configuración del repositorio en GitHub consultada el 2026-12-06.
 > **Documento(s) de la matriz documental:** n.º 1. Es la salida que Kodex pide a la tarea `T-F00-01` (control CT-01).
 > **Fuentes:** comandos `git` sobre un clon limpio y la API de GitHub (solo lectura) con una cuenta que tiene permiso `write` y **no** es administradora. Lo que esa cuenta no puede leer se indica como «no verificable con este permiso».
+> **Nota del 2026-12-09:** este borrador describe el commit `4de2ff5`. Después, el alcance pasó a ser una aplicación web completa, con el motor ejecutándose en el navegador ([README de docs](../README.md), «Actualización del 2026-12-09»), y las Pull Requests #3 a #7 se integraron en la rama principal. Lo que aquí se afirma sobre el portal sin motor y sobre la línea de órdenes como único modo de evaluar está superado; el resto no se ha revisado contra el código actual.
 
 ## 1. Resumen
 

@@ -1,7 +1,8 @@
 # RESUMEN DEL PROYECTO
 ## Formulario de arranque y checklist de información mínima (Puerta 1)
 
-> **BORRADOR v0.1 — no es el resumen aprobado y la puerta 1 no está superada.**
+> **BORRADOR v0.2 — no es el resumen aprobado y la puerta 1 no está superada.**
+> **Actualización del 2026-12-09 (v0.2):** cambia el alcance (bloque 2). El producto es una aplicación web completa y autocontenida, con el motor ejecutándose en el navegador y sin backend; no es una maqueta. El historial (bloque 19) enumera lo que se ha tocado. Las citas `ruta:líneas` de lo demás siguen refiriéndose al commit `4de2ff5`.
 > Un agente de IA lo ha pre-rellenado el 2026-12-06 a partir de la documentación que ya existía en el repositorio (`ailabclinic/avaluador-cedial` @ `4de2ff5`), para que los responsables no partan de un formulario en blanco. Cada valor cita su fuente (`ruta:líneas`). Lo que el repositorio no dice aparece como **PENDIENTE** y remite a una pregunta del bloque 16. Los valores marcados «propuesta» son una lectura del agente, no una decisión.
 > **Qué deben hacer los responsables (bloque 18):** revisar y corregir cada bloque, responder las preguntas del bloque 16, y solo entonces marcar los controles `C-nn`. Hasta entonces todos quedan en `PENDING`.
 
@@ -79,8 +80,8 @@ El manual define roles operativos del procedimiento CEDIAL (solicitante, revisor
 | Objetivo de negocio / clínico | **PENDIENTE** (Q-003). Propuesta derivada del manual: que el CEDIAL disponga de propuestas de clasificación trazables y reproducibles sin que el cálculo sustituya su decisión (`MANUAL-CEDIAL.md:9`, `MANUAL-CEDIAL.md:32-40`) |
 | Beneficio esperado | **PENDIENTE** (Q-003). No consta formulado |
 | Indicador de éxito (en una frase) | **PENDIENTE** (Q-003). Candidato que ya figura en la hoja de ruta: comparar el resultado del motor con decisiones humanas en una prueba piloto (`MANUAL-CEDIAL.md:611-613`) |
-| Dentro del alcance | Para software: calificación y clasificación MDR, vías regulatorias aplicables y análisis separado del AI Act (`README.md:3`), en diecinueve módulos M00–M18 (`MANUAL-CEDIAL.md:105-125`); un formulario, un revisor y un pipeline en HTML local, y un portal estático que los publica junto a un expediente de ejemplo (`README.md:6`, `portal/README.md:7-11`) |
-| **Fuera del alcance** (explícito) | Reglas y flujos IVDR (`README.md:21`). Emitir dictámenes aprobados o sustituir la decisión institucional (`MANUAL-CEDIAL.md:9`, `README.md:38`). Consultar la web o un modelo de IA durante el cálculo (`MANUAL-CEDIAL.md:34-35`). Ejecutar el motor en el navegador (`portal/README.md:13`). Ser un servicio en producción: el estado declarado es «prototip executable no aprovat institucionalment» (`MANUAL-CEDIAL.md:4`) |
+| Dentro del alcance | Para software: calificación y clasificación MDR, vías regulatorias aplicables y análisis separado del AI Act (`README.md:3`), en diecinueve módulos M00–M18 (`MANUAL-CEDIAL.md:105-125`); una aplicación web completa y autocontenida, no una maqueta: formulario, revisor y expediente, con el motor ejecutándose en el navegador de quien la usa, sin servidor, cuentas ni base de datos, y un expediente de ejemplo (`README.md:6`, `portal/README.md`, `motor/README.md`; alcance fijado el 2026-12-09, bloque 19). La línea de órdenes se conserva para reproducir y auditar una evaluación |
+| **Fuera del alcance** (explícito) | Reglas y flujos IVDR (`README.md:21`). Emitir dictámenes aprobados o sustituir la decisión institucional (`MANUAL-CEDIAL.md:9`, `README.md:38`). Consultar la web o un modelo de IA durante el cálculo (`MANUAL-CEDIAL.md:34-35`). Un servicio con backend: no hay servidor de aplicación, autenticación ni almacenamiento compartido, y los datos no salen del navegador (`portal/README.md`). Dar por aprobadas las reglas: siguen pendientes de aprobación jurídica e institucional y el motor marca cada resultado como «prototip no aprovat» (`MANUAL-CEDIAL.md:53`) |
 
 ### 2.1. OKR del proyecto
 
@@ -163,8 +164,9 @@ Errores comunes a RF-001 … RF-019, salvo que la fila diga otra cosa: una entra
 | RF-021 | Recoger las declaraciones del solicitante en un formulario local (`MANUAL-CEDIAL.md:280-293`) | USR-001 | Navegador; sin cuenta ni red | JSON de preparación con las respuestas dadas; borrador local | RN-012 | Un fichero ajeno se rechaza; al importar se avisa de lo que no encaja | CA-021 | PENDIENTE | PENDIENTE |
 | RF-022 | Revisar los hechos declarados y exportar entradas ejecutables del motor (`MANUAL-CEDIAL.md:146-159`) | USR-002 | Formulario exportado o entrada del motor | Registro de supervisión y entradas M04, M05 y M06 que el motor acepta | RN-003 | Un fichero defectuoso no altera la sesión abierta | CA-022 | PENDIENTE | PENDIENTE |
 | RF-023 | Orientar el siguiente paso de un expediente a partir de un fichero del motor (`MANUAL-CEDIAL.md:278`, `MANUAL-CEDIAL.md:295`) | USR-002 | Entrada o resultado del motor | Módulos siguientes, antecedentes y campo de huella que necesitan, y la orden a ejecutar | RN-013 | Resultado no resuelto: se avisa antes de proponer pasos | CA-023 | PENDIENTE | PENDIENTE |
-| RF-024 | Publicar un portal estático con las herramientas y un expediente de ejemplo (`portal/README.md:7-17`) | USR-009 | Construcción desde el repositorio | Sitio con una lista cerrada de ficheros y la demostración calculada por el motor | RN-010 | El constructor no escribe sobre el repositorio ni sobre carpetas ajenas (`portal/README.md:36`) | CA-024 | PENDIENTE | PENDIENTE |
+| RF-024 | Construir y publicar la aplicación web como sitio estático: herramientas, motor para el navegador y expediente de ejemplo (`portal/README.md`) | USR-009 | Construcción desde el repositorio, con el intérprete Pyodide verificado contra `portal/pyodide.lock.json` | Sitio con una lista cerrada de ficheros, la demostración calculada por el motor y el paquete del motor con sus huellas | RN-010 | El constructor no escribe sobre el repositorio ni sobre carpetas ajenas; sin el intérprete verificado no construye; con `--sense-motor` construye un sitio sin el motor | CA-024 | PENDIENTE | PENDIENTE |
 | RF-025 | Detener el cálculo si el paquete de reglas ha cambiado sin revisión (`MANUAL-CEDIAL.md:49`, `MANUAL-CEDIAL.md:317-319`) | USR-004 | Paquete y su `lock` | Error de integridad; no se calcula | RN-005 | — | CA-025 | PENDIENTE | PENDIENTE |
+| RF-026 | Tramitar un expediente completo en el navegador, sin servidor ni línea de órdenes: el formulario pasa las respuestas al revisor, el revisor evalúa M04, M05 y M06, y la página del expediente evalúa el resto de módulos incorporando los antecedentes (`motor/README.md`). Añadido el 2026-12-09 | USR-001, USR-002 | Aplicación servida como sitio estático; un navegador | Los mismos `entrada.json`, `resultat.json` e `informe.md` que la línea de órdenes, byte a byte; la sesión de la pestaña se puede guardar en un fichero | RN-005, RN-010, RN-011, RN-013 | Un fichero del motor alterado se rechaza antes de evaluar; un resultado que no corresponde a la entrada evaluada no se guarda; al reevaluar un módulo, los que dependían de su resultado quedan marcados como desfasados | CA-026 | PENDIENTE | PENDIENTE |
 
 - [ ] **C-04** — Todos los RF tienen actor, resultado esperado, gestión de errores, al menos un CA y la marca de criticidad. Base: Estándar §1.2. Estado: `PENDING` (faltan prioridad y criticidad; la lista no está validada)
 
@@ -172,7 +174,7 @@ Errores comunes a RF-001 … RF-019, salvo que la fila diga otra cosa: una entra
 
 ## 5. Requisitos no funcionales
 
-Solo constan como requisitos los que el repositorio enuncia y prueba. El resto necesita un umbral que debe fijar una persona (Q-007). Las propuestas de `N/A` dependen de si el prototipo va a ser un servicio (Q-008).
+Solo constan como requisitos los que el repositorio enuncia y prueba. El resto necesita un umbral que debe fijar una persona (Q-007). Las propuestas de `N/A` dependen de cómo se aloje y se opere la aplicación (Q-008).
 
 | ID | Categoría | Requisito | Umbral / métrica | Cómo se verifica |
 |---|---|---|---|---|
@@ -182,7 +184,7 @@ Solo constan como requisitos los que el repositorio enuncia y prueba. El resto n
 | RNF-004 | Seguridad | Ningún valor de un fichero cargado llega a la página sin escapar; las páginas no cargan nada de la red | 0 inserciones sin escapar; 0 recursos externos | `tests/test_escapament_html.py:52-57`, `tests/test_formulari.py:66`, `tests/test_portal.py:77` |
 | RNF-005 | Privacidad | Las herramientas no envían datos a un servicio externo (`MANUAL-CEDIAL.md:289`); no deben introducirse datos identificativos de pacientes (`MANUAL-CEDIAL.md:291`) | **PENDIENTE** | La primera parte, con los tests de RNF-004; la segunda es una instrucción de uso, sin control técnico |
 | RNF-006 | Accesibilidad | **PENDIENTE**. No consta | — | — |
-| RNF-007 | Compatibilidad | Python 3.9 o posterior (`MANUAL-CEDIAL.md:229`); Linux y Windows | Suite en verde en las cuatro combinaciones del CI (`.github/workflows/tests.yml:22-26`); navegadores: **PENDIENTE** | CI |
+| RNF-007 | Compatibilidad | Python 3.9 o posterior (`MANUAL-CEDIAL.md:229`); Linux y Windows | Suite en verde en las cuatro combinaciones del CI (`.github/workflows/tests.yml:22-26`); navegadores: **PENDIENTE** (el circuito en el navegador solo se ha probado a mano en Chromium) | CI |
 | RNF-008 | Mantenibilidad | **PENDIENTE**. No hay umbrales de complejidad, tamaño o duplicación | — | — |
 | RNF-009 | Observabilidad | `N/A` propuesto mientras no haya servicio. Sí hay trazabilidad del cálculo: el resultado conserva la traza de entrada, paquete y código (`MANUAL-CEDIAL.md:40`) | — | — |
 | RNF-010 | Recuperación ante errores | Ante una entrada inválida o un paquete alterado, el motor se detiene sin escribir una salida parcial (`MANUAL-CEDIAL.md:247`, `MANUAL-CEDIAL.md:319`) | **PENDIENTE** | `tests/test_cli.py:39-50` |
@@ -208,7 +210,7 @@ Derivadas del manual. La columna «Fuente» indica dónde está escrita la regla
 | RN-007 | M16 solo prepara una propuesta. Solo M17 registra la decisión, que adopta el CEDIAL | RF-017, RF-018 | `MANUAL-CEDIAL.md:335` |
 | RN-008 | Un cambio de versión, de uso, de actor o normativo, o un incidente, abre una tarea M18; un resultado anterior no se modifica en silencio | RF-019 | `MANUAL-CEDIAL.md:339` |
 | RN-009 | La carpeta de salida debe ser nueva: el programa no sobrescribe una salida existente | RF-020 | `MANUAL-CEDIAL.md:247` |
-| RN-010 | El motor no consulta la web ni pide a un modelo de IA que decida una categoría jurídica; tampoco se ejecuta en el portal | RF-001 … RF-019, RF-024 | `MANUAL-CEDIAL.md:34-35`, `portal/README.md:13` |
+| RN-010 | El motor no consulta la web ni pide a un modelo de IA que decida una categoría jurídica. En el navegador se ejecuta el mismo código, sin modificar, y sin pedir nada fuera del propio sitio | RF-001 … RF-019, RF-024, RF-026 | `MANUAL-CEDIAL.md:34-35`, `motor/README.md` |
 | RN-011 | Todos los resultados se marcan como prototipo no aprobado | RF-020 | `MANUAL-CEDIAL.md:53`, `motor_cedial/__main__.py:87` |
 | RN-012 | Una pregunta sin respuesta no se exporta: el formulario no asigna ningún valor por defecto | RF-021 | `MANUAL-CEDIAL.md:293` |
 | RN-013 | Un módulo con antecedentes declara la entrada del módulo anterior y la huella de su resultado; el motor recalcula el antecedente y rechaza una huella que no coincide | RF-007 … RF-014, RF-016, RF-017, RF-020, RF-023 | `MANUAL-CEDIAL.md:278` |
@@ -230,6 +232,7 @@ Derivadas de los roles del manual; a validar.
 | HU-005 | responsable de seguimiento (USR-007) | que un cambio o un incidente abra una tarea de reevaluación | que ningún resultado cambie en silencio (`MANUAL-CEDIAL.md:339`) | RF-019 |
 | HU-006 | responsable técnico (USR-004) | ejecutar un módulo y conservar su entrada, su resultado y su informe, y que el motor se detenga si el paquete cambió | poder reproducir y auditar cada evaluación (`MANUAL-CEDIAL.md:40`, `MANUAL-CEDIAL.md:49`) | RF-001, RF-002, RF-020, RF-025 |
 | HU-007 | miembro del equipo | compartir las herramientas y un expediente de ejemplo en una página | enseñar el circuito sin instalar nada (`portal/README.md:3`) | RF-024 |
+| HU-008 | solicitante (USR-001) o revisor de hechos (USR-002) | tramitar el expediente entero en el navegador, del formulario a la evaluación | no depender de instalar Python ni de un servidor (`motor/README.md`). Añadida el 2026-12-09 | RF-026 |
 
 - [ ] **C-07** — Cada RF de prioridad Must está cubierto por al menos una HU. Base: Estándar §1 (entregables); Playbook fase 1. Estado: `PENDING` (no hay prioridades)
 
@@ -264,8 +267,9 @@ Derivados de los tests que ya existen (se cita la línea donde empieza cada test
 | CA-021 | RF-021 | un formulario con preguntas sin responder | se exporta, y después se importa otro fichero | las preguntas sin respuesta no se exportan, importar sustituye el contenido e informa de lo que no pudo aplicar, y la página no declara dependencias de red (`tests/test_formulari_respostes.py:95`, `tests/test_formulari_respostes.py:114`, `tests/test_formulari.py:66`) | Integración (DOM simulado) |
 | CA-022 | RF-022 | un formulario cargado en el revisor | se revisan los hechos y se exporta | el motor resuelve la exportación M05, acepta la M06 con hechos pendientes y la M04 es ejecutable; los valores cargados se escapan (`tests/test_revisor_exportacions.py:138`, `tests/test_revisor_exportacions.py:159`, `tests/test_revisor_actors.py:45`, `tests/test_escapament_html.py:52`) | Integración (DOM simulado) |
 | CA-023 | RF-023 | cada entrada y resultado del expediente de demostración | se carga en el pipeline | los reconoce, señala los resultados no resueltos antes de proponer pasos y propone los pasos que declara el motor (`tests/test_pipeline.py:68`, `tests/test_pipeline.py:77`, `tests/test_pipeline.py:84`) | Integración (DOM simulado) |
-| CA-024 | RF-024 | el repositorio | se construye el portal | el sitio contiene solo la lista cerrada y la demostración, nada se carga de la red y la construcción es reproducible (`tests/test_portal.py:62`, `tests/test_portal.py:77`, `tests/test_portal.py:100`) | E2E |
+| CA-024 | RF-024 | el repositorio | se construye el portal | el sitio contiene solo la lista cerrada, la demostración y el paquete del motor, nada se carga de la red y la construcción es reproducible (`tests/test_portal.py`, `tests/test_motor_navegador.py`) | E2E |
 | CA-025 | RF-025 | un paquete con un fichero modificado | se carga | el `lock` detecta el cambio y el cálculo no continúa (`tests/test_m05.py:142`, `tests/test_m06.py:180`) | Unit |
+| CA-026 | RF-026 | las 19 entradas del expediente sintético, sin sus antecedentes | se evalúan en orden con el intérprete del navegador y los antecedentes que incorpora la página | dan los mismos resultados e informes que la línea de órdenes; guardado en un fichero y vuelto a cargar, el expediente da lo mismo (`tests/test_motor_navegador.py`, `tests/test_expedient_navegador.py`). No hay prueba automática con un navegador real | Integración (intérprete real, fuera del navegador) |
 
 Lo que estos criterios **no** cubren: ninguna de las tres herramientas HTML se prueba de forma automática en un navegador real (los tests usan un DOM simulado en `node`), y no hay criterios de tipo UAT.
 
@@ -345,10 +349,10 @@ El motor no se integra con ningún sistema en ejecución: no necesita red ni cue
 
 | Entorno | ¿Necesario? | Justificación |
 |---|---|---|
-| Local / Development | Sí | Es donde se ejecuta el motor hoy (`MANUAL-CEDIAL.md:343-354`) |
+| Local / Development | Sí | Es donde se construye y se sirve la aplicación hoy, y donde se ejecuta la línea de órdenes (`portal/README.md`, `MANUAL-CEDIAL.md:343-354`) |
 | Testing | Sí | CI en GitHub Actions, cuatro combinaciones de sistema y Python (`.github/workflows/tests.yml:22-26`) |
 | Staging / Preproducción | **PENDIENTE** (Q-008) | No existe |
-| Production | **PENDIENTE** (Q-008) | No existe un servicio. Lo más parecido sería el portal en GitHub Pages, que aún no está activado |
+| Production | **PENDIENTE** (Q-008) | No hay servicio ni backend: producción sería el sitio estático de la aplicación. Dónde se aloja está por decidir; GitHub Pages no está activado y haría públicos el código del motor y las fuentes |
 
 - [ ] **C-12** — Restricciones técnicas conocidas y entornos decididos con justificación. Base: Estándar §3.3, §9.5, §9.6; Checklist §9. Estado: `PENDING`
 
@@ -356,7 +360,7 @@ El motor no se integra con ningún sistema en ejecución: no necesita red ni cue
 
 ## 13. Operación y continuidad
 
-Todo **PENDIENTE** (Q-008). Si se decide que el prototipo no va a producción, el bloque puede marcarse `N/A` con esa justificación; el estado declarado hoy es «prototip executable no aprovat institucionalment» (`MANUAL-CEDIAL.md:4`).
+Todo **PENDIENTE** (Q-008). La aplicación no tiene servidor que operar, pero sí un sitio que alguien debe publicar, actualizar y retirar; quién lo hace y dónde está por decidir. El estado declarado hoy es «aplicació completa i funcional; regles pendents d’aprovació institucional» (`MANUAL-CEDIAL.md:4`).
 
 | Campo | Valor |
 |---|---|
@@ -396,14 +400,15 @@ Riesgos que ya se desprenden del repositorio. Impacto y probabilidad son una pro
 
 | ID | Riesgo | Tipo | Impacto (A/M/B) | Probabilidad (A/M/B) | Responsable | Tratamiento | Revisión |
 |---|---|---|---|---|---|---|---|
-| R-001 | Que una propuesta del prototipo se tome por un dictamen aprobado | Legal / funcional | A | M | PENDIENTE | Existente: todos los resultados se marcan «Prototip no aprovat» (`motor_cedial/__main__.py:87`, `MANUAL-CEDIAL.md:53`); el portal lo repite (`portal/README.md:23`) | PENDIENTE |
+| R-001 | Que una propuesta de la aplicación se tome por un dictamen aprobado. El riesgo crece al presentarse como aplicación completa y con la marca del hospital (valoración por revisar) | Legal / funcional | A | M | PENDIENTE | Existente: todos los resultados se marcan «Prototip no aprovat» (`motor_cedial/__main__.py:87`, `MANUAL-CEDIAL.md:53`); todas las páginas muestran «Regles pendents d’aprovació» junto al logotipo, y un test impide que el logotipo aparezca sin esa etiqueta (`tests/test_portal.py`) | PENDIENTE |
 | R-002 | Que las reglas del motor no estén aprobadas jurídica ni institucionalmente cuando se usen | Legal | A | A | PENDIENTE | Existente: estado declarado en el manual (`MANUAL-CEDIAL.md:53-62`) y hoja de ruta de aprobación (`MANUAL-CEDIAL.md:603-614`) | PENDIENTE |
 | R-003 | Que un cambio llegue a la rama principal sin revisión de otra persona | Técnico / seguridad | A | A | PENDIENTE | Sin tratamiento: la rama no está protegida (`docs/generada/repositorio.md`, §4). El propio manual exige una segunda revisión para cambios con impacto regulador (`MANUAL-CEDIAL.md:563`) | PENDIENTE |
-| R-004 | Que el portal publique contenido no previsto de un repositorio privado | Seguridad | M | B | PENDIENTE | Existente: lista cerrada de ficheros y test que falla si aparece otro (`portal/README.md:17`, `tests/test_portal.py:62`) | PENDIENTE |
+| R-004 | Que la publicación de la aplicación haga público contenido de un repositorio privado. Desde el 2026-12-09 el sitio completo incluye, por diseño, el código del motor, las tablas de decisión y las fuentes que verifican los paquetes (valoración por revisar) | Seguridad / legal | M | B | PENDIENTE | Existente: lista cerrada de ficheros y tests que fallan si aparece otro (`tests/test_portal.py`, `tests/test_motor_navegador.py`); GitHub Pages no está activado y solo puede activarlo una persona administradora; `--sense-motor` construye un sitio sin el motor (`portal/README.md`). Falta que el responsable del proyecto decida si ese contenido puede ser público | PENDIENTE |
 | R-005 | Que alguien introduzca datos identificativos en un formulario, que quedan en el navegador | Legal / seguridad | A | M | PENDIENTE | Parcial: aviso de uso (`MANUAL-CEDIAL.md:291`, `portal/README.md:23`); sin control técnico | PENDIENTE |
 | R-006 | Que una fuente normativa quede obsoleta sin que el motor lo refleje | Legal | A | M | PENDIENTE | Existente: revisión de vigencia cada seis meses, próxima el 08/04/2027 (`referencies/README.md:3`); procedimiento de cambio normativo (`MANUAL-CEDIAL.md:400-402`) | PENDIENTE |
 | R-007 | Que circulen ficheros exportados por el formulario antes de su corrección, con respuestas que nadie marcó | Funcional | M | M | PENDIENTE | Parcial: el comportamiento está corregido (`MANUAL-CEDIAL.md:293`, `tests/test_formulari_respostes.py:95`); los ficheros antiguos deben rehacerse. Véase `docs/generada/registro_defectos.md` | PENDIENTE |
 | R-008 | Que el sitio público incluya un ejemplo que nombra un hospital real sin que conste quién lo aprobó | Legal / operativo | M | M | PENDIENTE | Sin tratamiento formal (`portal/README.md:22`; Q-012) | PENDIENTE |
+| R-009 | Que el logotipo del hospital, en una aplicación que se presenta como completa, se entienda como respaldo institucional, sin que conste la autorización de quien gestiona la marca. Añadido el 2026-12-09 | Legal / operativo | M | M | PENDIENTE | Existente: la etiqueta «Regles pendents d’aprovació» acompaña siempre al logotipo; `portal/README.md` advierte de que hace falta la autorización antes de publicar. Sin tratamiento formal | PENDIENTE |
 
 - [ ] **C-15** — Riesgos identificados con responsable, tratamiento y fecha de revisión. Base: Estándar §1 (entregables), §7.1; Checklist §6.1. Estado: `PENDING`
 
@@ -422,9 +427,9 @@ Las preguntas que surjan antes de la puerta 1 van aquí. Al superarla, `T-F01-01
 | Q-003 | Pregunta | ¿Cuáles son el objetivo, el beneficio esperado, los OKR con valor de partida, meta y plazo, y los KPI con definición, fuente, línea base, meta y frecuencia? | Sí | Responsable del proyecto y responsable funcional | Abierta |
 | Q-004 | Pregunta | Código interno, servicio solicitante, tipo de proyecto, fecha de inicio y fecha objetivo de entrega | Sí | Responsable del proyecto | Abierta |
 | Q-005 | Pregunta | Número de usuarios por perfil y volumen esperado (expedientes al mes, picos, crecimiento) | Sí | Responsable funcional | Abierta |
-| Q-006 | Pregunta | ¿La lista de RF-001 … RF-025, derivada de lo ya construido, es la que se quiere? Prioridad de cada uno y cuáles son críticos | Sí | Responsable funcional | Abierta |
+| Q-006 | Pregunta | ¿La lista de RF-001 … RF-026, derivada de lo ya construido, es la que se quiere? Prioridad de cada uno y cuáles son críticos | Sí | Responsable funcional | Abierta |
 | Q-007 | Pregunta | Umbrales de los requisitos no funcionales sin valor: rendimiento, accesibilidad, navegadores compatibles, mantenibilidad, recuperación | Sí | Responsable técnico y responsable funcional | Abierta |
-| Q-008 | Pregunta | ¿El prototipo va a ir a producción como servicio (`MANUAL-CEDIAL.md:358-369`) o se queda como herramienta local más portal estático? De la respuesta depende que apliquen, o se propongan como `N/A`, los controles de Docker, observabilidad, despliegue continuo, copias de seguridad y operación (CT-11, CT-17, CT-19, CT-53 … CT-58, CT-63 … CT-76) | Sí | Responsable del proyecto | Abierta |
+| Q-008 | Pregunta | ¿El prototipo va a ir a producción como servicio (`MANUAL-CEDIAL.md:358-369`) o se queda como herramienta local más portal estático? **Respuesta parcial del 2026-12-09, de un miembro del equipo y sin confirmar por el responsable del proyecto:** es una aplicación web completa y autocontenida, sin backend; no una maqueta. Queda por decidir dónde se aloja, si su contenido puede ser público y quién la opera. De la respuesta depende que apliquen, o se propongan como `N/A`, los controles de Docker, observabilidad, despliegue continuo, copias de seguridad y operación (CT-11, CT-17, CT-19, CT-53 … CT-58, CT-63 … CT-76) | Sí | Responsable del proyecto | Abierta (respuesta parcial) |
 | Q-009 | Pregunta | Datos y marco legal: ¿se tratan datos personales (revisores, actores)?, clasificación de la información, base jurídica, EIPD, retención, y si el propio Avaluador debe evaluarse frente al AI Act y al MDR | Sí | Responsable de seguridad / DPD | Abierta |
 | Q-010 | Pregunta | Uso de IA en el desarrollo: herramientas autorizadas, quién lo autoriza, qué datos pueden recibir, y si se acepta que solo el responsable técnico trabaje con el agente | Sí | Responsable del proyecto | Abierta |
 | Q-011 | Pregunta | Financiación, costes, límites, recursos y licencia del software (no hay fichero de licencia) | Sí | Responsable del proyecto | Abierta |
@@ -481,3 +486,4 @@ Identifica a las personas que han elaborado este resumen. **No es una firma ni u
 | Versión | Fecha | Autor | Cambios | Preguntas (Q) que lo motivan |
 |---|---|---|---|---|
 | 0.1 (borrador) | 2026-12-06 | Agente de IA, a petición de un miembro del equipo | Pre-rellenado desde la documentación existente del repositorio @ `4de2ff5`. Sin revisar por los responsables | — |
+| 0.2 (borrador) | 2026-12-09 | Agente de IA, a petición de un miembro del equipo | Alcance (bloque 2): aplicación web completa y autocontenida, con el motor en el navegador y sin backend; ejecutar el motor en el navegador deja de estar fuera del alcance. RF-024 y CA-024 actualizados; RF-026, CA-026, HU-008 y R-009 nuevos; RN-010, RNF-007, R-001, R-004, los entornos del bloque 12, el bloque 13 y Q-008 ajustados. Ningún control cambia de estado. Sin revisar por los responsables | Q-008 |
