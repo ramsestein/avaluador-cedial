@@ -47,6 +47,7 @@ PUBLICAT = [
     'revisor/guia-extraccio.js',
     'revisor/identitat-m06.js',
     'revisor/m06-cribratge.js',
+    'revisor/objectes-m06.js',
     'pipeline/index.html',
     'exemples/formulari-peticionari-complet-sintetic.json',
     'marca/clinic-barcelona.png',

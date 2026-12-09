@@ -56,7 +56,7 @@ El traspàs M04 és un resultat parcial amb rols revisats i punts pendents, no u
 - Entrada M04: exportació compatible amb el validador; múltiples rols separats i combinacions limitades per règim.
 - Resultat M04: revisats, pendents, contradiccions, fonts i traspassos parcials.
 - Pipeline: reconeix entrades de mòdul i proposa executar-les; no executa Python al navegador ni munta entrades dels descendents.
-- M06: el revisor munta l’entrada M06-2.0 a partir de l’entrada M05 executada i del `resultat.json` que el motor n’ha escrit: comprova que es corresponen i hi incorpora l’antecedent i la seva empremta, sense executar el motor. També accepta una entrada que ja els aporti. Q12 passa a `cribratge.MDR` i la comparació d’identitat de M06-Q01, al fet `mateixa_unitat`.
+- M06: el revisor munta l’entrada M06-2.0 a partir de l’entrada M05 executada i del `resultat.json` que el motor n’ha escrit: comprova que es corresponen i hi incorpora l’antecedent i la seva empremta, sense executar el motor. També accepta una entrada que ja els aporti. Q12 passa a `cribratge.MDR` i la comparació d’identitat de M06-Q01, al fet `mateixa_unitat`. Els objectes opcionals `dispositiu_controlat` (M06-Q03) i `classe_previa` (M06-Q37) s’omplen amb camps i la revisió de la fila s’exporta com la seva `revisio`.
 - M05: exportació limitada als seus fets reconeguts; Q02 es conserva a la base completa i s’exporta per M04.
 - Identitat M05/M06: Q01 es conserva com a identitat estructurada; M06-Q01 només en comprova la coincidència i `unitat_delimitada` queda separat com a fet executable.
 - Resta d’objectes complexos: s’han de validar amb el contracte del mòdul; aquesta connexió no els normalitza automàticament.
