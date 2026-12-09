@@ -10,6 +10,8 @@ El catàleg legal és `disseny/M04-actors-rols/criteris-rols.json`; `criteris-ro
 
 Prototip local de supervisió humana universal. Obre `index.html` directament al navegador; no necessita servidor ni xarxa.
 
+Al lloc construït amb el motor (`python portal/construeix.py --amb-motor`), la pàgina rep a més un tauler «Avaluació en aquest navegador»: avalua les entrades de M04, M05 i M06 sense exportar-les i munta M06 amb el M05 acabat d’avaluar. Les construeix amb les mateixes funcions i comprovacions que els botons d’exportació descrits aquí; vegeu [motor/README.md](../motor/README.md).
+
 ## Flux
 
 1. Carrega el JSON exportat per `formulari/index.html`.

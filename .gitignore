@@ -10,6 +10,8 @@ tmp/
 *-build/
 output/
 _site/
+# Pyodide, l’intèrpret del motor al navegador: s’obté amb portal/obte_pyodide.py
+.pyodide/
 presentations-output/
 presentation-output/
 *.pptx

@@ -3,10 +3,16 @@ import importlib
 import json
 import math
 from pathlib import Path
+import re
 import sys
 from .m05 import InputError, PackageError, digest
 
 MODULES = ['M%02d' % n for n in range(19)]
+# Cap contracte no passa de vuit nivells d’objectes i llistes niats. El límit és explícit perquè el rebuig no
+# depengui de la pila de cada intèrpret: dins del navegador, un JSON molt niat atura Python en lloc de produir
+# un RecursionError.
+MAX_NESTING = 100
+STRUCTURAL = re.compile(r'["\\\[\]{}]')
 
 def no_duplicates(pairs):
     result = {}
@@ -25,9 +31,35 @@ def finite_number(text):
 def not_json(name):
     raise InputError('Valor que no és JSON vàlid: ' + name)
 
+def check_nesting(text):
+    """Rebutja el text amb més de MAX_NESTING nivells niats, abans de desxifrar-lo.
+
+    Només mira les cometes, les barres inverses i els claudàtors: un claudàtor dins d’una cadena no compta.
+    """
+    depth, in_string, escaped_at = 0, False, -1
+    for match in STRUCTURAL.finditer(text):
+        position, char = match.start(), match.group()
+        if position == escaped_at:
+            continue
+        if in_string:
+            if char == '\\':
+                escaped_at = position + 1
+            elif char == '"':
+                in_string = False
+        elif char == '"':
+            in_string = True
+        elif char in '[{':
+            depth += 1
+            if depth > MAX_NESTING:
+                raise InputError('L’entrada té massa nivells niats.')
+        elif char in ']}':
+            depth -= 1
+
 def read_input(path):
-    """Llegeix l’entrada i rebutja el que el motor no pot conservar: claus repetides i nombres no finits."""
+    """Llegeix l’entrada i rebutja el que el motor no pot conservar: claus repetides, nombres no finits i
+    massa nivells niats."""
     text = path.read_text(encoding='utf-8')
+    check_nesting(text)
     try:
         return json.loads(text, object_pairs_hook=no_duplicates, parse_float=finite_number, parse_constant=not_json)
     except RecursionError as exc:

@@ -11,6 +11,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from motor_cedial.__main__ import MAX_NESTING, read_input
 from motor_cedial.m05 import digest
 from portal import expedient_demo
 
@@ -38,6 +39,13 @@ NO_JSON = {
     'no és un objecte': '[1, 2]',
     'JSON tallat': '{"schema_version": ',
 }
+
+
+def fondaria(valor):
+    """Nivells d’objectes i llistes niats d’un valor JSON."""
+    if not isinstance(valor, (dict, list)):
+        return 0
+    return 1 + max(map(fondaria, valor.values() if isinstance(valor, dict) else valor), default=0)
 
 
 def run(*args):
@@ -121,6 +129,23 @@ class CliTests(unittest.TestCase):
                     fitxer.write_text(text, encoding='utf-8')
                     sortida = Path(tmp) / ('sortida-%d' % index)
                     self.assert_rejected(run(fitxer, '--modul', 'M14', '--sortida', sortida), sortida)
+
+    def test_nesting_has_an_explicit_limit_and_brackets_inside_text_do_not_count(self):
+        # El límit no depèn de la pila de l’intèrpret: és el mateix a la línia d’ordres i al navegador.
+        with tempfile.TemporaryDirectory() as tmp:
+            fitxer, sortida = Path(tmp) / 'entrada.json', Path(tmp) / 'sortida'
+            for nivells, massa in [(MAX_NESTING + 1, True), (MAX_NESTING, False)]:
+                with self.subTest(nivells=nivells):
+                    fitxer.write_text('[' * nivells + ']' * nivells, encoding='utf-8')
+                    result = run(fitxer, '--modul', 'M14', '--sortida', sortida)
+                    self.assert_rejected(result, sortida)
+                    self.assertEqual('massa nivells niats' in result.stderr, massa, result.stderr)
+            # Claudàtors dins d’un text, amb cometes i barres inverses escapades: no són nivells.
+            valor = {'a': '[' * 500 + '"' + '\\' + '{' * 500, 'b': ['\\"[' * 300, {'c': '}]' * 300}]}
+            fitxer.write_text(json.dumps(valor), encoding='utf-8')
+            self.assertEqual(read_input(fitxer), valor)
+            # Cap entrada real no s’hi acosta.
+            self.assertLess(max(map(fondaria, self.entrades.values())), MAX_NESTING // 5)
 
     def test_non_finite_numbers_are_rejected_when_the_entry_is_read(self):
         entrada = {**self.entrades['M14'], 'paquet_obligacions': {'estat': '@VALOR@'}}
