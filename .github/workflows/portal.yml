@@ -27,6 +27,15 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
+      # El lloc porta les eines i la demostració que calcula el motor: no es publica sense la bateria
+      # en verd. A les pull requests no es publica res, i la bateria ja la passa el workflow «Proves».
+      - uses: actions/setup-node@v7
+        if: github.event_name != 'pull_request'
+        with:
+          node-version: '24'
+      - name: Passa la bateria de proves
+        if: github.event_name != 'pull_request'
+        run: python -m unittest discover -s tests
       # Només la llista tancada de portal/construeix.py i la demostració calculada pel motor.
       - name: Construeix el lloc
         run: python portal/construeix.py --sortida _site

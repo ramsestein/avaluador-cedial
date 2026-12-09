@@ -33,5 +33,12 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
+      # El motor també s’executa amb l’intèrpret del navegador (Pyodide) i el resultat es compara, byte a
+      # byte, amb el de la línia d’ordres. Es fa en una combinació de cada sistema; a les altres, el test se salta.
+      - name: Obté Pyodide, verificat contra portal/pyodide.lock.json
+        if: matrix.python == '3.12'
+        run: python portal/obte_pyodide.py
       - name: Executa la bateria de proves
+        env:
+          CEDIAL_EXIGEIX_PYODIDE: ${{ matrix.python == '3.12' && '1' || '0' }}
         run: python -m unittest discover -s tests -v

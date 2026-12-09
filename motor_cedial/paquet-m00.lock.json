@@ -22,7 +22,7 @@
     },
     {
       "ruta": "motor_cedial/paquet-m07.lock.json",
-      "sha256": "6f5cd0b9471fbb09a732442671bad3bb042bd6a519209ef07e2767d9ccbd893f"
+      "sha256": "1b0e75f733570664b5b3850f255958550a50b1665fa6fdbbc845c204b8ba3c9a"
     },
     {
       "ruta": "motor_cedial/paquet-m08.lock.json",
@@ -38,7 +38,7 @@
     },
     {
       "ruta": "motor_cedial/paquet-m11.lock.json",
-      "sha256": "07c6f6a78004a0a858b448fe5499a5301561e9c4e7c101eee176f8e9aaa08b13"
+      "sha256": "eb78f03af157c7746464996e0dcdfc2e2b888da2182f18e1e4d87d824fa57b95"
     },
     {
       "ruta": "motor_cedial/paquet-m12.lock.json",

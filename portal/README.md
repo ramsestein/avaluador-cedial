@@ -10,7 +10,7 @@ Lloc estàtic per compartir el prototip des de GitHub Pages (`https://ORGANITZAC
 | `formulari/`, `revisor/`, `pipeline/` | Les tres eines HTML del repositori, sense cap canvi. |
 | `demo/` | Un expedient **sintètic** recorregut pels 19 mòduls, amb l’entrada, el resultat i l’informe de cada pas. |
 
-Tot s’executa al navegador de qui visita el lloc: cap pàgina envia dades a cap servidor ni carrega res d’internet. El motor **no** s’executa al portal; la demostració es calcula amb el motor real en el moment de construir el lloc, de manera que sempre correspon al codi publicat.
+Tot s’executa al navegador de qui visita el lloc: cap pàgina envia dades a cap servidor ni carrega res d’internet. Per defecte, el motor **no** s’executa al portal; la demostració es calcula amb el motor real en el moment de construir el lloc, de manera que sempre correspon al codi publicat. Opcionalment, el lloc pot incloure una pàgina que executa el motor dins del navegador (vegeu «El motor al navegador»).
 
 ## Què es publica i què no
 
@@ -36,9 +36,23 @@ i obre `http://localhost:8765/`, o bé obre directament `_site/index.html`, sens
 
 El constructor només reescriu carpetes que ha creat ell mateix (les marca amb `.portal-cedial`) i es nega a escriure sobre el repositori.
 
+## El motor al navegador (opcional, prototip)
+
+```sh
+python portal/obte_pyodide.py              # un sol cop: descarrega l’intèrpret Pyodide i el verifica
+python portal/construeix.py --amb-motor    # hi afegeix el motor i el circuit al navegador
+python -m http.server 8765 --bind 127.0.0.1 --directory _site
+```
+
+Amb `--amb-motor`, el lloc inclou la pàgina `motor/`, que avalua les entrades amb el mateix codi Python que la línia d’ordres, dins del navegador i sense servidor: el resultat i les empremtes són idèntics, byte a byte ([motor/README.md](../motor/README.md)). El lloc s’ha d’obrir des d’un servidor (`http://localhost:8765/`), no amb doble clic.
+
+En aquest lloc, i només en aquest, tot el circuit es fa al navegador: el formulari passa les respostes al revisor, el revisor avalua M04, M05 i M06 i munta l’entrada M06 amb el M05 que acaba d’avaluar, i la pàgina de l’expedient encadena la resta de mòduls incorporant-hi els antecedents. Per això `construeix.py` afegeix un enllaç a la portada i dos scripts al final del formulari i del revisor (`AFEGITS`); fora d’aquestes tres addicions, les pàgines són les mateixes.
+
+**Construir-lo així canvia què es publica:** s’hi afegeixen el codi del motor, el disseny i les fonts que els paquets verifiquen (uns 7 MB) i l’intèrpret Pyodide (uns 13 MB), que no és al repositori i es descarrega verificat contra [pyodide.lock.json](pyodide.lock.json). Sense l’opció, el lloc és exactament el d’abans i les eines no tenen cap enllaç amb el motor. El workflow de publicació **no** la fa servir: fer públic el motor és una decisió pendent, i `tests/test_motor_navegador.py` falla si el workflow l’activa.
+
 ## Publicar-lo a GitHub Pages
 
-El workflow [`.github/workflows/portal.yml`](../.github/workflows/portal.yml) construeix el lloc a cada *pull request* (per comprovar que es pot construir) i, a `main`, el publica **només si GitHub Pages està activat**. Mentre no ho estigui, el workflow acaba bé i deixa un avís.
+El workflow [`.github/workflows/portal.yml`](../.github/workflows/portal.yml) construeix el lloc a cada *pull request* (per comprovar que es pot construir). A `main`, passa primer la bateria de proves i el publica **només si les proves passen i GitHub Pages està activat**: amb una prova en vermell el workflow falla i no es publica res. Mentre GitHub Pages no estigui activat, el workflow acaba bé i deixa un avís.
 
 Per activar-lo, una persona administradora del repositori ha d’anar a **Settings → Pages → Build and deployment → Source** i triar **GitHub Actions**. La publicació es fa en el següent *push* a `main`, o manualment des d’**Actions → Portal → Run workflow**.
 

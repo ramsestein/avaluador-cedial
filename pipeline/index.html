@@ -59,17 +59,33 @@
     // After M18 a new cycle only starts when the follow-up asks for a re-evaluation.
     if(mod==='M18'&&v.necessitat_nova_avaluacio!==true)return [];
     // The engine's own declaration wins, also when it is empty (M06 and M08 declare no next module unless resolved).
-    if(Array.isArray(v.seguent_modul))return v.seguent_modul.filter(m=>typeof m==='string');
+    if(Array.isArray(v.seguent_modul))return v.seguent_modul.filter(known);
     // M05 declares its routes in «derivacions»: module names, or a note when the unit leaves the tool's scope.
-    if(mod==='M05'&&Array.isArray(v.derivacions))return v.derivacions.filter(m=>typeof m==='string'&&own(titles,m));
+    if(mod==='M05'&&Array.isArray(v.derivacions))return v.derivacions.filter(known);
     return own(chain,mod)||[];
   }
   // The reviewer builds the M06 entry from the executed M05 entry and its result; the other entries are still prepared by hand.
   const assembled=n=>n==='M06';
   function entryHint(n){const needs=own(antecedents,n);if(!needs)return 'Cal preparar la seva entrada segons el contracte del mòdul.';return 'La seva entrada ha d’incorporar '+Object.entries(needs).map(([m,key])=>`<code>entrada_${m.toLowerCase()}</code> amb <code>${key}</code>`).join(', ')+'.'+(assembled(n)?' El <a href="../revisor/index.html#antecedents">revisor</a> la munta a partir de l’entrada M05 executada i d’aquest <code>resultat.json</code>.':'')}
-  // A file name with spaces or parentheses must be quoted to be pasted in a terminal.
-  const quoted=name=>/^[\w.\/-]+$/.test(name)?name:'"'+name.replace(/"/g,'\\"')+'"';
-  const command=(file,n)=>`python3 -m motor_cedial ${html(quoted(file))} --modul ${html(n)} --sortida sortides/${html(String(n).toUpperCase())}/prova-${html(String(n).toLowerCase())}-001`;
+  // The command is meant to be pasted in a terminal, so nothing read from the loaded file reaches it unchecked.
+  // Modules: only the ones this tool knows (a «resultat.json» written by the engine never declares anything else).
+  const known=m=>typeof m==='string'&&own(titles,m)!==undefined;
+  // What the file declares as next modules and this tool does not know: reported, never turned into a command.
+  const unknownNext=v=>Array.isArray(v.seguent_modul)?v.seguent_modul.filter(m=>!known(m)):[];
+  // File name: letters, digits, spaces and a few signs that bash, zsh, PowerShell and cmd all keep literal inside
+  // double quotes. Anything else («$», backtick, «\», «"», «%», «!», «;», «&», «|», line breaks, typographic
+  // double quotes…) could end the argument or run something else, so the name is not written at all.
+  const plainName=/^[\p{L}\p{N}\p{M} ._()+,=@'’\[\]-]+$/u;
+  function fileArgument(name){
+    if(typeof name!=='string'||!name.trim()||!plainName.test(name))return '';
+    const path=name.startsWith('-')?'./'+name:name; // otherwise the CLI would read the name as an option
+    return /^[A-Za-z0-9_.\/-]+$/.test(path)?path:'"'+path+'"';
+  }
+  const placeholder=n=>'/ruta/a/entrada-'+n.toLowerCase()+'.json';
+  function command(file,n){
+    if(!known(n))throw Error('el mòdul «'+String(n).slice(0,40)+'» no és cap mòdul del motor.');
+    return `python3 -m motor_cedial ${html(file)} --modul ${n} --sortida sortides/${n}/prova-${n.toLowerCase()}-001`;
+  }
   function reset(message){data=null;$('status').textContent=message;$('summary').className='hidden';$('summary').innerHTML='';$('pipeline').innerHTML='<p class="muted">Carrega un JSON per començar.</p>';$('next').textContent='El pipeline no executa Python dins del navegador. Genera el següent comandament perquè el motor conservi la traça i les validacions del contracte.';$('command').innerHTML='<code>—</code>'}
   function render(v,fileName=''){
     if(!isObject(v))throw Error('el fitxer no conté un objecte JSON d’un resultat o d’una entrada del motor.');
@@ -79,22 +95,27 @@
     $('summary').className=''; $('summary').innerHTML=`<div class="grid"><div><strong>Mòdul carregat</strong><br><code>${html(mod||'no identificat')}</code> · ${html(title)}</div><div><strong>Estat</strong><br>${html(isInput?'entrada pendent d’executar':st||'no indicat')}</div><div><strong>Expedient</strong><br>${html(v.expedient||v.unitat?.id||'no indicat')}</div><div><strong>Traça</strong><br>${v.reproduccio?.entrada_sha256?'Present':'No disponible'}</div></div>`;
     if(!mod){const record=recordOf(v);$('pipeline').innerHTML=record==='registre'?'<div class="notice">Aquest fitxer és un registre de revisió del revisor, no una entrada del motor. Al revisor, exporta l’entrada del mòdul («Exporta entrada del motor M05», «… M06» o «Exporta actors i rols per a M04»), executa-la i carrega aquí el <code>resultat.json</code>.</div>':record==='formulari'?'<div class="notice">Aquest fitxer és el formulari del peticionari. Primer s’ha de contrastar al revisor, que n’exporta l’entrada del motor.</div>':'<div class="notice">No puc identificar el mòdul. Carrega un <code>resultat.json</code> del motor o una entrada exportada pel revisor.</div>'; $('next').textContent='No hi ha cap pas següent.'; $('command').innerHTML='<code>—</code>'; return}
     if(isInput){
-      $('pipeline').innerHTML=`<div class="module ready"><strong>${html(target)}</strong> · ${html(name(target))}<br><span class="muted">Has carregat l’entrada d’aquest mòdul: encara no s’ha executat.</span></div>`;
+      const argument=fileArgument(fileName);
+      $('pipeline').innerHTML=`<div class="module ready"><strong>${html(target)}</strong> · ${html(name(target))}<br><span class="muted">Has carregat l’entrada d’aquest mòdul: encara no s’ha executat.</span></div>`
+        +(fileName&&!argument?'<div class="notice">El nom del fitxer carregat té caràcters que no es poden escriure amb seguretat en una ordre de terminal, i l’ordre de sota fa servir una ruta d’exemple. Canvia el nom del fitxer (lletres, xifres, espais i <code>. _ - ( )</code>) o escriu-ne la ruta a mà.</div>':'');
       $('next').textContent=`Has carregat una entrada de ${target} preparada per executar. Executa ${target} amb aquest fitxer: el motor en comprovarà el contracte i les revisions. Després carrega aquí el resultat.json que escrigui.`;
-      $('command').innerHTML=`<code>${command(fileName||'/ruta/a/entrada-'+target.toLowerCase()+'.json',target)}</code>`;
+      $('command').innerHTML=`<code>${command(argument||placeholder(target),target)}</code>`;
       return;
     }
     const blocked=own(blocking,st),ended=own(ending,st);
     const pending=Array.isArray(v.preguntes_pendents)?v.preguntes_pendents.length:0;
+    const strange=unknownNext(v);
+    const strangeNotice=strange.length?`<div class="notice">El fitxer declara com a mòdul següent ${strange.length===1?'un valor':strange.length+' valors'} que aquesta eina no reconeix (${strange.slice(0,3).map(m=>typeof m==='string'?`<code>${html(m.slice(0,40))}</code>`:'un valor que no és text').join(', ')}${strange.length>3?'…':''}). No se’n proposa cap ordre: un <code>resultat.json</code> escrit pel motor només declara mòduls de M00 a M18.</div>`:'';
     $('pipeline').innerHTML=`<div class="module ${blocked?'stop':'ready'}"><strong>${html(mod)}</strong> · ${html(name(mod))}<br><span class="muted">Resultat carregat: ${html(st||'estat no indicat')}</span></div>`
       +(blocked?`<div class="notice">Aquest resultat no està resolt: ${html(blocked)}${pending?` (${pending} qüestions pendents a l’informe)`:''}. Resol-ho i torna a executar ${html(mod)} abans de continuar: els mòduls que n’incorporen el resultat quedarien igualment aturats.</div>`:'')
-      +(nexts.length?nexts.map(n=>`<div class="module stop"><strong>${html(n)}</strong> · ${html(name(n))}<br><span class="muted">${entryHint(n)}</span></div>`).join(''):`<div class="notice">${ended?`El resultat tanca el recorregut: ${html(ended)}. El motor no declara cap mòdul següent.`:mod==='M18'?'Seguiment actiu: no cal cap pas nou fins que hi hagi canvis, incidents o fonts noves.':'El motor no declara cap mòdul següent per a aquest resultat.'}</div>`);
+      +strangeNotice
+      +(nexts.length?nexts.map(n=>`<div class="module stop"><strong>${html(n)}</strong> · ${html(name(n))}<br><span class="muted">${entryHint(n)}</span></div>`).join(''):strange.length?'':`<div class="notice">${ended?`El resultat tanca el recorregut: ${html(ended)}. El motor no declara cap mòdul següent.`:mod==='M18'?'Seguiment actiu: no cal cap pas nou fins que hi hagi canvis, incidents o fonts noves.':'El motor no declara cap mòdul següent per a aquest resultat.'}</div>`);
     if(!nexts.length){$('next').textContent='No hi ha cap pas següent automàtic.'; $('command').innerHTML='<code>—</code>'; return}
     const fingerprint=`L’empremta que demana l’entrada és la que la CLI mostra en executar ${mod} («Empremta del resultat»).`;
     $('next').textContent=(blocked?`Abans de continuar, resol el resultat de ${mod}. `:'')+(nexts.some(assembled)
       ?`L’entrada de M06 es munta al revisor, a «Entrada M06 a partir de M05»: carrega-hi l’entrada ${mod} que has executat i aquest resultat.json; el revisor comprova que es corresponen i hi incorpora l’empremta. Les entrades dels altres mòduls s’han de preparar segons el seu contracte. `
       :'Prepara l’entrada de cada mòdul següent segons el seu contracte i executa-la: el revisor només munta la de M06. ')+fingerprint;
-    $('command').innerHTML=`<code>${nexts.map(n=>command('/ruta/a/entrada-'+String(n).toLowerCase()+'.json',n)).join('\n')}</code>`;
+    $('command').innerHTML=`<code>${nexts.map(n=>command(placeholder(n),n)).join('\n')}</code>`;
   }
   window.CEDIAL_PIPELINE={moduleOf,render,antecedents};
   $('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const parsed=JSON.parse(r.result);render(parsed,f.name);data=parsed;$('status').textContent=`Carregat: ${f.name}`}catch(err){reset('No s’ha pogut carregar '+f.name+': '+err.message)}};r.onerror=()=>reset('No s’ha pogut llegir '+f.name);r.readAsText(f);e.target.value=''};

@@ -60,6 +60,7 @@ El traspàs M04 és un resultat parcial amb rols revisats i punts pendents, no u
 - M05: exportació limitada als seus fets reconeguts; Q02 es conserva a la base completa i s’exporta per M04.
 - Identitat M05/M06: Q01 es conserva com a identitat estructurada; M06-Q01 només en comprova la coincidència i `unitat_delimitada` queda separat com a fet executable.
 - Resta d’objectes complexos: s’han de validar amb el contracte del mòdul; aquesta connexió no els normalitza automàticament.
+- Circuit al navegador (opcional, només al lloc construït amb el motor; vegeu [motor/README.md](../motor/README.md)): el revisor avalua aquí mateix les entrades de M04, M05 i M06 que exportaria i munta M06 amb el M05 avaluat; la pàgina de l’expedient incorpora a cada entrada l’entrada avaluada i l’empremta del resultat dels antecedents (la mateixa taula d’`antecedents.js`). No construeix els fets de cap mòdul ni substitueix la revisió.
 
 ## Fonts i revisió
 

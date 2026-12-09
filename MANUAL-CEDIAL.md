@@ -252,6 +252,8 @@ resultat.json    resultat estructurat i traça
 informe.md       resum llegible per una persona revisora
 ```
 
+Si l’entrada no es pot avaluar (no és un JSON vàlid, té més de 100 nivells niats, no compleix el contracte del mòdul o el paquet de regles ha canviat), el programa no escriu cap fitxer, mostra una sola línia que comença per «No s’ha completat l’avaluació:» i acaba amb el codi de sortida 2. Quan el missatge parla d’un tipus de valor inesperat, l’opció `--depura` repeteix l’execució mostrant la traça de Python.
+
 ### 7.3. Proves ràpides
 
 Hi ha exemples executables a [`exemples/M14-18-README.md`](exemples/M14-18-README.md):
@@ -376,7 +378,7 @@ La primera implantació hauria de ser offline o en una màquina controlada:
 
 És la forma més senzilla de provar el circuit sense convertir encara el prototip en un servei assistencial.
 
-El portal estàtic (`portal/`, vegeu [portal/README.md](portal/README.md)) permet compartir la pàgina d’entrada, les tres eines HTML i un expedient d’exemple des de GitHub Pages sense desplegar cap servei: tot s’executa al navegador de qui el visita i el motor continua executant-se en local. Un lloc de GitHub Pages és públic encara que el repositori sigui privat.
+El portal estàtic (`portal/`, vegeu [portal/README.md](portal/README.md)) permet compartir la pàgina d’entrada, les tres eines HTML i un expedient d’exemple des de GitHub Pages sense desplegar cap servei: tot s’executa al navegador de qui el visita i el motor continua executant-se en local. Un lloc de GitHub Pages és públic encara que el repositori sigui privat. Com a prototip, el lloc es pot construir amb el motor executant-se dins del navegador, amb el mateix codi i el mateix resultat que la línia d’ordres ([motor/README.md](motor/README.md)). En aquest lloc el circuit sencer es fa sense baixar fitxers ni fer servir la línia d’ordres: el formulari passa les respostes al revisor, el revisor avalua M04, M05 i M06, i una pàgina encadena la resta de mòduls. No s’inclou per defecte, perquè comporta publicar el codi del motor i les fonts.
 
 ### 9.2. Servei intern
 

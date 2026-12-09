@@ -469,6 +469,9 @@
     $('#clear').addEventListener('click',()=>{ if(!confirm('S’esborraran totes les respostes desades en aquest navegador. Descarrega abans l’expedient si el vols conservar. Vols continuar?'))return; clearTimeout(timer); $('#cedial-form').reset(); defaultDate(); try { localStorage.removeItem(DRAFT); } catch (_) { /* storage unavailable */ } updateVisibility(); $('#save-status').textContent='Formulari buit.'; });
     $('#print').addEventListener('click',()=>window.print());
     try { const saved=localStorage.getItem(DRAFT); if(saved) { applyData(JSON.parse(saved)); $('#save-status').textContent='S’ha recuperat el darrer esborrany local.'; } } catch (_) { /* Browser storage unavailable: the form still works. */ }
+    // What «Descarrega l’expedient» writes. The site built with the engine (portal/construeix.py --amb-motor)
+    // reads it to hand the answers to the reviewer in the same tab; nothing uses it otherwise.
+    window.CEDIAL_FORMULARI_CONTRACT={data};
     updateVisibility();
   })();
   </script>

@@ -3,6 +3,7 @@
 Les entrades i els resultats surten d’executar el motor sobre l’expedient sintètic del portal (19 mòduls).
 """
 import json
+import re
 import subprocess
 import unittest
 from pathlib import Path
@@ -12,6 +13,24 @@ from portal import expedient_demo
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULS = ['M%02d' % n for n in range(19)]
+# Noms de fitxer que, enganxats en un terminal, tancarien l’argument o executarien una altra ordre.
+NOMS_PERILLOSOS = [
+    'a$(echo PWNED).json', 'a`echo PWNED`.json', 'a";echo PWNED;".json', 'a;echo PWNED.json', 'a&echo PWNED.json',
+    'a|echo PWNED.json', 'a>PWNED.json', 'a%PWNED%.json', 'a!PWNED!.json', 'a\\PWNED.json', 'a\necho PWNED.json',
+    'a”;echo PWNED;“.json', 'a\u202ePWNED.json', 'a\u00a0PWNED.json', 'a\tPWNED.json', '   ',
+]
+# Noms que es poden escriure: tal com són, entre cometes, o amb «./» perquè no es llegeixin com una opció.
+NOMS_SEGURS = {
+    'entrada-m04.json': 'entrada-m04.json',
+    'EXP 001-M04-entrada (1).json': '"EXP 001-M04-entrada (1).json"',
+    'Expedient núm. 3 (còpia).json': '"Expedient núm. 3 (còpia).json"',
+    'l\'entrada d’actors [2].json': '"l\'entrada d’actors [2].json"',
+    'e\u0301s.json': '"e\u0301s.json"',
+    '-rf.json': './-rf.json',
+    '--modul M05.json': '"./--modul M05.json"',
+}
+# Una ordre per línia, sense res més que el nom del fitxer (o la ruta d’exemple) i el mòdul.
+ORDRE = re.compile(r'python3 -m motor_cedial ([A-Za-z0-9_./-]+|"[^"$`\\\\%!\n]+") --modul (M\d\d) --sortida sortides/(M\d\d)/prova-(m\d\d)-001')
 
 NODE = r'''
 const fs=require('fs'),vm=require('vm');
@@ -20,12 +39,14 @@ global.window={};global.document={getElementById:id=>elements[id]||(elements[id]
 const page=fs.readFileSync('pipeline/index.html','utf8');
 vm.runInThisContext(page.match(/<script>\r?\n([\s\S]*?)\r?\n<\/script>/)[1]);
 const pipeline=window.CEDIAL_PIPELINE;
-const text=markup=>String(markup).replace(/<[^>]+>/g,' ').replace(/&quot;/g,'"').replace(/\s+/g,' ').trim();
+const plain=markup=>String(markup).replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
+const text=markup=>plain(String(markup).replace(/<[^>]+>/g,' ')).replace(/\s+/g,' ').trim();
 function view(value,name){
   try{pipeline.render(value,name)}catch(error){return {error:error.message}}
   const markup=elements.pipeline.innerHTML;
   return {module:pipeline.moduleOf(value),next:[...markup.matchAll(/<strong>(M\d\d)<\/strong>/g)].map(match=>match[1]).slice(1),
-    listed:text(markup),command:text(elements.command.innerHTML),hint:elements.next.textContent,summaryHidden:elements.summary.className==='hidden'};
+    listed:text(markup),command:text(elements.command.innerHTML),lines:plain(elements.command.innerHTML.replace(/<[^>]+>/g,'')).split('\n'),
+    hint:elements.next.textContent,summaryHidden:elements.summary.className==='hidden'};
 }
 const cases=JSON.parse(fs.readFileSync(0,'utf8'));
 const out=Object.fromEntries(Object.entries(cases).map(([name,item])=>[name,view(item.value,item.name)]));
@@ -59,9 +80,15 @@ class PipelineTests(unittest.TestCase):
             'formulari': (json.loads((ROOT / 'exemples/formulari-peticionari-complet-sintetic.json').read_text(encoding='utf-8')), 'formulari.json'),
             'claus-de-prototip': ({'modul': 'constructor', 'estat': '__proto__', 'seguent_modul': ['toString']}, 'resultat.json'),
             'esquema-desconegut': ({'schema_version': 'M99-1.0'}, 'entrada.json'),
+            'modul-injectat': ({'modul': 'M06', 'estat': 'classificat', 'seguent_modul': ['M07; echo PWNED', 'M07', '$(echo PWNED)', 7, 'M99']}, 'resultat.json'),
+            'nomes-desconeguts': ({'modul': 'M06', 'estat': 'classificat', 'seguent_modul': ['M07 && echo PWNED']}, 'resultat.json'),
+            'derivacio-injectada': ({'modul': 'M05', 'estat': 'qualificat', 'derivacions': ['M06', 'M08 | echo PWNED']}, 'resultat.json'),
             'llista': ([1, 2], 'llista.json'),
             'nul': (None, 'nul.json'),
         })
+        m04_entry = cls.passos['M04']['entrada']
+        cases.update({'perillos-%d' % index: (m04_entry, nom) for index, nom in enumerate(NOMS_PERILLOSOS)})
+        cases.update({'segur-%d' % index: (m04_entry, nom) for index, nom in enumerate(NOMS_SEGURS)})
         result = run(cases)
         cls.views, cls.antecedents, cls.hidden_rule = result['views'], result['antecedents'], result['hiddenRule']
 
@@ -124,6 +151,46 @@ class PipelineTests(unittest.TestCase):
 
     def test_file_names_are_quoted_in_the_command(self):
         self.assertIn('"EXP 001-M04-entrada (1).json" --modul M04', self.views['nom-amb-espais']['command'])
+
+    def test_unsafe_file_names_never_reach_the_command(self):
+        for index, nom in enumerate(NOMS_PERILLOSOS):
+            vista = self.views['perillos-%d' % index]
+            with self.subTest(nom=nom):
+                self.assertEqual(vista['lines'], ['python3 -m motor_cedial /ruta/a/entrada-m04.json --modul M04 --sortida sortides/M04/prova-m04-001'])
+                self.assertIn('no es poden escriure amb seguretat', vista['listed'])
+        for index, (nom, argument) in enumerate(NOMS_SEGURS.items()):
+            vista = self.views['segur-%d' % index]
+            with self.subTest(nom=nom):
+                self.assertEqual(vista['lines'], ['python3 -m motor_cedial ' + argument + ' --modul M04 --sortida sortides/M04/prova-m04-001'])
+                self.assertNotIn('no es poden escriure amb seguretat', vista['listed'])
+
+    def test_only_engine_modules_reach_the_command(self):
+        injectat = self.views['modul-injectat']
+        self.assertEqual(injectat['next'], ['M07'])
+        self.assertEqual(injectat['lines'], ['python3 -m motor_cedial /ruta/a/entrada-m07.json --modul M07 --sortida sortides/M07/prova-m07-001'])
+        self.assertIn('4 valors que aquesta eina no reconeix', injectat['listed'])
+        desconeguts = self.views['nomes-desconeguts']
+        self.assertEqual(desconeguts['next'], [])
+        self.assertEqual(desconeguts['command'], '—')
+        self.assertIn('un valor que aquesta eina no reconeix', desconeguts['listed'])
+        self.assertNotIn('El motor no declara cap mòdul següent', desconeguts['listed'])
+        derivacio = self.views['derivacio-injectada']
+        self.assertEqual(derivacio['next'], ['M06'])
+        self.assertEqual(len(derivacio['lines']), 1)
+
+    def test_every_command_has_the_expected_shape(self):
+        ordres = 0
+        for name, vista in self.views.items():
+            if 'error' in vista or vista['command'] == '—':
+                continue
+            for line in vista['lines']:
+                with self.subTest(cas=name, ordre=line):
+                    found = ORDRE.fullmatch(line)
+                    self.assertIsNotNone(found)
+                    self.assertEqual({found[2]}, {found[3], found[4].upper()})
+                    self.assertIn(found[2], MODULS)
+                    ordres += 1
+        self.assertGreater(ordres, 60)
 
     def test_unexpected_files_do_not_break_the_page(self):
         self.assertEqual(self.views['claus-de-prototip']['next'], [])
