@@ -1,7 +1,7 @@
 /* Pont entre les eines i el motor al navegador.
 
-   Només existeix al lloc construït amb el motor (`portal/construeix.py --amb-motor`), que l’afegeix al final del
-   formulari i del revisor sense canviar-ne res més. Amb el pont:
+   El lloc construït amb el motor (`portal/construeix.py`, per defecte) l’afegeix al final del formulari i del
+   revisor sense canviar-ne res més. Amb el pont:
 
    - el formulari passa les respostes al revisor sense descarregar cap fitxer;
    - el revisor avalua M04, M05 i M06 aquí mateix, munta l’entrada M06 amb el M05 que acaba d’avaluar i conserva
@@ -28,18 +28,17 @@
   const PASSOS = [['formulari', '1 · Formulari', '../formulari/index.html'], ['revisor', '2 · Revisió', '../revisor/index.html'],
     ['expedient', '3 · Expedient i avaluació', '../motor/index.html']];
   const ESTILS = `
-.pont-barra{display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center;margin:0;padding:.55rem 1rem;background:#0f3b40;color:#fff;font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+.pont-barra{display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center;margin:0;padding:.5rem max(1.2rem,calc((100% - var(--ample,1080px))/2 + 1.2rem));background:#34506e;color:#fff;font:14px/1.4 Inter,"Segoe UI",system-ui,-apple-system,sans-serif}
 .pont-barra ol{display:flex;flex-wrap:wrap;gap:.35rem;list-style:none;margin:0;padding:0}
-.pont-barra a{display:inline-block;padding:.2rem .75rem;border:1px solid rgba(255,255,255,.4);border-radius:999px;color:#fff;text-decoration:none}
-.pont-barra a:hover{background:rgba(255,255,255,.18)}
-.pont-barra a[aria-current]{background:#fff;color:#0f3b40;font-weight:700}
-.pont-barra a:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
-.pont-barra.pont-solta{margin:0 0 16px;border-radius:12px}
-.pont-titol{font-weight:700}
-.pont-nota{margin-left:auto}
+.pont-barra a{display:inline-block;padding:.2rem .8rem;border:1px solid rgba(255,255,255,.45);border-radius:999px;color:#fff;font-weight:600;text-decoration:none}
+.pont-barra a:hover{background:rgba(255,255,255,.16)}
+.pont-barra a[aria-current]{background:#fff;border-color:#fff;color:#34506e;font-weight:700}
+.pont-barra a:focus-visible{outline:3px solid #b9c2ee;outline-offset:2px}
+.pont-titol{font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#cfe5c3}
+.pont-nota{margin-left:auto;color:#dce3ea}
 .pont-continua{margin:.8rem 0 0}
 .pont-fitxers{display:flex;flex-wrap:wrap;gap:.3rem 1.1rem}
-.pont-informe{margin:.5rem 0 0;padding:.8rem 1rem;border:1px solid #d8dee8;border-radius:6px;background:#fbfcfd;font:.86rem/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:26rem;overflow-y:auto}
+.pont-informe{margin:.5rem 0 0;padding:.8rem 1rem;border:1px solid #dce3ea;border-radius:8px;background:#f7f9fb;font:.86rem/1.5 "DejaVu Sans Mono",ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:26rem;overflow-y:auto}
 .pont-empremta{overflow-wrap:anywhere;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.88em}
 #pontEstat{margin-top:12px}#pontEstat:empty{display:none}
 `;
@@ -61,9 +60,10 @@
       if (clau === actual) enllac.setAttribute('aria-current', 'step');
       return crea('li', {}, enllac);
     });
-    // El revisor té el cos amb marges: la barra hi va com un tauler més. A les altres pàgines va de banda a banda.
-    document.body.insertBefore(crea('nav', { class: actual === 'revisor' ? 'pont-barra pont-solta' : 'pont-barra', 'aria-label': 'Circuit de l’expedient en aquest navegador' },
-      crea('span', { class: 'pont-titol', text: 'Circuit al navegador' }), crea('ol', {}, ...passos), nota), document.body.firstChild);
+    // De banda a banda, just sota la barra del logotip (o a dalt de tot, si la pàgina no en té).
+    const marca = $('clinic-barra');
+    document.body.insertBefore(crea('nav', { class: 'pont-barra', 'aria-label': 'Circuit de l’expedient en aquest navegador' },
+      crea('span', { class: 'pont-titol', text: 'Circuit al navegador' }), crea('ol', {}, ...passos), nota), marca ? marca.nextSibling : document.body.firstChild);
     actualitza();
   }
 
@@ -122,7 +122,7 @@
     formulariNou.hidden = true;
     const tauler = crea('section', { class: 'panel', id: 'pontMotor' },
       crea('h2', {}, crea('span', { text: 'Avaluació en aquest navegador ' }), marca),
-      crea('p', { class: 'muted', text: 'Aquest lloc inclou el motor: pots avaluar aquí mateix l’entrada que exportaries, sense baixar fitxers ni fer servir la línia d’ordres. És el mateix motor i dona el mateix resultat. Prototip no aprovat: el resultat no és cap dictamen.' }),
+      crea('p', { class: 'muted', text: 'Avalua aquí mateix l’entrada que exportaries, sense baixar fitxers ni fer servir la línia d’ordres. És el mateix motor i dona el mateix resultat. Les regles estan pendents d’aprovació: el resultat no és cap dictamen.' }),
       formulariNou,
       crea('div', { class: 'toolbar' }, botons.M05, botons.munta, botons.M06, botons.M04, reintenta),
       estat, resultat);

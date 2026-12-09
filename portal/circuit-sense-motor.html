@@ -1,0 +1,29 @@
+    <h2>Com es tramita un expedient</h2>
+    <p class="lead">Cada pas produeix un fitxer JSON que és l’entrada del pas següent. Les tres eines web funcionen íntegrament en aquest navegador i no envien cap dada a cap servidor.</p>
+    <ol class="steps">
+      <li>
+        <h3>Formulari</h3>
+        <p class="who">Persona sol·licitant</p>
+        <p>Recull les declaracions sobre la solució, la finalitat prevista i el context d’ús, i en descarrega un JSON de preparació. Desa un esborrany només en aquest navegador.</p>
+        <p class="action"><a class="button" href="formulari/index.html">Obre el formulari</a></p>
+      </li>
+      <li>
+        <h3>Revisor</h3>
+        <p class="who">Persona revisora</p>
+        <p>Contrasta cada declaració amb les evidències, en registra l’estat i la justificació, i exporta les entrades de M04, M05 i M06 per al motor. La de M06 la munta a partir de l’entrada M05 executada i del resultat que el motor n’ha escrit.</p>
+        <p class="action"><a class="button" href="revisor/index.html">Obre el revisor</a></p>
+      </li>
+      <li>
+        <h3>Motor</h3>
+        <p class="who">Ordinador controlat, amb Python</p>
+        <p>Aplica regles versionades i escriu el resultat, la traça i un informe llegible. No s’executa en aquest portal: cal una còpia del repositori i Python 3.9 o posterior.</p>
+        <pre><code>python -m motor_cedial entrada.json --modul M05 --sortida sortides/expedient/M05</code></pre>
+        <p class="who">A macOS i Linux l’ordre sol ser <code>python3</code>. A partir de M06, cada entrada incorpora la del mòdul anterior i l’empremta del seu resultat, que el motor mostra en acabar. Per a M06 no cal copiar res a mà: el revisor la munta amb l’entrada M05 executada i el seu <code>resultat.json</code>.</p>
+      </li>
+      <li>
+        <h3>Pipeline</h3>
+        <p class="who">Persona revisora</p>
+        <p>Carrega el resultat d’un mòdul i indica quins mòduls segueixen, què ha d’incorporar la seva entrada i amb quin comandament s’executen. No munta entrades: la de M06 es prepara al revisor i les dels altres mòduls, segons el seu contracte.</p>
+        <p class="action"><a class="button" href="pipeline/index.html">Obre el pipeline</a></p>
+      </li>
+    </ol>

@@ -27,8 +27,8 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
-      # El lloc porta les eines i la demostració que calcula el motor: no es publica sense la bateria
-      # en verd. A les pull requests no es publica res, i la bateria ja la passa el workflow «Proves».
+      # El lloc és l’aplicació completa, amb el motor: no es publica sense la bateria en verd. A les pull
+      # requests no es publica res, i la bateria ja la passa el workflow «Proves».
       - uses: actions/setup-node@v7
         if: github.event_name != 'pull_request'
         with:
@@ -36,7 +36,12 @@ jobs:
       - name: Passa la bateria de proves
         if: github.event_name != 'pull_request'
         run: python -m unittest discover -s tests
-      # Només la llista tancada de portal/construeix.py i la demostració calculada pel motor.
+      # L’intèrpret de Python per al navegador no és al repositori: es descarrega de l’adreça fixada a
+      # portal/pyodide.lock.json i es verifica per mida i empremta abans de construir res.
+      - name: Obté Pyodide, verificat contra portal/pyodide.lock.json
+        run: python portal/obte_pyodide.py
+      # L’aplicació completa: les eines, la demostració i el motor, que s’executa al navegador de qui la
+      # visita. Publica el codi del motor i les fonts que els seus paquets verifiquen (portal/README.md).
       - name: Construeix el lloc
         run: python portal/construeix.py --sortida _site
       # El lloc només es publica des de main i si una persona administradora ha activat GitHub Pages

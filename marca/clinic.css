@@ -1,0 +1,121 @@
+/* Identitat visual de l’Avaluador CEDIAL · Clínic Barcelona.
+
+   Paleta, tipografia i components comuns a totes les pàgines (els del playbook de Kodex: blau pissarra per a
+   títols, capçaleres de taula i botons; verd per a filets i accents; indi per a enllaços; magenta per als avisos;
+   targetes blanques amb vora fina i cantonades arrodonides).
+
+   Cada pàgina la carrega després dels seus propis estils, de manera que aquestes regles s’hi imposen. No carrega
+   res de fora: ni lletres, ni imatges. */
+
+:root {
+  --ink: #141b3a;
+  --text: #2a3346;
+  --muted: #5e6b7e;
+  --line: #dce3ea;
+  --paper: #fff;
+  --wash: #f7f9fb;
+  --wash-2: #eef1f5;
+  --brand: #34506e;
+  --brand-dark: #263d57;
+  --green: #8dc971;
+  --green-dark: #3f7d2b;
+  --green-bg: #f3f7f0;
+  --indigo: #5b62c0;
+  --indigo-soft: #b9c2ee;
+  --indigo-bg: #eef0fb;
+  --magenta: #c0185a;
+  --magenta-bg: #fbeff4;
+  --warning: #c0185a;
+  --warning-bg: #fbeff4;
+  --error: #c0185a;
+  --error-bg: #fbeff4;
+  --ok: #3f7d2b;
+  --ok-bg: #f3f7f0;
+  --focus: #dfe3f7;
+  --radi: 12px;
+  --lletra: Inter, "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --mono: "DejaVu Sans Mono", ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  font-family: var(--lletra);
+  color: var(--text);
+  background: var(--wash);
+}
+
+body { font-family: var(--lletra); color: var(--text); background: var(--wash); }
+strong, b { color: var(--ink); }
+
+/* --- Barra d’identitat: el logotip del Clínic, el nom de l’aplicació i l’estat de les regles --------------- */
+.clinic-barra { display: flex; align-items: center; justify-content: space-between; gap: .6rem 1rem; flex-wrap: wrap; background: var(--paper); border-bottom: 1px solid var(--line); padding: .65rem max(1.2rem, calc((100% - var(--ample, 1080px)) / 2 + 1.2rem)); }
+.clinic-marca { display: flex; align-items: center; gap: .9rem; color: var(--brand); text-decoration: none; }
+.clinic-marca img { display: block; height: 40px; width: auto; }
+.clinic-marca span { padding-left: .9rem; border-left: 1px solid var(--line); font-size: 1.02rem; font-weight: 800; letter-spacing: -.02em; line-height: 40px; }
+.clinic-marca:hover span { color: var(--brand-dark); }
+.clinic-marca:focus-visible { outline: 3px solid var(--indigo-soft); outline-offset: 3px; border-radius: 4px; }
+.clinic-estat { border: 1px solid #efc3d5; border-radius: 999px; background: var(--magenta-bg); color: var(--magenta); padding: .22rem .75rem; font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+
+/* --- Capçalera de pàgina: fons blanc, títol blau pissarra, filet verd -------------------------------------- */
+header { background: var(--paper); color: var(--text); }
+body > header { border-bottom: 3px solid var(--green); padding-left: max(1.2rem, calc((100% - var(--ample, 1080px)) / 2 + 1.2rem)); padding-right: max(1.2rem, calc((100% - var(--ample, 1080px)) / 2 + 1.2rem)); }
+header h1 { color: var(--brand); font-weight: 800; letter-spacing: -.035em; line-height: 1.08; }
+header p, header p.sub { color: var(--text); }
+header a { color: var(--indigo); font-weight: 600; }
+.clinic-sobretitol { margin: 0 0 .55rem; color: var(--green-dark); font-size: .76rem; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; }
+header p.clinic-sobretitol { color: var(--green-dark); font-size: .76rem; }
+header p.clinic-lema { margin: .35rem 0 0; color: var(--green-dark); font-size: clamp(1.1rem, 2vw, 1.4rem); font-style: italic; font-weight: 700; letter-spacing: -.01em; }
+
+/* --- Títols i text -------------------------------------------------------------------------------------------- */
+h2, h3, h4, h5 { color: var(--ink); }
+main h2 { color: var(--brand); font-weight: 800; letter-spacing: -.02em; }
+main > h2 { padding-bottom: .45rem; border-bottom: 3px solid var(--green); }
+main > h2 + .lead { margin-top: .8rem; }
+.lead, .meta, .muted, .hint, .intro { color: var(--muted); }
+main :is(p, li, td, dd, summary, footer) > a:not(.button):not(.file-button), footer a { color: var(--indigo); font-weight: 600; text-underline-offset: .15em; }
+code, .mono, kbd, samp { font-family: var(--mono); }
+code { background: var(--wash-2); color: var(--ink); border-radius: 5px; }
+pre { background: var(--wash-2); border-radius: 8px; font-family: var(--mono); }
+pre code { background: none; }
+
+/* --- Targetes i avisos ------------------------------------------------------------------------------------------- */
+.panel, .steps li, .table-wrap, main section, main details, body > section { border-color: var(--line); border-radius: var(--radi); }
+.notice { border-left: 5px solid var(--magenta); border-radius: var(--radi); background: var(--magenta-bg); color: var(--text); }
+.success { border-left: 5px solid var(--green); border-radius: var(--radi); background: var(--green-bg); color: var(--text); }
+.rebuig { border-left: 5px solid var(--magenta); border-radius: var(--radi); background: var(--magenta-bg); color: var(--text); }
+.clinic-nota { margin: 1rem 0; padding: .9rem 1.1rem; border-left: 5px solid var(--indigo); border-radius: var(--radi); background: var(--indigo-bg); color: var(--text); }
+.clinic-nota p { margin: 0 0 .5rem; }
+.clinic-nota p:last-child { margin-bottom: 0; }
+
+/* --- Passos numerats: cercle blau pissarra amb el número ----------------------------------------------------- */
+.steps h3 { color: var(--ink); }
+.steps h3::before { background: var(--brand); font-weight: 700; }
+.who { color: var(--green-dark); }
+
+/* --- Botons ------------------------------------------------------------------------------------------------------- */
+a.button, button, .file-button, .file { border-radius: 8px; font-family: var(--lletra); }
+a.button { background: var(--brand); }
+a.button:hover { background: var(--brand-dark); }
+a.button.secondary { background: var(--paper); border: 1px solid var(--brand); color: var(--brand); }
+a.button.secondary:hover { background: var(--wash-2); }
+a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 3px solid var(--indigo-soft); outline-offset: 2px; }
+
+/* --- Taules: capçalera blau pissarra i files alternes ------------------------------------------------------- */
+thead th { background: var(--brand); color: #fff; border-color: var(--brand); font-size: .9rem; font-weight: 700; letter-spacing: 0; text-transform: none; }
+tbody tr:nth-child(even) > * { background: var(--wash); }
+tbody th { color: var(--ink); }
+tr.group th { background: var(--wash-2); color: var(--brand); font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; }
+.table-wrap { overflow: hidden; overflow-x: auto; }
+
+/* --- Etiquetes d’estat ---------------------------------------------------------------------------------------- */
+.badge { background: var(--wash-2); color: var(--brand); }
+.badge.ok { background: var(--green-bg); color: var(--green-dark); }
+.badge.pending, .badge.warn { background: var(--indigo-bg); color: var(--indigo); }
+.badge.review, .badge.error { background: var(--magenta-bg); color: var(--magenta); }
+
+/* --- Peu ------------------------------------------------------------------------------------------------------------ */
+main > footer, body > footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .86rem; }
+
+@media (max-width: 560px) {
+  .clinic-marca span { display: none; }
+}
+@media print {
+  .clinic-estat { border-color: #999; background: none; color: #000; }
+  body > header { border-bottom-color: #999; }
+}

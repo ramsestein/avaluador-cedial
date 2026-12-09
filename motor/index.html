@@ -6,17 +6,16 @@
   <meta name="description" content="L’expedient de l’Avaluador CEDIAL avaluat mòdul a mòdul dins del navegador, sense servidor.">
   <title>Avaluador CEDIAL · Expedient al navegador</title>
   <style>
-    :root { --ink:#15252d; --muted:#5e6c73; --line:#d7e1e3; --paper:#fff; --wash:#f5f8f8; --brand:#006e72; --brand-dark:#005155; --warning:#8a5200; --warning-bg:#fff4df; --focus:#dceff0; --error:#8f2a20; --error-bg:#fbe9e7; --ok:#17603a; --ok-bg:#e2f3e8; }
+    :root { --ink:#141b3a; --muted:#5e6b7e; --line:#dce3ea; --paper:#fff; --wash:#f7f9fb; --brand:#34506e; --brand-dark:#263d57; --warning:#c0185a; --warning-bg:#fbeff4; --focus:#dfe3f7; --error:#c0185a; --error-bg:#fbeff4; --ok:#3f7d2b; --ok-bg:#f3f7f0; --ample:980px; }
     * { box-sizing:border-box; }
     [hidden] { display:none !important; }
     body { margin:0; color:var(--ink); background:var(--wash); font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
-    header { background:var(--brand-dark); color:#fff; padding:1.6rem max(1.2rem,calc((100vw - 980px)/2)) 2.2rem; }
-    header a { color:#d9eeee; }
+    header { background:var(--paper); padding:1.6rem max(1.2rem,calc((100vw - 980px)/2)) 2.2rem; }
     header .crumb { margin:0 0 1rem; font-size:.92rem; }
     header h1 { margin:0; font-size:clamp(1.65rem,3vw,2.3rem); letter-spacing:-.03em; }
-    header p.sub { max-width:760px; margin:.5rem 0 0; color:#d9eeee; }
+    header p.sub { max-width:760px; margin:.5rem 0 0; }
     main { max-width:980px; padding:1.2rem 1.2rem 4rem; margin:auto; }
-    .notice { margin:1rem 0; padding:.9rem 1.1rem; border-left:4px solid var(--warning); border-radius:4px; background:var(--warning-bg); color:#533800; }
+    .notice { margin:1rem 0; padding:.9rem 1.1rem; border-left:4px solid var(--warning); border-radius:4px; background:var(--warning-bg); }
     .panel { background:var(--paper); border:1px solid var(--line); border-radius:9px; padding:1.15rem 1.25rem; margin:1rem 0; }
     h2 { margin:0 0 .6rem; font-size:1.2rem; }
     h3 { margin:1.2rem 0 .4rem; font-size:1.05rem; }
@@ -40,11 +39,11 @@
     button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible { outline:3px solid var(--focus); outline-offset:2px; border-color:var(--brand); }
     .actions { display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; }
     progress { display:block; width:100%; height:.6rem; margin:.5rem 0; accent-color:var(--brand); }
-    .badge { display:inline-block; border-radius:999px; padding:.08rem .6rem; font-size:.8rem; font-weight:700; background:#e9eef0; color:#3d4b52; white-space:nowrap; }
+    .badge { display:inline-block; border-radius:999px; padding:.08rem .6rem; font-size:.8rem; font-weight:700; background:#eef1f5; color:#34506e; white-space:nowrap; }
     .badge.ok { background:var(--ok-bg); color:var(--ok); }
     .badge.error { background:var(--error-bg); color:var(--error); }
     .badge.warn { background:var(--warning-bg); color:var(--warning); }
-    .rebuig { padding:.8rem 1rem; border-left:4px solid var(--error); border-radius:4px; background:var(--error-bg); color:#5c1b14; overflow-wrap:anywhere; }
+    .rebuig { padding:.8rem 1rem; border-left:4px solid var(--error); border-radius:4px; background:var(--error-bg);  overflow-wrap:anywhere; }
     .box { padding:.7rem 1rem; border:1px solid var(--line); border-radius:6px; background:#fbfcfc; margin:.2rem 0 .9rem; }
     .resum { font-size:1.05rem; font-weight:650; }
     dl { display:grid; grid-template-columns:max-content minmax(0,1fr); gap:.3rem 1rem; margin:.6rem 0; }
@@ -58,11 +57,11 @@
     ul.plain { margin:.3rem 0; padding-left:1.25rem; }
     ul.plain li { margin:.25rem 0; }
     table { width:100%; border-collapse:collapse; margin:.6rem 0; }
-    th, td { text-align:left; vertical-align:top; padding:.45rem .6rem .45rem 0; border-top:1px solid var(--line); }
+    th, td { text-align:left; vertical-align:top; padding:.5rem .7rem; border-top:1px solid var(--line); }
     thead th { border-top:0; color:var(--muted); font-size:.8rem; letter-spacing:.04em; text-transform:uppercase; }
     tbody th { font-weight:650; white-space:nowrap; }
     td.detall { overflow-wrap:anywhere; }
-    td.accions { white-space:nowrap; text-align:right; padding-right:0; }
+    td.accions { white-space:nowrap; text-align:right; }
     td.accions button { margin-left:.3rem; }
     @media (max-width:720px) {
       .fields { grid-template-columns:1fr; } dl { grid-template-columns:1fr; }
@@ -75,15 +74,20 @@
       td.accions button { margin:.2rem .3rem 0 0; }
     }
   </style>
+  <link rel="stylesheet" href="../marca/clinic.css">
 </head>
 <body>
+  <div class="clinic-barra" id="clinic-barra">
+    <a class="clinic-marca" href="../index.html"><img src="../marca/clinic-barcelona.png" width="105" height="40" alt="Clínic Barcelona"><span>Avaluador CEDIAL</span></a>
+    <span class="clinic-estat">Regles pendents d’aprovació</span>
+  </div>
   <header>
     <p class="crumb"><a href="../index.html">← Portal de l’Avaluador CEDIAL</a></p>
     <h1>Expedient al navegador</h1>
     <p class="sub">Avalua l’expedient mòdul a mòdul amb el mateix motor que la línia d’ordres, sense instal·lar res i sense cap servidor.</p>
   </header>
   <main>
-    <aside class="notice" role="note"><strong>Prototip no aprovat.</strong> El resultat no és cap dictamen del CEDIAL: les regles estan pendents d’aprovació jurídica i institucional. No hi carreguis dades identificatives de pacients.</aside>
+    <aside class="notice" role="note"><strong>Regles pendents d’aprovació.</strong> El resultat no és cap dictamen del CEDIAL: és una proposta que el motor marca com a no aprovada, perquè les regles estan pendents d’aprovació jurídica i institucional. No hi carreguis dades identificatives de pacients.</aside>
 
     <section class="panel" aria-labelledby="t-motor">
       <h2 id="t-motor">Motor <span id="marca" class="badge">carregant</span></h2>
@@ -98,7 +102,7 @@
       <p class="meta">El que s’ha avaluat aquí, i el que es pot avaluar ara. Es conserva mentre la pestanya és oberta; per continuar un altre dia, desa’l en un fitxer.</p>
       <p id="identitat" role="status" hidden></p>
       <table>
-        <thead><tr><th scope="col">Mòdul</th><th scope="col">Situació</th><th scope="col">Resultat</th><th scope="col"><span class="meta">Accions</span></th></tr></thead>
+        <thead><tr><th scope="col">Mòdul</th><th scope="col">Situació</th><th scope="col">Resultat</th><th scope="col">Accions</th></tr></thead>
         <tbody id="files"></tbody>
       </table>
       <div class="actions">

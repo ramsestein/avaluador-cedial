@@ -1,12 +1,12 @@
 # Manual del projecte Avaluador CEDIAL
 
 **Versió del manual:** 0.1.0  
-**Estat del projecte:** prototip executable no aprovat institucionalment  
+**Estat del projecte:** aplicació completa i funcional; regles pendents d’aprovació institucional  
 **Data de redacció:** 2026-09-27
 
 Aquest document explica què és l’Avaluador CEDIAL, com està construït, com s’utilitza, com es verifica, com es podria desplegar i com s’ha de mantenir quan canvia una font jurídica, una guia o un criteri intern. És alhora manual d’arquitectura, manual d’operació i manual de governança.
 
-El projecte no és encara un producte regulador en producció ni substitueix el CEDIAL, els assessors jurídics, els responsables clínics, els òrgans d’ètica, els responsables de protecció de dades o els organismes notificats. Els resultats actuals són propostes de classificació i registres de revisió. La decisió institucional continua fora del càlcul automàtic.
+L’aplicació és completa i funcional: tot el circuit, del formulari a l’avaluació, es fa al navegador, sense servidor. Les regles que aplica, però, no estan aprovades: no és un producte regulador en producció ni substitueix el CEDIAL, els assessors jurídics, els responsables clínics, els òrgans d’ètica, els responsables de protecció de dades o els organismes notificats. Els resultats actuals són propostes de classificació i registres de revisió. La decisió institucional continua fora del càlcul automàtic.
 
 ## 1. Què resol el projecte
 
@@ -226,7 +226,7 @@ M16 prepara un esborrany quan no hi ha bloquejos, hi ha plantilla i política ap
 
 ### 7.1. Requisits
 
-El prototip funciona amb Python 3.9 o posterior i la biblioteca estàndard. No necessita xarxa ni un compte extern per executar el motor.
+L’aplicació web només necessita un navegador (secció 9.1). La línia d’ordres, que serveix per reproduir i auditar una avaluació, funciona amb Python 3.9 o posterior i la biblioteca estàndard. No necessita xarxa ni un compte extern per executar el motor.
 
 ```sh
 cd "/Users/xborrat/Documents/Avaluador CEDIAL"
@@ -380,7 +380,7 @@ La primera implantació hauria de ser offline o en una màquina controlada:
 
 És la forma més senzilla de provar el circuit sense convertir encara el prototip en un servei assistencial.
 
-El portal estàtic (`portal/`, vegeu [portal/README.md](portal/README.md)) permet compartir la pàgina d’entrada, les tres eines HTML i un expedient d’exemple des de GitHub Pages sense desplegar cap servei: tot s’executa al navegador de qui el visita i el motor continua executant-se en local. Un lloc de GitHub Pages és públic encara que el repositori sigui privat. Com a prototip, el lloc es pot construir amb el motor executant-se dins del navegador, amb el mateix codi i el mateix resultat que la línia d’ordres ([motor/README.md](motor/README.md)). En aquest lloc el circuit sencer es fa sense baixar fitxers ni fer servir la línia d’ordres: el formulari passa les respostes al revisor, el revisor avalua M04, M05 i M06, i una pàgina encadena la resta de mòduls. No s’inclou per defecte, perquè comporta publicar el codi del motor i les fonts.
+L’aplicació web (`portal/`, vegeu [portal/README.md](portal/README.md)) és un lloc estàtic amb la pàgina d’entrada, el formulari, el revisor, l’expedient i un expedient d’exemple. No desplega cap servei: tot s’executa al navegador de qui la visita, també el motor, amb el mateix codi i el mateix resultat que la línia d’ordres ([motor/README.md](motor/README.md)). El circuit sencer es fa sense baixar fitxers ni fer servir la línia d’ordres: el formulari passa les respostes al revisor, el revisor avalua M04, M05 i M06, i la pàgina de l’expedient encadena la resta de mòduls. Un lloc de GitHub Pages és públic encara que el repositori sigui privat, i publicar l’aplicació comporta publicar el codi del motor i les fonts; `python portal/construeix.py --sense-motor` construeix un lloc sense el motor.
 
 ### 9.2. Servei intern
 

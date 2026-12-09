@@ -6,17 +6,14 @@
   <meta name="description" content="Formulari local de preparació d'expedients CEDIAL.">
   <title>CEDIAL · Preparació d'expedient</title>
   <style>
-    :root { --ink:#15252d; --muted:#5e6c73; --line:#d7e1e3; --paper:#fff; --wash:#f5f8f8; --brand:#006e72; --brand-dark:#005155; --warning:#8a5200; --warning-bg:#fff4df; --focus:#dceff0; }
+    :root { --ink:#141b3a; --muted:#5e6b7e; --line:#dce3ea; --paper:#fff; --wash:#f7f9fb; --brand:#34506e; --brand-dark:#263d57; --warning:#c0185a; --warning-bg:#fbeff4; --focus:#dfe3f7; --ample:1080px; }
     * { box-sizing:border-box; }
     body { margin:0; color:var(--ink); background:var(--wash); font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
-    header { background:var(--brand-dark); color:#fff; padding:2.7rem max(1.2rem,calc((100vw - 1080px)/2)); }
-    .identitat { display:flex; align-items:center; justify-content:space-between; gap:1rem; background:var(--paper); border-bottom:1px solid var(--line); padding:.7rem max(1.2rem,calc((100vw - 1080px)/2)); }
-    .identitat img { display:block; height:40px; width:auto; }
-    .identitat span { color:var(--muted); font-size:.8rem; font-weight:700; letter-spacing:.05em; text-transform:uppercase; }
+    header { background:var(--paper); padding:2rem max(1.2rem,calc((100vw - 1080px)/2)) 2.1rem; }
     header h1 { margin:0; font-size:clamp(1.65rem,3vw,2.4rem); letter-spacing:-.03em; }
-    header p { max-width:760px; margin:.55rem 0 0; color:#d9eeee; }
+    header p { max-width:760px; margin:.55rem 0 0; }
     main { max-width:1080px; padding:1.5rem 1.2rem 4rem; margin:auto; }
-    .notice { margin:1.3rem 0; padding:1rem 1.1rem; border-left:4px solid var(--warning); border-radius:4px; background:var(--warning-bg); color:#533800; }
+    .notice { margin:1.3rem 0; padding:1rem 1.1rem; border-left:4px solid var(--warning); border-radius:4px; background:var(--warning-bg); }
     .toolbar { display:flex; flex-wrap:wrap; gap:.65rem; align-items:center; margin:1.15rem 0; }
     button, .file-button { border:0; border-radius:6px; background:var(--brand); color:white; padding:.62rem .9rem; font:inherit; font-weight:650; cursor:pointer; }
     button:hover, .file-button:hover { background:var(--brand-dark); }
@@ -34,11 +31,11 @@
     .field-grid .wide { grid-column:1/-1; }
     label { display:block; font-weight:650; margin-bottom:.35rem; }
     label .optional { color:var(--muted); font-weight:400; }
-    input, select, textarea { width:100%; min-height:2.6rem; border:1px solid #acbdc1; border-radius:5px; padding:.58rem .65rem; font:inherit; color:inherit; background:white; }
+    input, select, textarea { width:100%; min-height:2.6rem; border:1px solid #c5cfda; border-radius:5px; padding:.58rem .65rem; font:inherit; color:inherit; background:white; }
     textarea { min-height:6.5rem; resize:vertical; }
     input:focus,select:focus,textarea:focus,button:focus { outline:3px solid var(--focus); outline-offset:1px; border-color:var(--brand); }
     .hint { color:var(--muted); font-size:.87rem; margin:.25rem 0 0; }
-    .question-help { margin:.55rem 0 .2rem; border:1px solid #dce8e8; border-radius:6px; background:#f7fbfb; }
+    .question-help { margin:.55rem 0 .2rem; border:1px solid #dce3ea; border-radius:6px; background:#f7f9fb; }
     .question-help summary { cursor:pointer; padding:.45rem .65rem; color:var(--brand-dark); font-weight:650; font-size:.9rem; }
     .question-help .help-body { padding:.15rem .7rem .7rem; color:var(--muted); font-size:.9rem; }
     .question-help p { margin:.45rem 0 0; }
@@ -57,7 +54,7 @@
     .choices input { width:auto; min-height:0; }
     .evidence { margin-top:.65rem; }
     .evidence input { min-height:2.25rem; }
-    .screen-matrix { margin:.8rem 0 0; border:1px solid #cfe0e2; background:#fbfdfd; }
+    .screen-matrix { margin:.8rem 0 0; border:1px solid #dce3ea; background:#fbfcfd; }
     .screen-matrix > summary { padding:.75rem .85rem; font-size:.95rem; }
     .screen-matrix .matrix-intro { margin:0 .85rem .75rem; color:var(--muted); font-size:.9rem; }
     .screen-rule-group { border-top:1px solid var(--line); }
@@ -70,21 +67,22 @@
     .screen-row-grid { display:grid; grid-template-columns:180px 1fr; gap:.65rem; }
     .screen-row-grid textarea { min-height:4.2rem; }
     .hidden { display:none !important; }
-    .review { background:#edf6f6; padding:1rem 1.25rem; border-top:1px solid var(--line); }
+    .review { background:#f3f7f0; padding:1rem 1.25rem; border-top:1px solid var(--line); }
     .review p { margin:0 0 .65rem; color:var(--muted); font-size:.9rem; }
     .review-grid { display:grid; grid-template-columns:1fr 1fr; gap:.9rem; }
-    .summary-box { margin:1.25rem; padding:1rem; border-radius:6px; background:#f0f5f5; }
+    .summary-box { margin:1.25rem; padding:1rem; border-radius:6px; background:#eef1f5; }
     .summary-box ul { margin:.3rem 0 0; padding-left:1.2rem; }
     footer { color:var(--muted); font-size:.9rem; margin-top:2rem; }
     @media (max-width:680px) { .field-grid,.review-grid,.screen-row-grid { grid-template-columns:1fr; } .progress { grid-template-columns:repeat(2,1fr); } }
     @media print { body { background:#fff; font-size:11pt; } header { background:#fff; color:#000; padding:0 0 1rem; } header p { color:#333; } .toolbar,.progress,.notice,footer,.evidence,.review,.module-note { display:none!important; } details { border:0; break-inside:avoid; } details:not([open]) { display:block; } details:not([open]) .questions { display:none; } section { border:0; } }
-    .portal-link{margin:0 0 8px;font-size:.9rem}.portal-link a{color:inherit}
+    .portal-link{margin:0 0 .8rem;font-size:.9rem}
   </style>
+  <link rel="stylesheet" href="../marca/clinic.css">
 </head>
 <body>
-  <div class="identitat">
-    <img src="../marca/clinic-barcelona.png" width="105" height="40" alt="Clínic Barcelona">
-    <span>Prototip no aprovat</span>
+  <div class="clinic-barra" id="clinic-barra">
+    <a class="clinic-marca" href="../index.html"><img src="../marca/clinic-barcelona.png" width="105" height="40" alt="Clínic Barcelona"><span>Avaluador CEDIAL</span></a>
+    <span class="clinic-estat">Regles pendents d’aprovació</span>
   </div>
   <header>
     <p class="portal-link"><a href="../index.html">← Portal de l’Avaluador CEDIAL</a></p>
@@ -469,7 +467,7 @@
     $('#clear').addEventListener('click',()=>{ if(!confirm('S’esborraran totes les respostes desades en aquest navegador. Descarrega abans l’expedient si el vols conservar. Vols continuar?'))return; clearTimeout(timer); $('#cedial-form').reset(); defaultDate(); try { localStorage.removeItem(DRAFT); } catch (_) { /* storage unavailable */ } updateVisibility(); $('#save-status').textContent='Formulari buit.'; });
     $('#print').addEventListener('click',()=>window.print());
     try { const saved=localStorage.getItem(DRAFT); if(saved) { applyData(JSON.parse(saved)); $('#save-status').textContent='S’ha recuperat el darrer esborrany local.'; } } catch (_) { /* Browser storage unavailable: the form still works. */ }
-    // What «Descarrega l’expedient» writes. The site built with the engine (portal/construeix.py --amb-motor)
+    // What «Descarrega l’expedient» writes. The site built with the engine (portal/construeix.py)
     // reads it to hand the answers to the reviewer in the same tab; nothing uses it otherwise.
     window.CEDIAL_FORMULARI_CONTRACT={data};
     updateVisibility();

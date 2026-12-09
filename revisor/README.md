@@ -8,9 +8,9 @@ Utilitza «Exporta actors i rols per a M04» per obtenir `M04-1.0` executable. L
 
 El catàleg legal és `disseny/M04-actors-rols/criteris-rols.json`; `criteris-rols.js` és la còpia per obrir el revisor sense servidor. Les proves comproven que coincideixen. Consulta [criteris i traspassos M04](../disseny/M04-actors-rols/README.md) i [registre de fonts](../referencies/04_notes/verificacio-m04-2026-10-04.md).
 
-Prototip local de supervisió humana universal. Obre `index.html` directament al navegador; no necessita servidor ni xarxa.
+Eina de supervisió humana universal. Sola, s’obre amb `index.html` directament al navegador; no necessita servidor ni xarxa.
 
-Al lloc construït amb el motor (`python portal/construeix.py --amb-motor`), la pàgina rep a més un tauler «Avaluació en aquest navegador»: avalua les entrades de M04, M05 i M06 sense exportar-les i munta M06 amb el M05 acabat d’avaluar. Les construeix amb les mateixes funcions i comprovacions que els botons d’exportació descrits aquí; vegeu [motor/README.md](../motor/README.md).
+A l’aplicació construïda (`python portal/construeix.py`), la pàgina rep a més un tauler «Avaluació en aquest navegador»: avalua les entrades de M04, M05 i M06 sense exportar-les i munta M06 amb el M05 acabat d’avaluar. Les construeix amb les mateixes funcions i comprovacions que els botons d’exportació descrits aquí; vegeu [motor/README.md](../motor/README.md).
 
 ## Flux
 

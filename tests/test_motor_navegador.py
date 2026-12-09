@@ -3,7 +3,7 @@
 Tres coses es comproven aquí:
 
 - `portal/obte_pyodide.py` només accepta l’intèrpret que fixa `portal/pyodide.lock.json`;
-- el lloc només inclou el motor quan es demana (`--amb-motor`), i llavors hi publica exactament la pàgina, els
+- el lloc sense motor (`--sense-motor`) no en publica res, i el lloc complet hi publica exactament la pàgina, els
   fitxers que el motor llegeix i l’intèrpret;
 - cada entrada avaluada amb l’intèrpret del navegador, carregat del lloc construït, dona el mateix codi de
   sortida, el mateix text i els mateixos tres fitxers que la línia d’ordres;
@@ -226,7 +226,7 @@ class LlocAmbMotorTests(unittest.TestCase):
         cls.interpret = tmp / 'interpret'
         obte_pyodide.obte(cls.interpret, cls.lock, obre=lambda adreca: contextlib.closing(io.BytesIO(arxiu)))
         cls.sense, cls.amb = tmp / 'sense', tmp / 'amb'
-        construeix.construeix(cls.sense, versio='prova')
+        construeix.construeix(cls.sense, versio='prova', motor=False)
         cls.publicats = construeix.construeix(cls.amb, versio='prova', motor=True, pyodide=cls.interpret, lock_pyodide=cls.lock)
         cls.manifest = json.loads((cls.amb / 'motor/paquet.json').read_text(encoding='utf-8'))
         cls.paquet = construeix.fitxers_motor()
@@ -235,18 +235,26 @@ class LlocAmbMotorTests(unittest.TestCase):
         publicat = files(self.sense)
         self.assertEqual([path for path in publicat if path.startswith('motor')], [])
         self.assertEqual([path for path in publicat if path.endswith(('.py', '.pdf', '.mjs', '.wasm', '.lock.json'))], [])
-        # Publicar el motor és una decisió pendent: el workflow que publica el lloc no la pot prendre.
-        self.assertNotIn('amb-motor', (ROOT / '.github/workflows/portal.yml').read_text(encoding='utf-8'))
+
+    def test_the_published_site_is_the_complete_application(self):
+        # L’aplicació és autocontinguda: el workflow obté l’intèrpret verificat i construeix el lloc complet.
+        portal = (ROOT / '.github/workflows/portal.yml').read_text(encoding='utf-8')
+        self.assertNotIn('--sense-motor', portal)
+        self.assertLess(portal.index('run: python portal/obte_pyodide.py'), portal.index('run: python portal/construeix.py'))
+        # Des de la línia d’ordres, el lloc complet és el que es construeix si no es demana res més.
+        codi = (ROOT / 'portal/construeix.py').read_text(encoding='utf-8')
+        self.assertIn('motor=not args.sense_motor', codi)
 
     def test_with_the_option_the_site_adds_only_the_page_the_package_and_the_interpreter(self):
         afegit = set(PAGINA) | {'motor/paquet.json'} | {'motor/paquet/' + rel for rel in self.paquet} | {'motor/pyodide/' + nom for nom in FALS}
         self.assertEqual(set(files(self.amb)), set(files(self.sense)) | afegit)
         self.assertEqual(self.publicats, sorted(set(files(self.amb)) - {'.nojekyll', construeix.MARCA}))
         self.assertEqual(construeix.MOTOR_PAGINA, PAGINA)
-        # Tot el que ja es publicava és igual, tret de les tres pàgines que s’enllacen amb el motor
-        # (tests/test_expedient_navegador.py comprova què se’ls afegeix).
+        # Tot el que ja es publicava és igual, tret de les dues eines que s’enllacen amb el motor
+        # (tests/test_expedient_navegador.py comprova què se’ls afegeix) i de la portada, que sense motor
+        # explica el circuit amb la línia d’ordres (tests/test_portal.py).
         for rel in files(self.sense):
-            if rel not in construeix.AFEGITS:
+            if rel not in construeix.AFEGITS and rel != construeix.PORTADA:
                 with self.subTest(fitxer=rel):
                     self.assertEqual((self.amb / rel).read_bytes(), (self.sense / rel).read_bytes())
 
@@ -307,9 +315,9 @@ class LlocAmbMotorTests(unittest.TestCase):
         for modul in expedient_demo.MODULS:
             self.assertTrue((self.amb / 'demo' / modul / 'entrada.json').is_file())
 
-    def test_the_page_keeps_the_prototype_notice_and_never_builds_html_from_values(self):
+    def test_the_page_keeps_the_approval_notice_and_never_builds_html_from_values(self):
         pagina = (ROOT / 'motor/index.html').read_text(encoding='utf-8')
-        self.assertIn('<strong>Prototip no aprovat.</strong>', pagina)
+        self.assertIn('<strong>Regles pendents d’aprovació.</strong> El resultat no és cap dictamen del CEDIAL', pagina)
         self.assertIn('href="../index.html"', pagina)
         for rel in PAGINA:
             with self.subTest(fitxer=rel):

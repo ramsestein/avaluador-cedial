@@ -3,98 +3,119 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Portal de l’Avaluador CEDIAL: eines locals per preparar, revisar i seguir expedients de software sanitari.">
+  <meta name="description" content="Avaluador CEDIAL: aplicació per preparar, revisar i avaluar expedients de software sanitari.">
   <title>Avaluador CEDIAL</title>
   <style>
-    :root { --ink:#15252d; --muted:#5e6c73; --line:#d7e1e3; --paper:#fff; --wash:#f5f8f8; --brand:#006e72; --brand-dark:#005155; --warning:#8a5200; --warning-bg:#fff4df; --focus:#dceff0; }
+    :root { --ink:#141b3a; --muted:#5e6b7e; --line:#dce3ea; --paper:#fff; --wash:#f7f9fb; --brand:#34506e; --brand-dark:#263d57; --warning:#c0185a; --warning-bg:#fbeff4; --focus:#dfe3f7; --ample:1080px; }
     * { box-sizing:border-box; }
     body { margin:0; color:var(--ink); background:var(--wash); font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
-    header { background:var(--brand-dark); color:#fff; padding:2.7rem max(1.2rem,calc((100vw - 1080px)/2)); }
-    .identitat { display:flex; align-items:center; justify-content:space-between; gap:1rem; background:var(--paper); border-bottom:1px solid var(--line); padding:.7rem max(1.2rem,calc((100vw - 1080px)/2)); }
-    .identitat img { display:block; height:40px; width:auto; }
-    .identitat span { color:var(--muted); font-size:.8rem; font-weight:700; letter-spacing:.05em; text-transform:uppercase; }
-    header h1 { margin:0; font-size:clamp(1.8rem,3.4vw,2.6rem); letter-spacing:-.03em; }
-    header p { max-width:760px; margin:.6rem 0 0; color:#d9eeee; font-size:1.08rem; }
+    header { background:var(--paper); padding:2.6rem max(1.2rem,calc((100vw - 1080px)/2)) 2.4rem; }
+    .portada { display:flex; align-items:center; justify-content:space-between; gap:2.5rem; }
+    header h1 { margin:0; font-size:clamp(2.3rem,5.4vw,3.7rem); letter-spacing:-.035em; }
+    header p { max-width:640px; margin:.9rem 0 0; font-size:1.08rem; }
+    .icones { flex:none; display:grid; grid-template-columns:repeat(4,3rem); gap:1.5rem 1.7rem; }
+    .icones svg { display:block; width:3rem; height:3rem; fill:none; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
+    .icones svg:nth-child(odd) { transform:rotate(-6deg); }
+    .icones svg:nth-child(even) { transform:translateY(.5rem) rotate(5deg); }
     main { max-width:1080px; padding:1.5rem 1.2rem 4rem; margin:auto; }
-    h2 { font-size:1.35rem; margin:2.2rem 0 .4rem; }
+    h2 { font-size:1.45rem; margin:2.4rem 0 .4rem; }
     .lead { color:var(--muted); margin:0 0 1rem; max-width:780px; }
-    .notice { margin:1.3rem 0; padding:1rem 1.1rem; border-left:4px solid var(--warning); border-radius:4px; background:var(--warning-bg); color:#533800; }
+    .notice { margin:1.3rem 0; padding:1rem 1.1rem; border-left:4px solid var(--warning); border-radius:4px; background:var(--warning-bg); }
     .steps { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; counter-reset:pas; }
-    .steps li { counter-increment:pas; background:var(--paper); border:1px solid var(--line); border-radius:9px; padding:1.1rem 1.25rem 1.25rem; display:flex; flex-direction:column; }
-    .steps h3 { margin:0 0 .15rem; font-size:1.12rem; }
-    .steps h3::before { content:counter(pas); display:inline-grid; place-items:center; width:1.7rem; height:1.7rem; margin-right:.55rem; border-radius:50%; background:var(--brand); color:#fff; font-size:.9rem; }
-    .who { color:var(--brand-dark); font-size:.82rem; font-weight:750; letter-spacing:.04em; text-transform:uppercase; margin:0 0 .5rem; }
-    .steps p { margin:0 0 .8rem; }
-    .steps .action { margin-top:auto; }
+    .steps.tres { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .steps li { counter-increment:pas; background:var(--paper); border:1px solid var(--line); border-radius:9px; padding:1.2rem 1.25rem 1.3rem; display:flex; flex-direction:column; }
+    .steps h3 { margin:0 0 .3rem; font-size:1.12rem; display:flex; align-items:center; }
+    .steps h3::before { content:counter(pas); flex:none; display:inline-grid; place-items:center; width:1.9rem; height:1.9rem; margin-right:.6rem; border-radius:50%; background:var(--brand); color:#fff; font-size:.92rem; }
+    .who { color:var(--brand-dark); font-size:.76rem; font-weight:750; letter-spacing:.08em; text-transform:uppercase; margin:0 0 .55rem; }
+    .steps p { margin:0 0 .9rem; }
+    .steps .action { margin-top:auto; margin-bottom:0; }
     a.button { display:inline-block; border-radius:6px; background:var(--brand); color:#fff; padding:.58rem .95rem; font-weight:650; text-decoration:none; }
     a.button:hover { background:var(--brand-dark); }
     a.button.secondary { color:var(--brand-dark); background:#fff; border:1px solid var(--brand); }
     a.button.secondary:hover { background:var(--focus); }
     a:focus { outline:3px solid var(--focus); outline-offset:2px; }
     main a:not(.button) { color:var(--brand-dark); }
-    code { background:#eaf1f2; padding:.12rem .35rem; border-radius:4px; font-size:.9em; }
-    pre { margin:.2rem 0 .8rem; padding:.7rem .8rem; background:#eaf1f2; border-radius:6px; overflow-x:auto; font-size:.86rem; }
+    code { background:#eef1f5; padding:.12rem .35rem; border-radius:4px; font-size:.88em; }
+    pre { margin:.5rem 0 .6rem; padding:.7rem .8rem; background:#eef1f5; border-radius:6px; overflow-x:auto; font-size:.84rem; }
     pre code { background:none; padding:0; }
     .panel { background:var(--paper); border:1px solid var(--line); border-radius:9px; padding:1.15rem 1.25rem; }
     .panel p { margin:0 0 .8rem; }
     .panel p:last-child { margin-bottom:0; }
+    .fora { margin-top:1rem; }
     .table-wrap { overflow-x:auto; background:var(--paper); border:1px solid var(--line); border-radius:9px; }
     table { border-collapse:collapse; width:100%; font-size:.95rem; }
-    th, td { text-align:left; padding:.55rem .9rem; border-top:1px solid var(--line); vertical-align:top; }
-    thead th { border-top:0; color:var(--muted); font-size:.82rem; letter-spacing:.04em; text-transform:uppercase; }
-    tbody th { white-space:nowrap; color:var(--brand-dark); }
-    tr.group th { background:#eef4f4; color:var(--ink); font-size:.86rem; }
+    th, td { text-align:left; padding:.6rem .95rem; border-top:1px solid var(--line); vertical-align:top; }
+    thead th { border-top:0; }
+    tbody th { white-space:nowrap; }
     footer { color:var(--muted); font-size:.88rem; margin-top:2.5rem; }
+    @media (max-width:900px) { .icones { display:none; } .steps.tres { grid-template-columns:minmax(0,1fr); } }
     @media (max-width:720px) { .steps { grid-template-columns:minmax(0,1fr); } }
   </style>
+  <link rel="stylesheet" href="marca/clinic.css">
 </head>
 <body>
-  <div class="identitat">
-    <img src="marca/clinic-barcelona.png" width="105" height="40" alt="Clínic Barcelona">
-    <span>Prototip no aprovat</span>
+  <div class="clinic-barra" id="clinic-barra">
+    <a class="clinic-marca" href="index.html"><img src="marca/clinic-barcelona.png" width="105" height="40" alt="Clínic Barcelona"><span>Avaluador CEDIAL</span></a>
+    <span class="clinic-estat">Regles pendents d’aprovació</span>
   </div>
   <header>
-    <h1>Avaluador CEDIAL</h1>
-    <p>Motor traçable per avaluar software sanitari: qualificació i classificació MDR, via reguladora i anàlisi separada de l’AI Act.</p>
+    <div class="portada">
+      <div>
+        <p class="clinic-sobretitol">Software sanitari · MDR · AI Act</p>
+        <h1>Avaluador CEDIAL</h1>
+        <p class="clinic-lema">Del formulari a la proposta, amb la traça de cada decisió</p>
+        <p>Motor traçable per avaluar software sanitari: qualificació i classificació MDR, via reguladora i anàlisi separada de l’AI Act.</p>
+      </div>
+      <div class="icones" aria-hidden="true">
+        <svg viewBox="0 0 48 48" stroke="#8dc971"><circle cx="8" cy="12" r="2.5"/><circle cx="8" cy="24" r="2.5"/><circle cx="8" cy="36" r="2.5"/><path d="M18 12h24M18 24h24M18 36h24"/></svg>
+        <svg viewBox="0 0 48 48" stroke="#b9c2ee"><rect x="7" y="7" width="34" height="34" rx="7"/><path d="M16 25l6 6 11-13"/></svg>
+        <svg viewBox="0 0 48 48" stroke="#5b62c0"><circle cx="24" cy="8" r="4"/><circle cx="40" cy="24" r="4"/><circle cx="24" cy="40" r="4"/><circle cx="8" cy="24" r="4"/><path d="M27 11l10 10M37 27L27 37M21 37L11 27M11 21l10-10"/></svg>
+        <svg viewBox="0 0 48 48" stroke="#3f7d2b"><path d="M17 12L6 24l11 12M31 12l11 12-11 12M27 8l-6 32"/></svg>
+        <svg viewBox="0 0 48 48" stroke="#b9c2ee"><ellipse cx="24" cy="11" rx="15" ry="6"/><path d="M9 11v26c0 3.3 6.7 6 15 6s15-2.7 15-6V11M9 24c0 3.3 6.7 6 15 6s15-2.7 15-6"/></svg>
+        <svg viewBox="0 0 48 48" stroke="#8dc971"><circle cx="12" cy="9" r="4"/><circle cx="12" cy="39" r="4"/><circle cx="36" cy="15" r="4"/><path d="M12 13v22M36 19v2c0 6-6 8-12 9s-12 2-12 5"/></svg>
+        <svg viewBox="0 0 48 48" stroke="#5e6b7e"><path d="M10 38V26M20 38V14M30 38V20M40 38V8M5 44h38"/></svg>
+        <svg viewBox="0 0 48 48" stroke="#c0185a"><path d="M24 5l16 6v12c0 10-7 17-16 20C15 40 8 33 8 23V11z"/><path d="M17 24l5 5 9-10"/></svg>
+      </div>
+    </div>
   </header>
   <main>
-    <aside class="notice" role="note"><strong>Prototip no aprovat.</strong> Aquest portal no emet dictàmens del CEDIAL. Les regles estan pendents d’aprovació jurídica i institucional, i tots els exemples són sintètics. No hi introdueixis dades identificatives de pacients.</aside>
+    <aside class="notice" role="note"><strong>Regles pendents d’aprovació.</strong> Aquesta aplicació no emet dictàmens del CEDIAL: les regles que aplica estan pendents d’aprovació jurídica i institucional, i cada resultat és una proposta marcada com a no aprovada. Tots els exemples són sintètics. No hi introdueixis dades identificatives de pacients.</aside>
 
+    <!-- circuit -->
     <h2>Com es tramita un expedient</h2>
-    <p class="lead">Cada pas produeix un fitxer JSON que és l’entrada del pas següent. Les tres eines web funcionen íntegrament en aquest navegador i no envien cap dada a cap servidor.</p>
-    <ol class="steps">
+    <p class="lead">Tot el circuit es fa en aquest navegador, sense servidor ni instal·lacions: cap dada surt de l’ordinador. El motor és el mateix codi que la línia d’ordres i dona els mateixos resultats, byte a byte.</p>
+    <ol class="steps tres">
       <li>
         <h3>Formulari</h3>
         <p class="who">Persona sol·licitant</p>
-        <p>Recull les declaracions sobre la solució, la finalitat prevista i el context d’ús, i en descarrega un JSON de preparació. Desa un esborrany només en aquest navegador.</p>
+        <p>Recull les declaracions sobre la solució, la finalitat prevista i el context d’ús. Amb «Continua al revisor», les respostes passen a la revisió d’aquesta mateixa pestanya; també es poden descarregar en un fitxer.</p>
         <p class="action"><a class="button" href="formulari/index.html">Obre el formulari</a></p>
       </li>
       <li>
-        <h3>Revisor</h3>
+        <h3>Revisió</h3>
         <p class="who">Persona revisora</p>
-        <p>Contrasta cada declaració amb les evidències, en registra l’estat i la justificació, i exporta les entrades de M04, M05 i M06 per al motor. La de M06 la munta a partir de l’entrada M05 executada i del resultat que el motor n’ha escrit.</p>
+        <p>Contrasta cada declaració amb les evidències i en registra l’estat i la justificació. Quan la revisió és completa, avalua M04, M05 i M06 aquí mateix i munta l’entrada de M06 amb el M05 acabat d’avaluar.</p>
         <p class="action"><a class="button" href="revisor/index.html">Obre el revisor</a></p>
       </li>
       <li>
-        <h3>Motor</h3>
-        <p class="who">Ordinador controlat, amb Python</p>
-        <p>Aplica regles versionades i escriu el resultat, la traça i un informe llegible. No s’executa en aquest portal: cal una còpia del repositori i Python 3.9 o posterior.</p>
-        <pre><code>python -m motor_cedial entrada.json --modul M05 --sortida sortides/expedient/M05</code></pre>
-        <p class="who">A macOS i Linux l’ordre sol ser <code>python3</code>. A partir de M06, cada entrada incorpora la del mòdul anterior i l’empremta del seu resultat, que el motor mostra en acabar. Per a M06 no cal copiar res a mà: el revisor la munta amb l’entrada M05 executada i el seu <code>resultat.json</code>.</p>
-      </li>
-      <li>
-        <h3>Pipeline</h3>
-        <p class="who">Persona revisora</p>
-        <p>Carrega el resultat d’un mòdul i indica quins mòduls segueixen, què ha d’incorporar la seva entrada i amb quin comandament s’executen. No munta entrades: la de M06 es prepara al revisor i les dels altres mòduls, segons el seu contracte.</p>
-        <p class="action"><a class="button" href="pipeline/index.html">Obre el pipeline</a></p>
+        <h3>Expedient i avaluació</h3>
+        <p class="who">Motor, en aquest navegador</p>
+        <p>Aplica regles versionades i escriu el resultat, la traça i un informe llegible. Mostra què s’ha avaluat i què es pot avaluar ara, i incorpora a cada mòdul els resultats dels anteriors.</p>
+        <p class="action"><a class="button" href="motor/index.html">Obre l’expedient</a></p>
       </li>
     </ol>
+    <div class="clinic-nota fora">
+      <p><strong>Fora del navegador.</strong> No cal Python per fer servir l’aplicació. Qui vulgui reproduir o auditar una avaluació pot executar el mateix motor des d’una còpia del repositori, amb Python 3.9 o posterior, i obtindrà el mateix resultat:</p>
+      <pre><code>python -m motor_cedial entrada.json --modul M05 --sortida sortides/expedient/M05</code></pre>
+      <p>El <a href="pipeline/index.html">pipeline</a> llegeix el resultat d’un mòdul i indica quins mòduls segueixen i amb quina ordre s’executen.</p>
+    </div>
+    <!-- /circuit -->
 
     <h2>Expedient d’exemple</h2>
     <div class="panel">
       <p>Un cas fictici recorregut pels 19 mòduls, amb l’informe que el motor genera a cada pas i els fitxers d’entrada i de resultat. Mostra què es resol i què queda pendent expressament mentre les regles no estiguin aprovades.</p>
       <p><a class="button" href="demo/index.html">Mostra l’expedient d’exemple</a></p>
-      <p>Per provar el revisor sense omplir el formulari, descarrega el <a href="exemples/formulari-peticionari-complet-sintetic.json" download>formulari sintètic complet</a> i carrega’l al revisor.</p>
+      <p>Per provar el circuit sense omplir el formulari, descarrega el <a href="exemples/formulari-peticionari-complet-sintetic.json" download>formulari sintètic complet</a> i importa’l al formulari o carrega’l al revisor.</p>
     </div>
 
     <h2>Què fa cada mòdul</h2>
@@ -130,7 +151,7 @@
       </table>
     </div>
 
-    <footer>Avaluador CEDIAL · Hospital Clínic de Barcelona · prototip. Les comprovacions tècniques no substitueixen l’aprovació jurídica i institucional de les regles.</footer>
+    <footer>Avaluador CEDIAL · Clínic Barcelona. Les comprovacions tècniques no substitueixen l’aprovació jurídica i institucional de les regles.</footer>
   </main>
 </body>
 </html>

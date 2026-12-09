@@ -1,9 +1,9 @@
 """El circuit al navegador: formulari → revisor → motor → mòdul següent, sense fitxers ni línia d’ordres.
 
-Només existeix al lloc construït amb el motor (`portal/construeix.py --amb-motor`). Aquí es comprova que:
+És el lloc que `portal/construeix.py` construeix per defecte: l’aplicació completa. Aquí es comprova que:
 
-- sense el motor, les eines publicades són les del repositori i res no apunta al motor; amb el motor, tres
-  pàgines reben una sola addició i el pont només fa servir el que les pàgines exposen;
+- sense el motor (`--sense-motor`), les eines publicades són les del repositori i res no apunta al motor; amb
+  el motor, el formulari i el revisor reben una sola addició i el pont només fa servir el que les pàgines exposen;
 - la sessió (`motor/expedient.js`) només accepta el resultat que correspon a l’entrada, incorpora a cada mòdul
   els antecedents que ha avaluat i marca el que queda desfasat;
 - les entrades que el pont avalua des del revisor són les que el revisor exportaria, amb les mateixes
@@ -24,6 +24,7 @@ from pathlib import Path
 from motor_cedial.__main__ import evaluate_module, serialize
 from portal import construeix, expedient_demo, obte_pyodide
 from test_motor_navegador import FALS, arxiu_fals
+from test_portal import barra_identitat
 from test_revisor_antecedents import REVISOR, expedient_antecedents, node
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -64,7 +65,7 @@ class LlocEnllacatTests(unittest.TestCase):
         arxiu, lock = arxiu_fals(FALS)
         obte_pyodide.obte(tmp / 'interpret', lock, obre=lambda adreca: contextlib.closing(io.BytesIO(arxiu)))
         cls.sense, cls.amb = tmp / 'sense', tmp / 'amb'
-        construeix.construeix(cls.sense, versio='prova')
+        construeix.construeix(cls.sense, versio='prova', motor=False)
         construeix.construeix(cls.amb, versio='prova', motor=True, pyodide=tmp / 'interpret', lock_pyodide=lock)
 
     def test_without_the_engine_the_tools_are_the_repository_files_and_nothing_points_to_it(self):
@@ -76,8 +77,8 @@ class LlocEnllacatTests(unittest.TestCase):
                 with self.subTest(fitxer=path.name):
                     self.assertNotRegex(path.read_text(encoding='utf-8'), r'motor/(?:index\.html|expedient\.js|pont\.js|treballador\.mjs)')
 
-    def test_with_the_engine_three_pages_get_one_addition_and_nothing_else(self):
-        self.assertEqual(sorted(construeix.AFEGITS), ['formulari/index.html', 'index.html', 'revisor/index.html'])
+    def test_with_the_engine_the_two_tools_get_one_addition_and_nothing_else(self):
+        self.assertEqual(sorted(construeix.AFEGITS), ['formulari/index.html', 'revisor/index.html'])
         for rel, (davant, afegit) in construeix.AFEGITS.items():
             with self.subTest(fitxer=rel):
                 original = (self.sense / rel).read_text(encoding='utf-8')
@@ -99,9 +100,25 @@ class LlocEnllacatTests(unittest.TestCase):
                 self.assertRegex(pagina[pagina.index(construeix.PONT) + len(construeix.PONT):], r'\A</body>\s*</html>\s*\Z')
         # El revisor ja carrega les empremtes que la sessió necessita; el formulari no en calcula cap.
         self.assertIn('<script src="antecedents.js"></script>', (self.amb / 'revisor/index.html').read_text(encoding='utf-8'))
+        # La portada de l’aplicació completa és la del repositori, tal qual: el circuit hi és al navegador.
+        self.assertEqual((self.amb / 'index.html').read_bytes(), (ROOT / 'index.html').read_bytes())
         portada = (self.amb / 'index.html').read_text(encoding='utf-8')
         self.assertIn('<a class="button" href="motor/index.html">', portada)
-        self.assertLess(portada.index('<strong>Prototip no aprovat.</strong>'), portada.index('motor/index.html'))
+        self.assertLess(portada.index('<strong>Regles pendents d’aprovació.</strong>'), portada.index('motor/index.html'))
+
+    def test_every_page_of_the_complete_site_carries_the_logo_and_the_approval_label(self):
+        pagines = sorted(path.relative_to(self.amb).as_posix() for path in self.amb.rglob('*.html') if 'paquet' not in path.parts)
+        self.assertEqual(pagines, ['demo/index.html', 'formulari/index.html', 'index.html', 'motor/index.html',
+                                   'pipeline/index.html', 'revisor/index.html'])
+        for rel in pagines:
+            with self.subTest(pagina=rel):
+                pagina = (self.amb / rel).read_text(encoding='utf-8')
+                self.assertEqual(barra_identitat(pagina, rel), [])
+                self.assertIn('<link rel="stylesheet" href="%smarca/clinic.css">' % ('' if rel == 'index.html' else '../'), pagina)
+        # La barra del circuit es posa sota la del logotip.
+        pont = text('motor/pont.js')
+        self.assertIn("const marca = $('clinic-barra');", pont)
+        self.assertIn('marca ? marca.nextSibling : document.body.firstChild', pont)
 
     def test_a_page_without_its_insertion_point_stops_the_build(self):
         for rel, (davant, _) in construeix.AFEGITS.items():
@@ -125,7 +142,7 @@ class LlocEnllacatTests(unittest.TestCase):
         # Elements de les pàgines que el pont fa servir, a part dels que ell mateix crea.
         propis = set(re.findall(r"\bid: '(\w+)'", pont))
         demanats = set(re.findall(r"\$\('([\w-]+)'\)", pont)) - propis
-        self.assertEqual(demanats, {'save-status', 'summary', 'antecedents', 'antecedentStatus', 'm06Expedient', 'status'})
+        self.assertEqual(demanats, {'save-status', 'summary', 'antecedents', 'antecedentStatus', 'm06Expedient', 'status', 'clinic-barra'})
         for ident in demanats:
             with self.subTest(element=ident):
                 self.assertRegex(revisor + formulari, r'\bid="%s"' % ident)
@@ -270,6 +287,16 @@ const out={};
   out.client={url:fils[0].url,enviat,segonaAlhora,rebuig:{acceptat:rebuig.acceptat,pas:rebuig.pas,missatge:rebuig.missatge},error,
     primerFilAcabat:fils[0].acabat,segonFil:fils[1].rebuts.map(m=>m.tipus),acceptat:{acceptat:acceptat.acceptat,pas:acceptat.pas,empremta:acceptat.empremta},
     recarrega:await recarrega.then(()=>'a punt',e=>e.message),segonFilAcabat:fils[1].acabat,tercerFil:fils[2].rebuts.map(m=>[m.tipus,m.refresca]),avisos};
+
+  // --- Sense servidor (file://) el motor no es pot carregar: el missatge diu què cal fer -------------------------
+  const falla=()=>{throw Error('SecurityError')},prova=async crea=>E.client('treballador.mjs',crea).prepara(false).then(()=>'a punt',e=>e.message);
+  const servit=await prova(falla);
+  window.location={protocol:'file:'};
+  const fitxer=await prova(falla),filMut=[];
+  const tard=E.client('treballador.mjs',url=>{const fil={postMessage(){},terminate(){}};filMut.push(fil);return fil}).prepara(false);
+  filMut[0].onerror({message:'Script error.'});
+  out.senseServidor={servit,fitxer,tard:await tard.then(()=>'a punt',e=>e.message)};
+  delete window.location;
 })().then(()=>process.stdout.write(JSON.stringify(out)),error=>{console.error(error);process.exit(1)});
 '''
 
@@ -377,6 +404,11 @@ class ExpedientSessioTests(unittest.TestCase):
             'entrada': '{"a": 1}', 'resultat': '{"r": "é"}', 'informe': '# Informe\n', 'resum': 'resolt: a / b. Prototip no aprovat.'}})
         self.assertEqual((client['recarrega'], client['segonFilAcabat']), ('El motor no s’ha pogut carregar: no es pot llegir', True))
         self.assertEqual(client['tercerFil'], [['prepara', True]])
+        # Obert amb doble clic, el missatge no és l’error del navegador sinó què cal fer.
+        sense = self.out['senseServidor']
+        self.assertEqual(sense['servit'], 'Aquest navegador no pot executar el motor: SecurityError')
+        self.assertEqual(sense['fitxer'], sense['tard'])
+        self.assertRegex(sense['fitxer'], r'^Aquesta pàgina s’ha obert com a fitxer.*python -m http\.server.*adreça del servidor \(localhost\)\.$')
         self.assertEqual(client['avisos'], ['iniciant', 'progres', 'a_punt', 'aturat', 'iniciant', 'a_punt', 'aturat', 'iniciant', 'aturat'])
 
 
@@ -612,7 +644,7 @@ class PontTests(unittest.TestCase):
     def test_the_reviewer_recovers_the_review_in_progress_or_else_the_form_sent(self):
         buit = self.out['buit']
         self.assertEqual((buit['carregats'], buit['status'], buit['fils']), (0, '', 0))
-        self.assertEqual((buit['munta'], buit['avis'], buit['tauler'], buit['barra']), (True, True, True, 'pont-barra pont-solta'))
+        self.assertEqual((buit['munta'], buit['avis'], buit['tauler'], buit['barra']), (True, True, True, 'pont-barra'))
         amb_formulari = self.out['ambFormulari']
         self.assertEqual(amb_formulari['carregats'], ['cedial-formulari-preparacio-1.0'])
         self.assertEqual((amb_formulari['nou'], amb_formulari['avis']), (False, True))

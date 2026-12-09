@@ -2,27 +2,30 @@
 
 Ús, des de l’arrel del projecte:
 
-    python portal/construeix.py                       # escriu a _site/
+    python portal/obte_pyodide.py                     # un sol cop: l’intèrpret de Python per al navegador
+    python portal/construeix.py                       # escriu l’aplicació completa a _site/
     python portal/construeix.py --sortida CARPETA --versio IDENTIFICADOR
-    python portal/construeix.py --amb-motor           # hi afegeix el motor executable al navegador
+    python portal/construeix.py --sense-motor         # només les eines i la demostració
 
-El lloc conté només:
+El lloc és l’aplicació completa: tot el circuit (formulari, revisió i avaluació) funciona al navegador, sense
+servidor. Conté:
 
 - els fitxers de `PUBLICAT`, copiats byte a byte del repositori;
-- la demostració (`demo/`), generada executant el motor sobre un expedient sintètic.
+- la demostració (`demo/`), generada executant el motor sobre un expedient sintètic;
+- el motor (`motor/`): la pàgina de l’expedient, el codi de `motor_cedial/` amb tots els fitxers que els seus
+  paquets verifiquen (disseny i fonts) i l’intèrpret Pyodide, obtingut abans amb `python portal/obte_pyodide.py`
+  i verificat contra el seu lock. El formulari i el revisor hi reben el pont cap al motor (`AFEGITS`).
 
-No s’hi publica cap altra part del repositori (fonts, disseny, codi del motor o sortides).
+No s’hi publica cap altra part del repositori (tests, exemples, sortides o eines).
 
-Amb `--amb-motor`, i només llavors, el lloc inclou també la pàgina `motor/`, que executa el motor dins del
-navegador. Això comporta publicar el codi del motor i tots els fitxers que els paquets verifiquen (disseny i
-fonts), a més de l’intèrpret Pyodide, que s’ha d’haver obtingut abans amb `python portal/obte_pyodide.py`.
-En aquest lloc, el formulari i el revisor reben a més el pont cap al motor (`AFEGITS`) i la portada, l’enllaç a
-l’expedient al navegador; fora d’això són els mateixos fitxers.
+Amb `--sense-motor`, el lloc porta només les eines i la demostració: no publica el motor ni cap font, i la
+portada explica el circuit amb el motor a la línia d’ordres (`SENSE_MOTOR`).
 """
 import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -51,10 +54,11 @@ PUBLICAT = [
     'pipeline/index.html',
     'exemples/formulari-peticionari-complet-sintetic.json',
     'marca/clinic-barcelona.png',
+    'marca/clinic.css',
 ]
 # Fitxer que identifica una carpeta escrita per aquest programa: només aquestes es poden reescriure.
 MARCA = '.portal-cedial'
-# Pàgina que executa el motor dins del navegador. Només es publica amb --amb-motor.
+# Pàgines que executen el motor dins del navegador. No es publiquen amb --sense-motor.
 MOTOR_PAGINA = [
     'motor/index.html',
     'motor/executor.mjs',
@@ -62,21 +66,19 @@ MOTOR_PAGINA = [
     'motor/expedient.js',
     'motor/pont.js',
 ]
-# El que el lloc amb motor afegeix a tres pàgines publicades: pàgina → (text davant del qual s’afegeix, afegit).
-# El formulari i el revisor carreguen el pont cap al motor; la portada enllaça l’expedient al navegador.
+# El que el lloc amb motor afegeix a dues pàgines publicades: pàgina → (text davant del qual s’afegeix, afegit).
+# El formulari i el revisor carreguen el pont cap al motor. Al repositori no el porten: així es poden obrir
+# sols, amb doble clic, on el motor no es pot carregar.
 PONT = '<script src="../motor/expedient.js"></script>\n<script src="../motor/pont.js"></script>\n'
-PORTADA = '''    <h2>Tot el circuit en aquest navegador</h2>
-    <div class="panel">
-      <p>Aquesta còpia del portal inclou el motor. El formulari passa les respostes al revisor, el revisor avalua M04, M05 i M06 aquí mateix i la pàgina de l’expedient encadena la resta de mòduls, sense baixar fitxers ni fer servir la línia d’ordres. És un prototip no aprovat.</p>
-      <p><a class="button" href="motor/index.html">Obre l’expedient al navegador</a></p>
-    </div>
-
-'''
 AFEGITS = {
     'formulari/index.html': ('</body>', PONT),
     'revisor/index.html': ('</body>', PONT),
-    'index.html': ('    <h2>Com es tramita un expedient</h2>', PORTADA),
 }
+# La portada del repositori és la de l’aplicació completa. Sense motor, el que hi ha entre aquestes dues marques
+# (el circuit al navegador) se substitueix pel circuit amb el motor a la línia d’ordres.
+PORTADA = 'index.html'
+CIRCUIT = ('<!-- circuit -->', '<!-- /circuit -->')
+SENSE_MOTOR = 'portal/circuit-sense-motor.html'
 
 
 class ErrorPortal(Exception):
@@ -104,6 +106,16 @@ def amb_afegit(rel, contingut):
     if contingut.count(davant) != 1:
         raise ErrorPortal(f'{rel} no té, una sola vegada, el punt on s’hi afegeix l’enllaç amb el motor.')
     return contingut.replace(davant, afegit + davant)
+
+
+def portada_sense_motor(contingut):
+    """La portada del lloc sense motor: canvia el circuit, i res més."""
+    inici, fi = (re.escape(marca.encode('utf-8')) for marca in CIRCUIT)
+    regio = re.compile(rb'(' + inici + rb'\r?\n)(.*?)([ \t]*' + fi + rb')', re.S)
+    if len(regio.findall(contingut)) != 1 or contingut.count(CIRCUIT[0].encode('utf-8')) != 1:
+        raise ErrorPortal(f'{PORTADA} no té, una sola vegada, les marques del circuit.')
+    circuit = (ROOT / SENSE_MOTOR).read_bytes()
+    return regio.sub(lambda trobat: trobat.group(1) + circuit + trobat.group(3), contingut)
 
 
 def lloc_motor(versio='', pyodide=None, lock=None):
@@ -170,15 +182,16 @@ def escriu(path, text):
 def construeix(sortida, versio='', motor=False, pyodide=None, lock_pyodide=None):
     """Escriu el lloc a `sortida` i retorna les rutes relatives publicades, ordenades.
 
-    Amb `motor`, hi afegeix la pàgina que executa el motor al navegador, el codi i els paquets del motor i
-    l’intèrpret Pyodide de la carpeta `pyodide`, verificat contra el seu lock, i enllaça la portada, el formulari
-    i el revisor amb aquesta pàgina.
+    Amb `motor`, hi afegeix les pàgines que executen el motor al navegador, el codi i els paquets del motor i
+    l’intèrpret Pyodide de la carpeta `pyodide`, verificat contra el seu lock, i enllaça el formulari i el revisor
+    amb el motor. Sense, la portada explica el circuit amb el motor a la línia d’ordres. Des de la línia
+    d’ordres, el lloc amb motor és el que es construeix per defecte.
     """
     sortida = Path(sortida).resolve()
     if sortida == ROOT or sortida in ROOT.parents:
         raise ErrorPortal('La sortida no pot ser el repositori ni una carpeta que el contingui.')
     generats = fitxers_demo(versio)  # abans de tocar la sortida: si el motor falla, no es destrueix res
-    executable = lloc_motor(versio, pyodide, lock_pyodide) if motor else {}
+    executable = lloc_motor(versio, pyodide, lock_pyodide) if motor else {PORTADA: portada_sense_motor((ROOT / PORTADA).read_bytes())}
     prepara_carpeta(sortida)
     escriu(sortida / MARCA, 'Carpeta generada per portal/construeix.py.\n')
     escriu(sortida / '.nojekyll', '')
@@ -199,13 +212,16 @@ def main():
     parser.add_argument('--sortida', type=Path, default=ROOT / '_site', help='Carpeta del lloc; per defecte, _site/.')
     parser.add_argument('--versio', default=os.environ.get('GITHUB_SHA', '')[:7],
                         help='Identificador del codi publicat, per exemple el commit.')
-    parser.add_argument('--amb-motor', action='store_true',
-                        help='Hi afegeix el motor executable al navegador. Publica el codi del motor, el disseny i les fonts.')
+    parser.add_argument('--sense-motor', action='store_true',
+                        help='Només les eines i la demostració: no publica el motor, el disseny ni les fonts.')
+    parser.add_argument('--amb-motor', action='store_true', help='Ja és el comportament per defecte; es conserva per compatibilitat.')
     parser.add_argument('--pyodide', type=Path, default=obte_pyodide.DESTI,
                         help='Carpeta amb Pyodide, obtingut amb portal/obte_pyodide.py; per defecte, .pyodide/.')
     args = parser.parse_args()
     try:
-        publicats = construeix(args.sortida, args.versio, motor=args.amb_motor, pyodide=args.pyodide)
+        if args.sense_motor and args.amb_motor:
+            raise ErrorPortal('--sense-motor i --amb-motor no es poden demanar alhora.')
+        publicats = construeix(args.sortida, args.versio, motor=not args.sense_motor, pyodide=args.pyodide)
     except ErrorPortal as exc:
         print('No s’ha construït el portal: ' + str(exc), file=sys.stderr)
         return 2

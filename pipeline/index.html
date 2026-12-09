@@ -5,11 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pipeline CEDIAL</title>
   <style>
-    :root{font:16px system-ui,sans-serif;color:#17202a;background:#f5f7fa}body{max-width:1100px;margin:0 auto;padding:24px}section{background:#fff;border:1px solid #d8dee8;border-radius:12px;padding:20px;margin-bottom:16px}h1{margin:0 0 6px}button,.file{border:1px solid #62748a;background:#fff;border-radius:7px;padding:9px 13px;cursor:pointer}.primary{background:#185abc;color:#fff;border-color:#185abc}.file input{display:none}.muted{color:#5d6b7a}.hidden{display:none}.portal{margin:0 0 10px;font-size:.92rem}.notice{padding:12px;background:#fff8df;border-left:4px solid #d59b00;border-radius:5px}.success{padding:12px;background:#e8f6ed;border-left:4px solid #218739;border-radius:5px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.module{border:1px solid #d8dee8;border-radius:8px;padding:14px;margin-top:10px}.module.ready{border-color:#218739;background:#f5fff8}.module.stop{border-color:#d59b00;background:#fffaf0}code{background:#eef2f7;padding:2px 5px;border-radius:4px;word-break:break-all}pre{white-space:pre-wrap}pre code{display:block;padding:10px}@media(max-width:700px){.grid{grid-template-columns:1fr}}
+    :root{font:16px system-ui,sans-serif;color:#2a3346;background:#f7f9fb;--ample:1100px}body{margin:0}main{box-sizing:border-box;max-width:1100px;margin:0 auto;padding:24px 1.2rem 4rem}section{background:#fff;border:1px solid #dce3ea;border-radius:12px;padding:20px;margin-bottom:16px}h1{margin:0 0 6px;font-size:2rem;color:#34506e;font-weight:800;letter-spacing:-.035em}h2{margin:0 0 .6rem;font-size:1.25rem}button,.file{border:1px solid #34506e;background:#fff;color:#263d57;border-radius:8px;padding:9px 13px;cursor:pointer;font-family:inherit;font-size:.9rem;font-weight:600}button:hover,.file:hover{background:#eef1f5}.primary{background:#34506e;color:#fff;border-color:#34506e}.file input{display:none}.file{display:inline-block;margin-right:6px}.muted{color:#5e6b7e}.hidden{display:none}.portal{margin:0 0 10px;font-size:.92rem}.notice{padding:12px 14px;background:#fbeff4;border-left:5px solid #c0185a;border-radius:12px}.success{padding:12px 14px;background:#f3f7f0;border-left:5px solid #8dc971;border-radius:12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.module{border:1px solid #dce3ea;border-radius:12px;padding:14px;margin-top:10px}.module.ready{border-color:#8dc971;border-left-width:5px;background:#f3f7f0}.module.stop{border-color:#c0185a;border-left-width:5px;background:#fbeff4}code{background:#eef1f5;padding:2px 5px;border-radius:4px;word-break:break-all}pre{white-space:pre-wrap}pre code{display:block;padding:10px}@media(max-width:700px){.grid{grid-template-columns:1fr}}
   </style>
+  <link rel="stylesheet" href="../marca/clinic.css">
 </head>
 <body>
-  <p style="display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 16px"><img src="../marca/clinic-barcelona.png" width="105" height="40" alt="Clínic Barcelona"><span style="color:#5e6c73;font-size:.8rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase">Prototip no aprovat</span></p>
+  <div class="clinic-barra" id="clinic-barra">
+    <a class="clinic-marca" href="../index.html"><img src="../marca/clinic-barcelona.png" width="105" height="40" alt="Clínic Barcelona"><span>Avaluador CEDIAL</span></a>
+    <span class="clinic-estat">Regles pendents d’aprovació</span>
+  </div>
+  <main>
   <section>
     <p class="portal"><a href="../index.html">← Portal de l’Avaluador CEDIAL</a></p>
     <h1>Pipeline CEDIAL</h1>
@@ -29,6 +34,7 @@
     <pre id="command"><code>—</code></pre>
     <p class="muted">A Windows, l’ordre sol ser <code>python</code> en lloc de <code>python3</code>. La carpeta de <code>--sortida</code> ha de ser nova.</p>
   </section>
+  </main>
 <script>
 (() => {
   const $=id=>document.getElementById(id);

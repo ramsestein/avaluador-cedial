@@ -206,7 +206,7 @@
       if (pas) moduls[modul] = { entrada: pas.entrada, resultat: pas.resultat };
     }
     return JSON.stringify({ format: DESAT,
-      avis: 'Entrades avaluades amb el motor de l’Avaluador CEDIAL al navegador. Prototip no aprovat. En carregar aquest fitxer, el motor torna a avaluar cada entrada: els resultats que conté només serveixen per comparar.',
+      avis: 'Entrades avaluades amb el motor de l’Avaluador CEDIAL al navegador. Les regles estan pendents d’aprovació: cap resultat és un dictamen. En carregar aquest fitxer, el motor torna a avaluar cada entrada: els resultats que conté només serveixen per comparar.',
       moduls }, null, 1) + '\n';
   }
   // Passos d’un fitxer desat, en l’ordre en què s’han d’avaluar. Els resultats no s’accepten: es tornen a calcular.
@@ -232,6 +232,13 @@
 
   // --- Client del motor: el fil que té l’intèrpret ----------------------------------------------------------------
   // Un error del fil no és un rebuig de l’entrada: el fil es descarta i el següent «prepara» en crea un de nou.
+  // Obert amb doble clic (file://), el navegador no deixa carregar el fil ni l’intèrpret: cal dir-ho clar.
+  const SENSE_SERVIDOR = 'Aquesta pàgina s’ha obert com a fitxer, i el navegador no deixa carregar el motor des d’un fitxer local. '
+    + 'Cal servir el lloc (per exemple, amb «python -m http.server --directory _site») i obrir-lo des de l’adreça del servidor (localhost).';
+  function obertComAFitxer() {
+    try { return window.location.protocol === 'file:'; } catch (error) { return false; }
+  }
+
   function client(adreca, crea) {
     const nouFil = crea || (url => new Worker(url, { type: 'module' }));
     const oients = new Set();
@@ -275,11 +282,12 @@
       try {
         fil = nouFil(adreca);
       } catch (error) {
-        atura('Aquest navegador no pot executar el motor: ' + error.message);
+        atura(obertComAFitxer() ? SENSE_SERVIDOR : 'Aquest navegador no pot executar el motor: ' + error.message);
         return nou.promesa;
       }
       fil.onmessage = event => rep(event.data || {});
-      fil.onerror = event => atura('El motor no s’ha pogut carregar' + (event && event.message ? ': ' + event.message : '.'));
+      fil.onerror = event => atura(obertComAFitxer() ? SENSE_SERVIDOR
+        : 'El motor no s’ha pogut carregar' + (event && event.message ? ': ' + event.message : '.'));
       fil.postMessage({ tipus: 'prepara', refresca: refresca === true });
       return nou.promesa;
     }

@@ -1,9 +1,9 @@
 # Avaluador CEDIAL
 
-Projecte per construir un motor traçable per a software: qualificació i classificació MDR, vies reguladores aplicables i anàlisi separada d’AI Act.
+Aplicació web autocontinguda per avaluar software sanitari amb un motor determinista i traçable: qualificació i classificació MDR, vies reguladores aplicables i anàlisi separada d’AI Act. Tot el circuit (formulari, revisió i avaluació) funciona al navegador, sense servidor.
 
 - [Manual complet del projecte](MANUAL-CEDIAL.md): arquitectura, ús, controls, desplegament i gestió de canvis normatius.
-- [Portal web](portal/README.md): pàgina d’entrada, formulari, revisor, pipeline i un expedient d’exemple, publicables a GitHub Pages. En local, obre [index.html](index.html).
+- [Aplicació web](portal/README.md): pàgina d’entrada, formulari, revisor, expedient amb el [motor al navegador](motor/README.md) i un expedient d’exemple. Es construeix amb `python portal/construeix.py` i se serveix com a lloc estàtic.
 
 ## On continuar
 
@@ -35,4 +35,4 @@ Projecte per construir un motor traçable per a software: qualificació i classi
 - [Límit d’abast MDR](disseny/decisions/P-SCOPE-001-software-mdr-only.md).
 - [Cas derivat a revisió experta](sortides/M05/demo-recerca-v0.2.0/informe.md).
 
-Els exemples són sintètics. El motor està en fase de prototip i no emet dictàmens aprovats. Les comprovacions tècniques no substitueixen l’aprovació jurídica i institucional de les regles.
+Els exemples són sintètics. L’aplicació és completa i funcional, però les regles que aplica estan pendents d’aprovació: el motor marca cada resultat com a prototip no aprovat i no emet dictàmens. Les comprovacions tècniques no substitueixen l’aprovació jurídica i institucional de les regles.
