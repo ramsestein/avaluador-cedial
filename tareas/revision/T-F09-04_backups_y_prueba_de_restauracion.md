@@ -48,7 +48,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-15 | [`T-F09-04_20261215-0044.md`](../../docs/logs/T-F09-04_20261215-0044.md) | Copia y restauración documentadas; ciclo real en local con 79 ficheros (restaurado con la misma huella, copia alterada rechazada). Falta la política aprobada y la prueba en el entorno. CT-67 PENDING. Preguntas Q-107, Q-108. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
