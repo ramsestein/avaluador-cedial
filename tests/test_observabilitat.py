@@ -20,7 +20,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from unittest import mock
 
-from portal import construeix, serveix
+import servidor_de_prova as prova
+
+from portal import auditoria, construeix, serveix
 
 CAMPS = {
     'timestamp',
@@ -448,3 +450,166 @@ class ConfiguracioDelRegistreTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ServidorSolTests(unittest.TestCase):
+    """Un servidor per a cada prova, amb les carpetes, l’auditoria i el registre a la vista."""
+
+    def setUp(self):
+        carpeta = tempfile.TemporaryDirectory()
+        self.addCleanup(carpeta.cleanup)
+        self.tmp = Path(carpeta.name)
+        self.arrel = self.tmp / 'expedient'
+        self.sortida = io.StringIO()
+        self.magatzem = serveix.Magatzem(self.arrel)
+        self.servidor = prova.engega(
+            self.addCleanup,
+            prova.lloc_de_prova(self.tmp / 'lloc'),
+            magatzem=self.magatzem,
+            registre=serveix.Registre(self.sortida, 'proves', 'v-prova', 'DEBUG'),
+            auditoria=auditoria.Auditoria(self.arrel),
+        )
+
+    def resposta(self, octets):
+        """L’estat, el codi d’error i el cos del que el servidor respon a aquests octets."""
+        capcalera, _, cos = prova.envia_tal_qual(self.servidor, octets).partition(b'\r\n\r\n')
+        linies = capcalera.decode('iso-8859-1').split('\r\n')
+        codis = [linia.split(': ', 1)[1] for linia in linies[1:] if linia.startswith('X-Error-Code: ')]
+        return int(linies[0].split()[1]), (codis or [None])[0], cos
+
+    def linies(self, quantes=1):
+        def prou():
+            escrites = self.sortida.getvalue().splitlines()
+            return escrites if len(escrites) >= quantes else None
+
+        return [json.loads(linia) for linia in prova.espera(prou) or []]
+
+
+class PeticionsMalFormadesTests(ServidorSolTests):
+    """Una petició mal formada es rebutja amb el seu codi: no acaba mai en un error intern."""
+
+    ENTRADA = b' /dades/M05/entrada.json HTTP/1.1\r\nHost: prova\r\n'
+
+    def test_a_length_that_is_not_plain_digits_is_refused_and_is_not_an_internal_error(self):
+        # Un «2» volat, cinc mil xifres, un signe, un espai al mig, un negatiu, un hexadecimal i onze xifres.
+        mides = (b'\xb2', b'1' * 5000, b'+2', b'2 2', b'-1', b'0x2', b'12345678901')
+        for mida in mides:
+            for metode in (b'PUT', b'DELETE', b'GET'):
+                with self.subTest(mida=mida[:12], metode=metode):
+                    estat, codi, _ = self.resposta(metode + self.ENTRADA + b'Content-Length: ' + mida + b'\r\n\r\n{}')
+                    self.assertEqual((estat, codi), (400, 'PET-400'))
+        self.assertFalse((self.arrel / 'M05' / 'entrada.json').exists())
+        linies = self.linies(3 * len(mides))
+        self.assertEqual({(linia['level'], linia.get('error_code')) for linia in linies}, {('WARN', 'PET-400')})
+        # La mida que sí que es pot llegir continua desant.
+        self.assertEqual(self.resposta(b'PUT' + self.ENTRADA + b'Content-Length: 2\r\n\r\n{}')[0], 200)
+        self.assertEqual((self.arrel / 'M05' / 'entrada.json').read_bytes(), b'{}')
+
+    def test_an_address_that_cannot_be_read_is_refused_and_is_not_an_internal_error(self):
+        for metode, cos in ((b'GET', b''), (b'PUT', b'{}'), (b'DELETE', b'')):
+            with self.subTest(metode=metode):
+                estat, codi, _ = self.resposta(
+                    metode
+                    + b' http://[/dades/M05/entrada.json HTTP/1.1\r\nHost: prova\r\nContent-Length: %d\r\n\r\n'
+                    % len(cos)
+                    + cos
+                )
+                self.assertEqual((estat, codi), (400, 'PET-400'))
+        self.assertEqual({linia['level'] for linia in self.linies(3)}, {'WARN'})
+
+    def test_an_unreadable_request_has_its_own_code(self):
+        estat, codi, cos = self.resposta(b'AIXO NO ES HTTP\r\n\r\n')
+        self.assertEqual((estat, codi), (400, 'PET-400'))
+        self.assertIn('no ha pogut llegir', cos.decode('utf-8'))
+        (linia,) = self.linies()
+        self.assertEqual(
+            (linia['level'], linia['status'], linia['error_code'], linia['operation']),
+            ('WARN', 400, 'PET-400', 'peticio'),
+        )
+
+    def test_an_address_too_long_has_its_own_code(self):
+        # Just un octet més del que el servidor llegeix d’una línia: no en queda res per llegir quan respon.
+        estat, codi, _ = self.resposta(b'GET /' + b'a' * 65532)
+        self.assertEqual((estat, codi), (414, 'PET-414'))
+        (linia,) = self.linies()
+        self.assertEqual((linia['level'], linia['status'], linia['error_code']), ('WARN', 414, 'PET-414'))
+        self.assertLess(len(json.dumps(linia)), 1500)
+
+    def test_headers_too_big_have_their_own_code(self):
+        massa_llarga = b'GET / HTTP/1.1\r\nX-A: ' + b'a' * 65532
+        massa = b'GET / HTTP/1.1\r\n' + b''.join(b'X-%d: a\r\n' % numero for numero in range(101))
+        for octets in (massa_llarga, massa):
+            estat, codi, _ = self.resposta(octets)
+            self.assertEqual((estat, codi), (431, 'PET-431'))
+        self.assertEqual(
+            [(linia['level'], linia['status'], linia['error_code']) for linia in self.linies(2)],
+            [('WARN', 431, 'PET-431')] * 2,
+        )
+
+
+class SalutQueEscriuTests(ServidorSolTests):
+    """`SALUT` no en té prou que les carpetes hi siguin: hi escriu, perquè és el que fallarà quan no es pugui desar."""
+
+    def salut(self):
+        estat, capcaleres, cos = prova.demana(self.servidor, 'GET', serveix.SALUT)
+        return estat, capcaleres.get('X-Error-Code'), cos
+
+    def barra(self):
+        """Fa que no s’hi pugui escriure encara que la carpeta hi sigui, com amb el disc ple o només de lectura:
+        aquí, amb una carpeta al lloc on hauria d’anar el fitxer de comprovació."""
+        (self.arrel / '.prova').mkdir()
+
+    def test_health_notices_a_folder_that_exists_but_cannot_be_written(self):
+        self.magatzem.memoria_salut = 0
+        self.assertEqual(self.salut()[:2], (200, None))
+        self.barra()
+        estat, codi, cos = self.salut()
+        self.assertEqual((estat, codi), (503, 'SAL-503'))
+        self.assertNotIn(str(self.tmp), cos.decode('utf-8'))
+        darrera = self.linies(2)[-1]
+        self.assertEqual((darrera['level'], darrera['error_code'], darrera['operation']), ('ERROR', 'SAL-503', 'salut'))
+        # Quan s’hi pot tornar a escriure, el servei torna a estar bé.
+        (self.arrel / '.prova').rmdir()
+        self.assertEqual(self.salut()[:2], (200, None))
+
+    def test_health_does_not_write_on_every_request(self):
+        # La plataforma la mira cada pocs segons: el que ha vist val durant uns segons, i després ho torna a provar.
+        self.ara = 100.0
+        self.magatzem.rellotge = lambda: self.ara
+        self.assertEqual(self.salut()[0], 200)
+        self.barra()
+        self.ara += serveix.MEMORIA_SALUT - 1
+        self.assertEqual(self.salut()[0], 200)
+        self.ara += 2
+        self.assertEqual(self.salut()[0], 503)
+
+    def test_the_health_probe_leaves_nothing_in_the_expedient(self):
+        self.magatzem.memoria_salut = 0
+
+        def tot():
+            return sorted(cami.relative_to(self.arrel).as_posix() for cami in self.arrel.rglob('*'))
+
+        abans, estat_abans = tot(), prova.demana(self.servidor, 'GET', serveix.ESTAT)[2]
+        for _ in range(3):
+            self.assertEqual(self.salut()[0], 200)
+        self.assertEqual(tot(), abans)
+        self.assertEqual(prova.demana(self.servidor, 'GET', serveix.ESTAT)[2], estat_abans)
+        metriques = prova.demana(self.servidor, 'GET', serveix.METRIQUES)[2].decode('utf-8')
+        self.assertIn('\ncedial_fitxers_expedient 0\n', metriques)
+        self.assertIn('\ncedial_auditoria_registres 0\n', metriques)
+
+
+class LiniesAcotadesTests(ServidorSolTests):
+    def test_what_the_client_sends_cannot_make_a_log_line_grow_without_bound(self):
+        # Un mètode de tres mil lletres, una primera línia il·legible igual de llarga i una fallada que en diu cinc mil.
+        self.assertEqual(self.resposta(b'M' * 3000 + b' / HTTP/1.1\r\nHost: prova\r\n\r\n')[0], 501)
+        self.assertEqual(self.resposta(b'X' * 3000 + b'\r\n\r\n')[0], 400)
+        with mock.patch.object(self.magatzem, 'fitxer', side_effect=RuntimeError('x' * 5000)):
+            self.assertEqual(prova.demana(self.servidor, 'PUT', '/dades/M05/entrada.json', b'{}')[0], 500)
+        metode, illegible, fallada = self.linies(3)
+        for linia in (metode, illegible, fallada):
+            self.assertLess(len(json.dumps(linia)), 1500)
+        # El que s’ha retallat es veu que s’ha retallat, i de la fallada se’n conserva on ha passat.
+        self.assertEqual(metode['method'], 'M' * 16 + '…')
+        self.assertEqual(fallada['error_code'], 'INT-500')
+        self.assertRegex(fallada['detail'], r'^RuntimeError: x{100,}… \(\w+\.py:\d+\)$')
