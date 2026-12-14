@@ -1,22 +1,22 @@
 # Plan de implementación
 
-> **Estado:** propuesto, pendiente de aprobación del responsable técnico. Cuarta versión, cerrada el 2026-12-15: responde a la tercera auditoría de `T-I01-04`, `docs/auditorias/T-I01-04.md @ 42f4619` (propuesto `CONDITIONAL`, hallazgos H-20 … H-26): lo que hay que repetir por `T-015` (§6, H-21), la batería de `T-I01-05` en la excepción (§4.1, H-22), las preguntas registradas (H-23), `Q-189` para las parejas de `T-015` y la frase sobre el mapa (§1, H-20). La tercera versión (H-14 … H-19) integró `T-014` y `T-015` como tareas más (la segunda, creada en `30780e3` después de la primera redacción de esta versión), cada una con su fila en el orden, las matrices y la tabla de ficheros, y `T-012` como ejecutada; corrige la afirmación de que ninguna otra tarea toca `motor/index.html` y lista las trece parejas que comparten fichero sin dependencia (§4.1; las dos nuevas son de `T-015`). **La nota de integración que el coordinador añadió a la segunda versión (§8, de 293 a 305 líneas) queda absorbida:** su contenido está en §2, §2.1, §3 y §4, y esa sección ya no existe.
+> **Estado:** propuesto, pendiente de aprobación del responsable técnico. Quinta versión, cerrada el 2026-12-15: incluye `T-016` (creada en `14de60a`, con código: ejecutada en `908cf97` y `a077c62`) en todas las tablas, el grafo, las matrices y el historial, y lo que hay que repetir por ella (§6); el último cambio de código pasa a ser `a077c62`. La cuarta versión respondió a la tercera auditoría de `T-I01-04`, `docs/auditorias/T-I01-04.md @ 42f4619` (propuesto `CONDITIONAL`, hallazgos H-20 … H-26): lo que hay que repetir por `T-015` (§6, H-21), la batería de `T-I01-05` en la excepción (§4.1, H-22), las preguntas registradas (H-23), `Q-189` para las parejas de `T-015` y la frase sobre el mapa (§1, H-20). La tercera versión (H-14 … H-19) integró `T-014` y `T-015` como tareas más (la segunda, creada en `30780e3` después de la primera redacción de esta versión), cada una con su fila en el orden, las matrices y la tabla de ficheros, y `T-012` como ejecutada; corrige la afirmación de que ninguna otra tarea toca `motor/index.html` y lista las trece parejas que comparten fichero sin dependencia (§4.1; las dos nuevas son de `T-015`). **La nota de integración que el coordinador añadió a la segunda versión (§8, de 293 a 305 líneas) queda absorbida:** su contenido está en §2, §2.1, §3 y §4, y esa sección ya no existe.
 > **Lo escribe:** `T-I01-03` (petición `P-001`). Es acumulado: cada incremento añade aquí sus tareas.
 > **Fuentes:** `docs/specs/mapa_incrementos.md`, `docs/specs/incrementos/I01/` (alcance, diseño funcional y técnico), los ficheros de las tareas en `tareas/`, sus logs en `docs/logs/`, los dictámenes `docs/auditorias/T-I01-04.md` y `docs/auditorias/T-F04-07.md`, y `docs/RESUMEN_PROYECTO.md` v0.3 (borrador; la puerta 1 no está superada).
-> **Fecha de los datos:** el estado del tablero y de las tareas es el del commit `42f4619`, del 2026-12-15 (las catorce primeras, medidas en `fe588de`, de las 00:56; `T-015`, en `cfb7982`, de las 01:02); las citas `ruta:líneas` son del commit `aa306fe`, salvo que digan otro; las del mapa, de `42f4619`. `HEAD` al cerrar esta versión: `42f4619`.
-> **Qué es ya este plan:** las quince tareas están ejecutadas y en `tareas/revision/`. Lo que sigue describe lo que se hizo y en qué orden. Nada está aprobado.
+> **Fecha de los datos:** el estado del tablero y de las tareas es el del commit `6ffd07e`, del 2026-12-15 (las catorce primeras, medidas en `fe588de`, de las 00:56; `T-015`, en `cfb7982`, de las 01:02; `T-016`, en `6ffd07e`, de las 01:58); las citas `ruta:líneas` son del commit `aa306fe`, salvo que digan otro; las del mapa, de `42f4619`. `HEAD` al empezar esta versión: `6ffd07e`; al cerrarla, `c3d7fa2` (que añade solo las repeticiones de `T-I01-05` y `T-I01-06`, la re-sincronización del mapa y la auditoría de `T-F05-03`).
+> **Qué es ya este plan:** las dieciséis tareas están ejecutadas y en `tareas/revision/`. Lo que sigue describe lo que se hizo y en qué orden. Nada está aprobado.
 
 ## 1. Incrementos
 
 | Incremento | Nombre | Requisitos | Tareas de implementación | Estado |
 |---|---|---|---|---|
-| I01 | Regularización de la base heredada y carencias frente a Kodex | RF-001 … RF-031 (`docs/specs/mapa_incrementos.md` §2) | `T-001` … `T-015`: ocho del primer plan y siete de corrección | Abierto. Quince tareas ejecutadas y en `tareas/revision/`. Diseño y plan auditados dos veces (`CONDITIONAL` las dos) y corregidos en esta versión, sin volver a auditar |
+| I01 | Regularización de la base heredada y carencias frente a Kodex | RF-001 … RF-031 (`docs/specs/mapa_incrementos.md` §2) | `T-001` … `T-016`: ocho del primer plan y ocho de corrección | Abierto. Dieciséis tareas ejecutadas y en `tareas/revision/`. Diseño y plan auditados tres veces (`CONDITIONAL` las tres) y corregidos en esta versión, sin volver a auditar |
 
-No hay más incrementos en el mapa (`docs/specs/mapa_incrementos.md` §2). El mapa se re-sincronizó por última vez en `31b7c1d` (`T-F03-01`, tercera ejecución, del 2026-12-15, después de cerrar esta versión del plan): ya nombra `T-001 … T-015` (`docs/specs/mapa_incrementos.md:96 @ 31b7c1d`) y da a `T-014` los requisitos de su fichero, RF-026, RF-028, CA-026 y CA-028 (`docs/specs/mapa_incrementos.md:128 @ 31b7c1d`; `tareas/revision/T-014_el_motor_carga_con_contrasena.md:9`), que son los que usa este plan. **El mapa tiene dictamen propuesto `REJECTED`** (`docs/auditorias/T-F03-02.md`, sobre `b1ab940`, repetición `9372b3d`) por decisiones pendientes sobre la base y no por su contenido; la tercera ejecución corrige sus hallazgos H-08 … H-12 y no se ha vuelto a auditar.
+No hay más incrementos en el mapa (`docs/specs/mapa_incrementos.md` §2). El mapa se re-sincronizó por última vez en `be61e46` (`T-F03-01`, cuarta ejecución, 01:59 del 2026-12-15, después de `T-016`): ya nombra `T-001 … T-016` (`docs/specs/mapa_incrementos.md:96 @ be61e46`; la fila de `T-016`, `:130`) y da a `T-014` los requisitos de su fichero, RF-026, RF-028, CA-026 y CA-028 (`docs/specs/mapa_incrementos.md:128 @ be61e46`; `tareas/revision/T-014_el_motor_carga_con_contrasena.md:9`), que son los que usa este plan. **El mapa tiene dictamen propuesto `REJECTED`** (`docs/auditorias/T-F03-02.md`, sobre `b1ab940`, repetición `9372b3d`) por decisiones pendientes sobre la base y no por su contenido; la tercera ejecución corrige sus hallazgos H-08 … H-12, la cuarta solo añade `T-016`, y no se ha vuelto a auditar.
 
 ## 2. Tareas de I01
 
-Las quince tienen su fichero en `tareas/`, con la plantilla `docs/prompts/TAREA.md`, `peticion: P-001` e `incremento: "01"`. El diseño de cada una está en `docs/specs/incrementos/I01/diseno_tecnico.md` §5 (un apartado por tarea: de §5.1 a §5.13 las trece primeras, `T-014` en §5.15 y `T-015` en §5.16; §5.14 es la evidencia de las pruebas sin rojo).
+Las dieciséis tienen su fichero en `tareas/`, con la plantilla `docs/prompts/TAREA.md`, `peticion: P-001` e `incremento: "01"`. El diseño de cada una está en `docs/specs/incrementos/I01/diseno_tecnico.md` §5 (un apartado por tarea: de §5.1 a §5.13 las trece primeras, `T-014` en §5.15, `T-015` en §5.16 y `T-016` en §5.17; §5.14 es la evidencia de las pruebas sin rojo).
 
 | Tarea | Qué construye o corrige | Requisitos | Controles | Depende de | Comportamientos |
 |---|---|---|---|---|---|
@@ -35,16 +35,17 @@ Las quince tienen su fichero en `tareas/`, con la plantilla `docs/prompts/TAREA.
 | `T-013` | **Corrección.** Cola de escucha de 128 y límite de escrituras que se puede fijar al desplegar | RNF-001, RNF-003, RNF-004 | CT-38, CT-43 | `T-I01-04`, `T-007`, `T-010`, `T-011` | 5 |
 | `T-014` | **Corrección.** El motor se carga en el navegador cuando el servicio pide contraseña | RF-026, RF-028, CA-026, CA-028 | CT-69 | `T-I01-04` | 3 (la 3.ª, manual) |
 | `T-015` | **Corrección de documentación del producto.** `portal/README.md` y `GUIA-VALIDACIO.md` dicen lo que añadió I01 (auditoría, métricas, límites y `429`, tope de 30 s, comprobar un despliegue, copia) y se corrige la frase falsa de `portal/README.md:107`. Nace del `FAIL` propuesto por `T-I01-08` y de `Q-159` | RF-028, RF-029, RF-030, RF-031, CA-028 | CT-26 | `T-I01-04` | 3 (texto de documentación, sin prueba) |
+| `T-016` | **Corrección de código, de una línea.** La nota que el constructor escribe para M14, M15 y M16 en la página del expediente sintético ya no llama «prototip» a la aplicación (`portal/expedient_demo.py`); lo que escribe el motor no cambia (ADR-004). Nace de la limpieza `T-F05-01` (`Q-101`, `DEF-131`) | RF-024, CA-024 | CT-30 | `T-I01-04` | 1 |
 
 Los controles son aquellos a los que la tarea contribuye. Los cierran las tareas del cierre de producto que indica `docs/CHECKLIST_TECNICO.md`, no estas.
 
 **No son tareas de I01:** el log estructurado, la correlación, los códigos de error y la salud ampliada. Los construye la tarea base `T-F04-03` (`docs/specs/incrementos/I01/alcance.md` §1 y §3). `T-009` corrige en ellos lo que la auditoría de la fase 4 encontró.
 
-**Si alguna tarea cambia una decisión base:** se propone que ninguna, con una reserva en `T-010`, que reescribió las reglas base en lugar de ajustar la configuración (`diseno_tecnico.md` §1.3). **Lo decide el responsable y está abierto:** `Q-054` (con `Q-077`) nombra `T-009` y `T-010`; `Q-085`, `T-011`, `T-012` y `T-013`; y `T-014` no está en ninguna de las dos, por lo que se propone `Q-172`. `T-015` solo cambia documentación del producto y no toca ninguna decisión base.
+**Si alguna tarea cambia una decisión base:** se propone que ninguna, con una reserva en `T-010`, que reescribió las reglas base en lugar de ajustar la configuración (`diseno_tecnico.md` §1.3). **Lo decide el responsable y está abierto:** `Q-054` (con `Q-077`) nombra `T-009` y `T-010`; `Q-085`, `T-011`, `T-012` y `T-013`; y `T-014` no está en ninguna de las dos, por lo que se propone `Q-172`. `T-015` solo cambia documentación del producto y `T-016` el texto de una nota de la página del expediente sintético (no lo que escribe el motor, ADR-004): ninguna toca una decisión base.
 
 ### 2.1. Estado real de cada tarea
 
-Estado en `42f4619`. «Rojo → verde» son los commits de las pruebas y del código; el log de cada tarea da la evidencia por comportamiento.
+Estado en `6ffd07e`. «Rojo → verde» son los commits de las pruebas y del código; el log de cada tarea da la evidencia por comportamiento.
 
 | Tarea | Estado | Rojo → verde | Entró en revisión | Log |
 |---|---|---|---|---|
@@ -63,6 +64,7 @@ Estado en `42f4619`. «Rojo → verde» son los commits de las pruebas y del có
 | `T-012` | Ejecutada | `916ce60` → `7f20de0` | `ac79b53` | `docs/logs/T-012_20261214-2359.md` |
 | `T-014` | Ejecutada | `8ee2b73` → `5d5d973` | `521a045` | `docs/logs/T-014_20261215-0023.md` |
 | `T-015` | Ejecutada. Sin rojo ni verde: solo cambia documentación del producto | `cfb7982` (un solo commit, con el log y el paso a `tareas/revision/`) | `cfb7982` | `docs/logs/T-015_20261215-0101.md` |
+| `T-016` | Ejecutada. Con rojo y verde | `908cf97` → `a077c62` | `6ffd07e` | `docs/logs/T-016_20261215-0158.md` |
 
 Tres precisiones sobre lo que la versión anterior de este plan decía:
 
@@ -70,7 +72,7 @@ Tres precisiones sobre lo que la versión anterior de este plan decía:
 - **La tabla de comportamientos del fichero de `T-003` se quedó en 13 filas,** dos de ellas con nombres de prueba que no existen. Es el fichero de una tarea ejecutada y este plan no lo edita: la relación real de pruebas está en `diseno_tecnico.md` §5.3.
 - **Lo que `T-003` construyó como tiempo máximo era un tiempo por lectura;** el tope para la petición entera lo construyó `T-011` (`diseno_tecnico.md` §5.11). Cuál de las dos lecturas quiere el responsable sigue abierto: `Q-052`.
 
-Ninguna de las quince cumple su apartado «Antes de empezar»: la puerta 1 no está superada y `T-I01-04` no está en `tareas/terminadas/`. Las quince ejecutadas se hicieron por la decisión de ritmo del responsable (`docs/peticiones/P-001_20261214-2108.md` §6, «Todo seguido, apruebo al final»); si esa decisión cubre escribir código antes de la auditoría es `Q-027`, **`ABIERTA`, del responsable**.
+Ninguna de las dieciséis cumple su apartado «Antes de empezar»: la puerta 1 no está superada y `T-I01-04` no está en `tareas/terminadas/`. Las dieciséis ejecutadas se hicieron por la decisión de ritmo del responsable (`docs/peticiones/P-001_20261214-2108.md` §6, «Todo seguido, apruebo al final»); si esa decisión cubre escribir código antes de la auditoría es `Q-027`, **`ABIERTA`, del responsable**.
 
 ### 2.2. Qué evidencia de test primero tiene cada tarea
 
@@ -86,7 +88,7 @@ Ninguna de las quince cumple su apartado «Antes de empezar»: la puerta 1 no es
 | `T-007` | El guion queda fuera de la batería. Su rojo es el esqueleto sin medidas y, para la concurrencia, una escritura deliberadamente no atómica. Nada en la batería prueba al guion mismo |
 | `T-012` | Filas 1 y 2: rojo real (51 y 64 incumplimientos, `916ce60`) y verde (`7f20de0`). Fila 3 (el revisor): sin rojo, no había nada que corregir. Fila 4: prueba de detección, sin rojo con el fichero final, que se queda en la batería |
 | `T-014` | Filas 1 y 2: rojo real (`8ee2b73`: el código tenía `omit`) y verde (`5d5d973`); son pruebas estáticas, que leen el código. Fila 3: comprobación manual en un navegador, antes (falla) y después (carga), sin prueba automática: el log la declara (`Q-161`) |
-| `T-015` | Sin rojo ni verde: es documentación del producto y no hay comportamiento ejecutable que una prueba pueda poner en rojo; añadir una cambiaría el código congelado. El log lo declara y da la fuente de cada dato en el código (`docs/logs/T-015_20261215-0101.md` §4 y §5.1). Ninguna prueba lee las dos guías |
+| `T-015` | Sin rojo ni verde: es documentación del producto y no hay comportamiento ejecutable que una prueba pueda poner en rojo; añadir una cambiaría el código (que era el de `44207d0`). El log lo declara y da la fuente de cada dato en el código (`docs/logs/T-015_20261215-0101.md` §4 y §5.1). Ninguna prueba lee las dos guías |
 
 El detalle, caso por caso, está en `diseno_tecnico.md` §5.14.
 
@@ -100,6 +102,7 @@ flowchart TD
     A --> T10[T-010 · puerta de calidad y CI]
     A --> T14[T-014 · el motor con contraseña]
     A --> T15[T-015 · guías del producto]
+    A --> T16[T-016 · página del expediente sintético]
     T1 --> T2[T-002 · auditoría de acciones]
     T1 --> T5[T-005 · prueba de humo]
     T2 --> T3[T-003 · límite de peticiones]
@@ -109,7 +112,7 @@ flowchart TD
     T9 --> T11[T-011 · tope total de la petición]
     T6 --> T12[T-012 · accesibilidad del JavaScript]
     T7 & T10 & T11 --> T13[T-013 · cola de escucha y límite configurable]
-    T1 & T2 & T3 & T4 & T5 & T6 & T7 & T8 & T9 & T10 & T11 & T12 & T13 & T14 & T15 --> L[T-I01-05 · limpieza]
+    T1 & T2 & T3 & T4 & T5 & T6 & T7 & T8 & T9 & T10 & T11 & T12 & T13 & T14 & T15 & T16 --> L[T-I01-05 · limpieza]
     L --> V[T-I01-06, T-I01-07, T-I01-08 · tests, seguridad y documentación]
     V --> U[T-I01-09 · auditoría del incremento]
     U --> R[T-I01-10 · revisión y decisión]
@@ -123,11 +126,11 @@ flowchart TD
 | `T-001` → `T-005` | La prueba de humo comprueba `/metriques` (`diseno_tecnico.md` §5.5) |
 | `T-006` → `T-012` | `T-012` amplía el test de `T-006` y usa su analizador |
 | `T-007`, `T-010` → `T-013` | `T-013` nace de las medidas de `T-007`, y toca `.env.example`, que también toca `T-010` |
-| `T-006`, `T-008`, `T-010`, `T-014`, `T-015` | No dependen de otras tareas de implementación: una toca páginas y su test; otra, dos ficheros de pruebas; la tercera, la puerta de calidad y el CI; la cuarta, el hilo del motor y la página del expediente; la quinta, dos guías del producto. **`T-014` toca `motor/index.html`, como `T-006` y `T-012`, y no depende de ninguna de las dos** (pareja 10 y 11 de §4.1): se ejecutó después de ellas, partiendo de su commit |
+| `T-006`, `T-008`, `T-010`, `T-014`, `T-015`, `T-016` | No dependen de otras tareas de implementación: una toca páginas y su test; otra, dos ficheros de pruebas; la tercera, la puerta de calidad y el CI; la cuarta, el hilo del motor y la página del expediente; la quinta, dos guías del producto; la sexta, una línea de `portal/expedient_demo.py` y su prueba. **`T-014` toca `motor/index.html`, como `T-006` y `T-012`, y no depende de ninguna de las dos** (pareja 10 y 11 de §4.1): se ejecutó después de ellas, partiendo de su commit |
 
-**Sin ciclos.** Comprobado con un guion sobre el campo `depende_de` de las 73 tareas del tablero en `42f4619` (9 en `tareas/pendientes/`, 64 en `tareas/revision/`, ninguna en `tareas/terminadas/`): existe un orden que las respeta todas y ninguna dependencia apunta a una tarea que no exista. `T-I01-05` depende de `T-I01-04` y de las quince. **El grafo de arriba dibuja el orden lógico, no el que se siguió con `T-015`:** `T-I01-05` se ejecutó a las 00:30 (en revisión desde `796e61b`, 00:33) y `T-I01-08` a las 00:51 (en revisión desde `4278107`, 00:53), y `T-015` se creó a las 01:01 (`30780e3`); nace, además, del `FAIL` propuesto por `T-I01-08`. Qué hay que repetir por eso está en §6.
+**Sin ciclos.** Comprobado con un guion sobre el campo `depende_de` de las 74 tareas del tablero en `6ffd07e` (9 en `tareas/pendientes/`, 65 en `tareas/revision/`, ninguna en `tareas/terminadas/`): existe un orden que las respeta todas y ninguna dependencia apunta a una tarea que no exista. `T-I01-05` depende de `T-I01-04` y de las dieciséis. **El grafo de arriba dibuja el orden lógico, no el que se siguió con `T-015`:** `T-I01-05` se ejecutó a las 00:30 (en revisión desde `796e61b`, 00:33) y `T-I01-08` a las 00:51 (en revisión desde `4278107`, 00:53), y `T-015` se creó a las 01:01 (`30780e3`); nace, además, del `FAIL` propuesto por `T-I01-08`. Qué hay que repetir por eso está en §6.
 
-**Orden en que se ejecutaron,** por la hora de sus commits del 2026-12-14 (los tres últimos, del 15): `T-001` (22:03) → `T-002` (22:12) → `T-003` (22:23) → `T-008` (22:44) → `T-009` (22:48) → `T-011` (23:12) → `T-006` (23:19) → `T-005` (23:27) → `T-007` (23:33) → `T-004` (23:35) → `T-010` (23:38) → `T-013` (23:40) → `T-005`, segunda ejecución (23:46) → `T-012` (00:19 del 2026-12-15) → `T-014` (00:22) → `T-015` (01:02). Varias se trabajaron a la vez, por agentes distintos, y sus commits entraron uno detrás de otro en la única rama, `kodex/arranque-y-cierre`. El orden respeta todas las dependencias declaradas entre tareas de implementación.
+**Orden en que se ejecutaron,** por la hora de sus commits del 2026-12-14 (los cuatro últimos, del 15): `T-001` (22:03) → `T-002` (22:12) → `T-003` (22:23) → `T-008` (22:44) → `T-009` (22:48) → `T-011` (23:12) → `T-006` (23:19) → `T-005` (23:27) → `T-007` (23:33) → `T-004` (23:35) → `T-010` (23:38) → `T-013` (23:40) → `T-005`, segunda ejecución (23:46) → `T-012` (00:19 del 2026-12-15) → `T-014` (00:22) → `T-015` (01:02) → `T-016` (01:54). Varias se trabajaron a la vez, por agentes distintos, y sus commits entraron uno detrás de otro en la única rama, `kodex/arranque-y-cierre`. El orden respeta todas las dependencias declaradas entre tareas de implementación.
 
 **Por qué ese orden reduce el riesgo:** primero lo que cambia el servidor (lo más delicado, y lo que las demás necesitan), con la batería entera entre una tarea y la siguiente; después las órdenes, que no cambian el servidor; las tareas de pruebas y la del CI no cambian el producto.
 
@@ -144,6 +147,7 @@ La primera versión de este plan decía que `T-010` no compartía ningún ficher
 | `tests/test_limits.py` | `T-003`, `T-011`, `T-013` | `32c80e5`, `18c153e` (`T-003`) → `e42b1b0` (`T-011`) → `fc1e5fa` (`T-013`) | Sí, en cadena |
 | **`portal/README.md`** | `T-009`, `T-013`, `T-015` | `037db92` (`T-009`, `:106`, una frase) → `f75e6c3` (`T-013`, `:95`, una fila de la tabla de variables) → `cfb7982` (`T-015`, 43 líneas añadidas y 3 cambiadas) | `T-009`–`T-013`, sí (`T-013` → `T-011` → `T-009`). **No en dos parejas:** 12 y 13 |
 | **`GUIA-VALIDACIO.md`** | `T-015` | `cfb7982` (`T-015`, 2 líneas añadidas) | Solo la toca `T-015`; ninguna pareja |
+| `portal/expedient_demo.py`, `tests/test_portal.py` | `T-016` | `908cf97` (`T-016`, 8 líneas añadidas en `tests/test_portal.py`) → `a077c62` (`T-016`, una línea cambiada en `portal/expedient_demo.py`) | Solo los toca `T-016` entre las tareas de I01 (`T-007` solo lee `portal/expedient_demo.py`); ninguna pareja |
 | `.env.example` | `T-010`, `T-013` | `a415f0d` (`T-010`) → `f75e6c3` (`T-013`) | Sí |
 | `tests/test_accessibilitat.py` y las páginas `revisor/index.html`, `formulari/index.html`, `pipeline/index.html`, `demo/index.html` | `T-006`, `T-012` | `a1461b6`, `c67b045` (`T-006`; `revisor/index.html` y `motor/index.html`) → `916ce60` (`T-012`, `tests/test_accessibilitat.py` y `tests/dom_minim.js`) y `7f20de0` (`T-012`, solo `formulari/index.html`) | Sí |
 | **`tests/servidor_de_prova.py`** | `T-001`, `T-003`, `T-004`, `T-005`, `T-007`, `T-009` | `c5676e1` (`T-001`, 57 líneas añadidas) → `18c153e` (`T-003`, 14 líneas añadidas). Las otras cuatro no lo tocaron | **No en siete parejas:** 1 a 7 de la tabla siguiente |
@@ -152,7 +156,7 @@ La primera versión de este plan decía que `T-010` no compartía ningún ficher
 | **`tests/test_workflows.py`** | `T-010` | `e560ac7` (`T-010`) → `b3c48fa` (`T-005`, segunda ejecución) | **No.** El fichero no está en lo que `T-005` puede modificar |
 | **`.github/workflows/qualitat.yml`** | `T-010` | `a415f0d` (`T-010`) → `39e4636` (`T-005`, segunda ejecución) | **No.** El fichero de `T-005` excluye `.github/workflows/` |
 
-**Las trece parejas de tareas que pueden modificar el mismo fichero sin dependencia declarada, ni directa ni transitiva** (hallazgos H-02 y H-15 del dictamen; el guion cuenta 33 parejas con algún fichero común, 22 con dependencia y 11 sin ella en `fe588de`; con `T-015`, 35 parejas, 22 con dependencia y 13 sin ella):
+**Las trece parejas de tareas que pueden modificar el mismo fichero sin dependencia declarada, ni directa ni transitiva** (hallazgos H-02 y H-15 del dictamen; el guion cuenta 33 parejas con algún fichero común, 22 con dependencia y 11 sin ella en `fe588de`; con `T-015`, 35 parejas, 22 con dependencia y 13 sin ella; con `T-016` no cambian, porque sus dos ficheros no están en lo que puede modificar ninguna otra tarea del incremento, comprobado con el mismo guion y `range(1, 17)` sobre `6ffd07e`):
 
 | # | Pareja | Fichero compartido | Quién lo tocó de las dos |
 |---|---|---|---|
@@ -182,7 +186,7 @@ Lo que resulta:
 
 1. **Por qué no rompió nada.** Los ficheros comunes se tocaron solo para añadir: `tests/servidor_de_prova.py`, 57 y 14 líneas añadidas y ninguna quitada (`git show --numstat` de `c5676e1` y `18c153e`); `tests/test_desplegament.py`, en bloques distintos (`:121-123` de `T-003`; `:17` y `:620-656` de `T-010`); `motor/index.html`, en líneas distintas (`:96`, un atributo de la barra de carga, de `T-006`; `:381`, el valor de `credentials`, de `T-014`); `portal/README.md`, con `T-013` en líneas contiguas y distintas (`:95` frente a `:96`, `:98`) y con `T-009` en la misma frase (pareja 12, ver arriba). Salvo en esa frase, ninguna de las dos tareas de una misma pareja cambió lo que había escrito la otra.
 2. **Se ejecutaron en serie sobre una sola rama.** Todos los commits de las tareas son de una sola cuenta (`ramsestein`) y entraron uno detrás de otro en `kodex/arranque-y-cierre`: el que llegó después partió del commit del que llegó antes. Varias tareas se trabajaron a la vez, por agentes distintos (§3), pero cada una sobre sus ficheros; los logs de `T-010` y `T-012` lo comprueban con `git diff --stat` entre el commit de partida y el que ve la tarea al cerrar, sin salida sobre los ficheros de la tarea (`docs/logs/T-010_20261214-2337.md` §1; `docs/logs/T-012_20261214-2359.md` §1).
-3. **Cada tarea tiene su rojo y su verde en commits propios** (§2.1), así que cualquier cambio de una pisaría una prueba en rojo o en verde de la otra, y su regresión la habría detectado. La batería completa la ejecutaron, en verde, `T-003` (413 pruebas, `docs/logs/T-003_20261214-2257.md`), `T-010` (525, `docs/logs/T-010_20261214-2337.md` §5) y `T-012` (543, `docs/logs/T-012_20261214-2359.md` §5). `T-014` ejecutó solo `tests/test_motor_navegador.py` y `tests/test_expedient_navegador.py` (`docs/logs/T-014_20261215-0023.md` §3); **la completa con `T-014` sí está ejecutada:** `T-I01-05` registró 545 pruebas en verde con las catorce tareas, sobre el código congelado `44207d0`, del que `5d5d973` es antecesor (`docs/logs/T-I01-05_20261215-0030.md:32-46`). Hay además una ejecución posterior: 545 pruebas, `OK`, 0 omitidas, con `CEDIAL_EXIGEIX_PYODIDE=1`, el 2026-12-15 de 01:35:53 a 01:38:09 sobre `a7dee0e`, cuyo código es idéntico al de `44207d0` (solo cambian `portal/README.md` y `GUIA-VALIDACIO.md`, de `T-015`); la registra `docs/logs/T-I01-05_20261215-0139.md` §2. `T-015` no ejecutó ninguna: solo cambia dos guías y ninguna prueba las lee (`docs/logs/T-015_20261215-0101.md` §5), así que para sus dos parejas no hay regresión que citar.
+3. **Cada tarea tiene su rojo y su verde en commits propios** (§2.1), así que cualquier cambio de una pisaría una prueba en rojo o en verde de la otra, y su regresión la habría detectado. La batería completa la ejecutaron, en verde, `T-003` (413 pruebas, `docs/logs/T-003_20261214-2257.md`), `T-010` (525, `docs/logs/T-010_20261214-2337.md` §5) y `T-012` (543, `docs/logs/T-012_20261214-2359.md` §5). `T-014` ejecutó solo `tests/test_motor_navegador.py` y `tests/test_expedient_navegador.py` (`docs/logs/T-014_20261215-0023.md` §3); **la completa con `T-014` sí está ejecutada:** `T-I01-05` registró 545 pruebas en verde con las catorce tareas, sobre `44207d0` (entonces el último cambio de código; hoy lo es `a077c62`), del que `5d5d973` es antecesor (`docs/logs/T-I01-05_20261215-0030.md:32-46`). Hay además una ejecución posterior: 545 pruebas, `OK`, 0 omitidas, con `CEDIAL_EXIGEIX_PYODIDE=1`, el 2026-12-15 de 01:35:53 a 01:38:09 sobre `a7dee0e`, cuyo código es idéntico al de `44207d0` (solo cambian `portal/README.md` y `GUIA-VALIDACIO.md`, de `T-015`); la registra `docs/logs/T-I01-05_20261215-0139.md` §2. **`T-016` sí ejecutó la completa, y es la última:** 546 pruebas, `OK`, con `CEDIAL_EXIGEIX_PYODIDE=1`, sobre `a077c62`, con 95,0 % de cobertura (`docs/logs/T-016_20261215-0158.md` §5). Su cambio es el último de código (`a077c62`); las 545 de `T-I01-05` y de `a7dee0e` son del código anterior y de antes de `T-016`. `T-016` no tiene pareja sin dependencia. `T-015` no ejecutó ninguna: solo cambia dos guías y ninguna prueba las lee (`docs/logs/T-015_20261215-0101.md` §5), así que para sus dos parejas no hay regresión que citar.
 4. **Lo que la excepción no cubre:** los ficheros que `T-005` tocó sin tenerlos en su alcance (`Q-087`), `docs/generada/sbom.json` en el commit de `T-010`, y cualquier tarea futura: para esas, la regla de arriba, o una dependencia declarada.
 
 Cómo se cierra: o se declaran las dependencias que faltan en los ficheros de las tareas (con las trece ya ejecutadas, sería dejar constancia, no ordenar nada), o se quita `tests/servidor_de_prova.py` del alcance de quien no lo necesitó (`T-004`, `T-005`, `T-007`, `T-009`), o se acepta la excepción de arriba. **Lo decide el responsable. Este plan propone la excepción y no edita ningún fichero de tarea.**
@@ -191,39 +195,41 @@ Cómo se cierra: o se declaran las dependencias que faltan en los ficheros de la
 
 Según el apartado «Alcance» de cada tarea. `x`: lo ha modificado o creado. `p`: podía y no le hizo falta. `!`: lo ha modificado sin tenerlo en su alcance.
 
-| Fichero | 001 | 002 | 003 | 004 | 005 | 006 | 007 | 008 | 009 | 010 | 011 | 012 | 013 | 014 | 015 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `portal/serveix.py` | x | x | x | | | | | | x | | x | | x | | |
-| `portal/auditoria.py` (nuevo) | | x | | | | | | | | | | | | | |
-| `portal/copia.py` (nuevo) | | | | x | | | | | | | | | | | |
-| `portal/fum.py` (nuevo) | | | | | x | | | | | | | | | | |
-| `portal/README.md` | | | | | | | | | x | | | | x | | x |
-| `GUIA-VALIDACIO.md` | | | | | | | | | | | | | | | x |
-| `tests/servidor_de_prova.py` | x | | x | p | p | | p | | p | | | | | | |
-| `tests/test_metriques.py` | x | x | x | | | | | | p | | | | | | |
-| `tests/test_auditoria.py` (nuevo) | | x | | | | | | | | | | | | | |
-| `tests/test_limits.py` (nuevo) | | | x | | | | | | | | x | | x | | |
-| `tests/test_desplegament.py` | | | x | | | | | | p | x | | | | | |
-| `tests/test_observabilitat.py` | | | | | | | | | x | | | | | | |
-| `tests/test_copia.py` (nuevo) | | | | x | | | | | | | | | | | |
-| `tests/test_fum.py` (nuevo) | | | | | x | | | | | | | | | | |
-| `tests/test_accessibilitat.py` (nuevo) | | | | | | x | | | | | | x | | | |
-| `tests/dom_minim.js` (nuevo) | | | | | | | | | | | | x | | | |
-| `motor/index.html` | | | | | | x | | | | | | p | | x | |
-| `revisor/index.html` | | | | | | x | | | | | | p | | | |
-| `formulari/index.html` | | | | | | p | | | | | | x | | | |
-| `pipeline/index.html`, `demo/index.html` | | | | | | p | | | | | | p | | | |
-| `index.html`, `portal/circuit-sense-motor.html`, `marca/clinic.css` | | | | | | p | | | | | | | | | |
-| `motor/pont.js` | | | | | | | | | | | | p | | | |
-| `motor/treballador.mjs` | | | | | | | | | | | | | | x | |
-| `tests/test_motor_navegador.py` | | | | | | | | | | | | | | x | |
-| `tests/performance/carrega.py` (nuevo) | | | | | | | x | | | | | | | | |
-| `tests/test_m11.py`, `tests/test_m12.py` | | | | | | | | x | | | | | | | |
-| `scripts/qualitat.py`, `scripts/sbom.py`, `pyproject.toml`, `docs/generada/reglas_desarrollo.md` | | | | | | | | | | x | | | | | |
-| `tests/test_qualitat.py`, `tests/test_sbom.py` (nuevos) | | | | | | | | | | x | | | | | |
-| `tests/test_workflows.py` | | | | | ! | | | | | x | | | | | |
-| `.github/workflows/` (`codeql.yml`, `portal.yml`, `qualitat.yml`, `tests.yml`) | | | | | ! | | | | | x | | | | | |
-| `.env.example` | | | | | | | | | | x | | | x | | |
+| Fichero | 001 | 002 | 003 | 004 | 005 | 006 | 007 | 008 | 009 | 010 | 011 | 012 | 013 | 014 | 015 | 016 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `portal/serveix.py` | x | x | x | | | | | | x | | x | | x | | | |
+| `portal/auditoria.py` (nuevo) | | x | | | | | | | | | | | | | | |
+| `portal/copia.py` (nuevo) | | | | x | | | | | | | | | | | | |
+| `portal/fum.py` (nuevo) | | | | | x | | | | | | | | | | | |
+| `portal/README.md` | | | | | | | | | x | | | | x | | x | |
+| `GUIA-VALIDACIO.md` | | | | | | | | | | | | | | | x | |
+| `portal/expedient_demo.py` | | | | | | | | | | | | | | | | x |
+| `tests/servidor_de_prova.py` | x | | x | p | p | | p | | p | | | | | | | |
+| `tests/test_metriques.py` | x | x | x | | | | | | p | | | | | | | |
+| `tests/test_auditoria.py` (nuevo) | | x | | | | | | | | | | | | | | |
+| `tests/test_limits.py` (nuevo) | | | x | | | | | | | | x | | x | | | |
+| `tests/test_desplegament.py` | | | x | | | | | | p | x | | | | | | |
+| `tests/test_observabilitat.py` | | | | | | | | | x | | | | | | | |
+| `tests/test_copia.py` (nuevo) | | | | x | | | | | | | | | | | | |
+| `tests/test_fum.py` (nuevo) | | | | | x | | | | | | | | | | | |
+| `tests/test_accessibilitat.py` (nuevo) | | | | | | x | | | | | | x | | | | |
+| `tests/dom_minim.js` (nuevo) | | | | | | | | | | | | x | | | | |
+| `motor/index.html` | | | | | | x | | | | | | p | | x | | |
+| `revisor/index.html` | | | | | | x | | | | | | p | | | | |
+| `formulari/index.html` | | | | | | p | | | | | | x | | | | |
+| `pipeline/index.html`, `demo/index.html` | | | | | | p | | | | | | p | | | | |
+| `index.html`, `portal/circuit-sense-motor.html`, `marca/clinic.css` | | | | | | p | | | | | | | | | | |
+| `motor/pont.js` | | | | | | | | | | | | p | | | | |
+| `motor/treballador.mjs` | | | | | | | | | | | | | | x | | |
+| `tests/test_motor_navegador.py` | | | | | | | | | | | | | | x | | |
+| `tests/test_portal.py` | | | | | | | | | | | | | | | | x |
+| `tests/performance/carrega.py` (nuevo) | | | | | | | x | | | | | | | | | |
+| `tests/test_m11.py`, `tests/test_m12.py` | | | | | | | | x | | | | | | | | |
+| `scripts/qualitat.py`, `scripts/sbom.py`, `pyproject.toml`, `docs/generada/reglas_desarrollo.md` | | | | | | | | | | x | | | | | | |
+| `tests/test_qualitat.py`, `tests/test_sbom.py` (nuevos) | | | | | | | | | | x | | | | | | |
+| `tests/test_workflows.py` | | | | | ! | | | | | x | | | | | | |
+| `.github/workflows/` (`codeql.yml`, `portal.yml`, `qualitat.yml`, `tests.yml`) | | | | | ! | | | | | x | | | | | | |
+| `.env.example` | | | | | | | | | | x | | | x | | | |
 
 Ninguna tarea toca `motor_cedial/` (ADR-004) ni `railpack.json`. `.github/workflows/` ya no queda fuera del incremento: lo cambia `T-010`, que es una tarea de corrección de la configuración del CI, y `T-005` en su segunda ejecución (solo `qualitat.yml`). El commit de `T-010` lleva además `docs/generada/sbom.json`, regenerado, que no estaba en la lista de la tarea (lo dice su log). `T-006` modificó `motor/index.html` y `revisor/index.html` (`c67b045`: dos atributos); `T-012` solo `formulari/index.html` y las pruebas.
 
@@ -237,7 +243,8 @@ Ninguna tarea toca `motor_cedial/` (ADR-004) ni `railpack.json`. `.github/workfl
 | RF-012, RF-013 | CA-012, CA-013 | Verificar, y completar las pruebas | `T-008`, `T-I01-06` |
 | RF-020 | CA-020 | Verificar | `T-I01-06` |
 | RF-021, RF-022, RF-023 | CA-021, CA-022, CA-023 | Verificar; accesibilidad | `T-I01-06`, `T-006`, `T-012` |
-| RF-024, RF-025 | CA-024, CA-025 | Verificar | `T-I01-06` (`T-006` usa la lista de páginas de RF-024) |
+| RF-024 | CA-024 | Verificar; corregir que la página del expediente sintético llame «prototip» a la aplicación | `T-I01-06` (`T-006` usa la lista de páginas de RF-024); corrección: `T-016` |
+| RF-025 | CA-025 | Verificar | `T-I01-06` |
 | RF-026 | CA-026 | Verificar; tiempo del expediente completo; **corregir** que con contraseña el motor no se cargaba | `T-I01-06`, `T-007`, `T-006`; corrección: `T-014` |
 | RF-027 | CA-027 | Verificar; concurrencia | `T-I01-06`, `T-007` |
 | RF-028 | CA-028 | Verificar; corregir la salud y las páginas con contraseña; la guía dice qué hace el servidor | `T-I01-06`; corrección: `T-009`, `T-014`, `T-015` (guías) |
@@ -293,14 +300,15 @@ Este plan no crea tareas para lo que queda sin recoger.
 
 ## 6. Lo que el plan deja pendiente
 
-Todas las preguntas `Q-nnn` están registradas en `docs/PREGUNTAS.md` (hasta `Q-189` en `42f4619`) y siguen `ABIERTA`. Las que propuso la segunda ejecución son `Q-084`, `Q-085` y `Q-086` (de `T-I01-02`) y `Q-087` (de `T-I01-03`); la tercera, `Q-172` (`T-014` y las decisiones base) y `Q-173` (parejas de `motor/index.html`); la auditoría `T-I01-04 @ 42f4619`, `Q-189` (parejas de `T-015`). Solo una pregunta `ABIERTA` de ese registro bloquea una tarea (`AGENTS.md` §4). **Las que dependen del responsable y este plan no decide están marcadas «del responsable».**
+Todas las preguntas `Q-nnn` están registradas en `docs/PREGUNTAS.md` (hasta `Q-197` en `6ffd07e`) y siguen `ABIERTA`. Las que propuso la segunda ejecución son `Q-084`, `Q-085` y `Q-086` (de `T-I01-02`) y `Q-087` (de `T-I01-03`); la tercera, `Q-172` (`T-014` y las decisiones base) y `Q-173` (parejas de `motor/index.html`); la auditoría `T-I01-04 @ 42f4619`, `Q-189` (parejas de `T-015`). Solo una pregunta `ABIERTA` de ese registro bloquea una tarea (`AGENTS.md` §4). **Las que dependen del responsable y este plan no decide están marcadas «del responsable».**
 
 | Pendiente | Efecto | Dónde está |
 |---|---|---|
 | La puerta 1 del resumen no está superada, y `T-I01-04` no está terminada. **Del responsable** | Ninguna tarea cumple su apartado «Antes de empezar» | `docs/RESUMEN_PROYECTO.md` §17; decisión del responsable en `P-001` §6; `Q-027` |
 | Esta versión del diseño y del plan no está auditada | `T-I01-04` se repite, de forma acotada, sobre el commit que la recoja (`AGENTS.md` §4; condición C-5 del dictamen) | Repetición de `T-I01-04` |
-| **Lo que hay que repetir por `T-015`** (H-21 del dictamen). `T-I01-05` (00:33) y `T-I01-08` (00:53) se ejecutaron antes de que existiera `T-015` (01:01), que está en el `depende_de` de la limpieza (`tareas/revision/T-I01-05_limpieza_del_incremento.md:7`) y nace del `FAIL` propuesto por `T-I01-08` | `T-I01-05` se repite para constatar que `T-015` no cambia código: solo `portal/README.md` y `GUIA-VALIDACIO.md` (`git diff --stat 44207d0 a7dee0e` sobre el código solo muestra `portal/README.md`). `T-I01-08` se repite para comprobar las guías tras `T-015`: su `FAIL` propuesto (`docs/logs/T-I01-08_20261215-0051.md:72`) es el que `T-015` responde. Las dos repeticiones las lanza el agente que coordina; esta versión del plan no las ejecuta ni las da por hechas. El orden de fondo (código antes de la auditoría y limpieza antes de `T-015`) es del responsable: `Q-027` y `Q-177` | Repeticiones de `T-I01-05` y `T-I01-08`; `Q-027`, `Q-177` |
-| La base y el mapa se re-sincronizaron después de las versiones anteriores: la base está sin auditar (repetición de `T-F02-02` en curso) y el mapa tiene dictamen propuesto `REJECTED` | El diseño rehace §1.3 y §1.4 contra la base nueva; el plan, su frase sobre el mapa (§1). Que la base y el mapa nombren `T-015` y los requisitos de `T-014` es de la tarea que los re-sincroniza | `diseno_tecnico.md` §1.3, §1.4; repetición de `T-F02-02`; `docs/auditorias/T-F03-02.md`; `Q-062` |
+| **Lo que hay que repetir por `T-015`** (H-21 del dictamen). `T-I01-05` (00:33) y `T-I01-08` (00:53) se ejecutaron antes de que existiera `T-015` (01:01), que está en el `depende_de` de la limpieza (`tareas/revision/T-I01-05_limpieza_del_incremento.md:7`) y nace del `FAIL` propuesto por `T-I01-08` | `T-I01-05` se repite para constatar que `T-015` no cambia código: solo `portal/README.md` y `GUIA-VALIDACIO.md` (`git diff --stat 44207d0 a7dee0e` sobre el código solo muestra `portal/README.md`; su batería es de antes de `T-016`, que sí cambia código). `T-I01-08` se repite para comprobar las guías tras `T-015`: su `FAIL` propuesto (`docs/logs/T-I01-08_20261215-0051.md:72`) es el que `T-015` responde. Las dos repeticiones las lanza el agente que coordina; esta versión del plan no las ejecuta ni las da por hechas. El orden de fondo (código antes de la auditoría y limpieza antes de `T-015`) es del responsable: `Q-027` y `Q-177` | Repeticiones de `T-I01-05` y `T-I01-08`; `Q-027`, `Q-177` |
+| **Lo que hay que repetir por `T-016`.** Se creó (`14de60a`, 01:53) después de la limpieza (`0e408ef`, 01:40), de la verificación (`b202ad6`, 01:44) y de la auditoría del incremento (`081190e`, 01:43); está en el `depende_de` de `T-I01-05` (`tareas/revision/T-I01-05_limpieza_del_incremento.md:7`) y en la lista de la petición `P-001` | `T-I01-05` y `T-I01-06` las repite el agente que coordina: la limpieza, para constatar que una línea de texto y una prueba no dejan nada que limpiar, y la verificación, con la batería sobre `a077c62` (546 pruebas). **Al cerrar esta versión ya existen sus repeticiones** (`docs/logs/T-I01-05_20261215-0200.md`, `docs/logs/T-I01-06_20261215-0200.md`, commits `d57211a` y `1a575a6`, «sigue en revision»): sin auditar y sin aprobar, y este plan no las juzga. La auditoría de diseño y plan `T-I01-04` y la del incremento `T-I01-09` tienen que recoger `T-016` en su próxima repetición; no se han repetido. `Q-027`, `Q-177`, `Q-101` | Repeticiones de `T-I01-05` y `T-I01-06`; `T-I01-04` y `T-I01-09`; `Q-101` |
+| La base y el mapa se re-sincronizaron después de las versiones anteriores: la base está sin auditar (repetición de `T-F02-02` en curso) y el mapa tiene dictamen propuesto `REJECTED` | El diseño rehace §1.3 y §1.4 contra la base nueva; el plan, su frase sobre el mapa (§1). El mapa (`be61e46`) ya nombra `T-015` y `T-016` y da a `T-014` los requisitos de su fichero; la base nombra hasta `T-014`, y re-sincronizarla es de la tarea que lo hace | `diseno_tecnico.md` §1.3, §1.4; repetición de `T-F02-02`; `docs/auditorias/T-F03-02.md`; `Q-062` |
 | Trece parejas de tareas comparten fichero sin dependencia declarada, y `T-005` tocó dos ficheros fuera de su alcance. **Del responsable** | No ha causado ningún conflicto; queda sin declarar. Este plan propone una excepción escrita (§4.1) y no edita los ficheros de tarea | `Q-053`, `Q-087`, `Q-160`; `Q-173` para las dos parejas de `motor/index.html`; `Q-189` para las dos de `portal/README.md` (`T-015` con `T-009` y con `T-013`) |
 | Si las tareas de corrección cambian una decisión base. **Del responsable** | Si alguna la cambia: ADR o enmienda de la spec, e invalidación. `T-010` reescribió las reglas base (`diseno_tecnico.md` §1.3) | `Q-054` con `Q-077`; `Q-085`; `Q-172` para `T-014` |
 | El límite de peticiones no tiene RF, RNF ni CA en el resumen | `T-003`, `T-011` y `T-013` no pueden citar un criterio de aceptación del resumen; bloquea su aprobación, no su ejecución | `Q-026`, `Q-042` |
@@ -325,7 +333,7 @@ Restos que este plan ve y no puede corregir, porque están en ficheros que no so
 
 ## 7. Historial: tareas añadidas después del primer plan
 
-El primer plan (2026-12-14, 22:29, con el repositorio en `552385d`) tenía ocho tareas. Las siete siguientes se crearon después. En la primera versión figuraban en un añadido al final; desde la segunda están integradas en §1 a §5, y aquí queda solo de dónde salió cada una.
+El primer plan (2026-12-14, 22:29, con el repositorio en `552385d`) tenía ocho tareas. Las ocho siguientes se crearon después. En la primera versión figuraban en un añadido al final; desde la segunda están integradas en §1 a §5, y aquí queda solo de dónde salió cada una.
 
 | Tarea | Creada en | Nace de | Hallazgos que recoge |
 |---|---|---|---|
@@ -336,5 +344,6 @@ El primer plan (2026-12-14, 22:29, con el repositorio en `552385d`) tenía ocho 
 | `T-013` | `f98c7c1` (23:35) | Medidas de `T-007` (`docs/logs/T-007_20261214-2332.md`) | Sus hallazgos 1 y 2 (`Q-068`, `Q-070`) |
 | `T-014` | `8ee2b73` (00:20 del 2026-12-15, el mismo commit que su prueba en rojo) | Aviso del log de `T-F06-06` (`docs/logs/T-F06-06_20261214-2347.md`), confirmado en un navegador real | El motor no se cargaba con contraseña (RF-026, RF-028; `Q-161`) |
 | `T-015` | `30780e3` (01:01 del 2026-12-15) | `FAIL` propuesto por `T-I01-08` para las guías del producto (`docs/generada/incrementos/I01/documentacion.md`) y `Q-159` | Las guías no dicen lo que añadió I01 y `portal/README.md:107` afirma algo falso (RF-028 … RF-031, CA-028) |
+| `T-016` | `14de60a` (01:53 del 2026-12-15) | La limpieza `T-F05-01` (`docs/generada/informe_limpieza.md:92`, `Q-101`) y el registro de defectos (`DEF-131`) | La página del expediente sintético llama «prototip» a la aplicación (RF-024, CA-024) |
 
-Las siete están en el `depende_de` de la limpieza del incremento (`T-I01-05`) y en la lista de la petición `P-001` §4. Cada vez que se añade una tarea, `T-I01-04` tiene que repetirse (`AGENTS.md` §4): desde su primer dictamen (`a9442c3`, 23:06) se han añadido cinco (`T-011`, `T-012`, `T-013`, `T-014`, `T-015`); su repetición, sobre `5c089f8`, cuenta las catorce primeras y no `T-015`: la que siga a esta versión tiene que contarla.
+Las ocho están en el `depende_de` de la limpieza del incremento (`T-I01-05`) y en la lista de la petición `P-001` §4. Cada vez que se añade una tarea, `T-I01-04` tiene que repetirse (`AGENTS.md` §4): desde su primer dictamen (`a9442c3`, 23:06) se han añadido seis (`T-011`, `T-012`, `T-013`, `T-014`, `T-015`, `T-016`); su repetición, sobre `5c089f8`, cuenta las catorce primeras y ni `T-015` ni `T-016`: la que siga a esta versión tiene que contarlas.

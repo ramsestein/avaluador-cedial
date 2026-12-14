@@ -57,6 +57,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 | 2026-12-15 | [`T-I01-03_20261215-0005`](../../docs/logs/T-I01-03_20261215-0005.md) | Segunda ejecución: plan corregido (tabla real de ficheros compartidos y orden seguido, tareas de corrección integradas, evidencia por tarea). Las nueve parejas siguen sin dependencia declarada (Q-053). Pregunta Q-087. |
 | 2026-12-15 | [`T-I01-03_20261215-0111`](../../docs/logs/T-I01-03_20261215-0111.md) | Tercera ejecución: quince tareas; corregida la afirmación falsa de que no había solapes: trece parejas de tareas que comparten fichero sin dependencia, con una excepción escrita propuesta (Q-053, Q-087, Q-160). CT-25 PENDING. Pregunta Q-173. |
 | 2026-12-15 | [`T-I01-03_20261215-0146`](../../docs/logs/T-I01-03_20261215-0146.md) | Cuarta ejecución (H-20, H-21): qué se repite por T-015 (T-I01-05 y T-I01-08, ya repetidas), frase del mapa al día con 31b7c1d, batería en la excepción de las parejas, Q-189. CT-25 PENDING. |
+| 2026-12-15 | [`T-I01-03_20261215-0207`](../../docs/logs/T-I01-03_20261215-0207.md) | Quinta ejecución: T-016 en el plan (§1–§7, nodo T16, matriz de ficheros); último cambio de código a077c62 con su puerta (546 pruebas); §6 dice qué se repite. CT-25 PENDING. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
