@@ -12,15 +12,23 @@ Comprova el subconjunt de WCAG 2.1 AA que es pot comprovar llegint les pàgines,
 Les pàgines són les del constructor (`portal/construeix.py`), tal com les publica: una pàgina nova queda coberta
 sense tocar aquest fitxer. Només fa servir la biblioteca estàndard (ADR-007).
 
-Límits. Llegeix l’HTML i el CSS tal com es publiquen: no veu el que el JavaScript escriu a la pàgina quan es fa
-servir (les preguntes del formulari, els fets del revisor, la taula de l’expedient), ni el color del text d’exemple
-dels camps (`placeholder`), que el posa el navegador. Exigeix 4,5:1 a tot el text, també al gran. Els controls es
-comproven amb l’aspecte d’activats: el de desactivat és exempt. El CSS que no sap avaluar (un selector que no entén,
-una imatge de fons, `opacity`) el dona per incompliment: no el passa per alt.
+El que el JavaScript escriu al formulari i al revisor (les preguntes, els fets, les evidències) també es comprova:
+Node executa els scripts de la pàgina amb un DOM mínim (`tests/dom_minim.js`), hi fa el que hi faria una persona, i
+la pàgina que en surt passa per les mateixes comprovacions de noms. Els grups d’opcions que escriu el formulari han
+de tenir, a més, nom de grup.
+
+Límits. No hi ha navegador. De l’HTML publicat no veu el color del text d’exemple dels camps (`placeholder`), que
+el posa el navegador. Del que escriu el JavaScript, veu el que els scripts fan amb les accions de `US`, i res del
+que escriurien amb el motor en marxa: el DOM mínim no l’executa. El contrast només es calcula a l’HTML publicat.
+Exigeix 4,5:1 a tot el text, també al gran. Els controls es comproven amb l’aspecte d’activats: el de desactivat
+és exempt. El CSS que no sap avaluar (un selector que no entén, una imatge de fons, `opacity`) el dona per
+incompliment, i el que el DOM mínim no sap executar, també: no ho passa per alt.
 """
 
+import json
 import math
 import re
+import subprocess
 import tempfile
 import unittest
 from html.parser import HTMLParser
@@ -117,11 +125,25 @@ class Arbre(HTMLParser):
         self.obert.fills.append(text)
 
 
+def lloc_de(node):
+    """On és un element: la línia de la pàgina o, si l’ha escrit un script, l’element amb identificador que el conté."""
+    if node.linia:
+        return 'línia %d' % node.linia
+    for conte in node.avantpassats():
+        marques = [clau for clau in conte.atributs if clau == 'id' or clau.startswith('data-')]
+        if marques:
+            return 'dins de <%s%s>' % (
+                conte.nom,
+                ''.join(' %s="%s"' % (clau, conte.atributs[clau]) for clau in marques),
+            )
+    return 'a la pàgina'
+
+
 def descriu(node):
-    """Un element tal com es reconeix a la pàgina: la línia, l’etiqueta i els atributs que l’identifiquen."""
+    """Un element tal com es reconeix a la pàgina: on és, l’etiqueta i els atributs que l’identifiquen."""
     claus = ('id', 'class', 'name', 'type', 'href', 'src', 'for')
     atributs = ''.join(' %s="%s"' % (clau, node.atributs[clau]) for clau in claus if clau in node.atributs)
-    return 'línia %d, <%s%s>' % (node.linia, node.nom, atributs)
+    return '%s, <%s%s>' % (lloc_de(node), node.nom, atributs)
 
 
 # --- Fulls d’estil: regles i selectors ------------------------------------------------------------------------
@@ -515,15 +537,18 @@ def estil(declarat, pare):
 class Pagina:
     """Una pàgina tal com es publica: els seus elements i les regles dels fulls d’estil que carrega.
 
-    `origen` és el fitxer del repositori d’on surt: serveix per trobar els fulls d’estil que enllaça.
+    `origen` és el fitxer del repositori d’on surt: serveix per trobar els fulls d’estil que enllaça. Amb
+    `escrita`, el text és el que han deixat els scripts: les seves línies no són les de cap fitxer, i no es diuen.
     """
 
-    def __init__(self, nom, text, origen=''):
+    def __init__(self, nom, text, origen='', escrita=False):
         self.nom, self.text, self.origen = nom, text, origen
         arbre = Arbre()
         arbre.feed(text)
         arbre.close()
         self.elements = list(arbre.document.elements())
+        for node in self.elements if escrita else ():
+            node.linia = 0
         self.ids = {node.atributs['id']: node for node in reversed(self.elements) if 'id' in node.atributs}
         self.regles = [regla._replace(ordre=ordre) for ordre, regla in enumerate(self.fulls())]
 
@@ -667,18 +692,27 @@ def es_boto_o_enllac(node):
     )
 
 
+def nom_posat(pagina, node):
+    """El nom que se li posa a un element des de fora: el text dels que diu `aria-labelledby`, o `aria-label`."""
+    referits = [pagina.ids[ref] for ref in node.atributs.get('aria-labelledby', '').split() if ref in pagina.ids]
+    return ' '.join(text_accessible(referit) for referit in referits).strip() or node.atributs.get('aria-label', '')
+
+
 def nom_de(pagina, node):
     """El nom accessible d’un element, simplificat: `aria-labelledby`, `aria-label`, l’etiqueta (`label`) o el
-    contingut, i `title`. El text d’exemple d’un camp (`placeholder`) no és un nom."""
+    contingut, i `title`. El text d’exemple d’un camp (`placeholder`) no és un nom.
+
+    Una etiqueta amb `for` és del primer element de la pàgina que té aquell identificador, com al navegador: si
+    l’identificador és repetit, el camp que ve després es queda sense.
+    """
     atributs = node.atributs
-    referits = [pagina.ids[ref] for ref in atributs.get('aria-labelledby', '').split() if ref in pagina.ids]
-    candidats = [' '.join(text_accessible(referit) for referit in referits), atributs.get('aria-label', '')]
+    candidats = [nom_posat(pagina, node)]
     if es_camp(node):
         seves = [
             etiqueta
             for etiqueta in pagina.elements
             if etiqueta.nom == 'label'
-            and (etiqueta in node.avantpassats() or etiqueta.atributs.get('for', '') == atributs.get('id'))
+            and (etiqueta in node.avantpassats() or pagina.ids.get(etiqueta.atributs.get('for', '')) is node)
         ]
         candidats += [text_accessible(etiqueta, sense=CAMPS | {'input'}) for etiqueta in seves]
     elif node.nom == 'input':
@@ -708,10 +742,21 @@ def imatges(pagina):
     return faltes
 
 
+def etiqueta_perduda(pagina, node):
+    """Per què un camp amb etiqueta no té nom: l’etiqueta és del primer element amb aquell identificador, un altre."""
+    ident = node.atributs.get('id', '')
+    primer = pagina.ids.get(ident)
+    etiquetat = any(altre.nom == 'label' and altre.atributs.get('for') == ident for altre in pagina.elements)
+    if not ident or primer is node or not etiquetat:
+        return ''
+    return ': l’etiqueta for="%s" és del primer element amb aquest identificador, %s' % (ident, descriu(primer))
+
+
 def camps(pagina):
     """Camps de formulari sense nom accessible (WCAG 1.3.1 i 4.1.2)."""
     sense_nom = ' no té nom accessible (label, aria-label, aria-labelledby o title)'
-    return [descriu(node) + sense_nom for node in pagina.elements if es_camp(node) and not nom_de(pagina, node)]
+    sense = [node for node in pagina.elements if es_camp(node) and not nom_de(pagina, node)]
+    return [descriu(node) + sense_nom + etiqueta_perduda(pagina, node) for node in sense]
 
 
 def botons_i_enllacos(pagina):
@@ -720,6 +765,37 @@ def botons_i_enllacos(pagina):
     return [
         descriu(node) + sense_nom for node in pagina.elements if es_boto_o_enllac(node) and not nom_de(pagina, node)
     ]
+
+
+def opcions(pagina):
+    """Els grups d’opcions de la pàgina: els botons d’opció o les caselles que comparteixen `name`, si són més d’un."""
+    trobats = {}
+    for node in pagina.elements:
+        tipus = node.atributs.get('type', '').lower()
+        if node.nom == 'input' and tipus in ('radio', 'checkbox') and node.atributs.get('name'):
+            trobats.setdefault((tipus, node.atributs['name']), []).append(node)
+    return {clau: nodes for clau, nodes in trobats.items() if len(nodes) > 1}
+
+
+def dona_nom_de_grup(pagina, node):
+    """Si l’element agrupa controls i diu de què són: `fieldset` amb `legend`, o `role` de grup amb nom posat."""
+    if node.nom == 'fieldset':
+        return any(isinstance(fill, Element) and fill.nom == 'legend' and text_accessible(fill) for fill in node.fills)
+    return node.atributs.get('role') in ('group', 'radiogroup') and bool(nom_posat(pagina, node).strip())
+
+
+def grups(pagina):
+    """Grups d’opcions sense nom de grup (WCAG 1.3.1 i 4.1.2): les opcions tenen nom, però no la pregunta que fan."""
+    sense_nom = (
+        ' no té nom de grup (fieldset amb legend, o role="group" o "radiogroup" amb aria-labelledby o aria-label)'
+    )
+    faltes = []
+    for (_, nom), nodes in opcions(pagina).items():
+        altres = [list(node.avantpassats()) for node in nodes[1:]]
+        comuns = [conte for conte in nodes[0].avantpassats() if all(conte in llista for llista in altres)]
+        if not any(dona_nom_de_grup(pagina, conte) for conte in comuns):
+            faltes.append('%s, el grup de %d opcions «%s»%s' % (lloc_de(nodes[0]), len(nodes), nom, sense_nom))
+    return faltes
 
 
 def colors_de_la_paleta():
@@ -830,6 +906,190 @@ def colors_declarats(pagina):
             if falta:
                 faltes.append('%s { color: %s }: %s' % (on, declaracions['color'][0], falta))
     return faltes
+
+
+# --- El que les pàgines escriuen amb JavaScript -----------------------------------------------------------------
+
+DOM = ROOT / 'tests' / 'dom_minim.js'
+SINTETIC = 'exemples/formulari-peticionari-complet-sintetic.json'
+# El que fa una persona a cada pàgina perquè els scripts hi escriguin el que saben escriure: cada llista és un ús
+# de la pàgina, des que s’obre, i es comprova la pàgina tal com queda al final. Les accions són les de
+# `tests/dom_minim.js`.
+US = {
+    'formulari/index.html': [
+        # Acabada d’obrir.
+        [],
+        # Respon, desa, carrega respostes (les de mostra i les d’un fitxer), exporta, imprimeix, esborra i continua.
+        [
+            {'escriu': '[name="Q-M07-via_solicitada"][value="in_house"]'},
+            {'escriu': '[name="Q01"]', 'valor': 'Una solució de prova'},
+            {'clic': '#save'},
+            {'clic': 'button', 'text': 'Carrega el formulari sintètic'},
+            {'fitxer': '#import', 'ruta': SINTETIC},
+            {'clic': '#export'},
+            {'clic': '#print'},
+            {'clic': '#clear'},
+            {'clic': 'button', 'text': 'Continua al revisor →'},
+        ],
+    ],
+    'revisor/index.html': [
+        # El formulari sencer: tots els fets, i tot el que el revisor hi pot afegir, exportar i treure.
+        [
+            {'fitxer': '#file', 'ruta': SINTETIC},
+            {'clic': '#addEvidence'},
+            {'clic': '.add-actor'},
+            {'clic': '.add-role'},
+            {'clic': '.copy-unit'},
+            {'escriu': '#reviewer', 'valor': 'REV-01'},
+            {'escriu': '#reviewDate', 'valor': '2026-01-15'},
+            *({'clic': boto} for boto in ('#export', '#exportM05', '#exportM06', '#exportM04', '#save')),
+            *({'clic': boto} for boto in ('#attachM05', '#pontM05', '.clear-object', '.evidence .remove')),
+        ],
+        # Una revisió de M04, i el motor carregant-se: aquí no arriba a respondre.
+        [{'fitxer': '#file', 'ruta': 'exemples/M04/formulari-revisat-actors.json'}, {'clic': '#pontM04'}],
+        # Una entrada de M06, i el motor que no es pot carregar: l’avís i el botó de tornar-ho a provar.
+        [
+            {'fitxer': '#file', 'ruta': 'exemples/M06/diagnostic-III.json'},
+            {'clic': '#exportM06'},
+            {'clic': '#pontM04'},
+            {'motor': 'falla'},
+            {'clic': '#pontReintenta'},
+            {'motor': 'falla'},
+        ],
+    ],
+}
+
+
+def escrita(pagina, accions=()):
+    """La pàgina tal com queda quan Node n’executa els scripts amb el DOM mínim i hi fa les accions.
+
+    Retorna la pàgina i el que el DOM mínim en diu: els errors dels scripts («errors»), el que els scripts fan
+    servir i ell no té («mancances») i el que la pàgina hauria fet fora d’ella mateixa («avisos»). Els scripts i
+    les peticions només troben el que el lloc publica.
+    """
+    entrada = {
+        'html': pagina.text,
+        'pagina': pagina.origen or pagina.nom,
+        'arrel': str(ROOT),
+        'publicats': construeix.PUBLICAT + construeix.MOTOR_PAGINA,
+        'fitxers': {construeix.CARPETES: construeix.SENSE_CARPETES},
+        'accions': list(accions),
+    }
+    node = ['node', str(DOM)]
+    opcions_de_text = {'capture_output': True, 'text': True, 'encoding': 'utf-8'}
+    acabat = subprocess.run(node, cwd=ROOT, input=json.dumps(entrada), timeout=120, check=True, **opcions_de_text)
+    informe = json.loads(acabat.stdout)
+    nom = pagina.nom + ' (amb el que hi escriu el JavaScript)'
+    return Pagina(nom, informe.pop('html'), pagina.origen, escrita=True), informe
+
+
+# Scripts d’una pàgina mínima que té un `<div id="on">`, i el que les comprovacions hi han de trobar després que
+# la persona premi aquest element: camps sense nom, botons i enllaços sense nom, i grups d’opcions sense nom.
+ON = "document.getElementById('on')"
+# Dues opcions d’un mateix grup, cadascuna amb la seva etiqueta, com les escriu el formulari.
+DUES = """['a', 'b'].map(o => `<label><input type="radio" name="g" value="${o}">${o}</label>`).join('')"""
+ESCRITS = [
+    ((1, 0, 0), ON + """.innerHTML = '<textarea placeholder="Resposta"></textarea>'"""),
+    ((0, 0, 0), ON + """.innerHTML = '<h3 id="t">Pregunta</h3><textarea aria-labelledby="t"></textarea>'"""),
+    ((1, 0, 0), "const camp = document.createElement('input'); %s.append(camp)" % ON),
+    ((0, 0, 0), "const camp = document.createElement('input'); camp.ariaLabel = 'Nom'; %s.append(camp)" % ON),
+    ((0, 1, 0), ON + ".append(document.createElement('button'))"),
+    ((0, 1, 0), ON + """.insertAdjacentHTML('beforeend', '<button>Desa</button><a href="#"></a>')"""),
+    ((1, 0, 1), ON + """.innerHTML = '<label><input type="radio" name="g">a</label><input type="radio" name="g">'"""),
+    # Les opcions tenen nom; el grup, només si el que les agrupa diu de què són.
+    ((0, 0, 1), ON + ".innerHTML = " + DUES),
+    ((0, 0, 1), ON + """.innerHTML = '<h3>Via</h3><div class="choices">' + %s + '</div>'""" % DUES),
+    ((0, 0, 1), ON + ".innerHTML = '<fieldset>' + %s + '</fieldset>'" % DUES),
+    ((0, 0, 1), ON + """.innerHTML = '<div role="group" aria-labelledby="no-hi-es">' + %s + '</div>'""" % DUES),
+    ((0, 0, 0), ON + ".innerHTML = '<fieldset><legend>Via</legend>' + %s + '</fieldset>'" % DUES),
+    ((0, 0, 0), ON + """.innerHTML = '<div role="radiogroup" aria-label="Via">' + %s + '</div>'""" % DUES),
+    ((0, 0, 0), ON + """.innerHTML = '<h3 id="t">Via</h3><p role="group" aria-labelledby="t">' + %s + '</p>'""" % DUES),
+    # Un identificador repetit: l’etiqueta és del primer element que el té, i el camp es queda sense nom.
+    ((1, 0, 0), ON + """.innerHTML = '<label for="on">Nom</label><input id="on">'"""),
+    ((0, 0, 0), ON + """.innerHTML = '<label for="nom">Nom</label><input id="nom">'"""),
+    # El que s’escriu més tard també compta: quan la persona prem, i quan passa una estona.
+    ((1, 0, 0), ON + ".onclick = () => { %s.innerHTML = '<select></select>' }" % ON),
+    ((1, 0, 0), "setTimeout(() => { %s.innerHTML = '<input>' }, 500)" % ON),
+]
+
+
+class EscritAmbJavaScriptTests(unittest.TestCase):
+    """RNF-006 també en el que el formulari i el revisor escriuen amb JavaScript (T-012; Q-059, Q-060)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.publicades = {pagina.nom: pagina for pagina in pagines()}
+        cls.escrites = {rel: [escrita(cls.publicades[rel], accions) for accions in usos] for rel, usos in US.items()}
+
+    def troba(self, rel, *comprovacions):
+        """El que les comprovacions troben a la pàgina escrita, en cada ús que se’n fa.
+
+        Abans, que la prova ha vist el que diu que ha vist: els scripts s’han executat sense cap error, no han fet
+        servir res que el DOM mínim no tingui, i han escrit camps que la pàgina publicada no porta.
+        """
+        faltes = []
+        for us, (pagina, informe) in enumerate(self.escrites[rel]):
+            with self.subTest(pagina=rel, us=us):
+                self.assertEqual(
+                    {clau: informe[clau] for clau in ('errors', 'mancances')}, {'errors': [], 'mancances': []}
+                )
+                publicats = sum(1 for node in self.publicades[rel].elements if es_camp(node))
+                escrits = sum(1 for node in pagina.elements if es_camp(node))
+                self.assertGreater(escrits, 10 * publicats, 'els scripts no han escrit els camps que se n’esperen')
+            faltes += ['%s: %s' % (pagina.nom, falta) for comprova in comprovacions for falta in comprova(pagina)]
+        return faltes
+
+    def cap(self, incompliments):
+        """Falla amb la llista sencera: un incompliment per línia, amb la pàgina i l’element."""
+        llista = sorted(set(incompliments))
+        self.assertEqual(len(llista), 0, '%d incompliments:\n  %s' % (len(llista), '\n  '.join(llista)))
+
+    def test_every_control_the_form_script_writes_has_an_accessible_name(self):
+        self.cap(self.troba('formulari/index.html', camps, botons_i_enllacos, imatges))
+
+    def test_every_group_of_options_the_form_script_writes_has_a_name(self):
+        # Hi ha grups per comprovar: el formulari n’escriu un per cada pregunta d’opcions.
+        self.assertGreater(len(opcions(self.escrites['formulari/index.html'][0][0])), 10)
+        self.cap(self.troba('formulari/index.html', grups))
+
+    def test_every_control_the_reviewer_script_writes_has_an_accessible_name(self):
+        self.cap(self.troba('revisor/index.html', camps, botons_i_enllacos, imatges))
+
+    def test_a_control_written_by_a_script_without_a_name_is_detected(self):
+        for esperat, script in ESCRITS:
+            with self.subTest(script=script):
+                pagina, informe = escrita(minima('<div id="on"></div><script>%s</script>' % script), [{'clic': '#on'}])
+                self.assertEqual((informe['errors'], informe['mancances']), ([], []))
+                trobat = tuple(len(comprova(pagina)) for comprova in (camps, botons_i_enllacos, grups))
+                self.assertEqual(trobat, esperat)
+        # El missatge diu on és l’element: dins de quin element amb identificador, perquè no hi ha línia.
+        pagina, _ = escrita(minima('<div id="on"></div><script>%s.innerHTML = "<p><input name=n></p>"</script>' % ON))
+        esperat = 'dins de <div id="on">, <input name="n"> no té nom accessible'
+        self.assertEqual(camps(pagina), [esperat + ' (label, aria-label, aria-labelledby o title)'])
+        repetit = '<p id="on"></p><script>%s.innerHTML = "<label for=on>Nom</label><input id=on>"</script>' % ON
+        esperat = 'l’etiqueta for="on" és del primer element amb aquest identificador, a la pàgina, <p id="on">'
+        self.assertIn(esperat, camps(escrita(minima(repetit))[0])[0])
+        # Un script que peta, o que fa servir el que el DOM mínim no té, es diu: la prova no ho dona per bo.
+        _, informe = escrita(minima('<script>no_existeix()</script><script>document.title = "Segueix"</script>'))
+        self.assertEqual((len(informe['errors']), informe['mancances']), (1, []))
+        self.assertIn('no_existeix', informe['errors'][0])
+        _, informe = escrita(minima('<script>document.body.attachShadow({mode: "open"})</script>'))
+        self.assertEqual((len(informe['errors']), len(informe['mancances'])), (1, 1))
+        self.assertIn('attachShadow', informe['mancances'][0])
+        _, informe = escrita(minima('<p id="on"></p><script>%s.querySelector("p:nth-of-type(2)")</script>' % ON))
+        self.assertIn('nth-of-type', informe['errors'][0])
+        # I una acció que una persona no pot fer, també: prémer el que és amagat o desactivat, o el que no hi és.
+        botons = (
+            '<button id="a" hidden>A</button><p hidden><button id="b">B</button></p><button id="c" disabled>C</button>'
+        )
+        motius = {'#a': 'és amagat', '#b': 'és amagat', '#c': 'és desactivat', '#d': 'no hi ha cap element'}
+        for boto, motiu in motius.items():
+            with self.subTest(boto=boto):
+                _, informe = escrita(minima(botons), [{'clic': boto}])
+                self.assertEqual(len(informe['errors']), 1)
+                self.assertIn(motiu, informe['errors'][0])
+        _, informe = escrita(minima('<p>Sense motor</p>'), [{'motor': 'falla'}])
+        self.assertIn('no té el motor engegat', informe['errors'][0])
 
 
 class AccessibilitatTests(unittest.TestCase):
