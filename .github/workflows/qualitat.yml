@@ -86,10 +86,10 @@ jobs:
           done
           cat "$RUNNER_TEMP/servei.log"
           exit 1
-      - name: Comprova que serveix el lloc i les carpetes de l’expedient
-        run: |
-          curl --silent --show-error --fail --output /dev/null http://127.0.0.1:8080/
-          curl --silent --show-error --fail --output /dev/null http://127.0.0.1:8080/dades/expedient.js
+      # La mateixa prova de fum que es fa servir contra el desplegament: salut, pàgina principal, capçaleres de
+      # seguretat, carpetes de l’expedient, fitxers del motor, mètriques i un cicle desa–llegeix–treu.
+      - name: Prova de fum del servei engegat, amb el cicle d’escriptura
+        run: python portal/fum.py http://127.0.0.1:8080 --escriu
       # Anàlisi dinàmica (OWASP ZAP, exploració passiva). De moment informa i no bloqueja. Els avisos que es
       # coneguin i s’acceptin aniran al registre d’excepcions de seguretat, que encara no existeix: l’escriu la
       # tasca T-F07-03, i la seva ruta està pendent de la pregunta Q-025 (docs/PREGUNTAS.md).
