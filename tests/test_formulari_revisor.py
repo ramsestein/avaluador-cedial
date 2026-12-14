@@ -7,25 +7,13 @@ from pathlib import Path
 from motor_cedial import m06
 from m06_fixtures import DESIGN, fixture
 
+# Les preguntes dels formularis versionats són les mateixes que comprova la prova del formulari.
+from tests.test_formulari import question_ids
+
 
 ROOT = Path(__file__).resolve().parents[1]
 FORM = ROOT / 'formulari/index.html'
 REVISOR = ROOT / 'revisor/index.html'
-
-
-def question_ids():
-    paths = [
-        ROOT / 'disseny/M05-qualificacio-mdr-ivdr/formulari.json',
-        ROOT / 'disseny/M06-classificacio-mdr-ivdr/formulari.json',
-        ROOT / 'disseny/M07-via-reguladora/formulari.json',
-        ROOT / 'disseny/M08-sistema-ia/formulari.json',
-        ROOT / 'disseny/M09-ambit-ai-act/formulari.json',
-        ROOT / 'disseny/M10-prohibicions-ai-act/formulari.json',
-        ROOT / 'disseny/M11-alt-risc-producte/formulari.json',
-        ROOT / 'disseny/M12-alt-risc-cas-us/formulari.json',
-        ROOT / 'disseny/M13-transparencia-gpai/formulari.json',
-    ]
-    return [q['id'] for path in paths for q in json.loads(path.read_text(encoding='utf-8'))['preguntes']]
 
 
 def reviewer_contract():

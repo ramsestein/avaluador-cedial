@@ -8,14 +8,14 @@ La resta de fets s’editen sobre l’estat (`snapshot`), com a `tests/test_revi
 """
 
 import json
-import os
-import subprocess
-import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 from motor_cedial import m06
+
+# Executar un script a node i el motor per la línia d’ordres es fa igual que a les proves dels antecedents.
+from tests.test_revisor_antecedents import cli, node
 
 ROOT = Path(__file__).resolve().parents[1]
 EXEMPLE = 'exemples/M06/classe-previa-discrepant.json'
@@ -235,31 +235,6 @@ REVIEW = {
     'revisor': 'REVISOR-PROVA',
     'data_revisio': '2026-12-05',
 }
-
-
-def node(script, payload):
-    result = subprocess.run(
-        ['node', '-e', script],
-        cwd=ROOT,
-        input=json.dumps(payload, ensure_ascii=False),
-        capture_output=True,
-        text=True,
-        encoding='utf-8',
-    )
-    if result.returncode:
-        raise AssertionError(result.stderr)
-    return json.loads(result.stdout)
-
-
-def cli(*args):
-    return subprocess.run(
-        [sys.executable, '-m', 'motor_cedial'] + [str(arg) for arg in args],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        encoding='utf-8',
-        env={**os.environ, 'PYTHONUTF8': '1'},
-    )
 
 
 def pending(result):

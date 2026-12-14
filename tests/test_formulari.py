@@ -8,20 +8,25 @@ ROOT = Path(__file__).resolve().parents[1]
 HTML = (ROOT / 'formulari/index.html').read_text(encoding='utf-8')
 
 
+def question_ids():
+    """Les preguntes dels formularis versionats que la pàgina ha de portar, de M05 a M13."""
+    sources = [
+        ROOT / 'disseny/M05-qualificacio-mdr-ivdr/formulari.json',
+        ROOT / 'disseny/M06-classificacio-mdr-ivdr/formulari.json',
+        ROOT / 'disseny/M07-via-reguladora/formulari.json',
+        ROOT / 'disseny/M08-sistema-ia/formulari.json',
+        ROOT / 'disseny/M09-ambit-ai-act/formulari.json',
+        ROOT / 'disseny/M10-prohibicions-ai-act/formulari.json',
+        ROOT / 'disseny/M11-alt-risc-producte/formulari.json',
+        ROOT / 'disseny/M12-alt-risc-cas-us/formulari.json',
+        ROOT / 'disseny/M13-transparencia-gpai/formulari.json',
+    ]
+    return [q['id'] for source in sources for q in json.loads(source.read_text(encoding='utf-8'))['preguntes']]
+
+
 class FormulariTests(unittest.TestCase):
     def test_all_versioned_questions_are_present_once(self):
-        sources = [
-            ROOT / 'disseny/M05-qualificacio-mdr-ivdr/formulari.json',
-            ROOT / 'disseny/M06-classificacio-mdr-ivdr/formulari.json',
-            ROOT / 'disseny/M07-via-reguladora/formulari.json',
-            ROOT / 'disseny/M08-sistema-ia/formulari.json',
-            ROOT / 'disseny/M09-ambit-ai-act/formulari.json',
-            ROOT / 'disseny/M10-prohibicions-ai-act/formulari.json',
-            ROOT / 'disseny/M11-alt-risc-producte/formulari.json',
-            ROOT / 'disseny/M12-alt-risc-cas-us/formulari.json',
-            ROOT / 'disseny/M13-transparencia-gpai/formulari.json',
-        ]
-        expected = [q['id'] for source in sources for q in json.loads(source.read_text(encoding='utf-8'))['preguntes']]
+        expected = question_ids()
         found = re.findall(r"\['((?:Q|M06-Q|M08-Q|M09-Q|M10-Q|M11-Q|M12-Q|M13-Q|Q-M07)[^']+)'", HTML)
         self.assertGreater(len(expected), 0)
         self.assertEqual(sorted(found), sorted(expected))
