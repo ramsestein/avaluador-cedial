@@ -51,7 +51,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-15 | [`T-F11-01_20261215-0235.md`](../../docs/logs/T-F11-01_20261215-0235.md) | Matriz requisito → tarea → commits → prueba → despliegue → operación para los 108 identificadores del resumen (31 RF·CA, 12 RNF, 10 HU, 15 RN, OKR, KPI) sobre e1a8e77, con T-017 como nota posterior. Despliegue y operación vacíos en todas las filas (sin PR, CI ni despliegue). Incompletos listados en §8 (grupos A y B). 0 citas fallidas. CT-77 PENDING (propuesto FAIL parcial). Preguntas Q-202…Q-205. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
