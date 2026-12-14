@@ -51,6 +51,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
 | 2026-12-14 | [`T-F03-02_20261214-2317.md`](../../docs/logs/T-F03-02_20261214-2317.md) | Auditoría independiente del mapa de incrementos sobre ba74abb: dictamen propuesto REJECTED (1 PASS, 1 FAIL, 1 PENDING). Hallazgos H-01…H-07. CT-14 PENDING. Sin preguntas nuevas (bloquean Q-026, Q-027, Q-062). |
+| 2026-12-15 | [`T-F03-02_20261215-0135`](../../docs/logs/T-F03-02_20261215-0135.md) | Nueva auditoría sobre b1ab940: REJECTED propuesto por decisiones del responsable sobre la base (C-1: auditar y aprobar la base, Q-062; C-2: Q-054, Q-085, Q-172), no por el mapa. Criterios 1 y 3 PASS propuesto; desajustes menores H-08…H-12. CT-14 PENDING. Pregunta Q-188. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
