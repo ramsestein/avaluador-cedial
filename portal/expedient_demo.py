@@ -1,4 +1,4 @@
-"""Expedient sintètic complet M00–M18 per a la demostració del portal.
+"""Expedient sintètic complet M00–M18 per a l’expedient d’exemple del portal.
 
 Totes les dades són fictícies: no hi ha cap producte, document ni persona reals.
 
@@ -37,7 +37,7 @@ ID_EVIDENCIA = 'E-SINTETICA'
 EVIDENCIES = [
     {
         'id': ID_EVIDENCIA,
-        'referencia': 'Memòria tècnica fictícia del cas de demostració',
+        'referencia': 'Memòria tècnica fictícia del cas d’exemple',
         'localitzador': 'Hipòtesis del cas; no representa cap document real.',
     }
 ]
@@ -99,7 +99,7 @@ def obs(valor):
         'evidencies': [ID_EVIDENCIA],
         'revisor': 'REVISOR FICTICI',
         'data_revisio': DATA_REVISIO,
-        'justificacio': 'Hipòtesi del cas sintètic de demostració.',
+        'justificacio': 'Hipòtesi del cas sintètic d’exemple.',
     }
 
 
