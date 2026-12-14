@@ -176,6 +176,7 @@ class MetriquesTests(unittest.TestCase):
                 'cedial_errors_registre_total',
                 'cedial_escriptures_total',
                 'cedial_autenticacions_fallides_total',
+                'cedial_peticions_limitades_total',
                 'cedial_fitxers_expedient',
                 'cedial_moduls_avaluats',
             },

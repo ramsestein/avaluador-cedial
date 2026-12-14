@@ -118,7 +118,9 @@ class ServidorTests(unittest.TestCase):
 
     @classmethod
     def engega(cls, credencial):
-        servidor = serveix.Servidor(('127.0.0.1', 0), serveix.carrega(cls.carpeta), credencial)
+        # Aquí es prova la credencial amb molts intents seguits: el fre dels intents es prova a test_limits.py.
+        limits = (serveix.Limit(*serveix.LIMIT_ESCRIPTURES), serveix.Limit(1000, 300))
+        servidor = serveix.Servidor(('127.0.0.1', 0), serveix.carrega(cls.carpeta), credencial, limits=limits)
         threading.Thread(target=servidor.serve_forever, daemon=True).start()
         cls.addClassCleanup(servidor.server_close)
         cls.addClassCleanup(servidor.shutdown)

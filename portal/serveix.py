@@ -41,6 +41,10 @@ Què se’n pot demostrar (`portal/auditoria.py`): desar, treure, buidar i voler
 l’esperada deixen un registre a `<carpeta de dades>/.auditoria/registre.jsonl`, encadenat amb l’anterior, i una
 còpia al registre del servei marcada amb `"audit": true`. El que no s’hi pot anotar no es fa (`AUD-500`).
 
+Quin fre té (`Limit`): cada adreça pot fer `LIMIT_ESCRIPTURES` escriptures per minut i `LIMIT_ENTRADES` intents amb
+una credencial que no és l’esperada cada cinc minuts. El que en passa rep un 429 (`LIM-429`) amb `Retry-After`, no
+es fa i no s’anota a l’auditoria. Llegir no es limita, ni tampoc qui entra amb la credencial bona.
+
 Què se’n pot mesurar (`Metriques`): a `METRIQUES`, en el format de text de Prometheus, les respostes per mètode
 i estat, quant triguen, els errors per codi, els canvis fets a l’expedient i quants fitxers hi ha. Compten
 respostes i no persones.
@@ -52,6 +56,7 @@ import gzip
 import hashlib
 import hmac
 import json
+import math
 import os
 import re
 import secrets
@@ -60,7 +65,7 @@ import sys
 import threading
 import time
 import traceback
-from collections import namedtuple
+from collections import deque, namedtuple
 from contextlib import suppress
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -170,6 +175,7 @@ ERRORS = {
     'DAD-400-UTF8': (400, 'WARN'),  # el fitxer no és text UTF-8
     'DAD-500': (500, 'ERROR'),  # el sistema no deixa escriure a les carpetes
     'AUD-500': (500, 'ERROR'),  # l’acció no es pot anotar a l’auditoria, i per això no es fa
+    'LIM-429': (429, 'WARN'),  # massa escriptures o massa intents d’entrada seguits des d’una adreça
     'SAL-405': (405, 'WARN'),  # SALUT només es pot llegir
     'SAL-503': (503, 'ERROR'),  # no es pot desar l’expedient: el servei no està bé
     'MTR-405': (405, 'WARN'),  # METRIQUES només es pot llegir
@@ -188,6 +194,13 @@ NO_ESCRIU = 'REG-001'
 COPIA_AUDITORIA = ('n', 'accio', 'recurs', 'resultat', 'abans_sha256', 'despres_sha256', 'mida', 'anterior', 'empremta')
 # Rutes que només es poden llegir: operació i codi de l’error de qui hi vol escriure.
 NOMES_LECTURA = {SALUT: ('salut', 'SAL-405'), METRIQUES: ('metriques', 'MTR-405')}
+
+# --- Límits --------------------------------------------------------------------------------------------------------
+# (quants, en quants segons) per adreça: escriptures a l’expedient, i intents amb una credencial que no és l’esperada.
+LIMIT_ESCRIPTURES = (300, 60)
+LIMIT_ENTRADES = (10, 300)
+# Adreces que es recorden alhora. Les que fa més que no es veuen s’obliden: la taula no pot créixer sense límit.
+ADRECES = 10_000
 
 # --- Mètriques -----------------------------------------------------------------------------------------------------
 TIPUS_METRIQUES = 'text/plain; version=0.0.4' + UTF8
@@ -309,6 +322,38 @@ class Registre:
             self.fallades += 1
 
 
+class Limit:
+    """No més de `maxim` fets d’una mateixa adreça cada `finestra` segons, amb una finestra que llisca.
+
+    L’adreça és la de l’altre extrem de la connexió, tal com la veu el procés: darrere d’un intermediari, totes les
+    persones poden compartir-la. L’estat és a la memòria: es perd en aturar el procés.
+    """
+
+    def __init__(self, maxim, finestra, rellotge=time.monotonic, adreces=ADRECES):
+        self.maxim, self.finestra, self.rellotge, self.adreces = maxim, finestra, rellotge, adreces
+        self.pany = threading.Lock()
+        # Adreça → moments dels seus fets dins de la finestra. L’ordre és el de la darrera vegada que s’han vist.
+        self.fets: dict[str, deque[float]] = {}
+
+    def passa(self, adreca):
+        """Compta un fet d’aquesta adreça, si encara en pot fer. Torna 0, o els segons que ha d’esperar.
+
+        El que es refusa no es compta: insistir no allarga l’espera.
+        """
+        ara = self.rellotge()
+        with self.pany:
+            fets = self.fets.pop(adreca, None) or deque()
+            while fets and fets[0] <= ara - self.finestra:
+                fets.popleft()
+            self.fets[adreca] = fets
+            while len(self.fets) > self.adreces:
+                del self.fets[next(iter(self.fets))]
+            if len(fets) < self.maxim:
+                fets.append(ara)
+                return 0
+            return max(1, math.ceil(fets[0] + self.finestra - ara))
+
+
 class Metriques:
     """Els comptadors del servei. Són a la memòria del procés: tornen a zero cada cop que s’engega.
 
@@ -321,7 +366,7 @@ class Metriques:
         self.peticions: dict[tuple[str, int], int] = {}
         self.errors: dict[str, int] = {}
         self.escriptures: dict[str, int] = {}
-        self.fallides = 0
+        self.fallides = self.limitades = 0
         self.galledes = [0] * (len(GALLEDES) + 1)
         self.suma = 0.0
 
@@ -338,12 +383,13 @@ class Metriques:
             if escriptura:
                 self.escriptures[escriptura] = self.escriptures.get(escriptura, 0) + 1
             self.fallides += bool(fallida)
+            self.limitades += codi == 'LIM-429'
 
     def text(self, registre, magatzem, auditoria=None):
         """El que es publica a `METRIQUES`."""
         with self.pany:
             peticions, errors, escriptures = dict(self.peticions), dict(self.errors), dict(self.escriptures)
-            galledes, suma, fallides = list(self.galledes), self.suma, self.fallides
+            galledes, suma, fallides, limitades = list(self.galledes), self.suma, self.fallides, self.limitades
         linies = []
 
         def metrica(nom, tipus, ajuda, mostres):
@@ -400,6 +446,12 @@ class Metriques:
             'counter',
             'Peticions amb un usuari o una contrasenya que no són els esperats.',
             [f'cedial_autenticacions_fallides_total {fallides}'],
+        )
+        metrica(
+            'cedial_peticions_limitades_total',
+            'counter',
+            'Peticions refusades perquè una adreça n’ha fet massa de seguides (429).',
+            [f'cedial_peticions_limitades_total {limitades}'],
         )
         metrica(
             'cedial_errors_registre_total',
@@ -777,8 +829,21 @@ class Peticio(BaseHTTPRequestHandler):
             )
             raise
 
+    def limita(self, falta, amb_cos):
+        """Refusa una petició d’una adreça que n’ha fet massa de seguides, i diu quants segons ha d’esperar."""
+        self.error(
+            'LIM-429',
+            'Massa peticions seguides. Torna-ho a provar d’aquí a una estona.',
+            amb_cos,
+            [('Retry-After', str(falta))],
+        )
+
     def demana_credencial(self, amb_cos):
         if self.fallida:
+            falta = self.server.entrades.passa(self.client_address[0])
+            if falta:
+                # Massa intents: aquest ja no es mira ni s’anota. Qui té la credencial bona entra igualment.
+                return self.limita(falta, amb_cos)
             # Un intent queda dit a l’auditoria. Si no s’hi pot dir, la resposta és la mateixa.
             with suppress(auditoria.ErrorAuditoria):
                 self.audita('autenticacio_fallida', self.ruta[:200], ERRORS['AUT-401'][0])
@@ -904,6 +969,9 @@ class Peticio(BaseHTTPRequestHandler):
         self.operacio = 'carpetes.desa' if desa else 'carpetes.buida' if ruta == API else 'carpetes.treu'
         if not self.autoritzada():
             return self.demana_credencial(True)
+        falta = self.server.escriptures.passa(self.client_address[0])
+        if falta:
+            return self.limita(falta, True)
         fitxer = magatzem.fitxer(ruta) if magatzem is not None else None
         if fitxer is None and not (magatzem is not None and ruta == API and not desa):
             return self.error(
@@ -948,7 +1016,7 @@ class Peticio(BaseHTTPRequestHandler):
 class Servidor(ThreadingHTTPServer):
     daemon_threads = True
 
-    def __init__(self, adreca, lloc, credencial=None, magatzem=None, registre=None, auditoria=None):
+    def __init__(self, adreca, lloc, credencial=None, magatzem=None, registre=None, auditoria=None, limits=None):
         super().__init__(adreca, Peticio)
         self.lloc = lloc
         self.credencial = credencial
@@ -961,6 +1029,10 @@ class Servidor(ThreadingHTTPServer):
         self.metriques = Metriques()
         # Sense auditoria no queda constància de les accions: només per a proves i per a servir el lloc sense carpetes.
         self.auditoria = auditoria
+        # El fre de cada adreça: escriptures i intents d’entrada fallits. Sense dir res, els del disseny.
+        escriptures, entrades = limits or (Limit(*LIMIT_ESCRIPTURES), Limit(*LIMIT_ENTRADES))
+        self.escriptures: Limit = escriptures
+        self.entrades: Limit = entrades
 
     def handle_error(self, request, client_address):
         """Una connexió que es trenca fora de cap petició: una línia del registre, i no una traça. No s’hi diu de qui."""
