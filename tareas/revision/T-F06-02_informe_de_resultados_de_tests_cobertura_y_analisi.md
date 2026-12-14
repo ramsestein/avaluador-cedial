@@ -49,7 +49,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-15 | [`T-F06-02_20261215-0100.md`](../../docs/logs/T-F06-02_20261215-0100.md) | Informe de calidad con las cifras medidas en 44207d0 (545/545, 95,0 % global, críticos 92,4–100 %, análisis estático y dependencias limpios) y construcción reproducible (dos construcciones, misma huella). Sin CI, Python 3.9, Linux ni navegador real. CT-35, CT-36 PENDING. Pregunta Q-164. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
