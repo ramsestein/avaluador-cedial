@@ -1,6 +1,6 @@
 # Incremento I01 — Diseño funcional
 
-> **Estado:** propuesto, pendiente de aprobación del responsable técnico (`T-I01-02`, petición `P-001`). Actualizado en la segunda ejecución de la tarea, cerrada el 2026-12-15, tras el dictamen `docs/auditorias/T-I01-04.md` (§4, §5.3, §5.5, §6 y las citas), y en la tercera, tras su repetición (H-14 … H-19): `T-014` en §3, §4, §6 y §8, `T-012` como ejecutada, y el número de las preguntas ya registradas (`Q-084`); y `T-015`, que solo cambia las dos guías del producto (§4, §8). En la cuarta, tras la tercera auditoría de `T-I01-04` (H-24, H-25): la fila de `T-015` de §4 con sus tres celdas, y el texto de `PET-408`, que la base ya recoge. El estado de las tareas es el del commit `42f4619`.
+> **Estado:** propuesto, pendiente de aprobación del responsable técnico (`T-I01-02`, petición `P-001`). Actualizado en la segunda ejecución de la tarea, cerrada el 2026-12-15, tras el dictamen `docs/auditorias/T-I01-04.md` (§4, §5.3, §5.5, §6 y las citas), y en la tercera, tras su repetición (H-14 … H-19): `T-014` en §3, §4, §6 y §8, `T-012` como ejecutada, y el número de las preguntas ya registradas (`Q-084`); y `T-015`, que solo cambia las dos guías del producto (§4, §8). En la cuarta, tras la tercera auditoría de `T-I01-04` (H-24, H-25): la fila de `T-015` de §4 con sus tres celdas, y el texto de `PET-408`, que la base ya recoge. En la quinta, `T-016`, que cambia el texto de una nota de la página del expediente sintético (§4, §8). El estado de las tareas es el del commit `6ffd07e`.
 > **Alcance:** `docs/specs/incrementos/I01/alcance.md`. **Diseño técnico:** `docs/specs/incrementos/I01/diseno_tecnico.md`.
 > **Citas:** toda cita `ruta:líneas` es del commit `aa306fe`. Comprobadas con un guion el 2026-12-15.
 
@@ -86,6 +86,7 @@ El estado de cada resultado (resuelto o no, qué falta) lo define el motor en ca
 | Correcciones de accesibilidad: atributos (`lang`, `title`, `alt`, nombre accesible de los controles) y nombre de los grupos de opciones. Sin cambios de disposición ni de identidad. Lo único visible: el ancla de la primera sección del formulario pasa de `#expedient` a `#identificacio` (`Q-080`) | Todas las páginas del sitio: el HTML publicado (`T-006` corrigió dos controles) y lo que el JavaScript del formulario crea al usarlas (`T-012` corrigió los campos de texto libre y los grupos de opciones; el revisor no tenía incumplimientos) | `T-006`, `T-012` |
 | Con usuario y contraseña activados, la página del expediente y el hilo del motor piden sus ficheros con la credencial que ya tiene el navegador. Antes no la enviaban, el servidor respondía `401` y el motor se paraba con «El motor s’ha aturat: No s’ha pogut llegir paquet.json (401).». Sin contraseña no cambia nada | Página del expediente (`motor/index.html`) y su hilo del motor (`motor/treballador.mjs`) | `T-014` |
 | Las dos guías del producto, `portal/README.md` (quien despliega) y `GUIA-VALIDACIO.md` (quien valida), dicen lo que el servidor hace desde I01: la auditoría que solo ve quien administra, los límites y el aviso «Massa peticions seguides», cómo comprobar un despliegue y cómo copiar y restaurar el expediente | Ninguna pantalla: las dos guías (`portal/README.md` y `GUIA-VALIDACIO.md`); no cambia el código | `T-015` |
+| La nota de los módulos M14, M15 y M16 de la página del expediente de ejemplo dice «aquesta versió no té cap paquet d’obligacions aprovat», sin llamar «prototip» a la aplicación. Lo que escribe el motor en sus resultados no cambia | Página del expediente de ejemplo (`demo/index.html`) | `T-016` |
 
 Lo demás nuevo se usa desde una terminal o desde la plataforma (§5).
 
@@ -205,7 +206,7 @@ Durante `LimitadaAcceso`, una petición con la credencial correcta se atiende: e
 | RF-021 | §3, paso 1; §4 (accesibilidad) |
 | RF-022 | §3, paso 2; §4 |
 | RF-023 | §3, pipeline; §4 |
-| RF-024 | §3, portal; `docs/specs/arquitectura.md` §4 |
+| RF-024 | §3, portal; `docs/specs/arquitectura.md` §4; la nota de la página del expediente de ejemplo, §4 (`T-016`) |
 | RF-025 | §3, paso 3 |
 | RF-026 | §3, pasos 2 y 3; §4 (`T-014`: con contraseña el motor se carga) |
 | RF-027 | §3, pasos 1 a 4; estados de la carpeta |

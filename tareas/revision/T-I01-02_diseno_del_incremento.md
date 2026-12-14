@@ -66,6 +66,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 | 2026-12-15 | [`T-I01-02_20261215-0005`](../../docs/logs/T-I01-02_20261215-0005.md) | Segunda ejecución: diseño corregido según el dictamen T-I01-04 (H-02…H-13). Un apartado por tarea de corrección; ninguna cambia una decisión base (propuesta; Q-054, Q-085). Falta repetir la auditoría. Preguntas Q-084…Q-086. |
 | 2026-12-15 | [`T-I01-02_20261215-0111`](../../docs/logs/T-I01-02_20261215-0111.md) | Tercera ejecución, por la auditoría repetida T-I01-04 (H-14…H-19): T-014 y T-015 con su sitio en alcance y diseño (§5.15, §5.16), T-012 como ejecutada, T-010 descrita como lo que hizo (reescribió las reglas base), remisiones corregidas. Abiertas Q-027, Q-054, Q-085, Q-077. CT-23, CT-24 PENDING. Pregunta Q-172. |
 | 2026-12-15 | [`T-I01-02_20261215-0146`](../../docs/logs/T-I01-02_20261215-0146.md) | Cuarta ejecución, por la tercera auditoría de T-I01-04 (H-20, H-22…H-25): §1.3 y §1.4 del diseño técnico rehechos contra la base re-sincronizada (sin auditar), batería con T-014 citada, citas con commit, fila de T-015 completa, Q-189. CT-23, CT-24 PENDING. |
+| 2026-12-15 | [`T-I01-02_20261215-0207`](../../docs/logs/T-I01-02_20261215-0207.md) | Quinta ejecución: T-016 en el alcance (dieciséis tareas, ocho de corrección, criterio 13), el diseño funcional (RF-024) y el técnico (§5.17, matrices). Sin parejas nuevas sin dependencia. CT-23, CT-24 PENDING. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
