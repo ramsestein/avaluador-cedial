@@ -50,7 +50,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-14 | [`T-F03-01_20261214-2203.md`](../../docs/logs/T-F03-01_20261214-2203.md) | Mapa escrito en `docs/specs/mapa_incrementos.md`: un único incremento `I01` con RF-001 … RF-031; los 12 RNF y las 4 INT, asignados a la base, a I01 o al cierre. CT-14: propuesto PASS tras la auditoría `T-F03-02`. Pendiente de aprobación |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
