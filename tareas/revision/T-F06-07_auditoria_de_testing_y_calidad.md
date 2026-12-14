@@ -57,6 +57,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
 | 2026-12-15 | [`T-F06-07_20261215-0131.md`](../../docs/logs/T-F06-07_20261215-0131.md) | Dictamen REJECTED propuesto. Bloquean: no hay UAT (B-1), RNF-001 en navegador y entorno, RNF-002, RNF-006 y RNF-007 sin medir (B-2), CT-33 FAIL parcial: 7 de 19 módulos con prueba de alteración y sin navegador real para RF-026/RF-027 (B-3). Batería, cobertura y defectos PASS propuesto con reservas. CT-41 PENDING (propuesto FAIL). Preguntas Q-184…Q-187. |
+| 2026-12-15 | [`T-F06-07_20261215-0229`](../../docs/logs/T-F06-07_20261215-0229.md) | Repetición acotada sobre 6f70582: REJECTED propuesto de nuevo. Pruebas (546 OK en a077c62) y cobertura PASS propuestos con reservas; defectos críticos PENDING por Q-196 (DEF-271); RNF sin medir y sin UAT, FAIL. Resueltos N-1…N-5, N-7, N-8; T-016 bien hecha. Nuevos N-9…N-14 no bloquean. CT-41 PENDING (propuesto FAIL). Pregunta Q-201. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
