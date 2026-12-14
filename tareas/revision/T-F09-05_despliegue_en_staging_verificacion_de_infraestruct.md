@@ -51,6 +51,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
 | 2026-12-15 | [`T-F09-05_20261215-0044.md`](../../docs/logs/T-F09-05_20261215-0044.md) | Plantilla de evidencia del entorno de validación, todo en PENDING: no hay entorno desplegado. CT-68 y CT-69 PENDING. Pregunta Q-109. |
+| 2026-12-15 | [`T-F09-05_20261215-0117`](../../docs/logs/T-F09-05_20261215-0117.md) | Corrección de la auditoría T-F10-04 (H-06, H-09): la comprobación de alertas tras desplegar pasa de N/A a PENDING con qué mirar; texto real de fum.py. CT-69 PENDING. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |

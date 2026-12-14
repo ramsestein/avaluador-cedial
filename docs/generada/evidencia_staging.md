@@ -60,7 +60,7 @@ Guardar la salida **íntegra**; contiene la identificación de la prueba (`fum-<
 | Prueba | Orden | Qué guardar | Resultado |
 |---|---|---|---|
 | Salud | `GET <dirección>/salut` → `200` y `ok` sin credencial | Salida de `curl -i` | `PENDING` |
-| Prueba de humo, solo lectura | `python portal/fum.py <dirección>` (credencial en variables de entorno) | Las nueve líneas y la última («La prueba de humo ha passat…») y el código de salida | `PENDING` |
+| Prueba de humo, solo lectura | `python portal/fum.py <dirección>` (credencial en variables de entorno) | Las nueve líneas y la última («La prova de fum ha passat: no falla cap comprovació.», `portal/fum.py:601 @ 5c089f8`) y el código de salida | `PENDING` |
 | Prueba de humo con escritura y 19 módulos | `python portal/fum.py <dirección> --escriu --exigeix-moduls 19`, **después** de evaluar los 19 módulos en el navegador (§5) | Ídem | `PENDING` |
 | La misma, desde GitHub | Flujo «Verifica el desplegament» (`.github/workflows/desplegament.yml`), con los secretos `CEDIAL_USUARI` y `CEDIAL_CONTRASENYA` si el servicio tiene contraseña | Enlace a la ejecución | `PENDING` |
 
@@ -101,7 +101,7 @@ Las integraciones de `docs/RESUMEN_PROYECTO.md:314-317`:
 | Métricas | `GET <dirección>/metriques` (con credencial si la hay): `cedial_info{versio,entorn}`, `cedial_peticions_total`, `cedial_errors_total`, `cedial_moduls_avaluats`, etc. (`portal/serveix.py:445-526`) | La respuesta completa | `PENDING` |
 | Entorno y versión correctos | `entorn="validacio"` | Línea `cedial_info` | `PENDING` |
 | Límite de escrituras en vigor | No hay métrica que lo diga (`Q-086`); anotar el valor de la variable | Valor | `PENDING` |
-| Alertas y panel | No existen (ADR-008; `Q-024`): «No encontrado en el código ni en specs» | — | `N/A` propuesto |
+| Alertas: `AL-01` (`/salut` sin `200`), `AL-02` (`503` `SAL-503`) y `AL-14` (`access: obert`) como mínimo | No hay evaluador continuo de alertas (ADR-008; `Q-024`), pero el catálogo `AL-01`…`AL-14` está en el diseño (`docs/specs/observabilidad.md:195-208 @ 5c089f8`) y `docs/generada/observabilidad/alertas.md` pide, tras el primer despliegue, anotar qué avisos y métricas de recursos ofrece Sliplane (`AL-01`, `AL-02`, `AL-05`, `AL-06`) y ejecutar su procedimiento de prueba (§4 y §5, punto 3). Mirar: (1) en el panel de Sliplane, qué hace la comprobación de salud sobre `/salut` ante un fallo y a quién avisa (`AL-01`, `AL-02`); (2) provocar `AL-01`/`AL-02` como dice `alertas.md` §4 y anotar qué aviso llega y en cuánto tiempo; (3) `AL-14`: la línea de arranque dice `access: amb contrasenya` y `fum.py` no avisa de acceso abierto; (4) qué métricas de CPU, memoria y volumen ofrece el plan (`AL-05`, `AL-06`) | Captura o texto del aviso (o de su ausencia), la hora de la prueba y los avisos que ofrece el plan; la salida de `fum.py` y la línea de arranque para `AL-14` | `PENDING` |
 
 ## 8. Resultado propuesto
 
