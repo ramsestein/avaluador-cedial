@@ -54,7 +54,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-14 | [`T-I01-04_20261214-2303.md`](../../docs/logs/T-I01-04_20261214-2303.md) | Auditoría independiente del diseño y plan de I01 sobre ba74abb: dictamen propuesto CONDITIONAL. 5 criterios: 2 PASS, 2 FAIL, 1 PENDING. Hallazgos H-01…H-13. CT-02 y CT-25 PENDING. Preguntas Q-052…Q-058 registradas. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
