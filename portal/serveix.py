@@ -36,6 +36,10 @@ durada i un identificador (`X-Correlation-ID`) que també rep qui l’ha feta. C
 el mateix a la resposta (`X-Error-Code`) i al registre. Al registre no hi arriba mai el contingut de l’expedient,
 la consulta d’una adreça ni cap credencial. Les variables `CEDIAL_ENTORN`, `CEDIAL_VERSIO` i `CEDIAL_NIVELL` en
 diuen l’entorn, la versió i el nivell mínim.
+
+Què se’n pot mesurar (`Metriques`): a `METRIQUES`, en el format de text de Prometheus, les respostes per mètode
+i estat, quant triguen, els errors per codi, els canvis fets a l’expedient i quants fitxers hi ha. Compten
+respostes i no persones.
 """
 
 import argparse
@@ -63,6 +67,8 @@ LLOC = ROOT / '_site'
 PORT = 8080
 # Ruta que respon «ok» sense contrasenya: la que mira la plataforma per saber si el servidor funciona.
 SALUT = '/salut'
+# Les mètriques del servei, en el format de text de Prometheus. Amb contrasenya, també la demana.
+METRIQUES = '/metriques'
 USUARI, CONTRASENYA = 'CEDIAL_USUARI', 'CEDIAL_CONTRASENYA'
 
 # --- Carpetes de l’expedient ---------------------------------------------------------------------------------------
@@ -155,6 +161,7 @@ ERRORS = {
     'DAD-500': (500, 'ERROR'),  # el sistema no deixa escriure a les carpetes
     'SAL-405': (405, 'WARN'),  # SALUT només es pot llegir
     'SAL-503': (503, 'ERROR'),  # no es pot desar l’expedient: el servei no està bé
+    'MTR-405': (405, 'WARN'),  # METRIQUES només es pot llegir
     'MET-501': (501, 'WARN'),  # un mètode que el servidor no admet
     'PET-400': (400, 'WARN'),  # la petició no es pot llegir
     'PET-414': (414, 'WARN'),  # l’adreça és massa llarga
@@ -164,6 +171,15 @@ ERRORS = {
 }
 # El servei no s’ha pogut engegar. No és cap resposta: només surt al registre.
 NO_ENGEGA = 'ENG-001'
+# Rutes que només es poden llegir: operació i codi de l’error de qui hi vol escriure.
+NOMES_LECTURA = {SALUT: ('salut', 'SAL-405'), METRIQUES: ('metriques', 'MTR-405')}
+
+# --- Mètriques -----------------------------------------------------------------------------------------------------
+TIPUS_METRIQUES = 'text/plain; version=0.0.4' + UTF8
+# Els mètodes que es compten amb el seu nom. Qualsevol altre és «altres»: una etiqueta no pot créixer sense límit.
+METODES = ('GET', 'HEAD', 'PUT', 'DELETE', 'POST', 'OPTIONS', 'PATCH')
+# Límits de l’histograma de durades, en segons.
+GALLEDES = (0.05, 0.1, 0.25, 0.5, 1, 2.5)
 
 Recurs = namedtuple('Recurs', 'tipus dades comprimit empremta')
 
@@ -246,6 +262,115 @@ class Registre:
             self.sortida.flush()
 
 
+class Metriques:
+    """Els comptadors del servei. Són a la memòria del procés: tornen a zero cada cop que s’engega.
+
+    Compten respostes, no persones: cap etiqueta porta res que hagi escrit qui fa la petició.
+    """
+
+    def __init__(self):
+        self.pany = threading.Lock()
+        self.inici = time.monotonic()
+        self.peticions: dict[tuple[str, int], int] = {}
+        self.errors: dict[str, int] = {}
+        self.escriptures: dict[str, int] = {}
+        self.fallides = 0
+        self.galledes = [0] * (len(GALLEDES) + 1)
+        self.suma = 0.0
+
+    def anota(self, metode, estat, segons, codi=None, escriptura=None, fallida=False):
+        """Compta una resposta: el mètode, l’estat, quant ha trigat i, si n’hi ha, l’error o l’escriptura."""
+        clau = (metode if metode in METODES else 'altres', estat)
+        galleda = sum(segons > limit for limit in GALLEDES)
+        with self.pany:
+            self.peticions[clau] = self.peticions.get(clau, 0) + 1
+            self.galledes[galleda] += 1
+            self.suma += segons
+            if codi:
+                self.errors[codi] = self.errors.get(codi, 0) + 1
+            if escriptura:
+                self.escriptures[escriptura] = self.escriptures.get(escriptura, 0) + 1
+            self.fallides += bool(fallida)
+
+    def text(self, registre, magatzem):
+        """El que es publica a `METRIQUES`."""
+        with self.pany:
+            peticions, errors, escriptures = dict(self.peticions), dict(self.errors), dict(self.escriptures)
+            galledes, suma, fallides = list(self.galledes), self.suma, self.fallides
+        linies = []
+
+        def metrica(nom, tipus, ajuda, mostres):
+            linies.append(f'# HELP {nom} {ajuda}')
+            linies.append(f'# TYPE {nom} {tipus}')
+            linies.extend(mostres)
+
+        # Només lletres, xifres i uns quants signes: el nom de la versió i el de l’entorn els tria qui desplega.
+        versio, entorn = (re.sub(r'[^A-Za-z0-9.+_-]', '_', text) for text in (registre.versio, registre.entorn))
+        metrica(
+            'cedial_info',
+            'gauge',
+            'Versió i entorn del servei.',
+            [f'cedial_info{{versio="{versio}",entorn="{entorn}"}} 1'],
+        )
+        metrica(
+            'cedial_engegat_segons',
+            'gauge',
+            'Segons que fa que el procés està engegat.',
+            ['cedial_engegat_segons %.3f' % (time.monotonic() - self.inici)],
+        )
+        metrica(
+            'cedial_peticions_total',
+            'counter',
+            'Respostes enviades, per mètode i estat.',
+            [
+                f'cedial_peticions_total{{metode="{metode}",estat="{estat}"}} {quantes}'
+                for (metode, estat), quantes in sorted(peticions.items())
+            ],
+        )
+        acumulat, durades = 0, []
+        for limit, quantes in zip([*GALLEDES, '+Inf'], galledes):
+            acumulat += quantes
+            durades.append(f'cedial_durada_segons_bucket{{le="{limit}"}} {acumulat}')
+        durades += ['cedial_durada_segons_sum %.6f' % suma, f'cedial_durada_segons_count {acumulat}']
+        metrica('cedial_durada_segons', 'histogram', 'Temps que triga cada resposta, en segons.', durades)
+        metrica(
+            'cedial_errors_total',
+            'counter',
+            'Respostes d’error, pel codi del catàleg.',
+            [f'cedial_errors_total{{codi="{codi}"}} {quantes}' for codi, quantes in sorted(errors.items())],
+        )
+        metrica(
+            'cedial_escriptures_total',
+            'counter',
+            'Canvis fets a les carpetes de l’expedient: desa, treu o buida.',
+            [
+                f'cedial_escriptures_total{{operacio="{operacio}"}} {quantes}'
+                for operacio, quantes in sorted(escriptures.items())
+            ],
+        )
+        metrica(
+            'cedial_autenticacions_fallides_total',
+            'counter',
+            'Peticions amb un usuari o una contrasenya que no són els esperats.',
+            [f'cedial_autenticacions_fallides_total {fallides}'],
+        )
+        if magatzem is not None:
+            fitxers, moduls = magatzem.recompte()
+            metrica(
+                'cedial_fitxers_expedient',
+                'gauge',
+                'Fitxers que hi ha ara a les carpetes de l’expedient.',
+                [f'cedial_fitxers_expedient {fitxers}'],
+            )
+            metrica(
+                'cedial_moduls_avaluats',
+                'gauge',
+                'Mòduls que ara tenen resultat.',
+                [f'cedial_moduls_avaluats {moduls}'],
+            )
+        return '\n'.join(linies) + '\n'
+
+
 def registre_de(entorn, lloc, sortida):
     """El registre que diuen les variables d’entorn: l’entorn, la versió i el nivell mínim."""
     nivell = entorn.get(NIVELL, '').strip().upper() or 'INFO'
@@ -325,6 +450,16 @@ class Magatzem:
                         continue
         return contingut
 
+    def recompte(self):
+        """Quants fitxers hi ha ara a les carpetes i quants mòduls tenen resultat."""
+        fitxers = moduls = 0
+        for carpeta, noms in CARPETES.items():
+            for nom in noms:
+                if (self.carpeta / carpeta / nom).is_file():
+                    fitxers += 1
+                    moduls += nom == 'resultat.json'
+        return fitxers, moduls
+
     def estat(self):
         """El script que carreguen les pàgines: el contingut de les carpetes, a window.CEDIAL_DADES."""
         dades = {'format': FORMAT_CARPETES, 'limit': LIMIT, 'carpetes': self.tot()}
@@ -389,8 +524,8 @@ class Peticio(BaseHTTPRequestHandler):
     def handle_one_request(self):
         """Atén una petició i, quan ja s’ha respost, en deixa una línia al registre."""
         self.inici = time.perf_counter()
-        self.estat = self.codi_error = self.motiu = self.detall = self.usuari = None
-        self.ruta, self.operacio, self.octets = '', 'peticio', 0
+        self.estat = self.codi_error = self.motiu = self.detall = self.usuari = self.escriptura = None
+        self.ruta, self.operacio, self.octets, self.fallida = '', 'peticio', 0, False
         # Fins que no s’han llegit les capçaleres, la petició té identificadors nous.
         self.traca = self.correlacio = secrets.token_hex(16)
         try:
@@ -446,11 +581,14 @@ class Peticio(BaseHTTPRequestHandler):
         self.error(codi if codi in ERRORS else 'PET-400', 'El servidor no ha pogut llegir la petició.', True, tanca)
 
     def anota(self):
-        """La línia d’aquesta petició: què s’ha demanat, què s’ha respost i quant ha trigat."""
+        """Compta aquesta petició i en deixa la línia: què s’ha demanat, què s’ha respost i quant ha trigat."""
+        segons = time.perf_counter() - self.inici
+        self.server.metriques.anota(self.command, self.estat, segons, self.codi_error, self.escriptura, self.fallida)
         if self.codi_error:
             nivell = ERRORS[self.codi_error][1]
         else:
-            nivell = 'DEBUG' if self.operacio == 'salut' else 'INFO'
+            # El que la plataforma i el monitoratge demanen cada pocs segons només s’escriu amb el nivell DEBUG.
+            nivell = 'DEBUG' if self.operacio in ('salut', 'metriques') else 'INFO'
         ruta = self.ruta[:200] or None
         resum = ' '.join(part for part in [self.command, ruta, str(self.estat)] if part)
         self.server.registre.escriu(
@@ -463,7 +601,7 @@ class Peticio(BaseHTTPRequestHandler):
             method=self.command or None,
             path=ruta,
             status=self.estat,
-            duration_ms=round((time.perf_counter() - self.inici) * 1000, 1),
+            duration_ms=round(segons * 1000, 1),
             bytes=self.octets,
             error_code=self.codi_error,
             detail=self.detall,
@@ -509,17 +647,27 @@ class Peticio(BaseHTTPRequestHandler):
             'Cal l’usuari i la contrasenya que t’han donat amb l’adreça.',
             amb_cos,
             [('WWW-Authenticate', 'Basic realm="Avaluador CEDIAL", charset="UTF-8"')],
+            'S’ha enviat una credencial que no és l’esperada.' if self.fallida else None,
         )
 
     def autoritzada(self):
         esperada = self.server.credencial
         if esperada is None:
             return True
-        esquema, _, valor = self.headers.get('Authorization', '').partition(' ')
+        rebuda = self.headers.get('Authorization', '')
+        esquema, _, valor = rebuda.partition(' ')
         if esquema.lower() == 'basic' and hmac.compare_digest(valor.strip().encode('utf-8'), esperada):
             self.usuari = self.server.usuari
             return True
+        # Demanar sense credencial és el que fa un navegador abans de preguntar-la; enviar-ne una altra és un intent.
+        self.fallida = bool(rebuda.strip())
         return False
+
+    def publica_metriques(self, amb_cos):
+        if not self.autoritzada():
+            return self.demana_credencial(amb_cos)
+        text = self.server.metriques.text(self.server.registre, self.server.magatzem)
+        self.envia(200, TIPUS_METRIQUES, text.encode('utf-8'), amb_cos)
 
     def salut(self, amb_cos):
         """Respon «ok» si el procés atén peticions i, quan desa l’expedient, si ara mateix el pot desar."""
@@ -530,9 +678,9 @@ class Peticio(BaseHTTPRequestHandler):
 
     def respon(self, amb_cos):
         ruta = self.ruta
-        if ruta == SALUT:
-            self.operacio = 'salut'
-            return self.salut(amb_cos)
+        if ruta in NOMES_LECTURA:
+            self.operacio = NOMES_LECTURA[ruta][0]
+            return self.salut(amb_cos) if ruta == SALUT else self.publica_metriques(amb_cos)
         amb_carpetes = self.server.magatzem is not None and ruta.startswith(API)
         if amb_carpetes:
             self.operacio = 'carpetes.estat' if ruta == ESTAT else 'carpetes.llegeix'
@@ -592,9 +740,9 @@ class Peticio(BaseHTTPRequestHandler):
         # la connexió es talla i no la resposta que en diu el motiu. Un cos més gran que el límit no es llegeix.
         mida = self.headers.get('Content-Length', '')
         dades = self.rfile.read(int(mida)) if mida.isdigit() and int(mida) <= LIMIT else b''
-        if ruta == SALUT:
-            self.operacio = 'salut'
-            return self.error('SAL-405', 'Aquesta ruta només es pot llegir.', True, [('Allow', 'GET, HEAD')])
+        if ruta in NOMES_LECTURA:
+            self.operacio, codi = NOMES_LECTURA[ruta]
+            return self.error(codi, 'Aquesta ruta només es pot llegir.', True, [('Allow', 'GET, HEAD')])
         self.operacio = 'carpetes.desa' if desa else 'carpetes.buida' if ruta == API else 'carpetes.treu'
         if not self.autoritzada():
             return self.demana_credencial(True)
@@ -609,6 +757,7 @@ class Peticio(BaseHTTPRequestHandler):
                     magatzem.buida()
                 else:
                     magatzem.treu(fitxer)
+                self.escriptura = 'buida' if fitxer is None else 'treu'
                 return self.text(200, 'tret', True)
             if not mida.isdigit():
                 return self.error('DAD-411', 'Cal dir la mida del fitxer.', True)
@@ -621,6 +770,7 @@ class Peticio(BaseHTTPRequestHandler):
             except UnicodeDecodeError:
                 return self.error('DAD-400-UTF8', 'A les carpetes de l’expedient només s’hi desa text UTF-8.', True)
             magatzem.desa(fitxer, dades)
+            self.escriptura = 'desa'
             self.text(200, 'desat', True)
         except OSError as exc:
             # El motiu (el disc ple, un permís) és del servidor: va al registre i no a la resposta.
@@ -645,6 +795,7 @@ class Servidor(ThreadingHTTPServer):
         self.magatzem = magatzem
         # Sense registre no s’escriu res.
         self.registre = registre or Registre()
+        self.metriques = Metriques()
 
     def handle_error(self, request, client_address):
         """Una connexió que es trenca fora de cap petició: una línia del registre, i no una traça. No s’hi diu de qui."""
