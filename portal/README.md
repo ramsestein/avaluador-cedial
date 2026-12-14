@@ -105,7 +105,7 @@ L’adreça de Sliplane és **pública**: hi pot entrar qualsevol persona que la
 
 Qui hi entra també pot llegir, canviar i buidar l’expedient: les carpetes no tenen usuaris.
 
-Amb les variables `CEDIAL_USUARI` i `CEDIAL_CONTRASENYA`, l’aplicació demana aquest usuari i aquesta contrasenya abans de servir res o de desar res (tret de `/salut`, que només diu si el servei està bé: «ok», o un `503` quan no pot escriure a les carpetes de l’expedient). També la demanen les mètriques (`/metriques`). És una sola contrasenya compartida per totes les persones a qui es dona: evita que hi entri qui només té l’adreça, però no distingeix una persona d’una altra. El registre d’auditoria anota què s’ha desat, tret o buidat i cada intent d’entrar amb una credencial que no és l’esperada, amb l’usuari compartit, no amb el nom de cada persona (vegeu [Què en queda constància](#què-en-queda-constància)). Amb només una de les dues variables, el servidor no s’engega.
+Amb les variables `CEDIAL_USUARI` i `CEDIAL_CONTRASENYA`, l’aplicació demana aquest usuari i aquesta contrasenya abans de servir res o de desar res (tret de `/salut`, que només diu si el servei està bé: «ok», o un `503` quan no pot escriure a les carpetes de l’expedient). També la demanen les mètriques (`/metriques`). És una sola contrasenya compartida per totes les persones a qui es dona: evita que hi entri qui només té l’adreça, però no distingeix una persona d’una altra. El registre d’auditoria anota què s’ha desat, tret o buidat amb l’usuari compartit, no amb el nom de cada persona, i cada intent d’entrar amb una credencial que no és l’esperada com a `anonim` (vegeu [Què en queda constància](#què-en-queda-constància)). Amb només una de les dues variables, el servidor no s’engega.
 
 Amb una adreça `http://` la contrasenya viatja sense xifrar: fora del mateix ordinador, feu servir sempre l’adreça `https://` del servei.
 
@@ -137,7 +137,7 @@ Cada part del circuit desa el que produeix en una carpeta del servidor i hi recu
 ### Què en queda constància
 
 - **El registre del servei.** Una línia JSON per petició a la sortida estàndard (a Sliplane, els registres del servei): l’operació, l’estat, la durada i un identificador (`X-Correlation-ID`) que també rep qui ha fet la petició. Cada error porta un codi, el mateix a la resposta (`X-Error-Code`) i al registre. No hi arriba mai el contingut de l’expedient, la consulta d’una adreça ni cap credencial.
-- **L’auditoria.** Desar, treure, buidar i voler entrar amb una credencial que no és l’esperada deixen un registre a `<carpeta de dades>/.auditoria/registre.jsonl`: qui (l’usuari compartit, o `anonim` si el lloc és obert, i l’adreça des d’on es connecta tal com la veu el servidor), què, sobre quin fitxer, i l’estat d’abans i el de després com a empremtes, mai el contingut. No surt de la carpeta de dades: no se serveix per HTTP, buidar l’expedient no el toca i la còpia de l’expedient no el porta. Cada registre porta l’empremta de l’anterior. El que no s’hi pot anotar no es fa. Per comprovar que la cadena és íntegra (surt amb codi 0 si ho és i 1 si no):
+- **L’auditoria.** Desar, treure, buidar i voler entrar amb una credencial que no és l’esperada deixen un registre a `<carpeta de dades>/.auditoria/registre.jsonl`: qui (l’usuari compartit; `anonim` si el lloc és obert o si la credencial no era l’esperada; i l’adreça des d’on es connecta tal com la veu el servidor), què, sobre quin fitxer, i l’estat d’abans i el de després com a empremtes, mai el contingut. No surt de la carpeta de dades: no se serveix per HTTP, buidar l’expedient no el toca i la còpia de l’expedient no el porta. Cada registre porta l’empremta de l’anterior. El que no s’hi pot anotar no es fa. Per comprovar que la cadena és íntegra (surt amb codi 0 si ho és i 1 si no):
 
   ```sh
   python portal/auditoria.py verifica <carpeta de dades>
@@ -146,7 +146,7 @@ Cada part del circuit desa el que produeix en una carpeta del servidor i hi recu
 ### Què se’n pot mesurar i quins límits té
 
 - **Mètriques.** `GET /metriques` dona, en el format de text de Prometheus, les respostes per mètode i estat, quant triguen, els errors per codi, els canvis fets a l’expedient i quants fitxers hi ha. Demana la mateixa credencial que la resta del lloc.
-- **Límits.** Cada adreça pot fer 300 escriptures per minut (`CEDIAL_ESCRIPTURES_PER_MINUT`) i 10 intents amb una credencial que no és l’esperada cada cinc minuts. El que en passa rep un `429` amb `Retry-After` («Massa peticions seguides. Torna-ho a provar d’aquí a una estona.»), no es fa i no s’anota a l’auditoria. Llegir no es limita. Cada petició ha d’acabar d’arribar en 30 segons, sencera: si no, rep un `408` i la connexió es tanca.
+- **Límits.** Cada adreça pot fer 300 escriptures per minut (`CEDIAL_ESCRIPTURES_PER_MINUT`) i 10 intents amb una credencial que no és l’esperada cada cinc minuts. El que en passa rep un `429` amb `Retry-After` («Massa peticions seguides. Torna-ho a provar d’aquí a una estona.»), no es fa i no s’anota a l’auditoria. Llegir no es limita. Cada petició ha d’acabar d’arribar en 30 segons, sencera: si no, rep un `408` i la connexió es tanca; si en aquest temps no n’arriba ni la primera línia, la connexió es tanca sense resposta.
 
 ### Comprovar un desplegament
 
@@ -159,7 +159,7 @@ Cada part del circuit desa el que produeix en una carpeta del servidor i hi recu
    ```
 
    `--exigeix-moduls N` fa que falli si tenen resultat menys de N mòduls. Si el servei demana contrasenya, la llegeix de les variables `CEDIAL_USUARI` i `CEDIAL_CONTRASENYA`. Surt amb codi 0 si tot va bé.
-3. **Des de GitHub**, sense instal·lar res: **Actions → Verifica el desplegament → Run workflow**, amb l’adreça del servei. Fa la mateixa prova de fum i agafa la contrasenya dels secrets `CEDIAL_USUARI` i `CEDIAL_CONTRASENYA` del repositori. No desplega res.
+3. **Des de GitHub**, sense instal·lar res: **Actions → Verifica el desplegament → Run workflow**, amb l’adreça del servei; opcionalment, `escriu` (prova també un cicle desa–llegeix–treu) i `moduls` (quants mòduls han de tenir resultat; per defecte, cap). Fa la mateixa prova de fum i agafa la contrasenya dels secrets `CEDIAL_USUARI` i `CEDIAL_CONTRASENYA` del repositori. No desplega res.
 
 ### Fer una còpia de l’expedient
 
@@ -169,7 +169,7 @@ python portal/copia.py comprova <fitxer.zip>
 python portal/copia.py restaura --copia <fitxer.zip> --desti <adreça o carpeta de dades> [--substitueix]
 ```
 
-La còpia porta totes les carpetes de l’expedient i l’empremta de cada fitxer; no porta el registre d’auditoria ni l’esborrany del formulari que cada persona té al seu navegador, i no va xifrada. `comprova` no toca res. `restaura` no escriu sobre un expedient que no és buit si no s’hi afegeix `--substitueix`. Contra una adreça, la credencial surt de les variables `CEDIAL_USUARI` i `CEDIAL_CONTRASENYA`, i cada fitxer restaurat passa pels controls del servidor (la llista tancada, l’auditoria i el límit d’escriptures).
+El fitxer de `--sortida` no pot existir: `desa` no n’escriu cap al damunt i acaba amb codi 2. La còpia porta totes les carpetes de l’expedient i l’empremta de cada fitxer; no porta el registre d’auditoria ni l’esborrany del formulari que cada persona té al seu navegador, i no va xifrada. `comprova` no toca res. `restaura` no escriu sobre un expedient que no és buit si no s’hi afegeix `--substitueix`. Contra una adreça, la credencial surt de les variables `CEDIAL_USUARI` i `CEDIAL_CONTRASENYA`, i cada fitxer restaurat passa pels controls del servidor (la llista tancada, l’auditoria i el límit d’escriptures).
 
 ## Canviar la demostració
 

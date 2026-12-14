@@ -68,6 +68,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
 | 2026-12-15 | [`T-015_20261215-0101.md`](../../docs/logs/T-015_20261215-0101.md) | Guías del producto al día con I01: auditoría (incluida la dirección que guarda), métricas con credencial, límites y 429, 30 s por petición, comprobar un despliegue (navegador, fum.py, flujo) y copia. Corregida la frase falsa de portal/README.md:107. Solo documentación, sin test (declarado). Q-159 en parte. |
+| 2026-12-15 | [`T-015_20261215-0146`](../../docs/logs/T-015_20261215-0146.md) | Corregidas las cinco inexactitudes que encontró la segunda ejecución de T-I01-08 (N-1…N-5): intentos de entrada anotados como anonim, 408 solo si llega la primera línea, entradas del flujo, salida de desa, límite por dirección de red. Código sin cambios. CT-26 PENDING. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
