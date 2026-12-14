@@ -1,163 +1,192 @@
 # Registro de defectos e informe de regresión — Avaluador CEDIAL
 
-> **Estado:** BORRADOR generado desde el código, fuera del flujo de tareas de Kodex (sin tarea, log ni aprobación del responsable técnico). No cierra ningún control de `docs/CHECKLIST_TECNICO.md`.
-> **Describe:** `ailabclinic/avaluador-cedial` @ `4de2ff5` (rama `feat/portal-web`).
-> **Documento(s) de la matriz documental:** n.º 53
-> **Fuentes:** solo el código y la documentación del repositorio; cada afirmación cita `ruta:líneas`. Lo que no existe se indica como «No encontrado en el código ni en specs».
-> **Nota del 2026-12-09:** este borrador describe el commit `4de2ff5`. Después, el alcance pasó a ser una aplicación web completa, con el motor ejecutándose en el navegador ([README de docs](../README.md), «Actualización del 2026-12-09»), y las Pull Requests #3 a #7 se integraron en la rama principal. Lo que aquí se afirma sobre el portal sin motor y sobre la línea de órdenes como único modo de evaluar está superado; el resto no se ha revisado contra el código actual.
+> **Estado:** propuesto, pendiente de aprobación del responsable técnico. Tarea `T-F06-03` (control CT-37). Sustituye entero al borrador anterior, que describía un repositorio previo. La severidad es **propuesta** de quien redacta (`Q-169`).
+> **Describe:** el commit congelado `5c089f8` (rama `kodex/arranque-y-cierre`; el último cambio de código es `44207d0`).
+> **Documento de la matriz documental:** n.º 53.
+> **Fuentes:** `docs/auditorias/*.md`, los logs de `T-006` a `T-014`, `docs/generada/informe_limpieza.md`, `docs/generada/incrementos/I01/informe_limpieza.md`, `docs/PREGUNTAS.md` y el registro anterior (`docs/generada/registro_defectos.md @ 5c089f8`). Cada fila cita su origen y su evidencia.
 
-## 1. Alcance y fuentes
+## 1. Qué es este registro y qué no es
 
-Este registro no inventa defectos: recoge solo los que constan en fuentes verificables.
+- **Un defecto por fila**, con origen, severidad propuesta, requisito afectado, estado y evidencia. El estado es **Corregido** (con la tarea y sus commits rojo y verde) o **Abierto** (con la pregunta que lo decide). No hay otros estados.
+- **No existe gestor de incidencias** del proyecto: el resumen propone las *issues* de GitHub «a confirmar» (`docs/auditorias/T-F01-01.md:193`, punto 10). Este fichero es el registro.
+- **«Corregido» significa que una tarea lo ha corregido y su prueba pasa en la batería local**, no que el responsable lo haya aprobado: ninguna de esas tareas está aprobada y la batería no se ha ejecutado en CI (`docs/generada/informe_calidad.md` §8).
+- **Heredado:** del registro anterior se conservan los defectos que siguen abiertos en el código (`DEF-031`, `DEF-033`, `DEF-035`, `DEF-036` y `DEF-037`). `DEF-032` y `DEF-034` se corrigieron después (`f9b98f9` y `646882d`). Los otros 30 (`DEF-001` a `DEF-030`) venían de Pull Requests de un repositorio anterior que ya no es accesible: no se ha podido volver a comprobarlos y no se trasladan.
+- **Lo que no es un defecto** está en otra parte: las decisiones sin tomar (`docs/PREGUNTAS.md`) y los huecos de prueba (`docs/generada/matriz_trazabilidad_tests.md` §5).
+- **El estado es el de `5c089f8`.** Otras tareas de esta misma ola corrigen ahora especificaciones y manuales en el árbol de trabajo, sin confirmar; cuando se integren, algunas filas abiertas de §5.D pasarán a corregidas y este registro se rehará.
+- **Los hallazgos de las auditorías** se registran en §5.D con el estado que tienen en `5c089f8`; los que una tarea de §5.A corrige remiten a su fila y no se repiten.
 
-- **Pull requests** n.º 1, 2 y 3 del repositorio: título, descripción, commits y estado, leídos con `gh pr view <n> -R ailabclinic/avaluador-cedial --json title,body,commits,state,mergedAt`. Se citan como «GitHub, PR #n, consultado el 2026-12-06».
-- **Mensajes de commit**, leídos con `git log` en el clon local (ejecución local, 2026-12-06, Windows 11, Python 3.12.10, node 24.15.0). Se citan por su hash corto.
-- **Código y tests del commit `4de2ff5`**, para comprobar si el defecto sigue presente y qué test lo cubre.
-- **Regresión:** la ejecución completa de la batería en este commit (§7).
+## 2. Escala de severidad (propuesta)
 
-Lo que el repositorio no tiene y condiciona este registro:
-
-- Gestor de incidencias o registro de defectos propio: No encontrado en el código ni en specs. El repositorio tiene las *issues* desactivadas y ninguna de las tres PR enlaza una (GitHub, API del repositorio, consultado el 2026-12-06).
-- Escala de severidad: No encontrado en el código ni en specs. La de §2 es de quien redacta.
-- Identificadores de requisito (RF) a los que asociar cada defecto: No encontrado en el código ni en specs.
-- Tareas de corrección de Kodex: No encontrado en el código ni en specs. En su lugar se indica el commit y la PR.
-
-**Estado de las PR** (GitHub, PR #1, PR #2 y PR #3, consultado el 2026-12-06): la n.º 1 y la n.º 2 están fusionadas en `main` (2026-12-05); la n.º 3 está **abierta**. Por tanto, lo corregido en la PR n.º 3 existe en la rama `feat/portal-web` y **no** en `main`.
-
-## 2. Escala de severidad usada
+No hay escala de severidad en el repositorio («No encontrado en el código ni en specs»). Se adapta la del registro anterior y se propone para aprobación (`Q-169`).
 
 | Nivel | Criterio |
 |---|---|
-| Crítica | Produce sin aviso un resultado de gobernanza o una declaración falsos, o permite alterar lo que se exporta como verificado. |
-| Alta | Impide usar un componente en una plataforma soportada, o hace que una exportación presentada como correcta sea rechazada por el motor o lleve datos equivocados. |
-| Media | Degradación con solución manual; ejemplos o documentos que fallan o no son reproducibles; trazabilidad incompleta. |
-| Baja | Etiquetas, textos, ejemplos o configuración sin efecto sobre los resultados. |
+| Crítica | Produce sin aviso un resultado de gobernanza o una declaración falsos, permite alterar lo que se exporta como verificado, o expone datos o credenciales |
+| Alta | Impide usar un componente en una plataforma soportada, hace que una garantía de calidad o de seguridad pase en verde sin comprobarse, o puede dar un resultado equivocado que otra revisión detectaría |
+| Media | Degradación con solución manual; documentación o especificación que contradice el código; trazabilidad incompleta |
+| Baja | Etiquetas, textos, código sin uso o configuración sin efecto sobre los resultados |
 
-Atenuante común a todos: el motor se declara prototipo no aprobado y marca cada resultado como no habilitado para dictámenes (`motor_cedial/m05.py:295-296`, `README.md:38`).
+Atenuante común: las reglas están pendientes de aprobación y el motor marca cada resultado como no habilitado para dictámenes (`motor_cedial/m05.py:295-296`).
 
 ## 3. Resumen
 
-| Grupo | Número | IDs |
-|---|---:|---|
-| **Abiertos** en `4de2ff5` | **7** | DEF-031 a DEF-037 |
-| Corregidos e integrados en `main` | 13 | DEF-001 a DEF-013 |
-| Corregidos solo en la rama `feat/portal-web` (PR n.º 3 abierta) | 17 | DEF-014 a DEF-030 |
-| **Total registrado** | **37** | |
+| Estado | Crítica | Alta | Media | Baja | Total |
+|---|---:|---:|---:|---:|---:|
+| Corregido | 0 | 4 | 11 | 14 | 29 |
+| Abierto | 0 | 7 | 36 | 28 | 71 |
+| **Total** | **0** | **11** | **47** | **42** | **100** |
 
-| Severidad | Abiertos | Corregidos en `main` | Corregidos solo en la rama |
-|---|---:|---:|---:|
-| Crítica | 0 | 3 (DEF-006, DEF-008, DEF-009) | 1 (DEF-014) |
-| Alta | 2 (DEF-031, DEF-037) | 4 | 9 |
-| Media | 4 | 2 | 6 |
-| Baja | 1 | 4 | 1 |
+Las cifras las cuenta el guion que escribe este documento a partir de las filas de §5. Una fila «Corregido … y abierto en parte» cuenta como corregida; la parte abierta está en su pregunta.
 
-**Lectura respecto a `main`:** los 17 de la última columna, incluido el crítico DEF-014 y nueve altos, siguen sin corregir en la rama principal hasta que la PR n.º 3 se fusione.
+### ¿Hay defectos críticos abiertos?
 
-## 4. Defectos ABIERTOS
+**No: ninguno de los 100 defectos registrados se propone como crítico.** La afirmación depende de la escala de §2, que no está aprobada, y de que solo constan defectos hallados por las auditorías y las tareas: no se ha hecho una prueba de penetración (`T-F07-05`) ni una validación con usuarios (`T-F06-06`), que pueden encontrar otros. La lista de requisitos críticos del resumen tampoco está aprobada (Q-006, Q-034).
 
-Ninguno tiene corrección en el repositorio. La columna «Tipo» distingue un defecto de software de una carencia funcional o de una decisión pendiente, porque las PR los listan juntos como «Pendent».
+Los defectos **altos y abiertos**, que el responsable debe mirar primero: `DEF-121`, `DEF-031`, `DEF-037`, `DEF-140`, `DEF-141`, `DEF-142`, `DEF-200`.
 
-| ID | Descripción | Tipo | Componente | Severidad y motivo | Cómo se detectó | Estado en `4de2ff5` | Test |
-|---|---|---|---|---|---|---|---|
-| DEF-031 | El hecho `mateixa_unitat` es una sola fila en el revisor para las preguntas de M07, M09, M10, M11, M12 y M13: declaraciones distintas «queden en un únic valor». | Defecto | Formulario y revisor | **Alta**: un único valor alimenta la entrada de seis módulos. Atenúa que el revisor debe verificar cada hecho. | Revisión del circuito en navegador; es el único de los 24 defectos que la PR da por no resuelto (GitHub, PR #3, consultado el 2026-12-06). | Abierto. Seis preguntas comparten la clave: `formulari/index.html:214`, `formulari/index.html:243`, `formulari/index.html:261`, `formulari/index.html:275`, `formulari/index.html:281`, `formulari/index.html:287`; el revisor la repite por módulo en `revisor/index.html:130-134`. | No encontrado en el código ni en specs. |
-| DEF-032 | Ninguna herramienta monta las entradas a partir de M06: hay que incorporar a mano la entrada del módulo anterior y la huella de su resultado. | Carencia funcional | Revisor y pipeline | **Media**: paso manual propenso a error, con solución conocida. | Declarado como «Pendent» (GitHub, PR #3, consultado el 2026-12-06). | Abierto. Solo lo hace un script de demostración (`portal/expedient_demo.py:104-116`); el pipeline indica qué falta pero no lo construye (`tests/test_pipeline.py:96-103`). | No aplica (no hay función que probar). |
-| DEF-033 | El formulario de ejemplo está desactualizado: cuatro respuestas de texto libre corresponden a preguntas que ahora son cerradas, y el cribado M06-Q12 ya no lo declara el peticionario. | Defecto (datos de ejemplo) | Ejemplos | **Baja**: afecta a un ejemplo sintético; el formulario avisa al importarlo. | Declarado como «Pendent» (GitHub, PR #3, consultado el 2026-12-06). | Abierto. Las cinco claves siguen en el ejemplo: `exemples/formulari-peticionari-complet-sintetic.json:150`, `exemples/formulari-peticionari-complet-sintetic.json:475`, `exemples/formulari-peticionari-complet-sintetic.json:507`, `exemples/formulari-peticionari-complet-sintetic.json:543`, `exemples/formulari-peticionari-complet-sintetic.json:599`. | El aviso de importación sí se prueba (`tests/test_formulari_respostes.py:114-117`); el ejemplo en sí no se corrige. |
-| DEF-034 | Los scripts `build_*_dictamen.py` dependen de rutas de la máquina del autor y de la caché de un conector externo. | Defecto | Scripts de la raíz | **Media**: no son ejecutables en otra máquina ni reproducibles; fuera del motor y del CI. | Declarado «Fora d’abast (queden pendents)» (GitHub, PR #1, consultado el 2026-12-06). | Abierto. Rutas absolutas en `build_patient_discovery_dictamen.py:14`, `build_patient_discovery_dictamen.py:18`, `build_veuclin_cat_dictamen.py:13` y `build_veuclin_cat_dictamen.py:16`. | No encontrado en el código ni en specs (ningún test los importa). |
-| DEF-035 | El código cita las políticas P-M10-001, P-M11-001 y P-M12-001, pero esos documentos no existen en `disseny/decisions/`. | Defecto de trazabilidad | Motor M10–M12 | **Media**: los resultados declaran una política sin documento que la respalde. | Declarado «Fora d’abast (queden pendents)» (GitHub, PR #1, consultado el 2026-12-06). | Abierto. Citas en `motor_cedial/m10.py:57`, `motor_cedial/m11.py:176` y `motor_cedial/m12.py:171`; `ls disseny/decisions` no lista ningún fichero con esos identificadores (ejecución local, 2026-12-06, Windows 11, Python 3.12.10, node 24.15.0). | No encontrado en el código ni en specs. |
-| DEF-036 | La interpretación de M11 para los productos *in house* no está documentada como decisión. | Decisión pendiente | Motor M11 | **Media**: criterio regulatorio aplicado sin registro de decisión. | Declarado «Fora d’abast (queden pendents)» (GitHub, PR #1, consultado el 2026-12-06). | Abierto según la PR. No verificado de forma independiente más allá de la ausencia de P-M11-001 (DEF-035). | No encontrado en el código ni en specs. |
-| DEF-037 | La política P-M06-003 deriva automáticamente como no aplicables las reglas 1–10, 12, 14 y 16–21, incluidas las 9 y 10, que el mismo documento marca pendientes de validación experta. | Decisión pendiente | Motor M06 | **Alta**: puede afectar a la clase propuesta; atenúa que las filas se marcan como derivadas y no verificadas. | Declarado «Fora d’abast (queden pendents)» (GitHub, PR #1, consultado el 2026-12-06). | Abierto. La derivación está en `disseny/decisions/P-M06-003-cribratge-derivat.md:13` y la validación pendiente en `disseny/decisions/P-M06-003-cribratge-derivat.md:29-31`. | No aplica hasta que haya decisión. |
+## 4. Regresión en el commit candidato
 
-**Defectos críticos abiertos en `4de2ff5`: ninguno, según la escala de §2.** DEF-031 y DEF-037 son de severidad alta y tocan la corrección regulatoria del resultado; requieren una decisión explícita antes de cualquier uso que no sea de prototipo. **En `main` sí queda un defecto crítico sin corregir, DEF-014** (§6), porque su arreglo está en una PR abierta.
-
-## 5. Defectos corregidos e integrados en `main`
-
-Detección de DEF-001 a DEF-010: «una revisió del repositori» y la ejecución de la batería en un clon de Windows (GitHub, PR #1, consultado el 2026-12-06). Detección de DEF-012 y DEF-013: «En executar un expedient sintètic complet M00–M18 amb la CLI» (GitHub, PR #2, consultado el 2026-12-06).
-
-| ID | Descripción | Componente | Severidad y motivo | Corregido en | Test que lo cubre |
-|---|---|---|---|---|---|
-| DEF-001 | En Windows, Git convertía los ficheros a CRLF, cambiaban las huellas SHA-256 de los paquetes y el motor se detenía con «El paquet ha canviat». | Motor (paquetes) | **Alta**: motor inutilizable en Windows. La PR cifra el efecto en 7 fallos y 351 errores contando subtests; el commit, en 154 errores de test. | `b702451`, PR n.º 1. Arreglo: `.gitattributes:1-3`. | La batería entera en ejecutores Windows (`.github/workflows/tests.yml:18-19`, `.github/workflows/tests.yml:24`); detección de cambios en `tests/test_m05.py:142-153`. |
-| DEF-002 | Las lecturas sin `encoding` usaban cp1252 en Windows y aparecían errores como `KeyError: 'traça'`. | Motor y CLI | **Alta**: mismo efecto que DEF-001. | `b702451`, PR n.º 1. Lecturas y escrituras con UTF-8: `motor_cedial/m05.py:107`, `motor_cedial/__main__.py:69-71`, `motor_cedial/__main__.py:80`. | La batería en Windows (`.github/workflows/tests.yml:24`, `.github/workflows/tests.yml:26`). Test específico: No encontrado en el código ni en specs. |
-| DEF-003 | Los cinco ejemplos de M07 fallaban con «Empremta M06 diferent del resultat recalculat» y las salidas M06 publicadas eran anteriores a P-M06-003. | Ejemplos y salidas | **Media**: ejemplos documentados que no se ejecutaban. | `b702451`, PR n.º 1. | `tests/test_exemples.py:11-19` y `tests/test_exemples.py:25-30`. |
-| DEF-004 | `exemples/M05/plantilla-pendent.json` declaraba `schema_version` «1.0» y el motor la rechazaba. | Ejemplos | **Baja**: una plantilla de ejemplo. | `b702451`, PR n.º 1. | `tests/test_exemples.py:11-19`. |
-| DEF-005 | Los informes M05 enlazaban rutas absolutas de la máquina del autor. | Motor M05 (informe) | **Media**: salidas no reproducibles y con datos del entorno. | `b702451`, PR n.º 1. | `tests/test_exemples.py:32-36`. |
-| DEF-006 | M14 devolvía `resolt`, sin bloqueo y con la matriz de obligaciones vacía, si la entrada declaraba el paquete como `aprovat`. | Motor M14 | **Crítica**: una puerta de gobernanza se abría con una autodeclaración. | `5ffe580`, PR n.º 1. Arreglo: `motor_cedial/m14.py:32-43`. | `tests/test_m14.py:25-32`, `tests/test_m14.py:34-43`. |
-| DEF-007 | M15 no recalculaba M14 y la entrada podía añadir obligaciones. | Motor M15 | **Alta**: el antecedente no se comprobaba. | `5ffe580`, PR n.º 1. Arreglo: `motor_cedial/m15.py:94-95`. | `tests/test_m15.py:33-41`. |
-| DEF-008 | M16 aceptaba un resultado M15 «conforme» escrito a mano y una política y una plantilla autodeclaradas como aprobadas. | Motor M16 | **Crítica**: permitía preparar una propuesta sobre datos no comprobados. | `5ffe580`, PR n.º 1. Arreglo: `motor_cedial/m16.py:40-41`, `motor_cedial/m16.py:47-48`. | `tests/test_m16.py:35-50`. |
-| DEF-009 | XSS en el revisor: valores del JSON cargado se insertaban sin escapar en `innerHTML`; un JSON manipulado «podia executar codi a la pàgina del revisor i alterar el que s’exporta com a verificat» (commit `95d8400`). | Revisor | **Crítica**: seguridad; afecta a lo exportado como verificado. | `95d8400`, PR n.º 1. Los valores pasan por la función de escape de `revisor/index.html:237`. | `tests/test_escapament_html.py:52-55`. |
-| DEF-010 | XSS en el pipeline: el módulo, el estado, el expediente y los módulos siguientes se insertaban sin escapar. | Pipeline | **Alta**: seguridad; la página no exporta datos verificados. | `95d8400`, PR n.º 1. Función de escape en `pipeline/index.html:35`. | `tests/test_escapament_html.py:57-60`. |
-| DEF-011 | La combinación Python 3.9 en `ubuntu-latest` fallaba antes de ejecutar ningún test. | CI | **Baja**: configuración de CI; introducido en `b350c8d` y corregido en la misma PR. Detectado por la ejecución fallida del CI sobre `b350c8d` (GitHub, API de Actions del repositorio, consultado el 2026-12-06). | `19b09bd`, PR n.º 1. Arreglo: `.github/workflows/tests.yml:20-25`. | El propio CI (verde sobre `19b09bd`). |
-| DEF-012 | El resumen por consola de la CLI etiquetaba M00–M04 como «AI Act». | CLI | **Baja**: etiqueta. | `9f1aed7`, PR n.º 2. La etiqueta está hoy en `motor_cedial/__main__.py:64-66`. | No encontrado en el código ni en specs (ningún test comprueba «base comuna»). |
-| DEF-013 | Los límites de M07 decían «M04 encara no és executable». | Motor M07 (texto) | **Baja**: texto desactualizado. | `9f1aed7`, PR n.º 2. Arreglo: `motor_cedial/m07.py:187`. | Sin test del texto; `tests/test_exemples.py:25-30` solo garantiza que las salidas publicadas coinciden con el motor. |
-
-Nota: la PR n.º 1 listaba como pendiente que el pipeline solo reconocía el esquema «1.0» de M05; se corrige en la PR n.º 3 y figura abajo como DEF-027.
-
-## 6. Defectos corregidos solo en la rama `feat/portal-web` (PR n.º 3, abierta)
-
-Todos se corrigen en el commit `4855c34`. **Su arreglo no está en `main`** mientras la PR no se fusione. Detección común: revisión del circuito formulario → revisor → motor → pipeline «en un navegador real», pasando cada exportación por el motor (GitHub, PR #3, consultado el 2026-12-06; commit `4855c34`).
-
-| ID | Descripción | Componente | Severidad y motivo | Test que lo cubre |
-|---|---|---|---|---|
-| DEF-014 | Una pregunta cerrada sin respuesta se exportaba con la primera opción: un formulario en blanco declaraba 62 respuestas, 57 de ellas «si». | Formulario | **Crítica**: declaraciones que nadie hizo. Riesgo residual declarado: «Els esborranys i JSON generats abans d’aquest canvi poden contenir respostes que ningú no va marcar». | `tests/test_formulari_respostes.py:95-98`; comportamiento documentado en `MANUAL-CEDIAL.md:293`. |
-| DEF-015 | Importar un expediente lo mezclaba con el que había. | Formulario | **Alta**: datos de dos expedientes mezclados. | `tests/test_formulari_respostes.py:114-121`. |
-| DEF-016 | Respuestas de preguntas condicionales ocultas: unas se exportaban y otras se perdían. | Formulario | **Media**: inconsistencia en el borrador. | `tests/test_formulari_respostes.py:106-112`. |
-| DEF-017 | La exportación M05 exigía datos de un dispositivo inexistente. | Revisor | **Alta**: exportación imposible. | `tests/test_revisor_exportacions.py:128-144`. |
-| DEF-018 | Las declaraciones de texto libre bloqueaban las exportaciones. | Revisor | **Media**. | `tests/test_revisor_exportacions.py:125-126`. |
-| DEF-019 | Los hechos que el peticionario dejaba en blanco no tenían fila de revisión. | Revisor | **Media**. | `tests/test_revisor_exportacions.py:146-150`. |
-| DEF-020 | La exportación M06 decía «exportat» y el motor la rechazaba tras guardar y recargar, o con hechos pendientes. | Revisor | **Alta**: exportación rechazada por el motor. | `tests/test_revisor_exportacions.py:152-162`. |
-| DEF-021 | La exportación M04 no validaba la lista de evidencias y el motor la rechazaba. | Revisor | **Alta**. | `tests/test_revisor_exportacions.py:192-195`. |
-| DEF-022 | Los metadatos de revisión de un hecho cargado no se conservaban y la fecha de evaluación podía quedar antes de la última revisión, que el motor rechaza. | Revisor | **Alta**. | `tests/test_revisor_exportacions.py:171-183`. |
-| DEF-023 | El cribado M06 no se recalculaba al cambiar los hechos, y una derivación automática se convertía en excepción al recargar. | Revisor | **Alta**: el cribado exportado no seguía los hechos. | `tests/test_revisor_exportacions.py:164-169`. |
-| DEF-024 | La comparación de identidad (M06-Q01) no se guardaba. | Revisor | **Media**. | No encontrado en el código ni en specs. |
-| DEF-025 | Un fichero que fallaba a medio cargar dejaba mezclados dos expedientes; no se podía volver a elegir el mismo fichero. | Revisor | **Alta**: sesión corrupta. | `tests/test_revisor_exportacions.py:185-190`. |
-| DEF-026 | Error al marcar una excepción en la matriz. | Revisor | **Media**. | Sin test añadido con el arreglo; la matriz con excepciones se ejercita en `tests/test_formulari_revisor.py:172-190`, anterior a él. |
-| DEF-027 | El pipeline no reconocía la entrada M05 (esquema «2.0») que exporta el revisor. | Pipeline | **Alta**: el circuito se cortaba. | `tests/test_pipeline.py:68-75`. |
-| DEF-028 | El pipeline proponía pasos con resultados no resueltos o fuera de alcance. | Pipeline | **Alta**: pasos falsos. | `tests/test_pipeline.py:77-94`. |
-| DEF-029 | El pipeline presentaba como entrada del motor el formulario y los registros del revisor, y no entrecomillaba los nombres de fichero con espacios. | Pipeline | **Media**. | `tests/test_pipeline.py:105-113`. |
-| DEF-030 | El pipeline no decía qué antecedentes debe incorporar la entrada del módulo siguiente. | Pipeline | **Baja**: carencia informativa. | `tests/test_pipeline.py:96-103`. |
-
-**Correspondencia con «24 defectes».** La PR afirma que «23 dels 24 defectes trobats ja no es reprodueixen» sin numerarlos (GitHub, PR #3, consultado el 2026-12-06). Aquí se individualizan 18 a partir de las viñetas del commit `4855c34` (17 corregidos y DEF-031 abierto). La lista completa de los 24: No encontrado en el código ni en specs.
-
-**Cambios del mismo ámbito no registrados como defecto**, porque la fuente no describe un fallo sino una mejora: la CLI muestra la huella del resultado (commit `5ecd316`; test en `tests/test_cli.py:21-37`), el botón para vaciar el formulario y la fecha local por defecto, y los mensajes de exportación junto a los botones (commit `4855c34`).
-
-**Riesgos declarados que no son defectos** (GitHub, PR #3, consultado el 2026-12-06): un sitio de GitHub Pages es público aunque el repositorio sea privado, y el formulario de ejemplo sitúa el piloto en un hospital real (`portal/README.md:21-22`); la publicación real en GitHub Pages figura como «No verificat».
-
-## 7. Informe de regresión
-
-Regresión ejecutada sobre el commit candidato `4de2ff5`:
-
-```sh
-python -m unittest discover -s tests -v
-```
-
-| Métrica | Valor |
-|---|---|
-| Tests ejecutados | 195 |
-| Pasados / fallidos / errores / omitidos | 195 / 0 / 0 / 0 |
-| Duración | 94,323 s |
-| Resultado | `OK` |
-
-Fuente: ejecución local, 2026-12-06, Windows 11, Python 3.12.10, node 24.15.0. La salida completa se guardó fuera del repositorio (`<tmp>/agente-calidad/tests_v.txt`) y no está versionada; el desglose por fichero está en el informe de calidad (documento n.º 48–52 de la matriz, en esta misma carpeta).
-
-Otras ejecuciones que constan:
-
-- **CI sobre `4de2ff5`:** las cuatro combinaciones de «Proves» en `SUCCESS` (GitHub, PR #3, consultado el 2026-12-06); matriz en `.github/workflows/tests.yml:22-26`.
-- **CI sobre `main` tras cada fusión:** en verde para los commits de fusión `85252f1` y `bba3021` (GitHub, API de Actions del repositorio, consultado el 2026-12-06).
-- **Evolución declarada de la batería:** 147 tests antes de la PR n.º 1, 164 después (GitHub, PR #1, consultado el 2026-12-06) y 195 con la PR n.º 3, «164 anteriors + 31 nous» (GitHub, PR #3, consultado el 2026-12-06). El recuento local coincide con 195.
-
-Lo que la regresión **no** cubre: de los 30 defectos corregidos, DEF-002, DEF-012, DEF-013, DEF-024 y DEF-026 no tienen un test específico identificado; si reaparecieran, la batería podría seguir en verde. Los tests de las herramientas HTML usan un DOM simulado, no un navegador (`tests/test_revisor_exportacions.py:3-4`).
-
-## 8. Comparación con lo que pide Kodex
-
-| Criterio (tarea T-F06-03, control CT-37) | Situación | Dictamen propuesto |
+| Medida | Resultado | Dónde |
 |---|---|---|
-| Cada defecto tiene ID, severidad, RF afectado, estado y tarea de corrección | ID, severidad y estado: asignados en este documento. RF afectado y tarea de corrección: No encontrado en el código ni en specs. | `FAIL` |
-| No quedan defectos críticos abiertos, o se indica explícitamente | En `4de2ff5`: ninguno crítico abierto según la escala de §2; dos altos abiertos (DEF-031, DEF-037). En `main`: un crítico (DEF-014) y nueve altos sin corregir hasta que se fusione la PR n.º 3. La escala no está aprobada por nadie. | `PENDING` |
-| La regresión se ha ejecutado sobre el commit candidato y su resultado está enlazado | Ejecutada: 195 de 195. La salida en bruto no está versionada ni existe como artefacto de CI. | Ejecutada, sin formalizar; `PENDING` en la evidencia enlazada |
-| Los arreglos están integrados | 13 en `main`; 17 solo en una PR abierta. | `PENDING` |
+| Batería completa, código de `44207d0` (igual al de `5c089f8`) | **545 pruebas, 545 bien, 0 fallos, 0 errores, 0 omitidas** (166,0 s) | [`informe_calidad.md` §3](informe_calidad.md#3-resultados-de-las-pruebas-por-tipo) |
+| Puerta de calidad completa (`python scripts/qualitat.py`) | todas las comprobaciones bien; cobertura global 95,0 %; lógica crítica de 92,4 % a 100 % | [`informe_calidad.md` §2 y §4](informe_calidad.md#2-resumen) |
+| Historia de la batería en las correcciones | 430 tras `T-009`; 543 tras `T-012`; 537 en `T-013`; 545 en `44207d0` | `docs/logs/T-009_20261214-2257.md:71`, `docs/logs/T-013_20261214-2345.md:92`; el log de `T-012` |
 
-## 9. No verificado
+Cada defecto de §5.A tiene en su historia un commit de pruebas en rojo y otro en verde (las tareas `T-006`, `T-009` a `T-014`); `DEF-120` lo corrigió `T-008` solo con pruebas.
 
-- Que los defectos corregidos se reprodujeran antes del arreglo: no se han ejecutado las versiones anteriores; consta por las PR y los commits.
-- La afirmación de que las tres herramientas se probaron «en un navegador real» y que 23 de 24 defectos ya no se reproducen (GitHub, PR #3, consultado el 2026-12-06): no hay evidencia versionada de esa prueba.
-- DEF-036: solo consta por la descripción de la PR n.º 1.
-- Defectos no documentados en PR ni en commits: quedan fuera de este registro por definición.
+**No se ha ejecutado en CI de GitHub, ni con Python 3.9, ni en Linux** (la rama no se ha subido: Q-044). La regresión es local, en Windows 11 con Python 3.12. `DEF-118` se confirmó además a mano en un navegador real; los demás no se han visto en uno.
+
+## 5. Registro
+
+### 5.A. Defectos corregidos por las tareas `T-006` a `T-014`
+
+| ID | Defecto | Origen | Sev. propuesta | RF afectado | Estado | Evidencia |
+|---|---|---|---|---|---|---|
+| DEF-101 | Un `Content-Length` con dígitos que `int()` no acepta o de más de 4 300 cifras, y un destino de petición con corchetes mal formados, acababan en `INT-500` de nivel `ERROR` sin autenticar; un método de 3 000 letras escribía una línea de log de 6 419 caracteres | `T-F04-07` H-04 y H-15 (`docs/auditorias/T-F04-07.md:283`, `:299`) | Media | RF-027, RF-029 | Corregido: `T-009` (rojo `334b08e`, verde `037db92`) | `portal/serveix.py:221` (`MIDA`), `:275` (`retalla`), `:834` (`Peticio.llegible`); sonda y rojo en `docs/logs/T-009_20261214-2257.md`; cuatro clases de prueba en `tests/test_observabilitat.py` |
+| DEF-102 | `/salut` solo comprobaba que las carpetas existían: no detectaba un disco lleno ni un volumen de solo lectura | `T-F04-07` H-14 (`docs/auditorias/T-F04-07.md:298`) | Media | RF-029, RF-031 | Corregido: `T-009` (rojo `334b08e`, verde `037db92`) | `portal/serveix.py:569` (`prova_d_escriure`), `:575`, `:588`, `:226`, `:556` (`MEMORIA_SALUT`); `tests/test_observabilitat.py` (`/salut` con `503`). No se probó un disco lleno real, solo un fallo provocado |
+| DEF-103 | `PET-400`, `PET-414` y `PET-431` sin prueba (13 de 16 códigos probados) y la rama de `os.access` también | `T-F04-07` H-16 (`docs/auditorias/T-F04-07.md:300`) | Baja | RF-029 | Corregido: `T-009` (rojo `334b08e`, verde `037db92`) | `portal/serveix.py:190-193`; el log de `T-009` dice que las pruebas de guarda pasaron a la primera, sin rojo |
+| DEF-104 | La documentación del producto decía que `/salut` «només respon “ok”», y ahora puede responder `503` | `T-F04-07` H-21 (`docs/auditorias/T-F04-07.md:305`) | Baja | RF-029 | Corregido: `T-009` (rojo `334b08e`, verde `037db92`) | `portal/README.md:106` @ `5c089f8` |
+| DEF-105 | La puerta `Qualitat` pasaba en verde cuando `ruff` o `pylint` no llegaban a ejecutarse o cambiaba el formato de su salida (`motor` y `duplicacio`) | `T-F04-07` H-06 (`docs/auditorias/T-F04-07.md:285`) | Alta | RNF-008 | Corregido: `T-010` (rojo `e560ac7`, verde `a415f0d`) | `scripts/qualitat.py:73` (`ErrorEina`), `:96` (`exigeix`); `tests/test_qualitat.py` (24 pruebas) |
+| DEF-106 | `scripts/qualitat.py` y `scripts/sbom.py` sin ninguna prueba, fuera de la cobertura y con las pruebas de guarda en el mismo commit que el código | `T-F04-07` H-07 (`docs/auditorias/T-F04-07.md:286`) | Media | RNF-008 | Corregido: `T-010` (rojo `e560ac7`, verde `a415f0d`); sigue abierto que `scripts/` quede fuera de la medida (Q-076) | `tests/test_qualitat.py` (24), `tests/test_sbom.py` (7); `pyproject.toml:82` |
+| DEF-107 | Acciones de terceros fijadas por etiqueta móvil, imagen de ZAP sin fijar y una prueba de guarda que rechazaría fijarlas por huella | `T-F04-07` H-11 (`docs/auditorias/T-F04-07.md:290`) | Alta | RNF-005, RNF-008 | Corregido: `T-010` (rojo `e560ac7`, verde `a415f0d`); quién actualiza las huellas está abierto (Q-049, Q-078) | `.github/workflows/tests.yml:34`, `.github/workflows/qualitat.yml:101` (imagen de ZAP por `digest`) |
+| DEF-108 | La procedencia se firmaba sobre un artefacto que no es el que despliega Sliplane y también en Pull Requests | `T-F04-07` H-12 (`docs/auditorias/T-F04-07.md:291`) | Media | RNF-008 | Corregido: `T-010` (rojo `e560ac7`, verde `a415f0d`) en lo de las Pull Requests; la diferencia con lo que construye Sliplane sigue abierta (Q-047) | `.github/workflows/portal.yml:102-117`: se firma solo en un `push` a `main`; nada se ha ejecutado en GitHub |
+| DEF-109 | Tres reglas escritas no coincidían con lo configurado: longitud de línea ≤ 120 sin comprobación, `mypy` «dentro de las funciones sin anotar» y «el código nuevo lleva tipos» | `T-F04-07` H-18 (`docs/auditorias/T-F04-07.md:302`) | Baja | RNF-008 | Corregido: `T-010` (rojo `e560ac7`, verde `a415f0d`) reescribiendo las reglas, no endureciendo la herramienta (Q-077 abierta; 110 funciones de `portal/` sin anotar) | `pyproject.toml:7-9`, `:70-71`; `docs/logs/T-010_20261214-2337.md` |
+| DEF-110 | Referencias a ficheros que no existían (`portal/copia.py`, `portal/fum.py`, `registro_excepciones.md`) y una variable sin documentar | `T-F04-07` H-19 (`docs/auditorias/T-F04-07.md:303`) | Baja | RNF-008 | Corregido: `T-010` (rojo `e560ac7`, verde `a415f0d`) | `portal/copia.py` y `portal/fum.py` existen en `5c089f8` |
+| DEF-111 | SBOM sin el intérprete ni `node`, `pip-tools` sin fijar y `railpack.json` con versiones sin fijar | `T-F04-07` H-23 (`docs/auditorias/T-F04-07.md:307`) | Media | RNF-008 | Corregido: `T-010` (rojo `e560ac7`, verde `a415f0d`) en parte; el resto está abierto (Q-079) | `docs/generada/sbom.json` (43 componentes); excepción propuesta, no aprobada |
+| DEF-112 | Ningún trabajo del CI tenía `timeout-minutes`: uno colgado consumía hasta seis horas | `T-F04-07` H-24 (`docs/auditorias/T-F04-07.md:308`) | Media | RNF-008 | Corregido: `T-010` (rojo `e560ac7`, verde `a415f0d`) | `portal.yml` 20/90/113, `qualitat.yml` 24/57/70, `tests.yml` 15, `codeql.yml` 20, `desplegament.yml` 33 (log de `T-010`) |
+| DEF-113 | El tiempo máximo construido en `T-003` es de inactividad: un cliente que envía un byte cada pocos segundos retiene un hilo sin fin; además `sendall` contaba el tiempo máximo de toda la respuesta | `T-I01-04` H-04 (`docs/auditorias/T-I01-04.md:214`) y `T-F04-07` H-05, primera mitad (`:284`) | Alta | RF-027, RNF-001 | Corregido: `T-011` (rojo `e42b1b0`, verde `9efc532`); si 30 s son los adecuados está abierto (Q-052) | `portal/serveix.py:737` (`Entrada`), `:218` (`TROS`); la prueba de la descarga lenta no puede fallar en Windows y `socket.timeout` ≠ `TimeoutError` en 3.9 (no verificado) |
+| DEF-114 | 51 campos (50 áreas de texto libre y el campo `expedient`) y 64 grupos de opciones del formulario sin nombre accesible; además un `id="expedient"` duplicado | `T-012` (hallazgo de la tarea; `docs/logs/T-012_20261214-2359.md`) | Media | RF-021, RNF-006 | Corregido: `T-012` (rojo `916ce60`, verde `7f20de0`); la ancla pasó de `#expedient` a `#identificacio` (Q-080); abiertas Q-059 y Q-060 | `formulari/index.html:102-107`, `:399-405`; `tests/test_accessibilitat.py` (23 pruebas); sin navegador real ni lector de pantalla |
+| DEF-115 | Dos controles sin nombre accesible en la página del motor y en la del revisor | `T-006` (hallazgo de la tarea) | Baja | RF-022, RF-026, RNF-006 | Corregido: `T-006` (rojo `a1461b6`, verde `c67b045`); el caso de las áreas de texto quedó como Q-059 | `motor/index.html:96`, `revisor/index.html:73` |
+| DEF-116 | La cola de conexiones pendientes era la de Python por defecto (5) y el límite de escrituras era fijo (300 por minuto) | `T-007` (hallazgos de la medida de carga; `docs/logs/T-007_20261214-2332.md`) | Media | RF-027, RNF-001 | Corregido: `T-013` (rojo `fc1e5fa`, verde `f75e6c3`); el valor adecuado está abierto (Q-070, Q-068, Q-086) | `portal/serveix.py:1165` (`request_queue_size` 128), `:717` (`limits_de`), `:98` (`CEDIAL_ESCRIPTURES_PER_MINUT`); la medida de `T-007` es local |
+| DEF-117 | Con `PORT=²` el servidor arrancaba con un traceback | `T-013` (hallazgo de la tarea; `docs/logs/T-013_20261214-2345.md`) | Baja | RF-027 | Corregido: `T-013` (rojo `fc1e5fa`, verde `f75e6c3`) | `portal/serveix.py` (`ENTER`, según el log) y la prueba de la fila 4 del log de `T-013`; `PORT` se lee en `portal/serveix.py:98` |
+| DEF-118 | El motor del navegador (`credentials:'omit'`) no podía cargarse con la contraseña activada: sus ficheros se pedían sin credencial | `T-F06-06` (registro de ejecución) y comprobación en un navegador real en `T-014`; origen `f9b98f9` (2026-12-09), anterior a la contraseña (`646882d`) | Alta | RF-026, RF-028 | Corregido: `T-014` (rojo `8ee2b73`, verde `5d5d973`) | `motor/treballador.mjs:15`, `motor/index.html:381`; la prueba de la batería es estática (`docs/logs/T-014_20261215-0023.md`): el comportamiento real solo se vio a mano |
+
+### 5.B. Motor (`T-008`), limpieza y cobertura
+
+| ID | Defecto | Origen | Sev. propuesta | RF afectado | Estado | Evidencia |
+|---|---|---|---|---|---|---|
+| DEF-120 | M11 y M12 por debajo del 90 % exigido a la lógica crítica (88,0 % y 88,1 %): la puerta `Qualitat` nacía en rojo | `T-F04-07` H-02 (`docs/auditorias/T-F04-07.md:276`) | Media | RF-012, RF-013, RNF-008 | Corregido: `T-008` (`2b15109`, solo pruebas) | `motor_cedial/m11.py` y `m12.py`: 100 % en `5c089f8` (`docs/generada/informe_calidad.md` §4.1); la mutación de las 21 líneas nuevas la declara un agente auxiliar y no se repitió (`docs/logs/T-008_20261214-2258.md:10`) |
+| DEF-121 | M07 `no_aplicable` pasa a M11 como `no_aplicable`, lo que contradice `P-SCOPE-001` | `T-008` obs. 1 (`docs/logs/T-008_20261214-2258.md` §7) | Alta | RF-008, RF-012 | Abierto: Q-050 (el motor no se toca, ADR-004) | `motor_cedial/m11.py:139`; `tests/test_m11.py` `test_m07_under_review_or_pending_is_propagated_without_deciding` fija el comportamiento vigente |
+| DEF-122 | Un antecedente M09 o M10 pendiente sale como revisión experta en vez de pendiente | `T-008` obs. 2 (§7 del log) | Media | RF-012, RF-013 | Abierto: Q-051 | `motor_cedial/m11.py:131-132`, `motor_cedial/m12.py:124-125` |
+| DEF-123 | La versión del paquete de M12 es `0.1.0` en `disseny/M12-alt-risc-cas-us/taules-decisio.json` y `formulari.json` y `0.1.1` en el código y su `lock`; `load_package` no lo comprueba | `T-008` obs. 3 (§7 del log) | Media | RF-013, RF-025 | Abierto: Q-165 | `motor_cedial/m12.py:11`; `disseny/M12-alt-risc-cas-us/taules-decisio.json:1` |
+| DEF-124 | La traza cita `G01` fuera de su condición escrita y `X01` para cualquier hecho contradictorio | `T-008` obs. 4 (§7 del log) | Media | RF-012, RF-013 | Abierto: Q-165 | `motor_cedial/m11.py:141`, `:151`; `motor_cedial/m12.py:134`, `:141`, `:144` |
+| DEF-125 | Los documentos de diseño prometen las salidas `fonament_via_producte` y `fonament_via_us`, que el resultado no tiene | `T-008` obs. 5 (§7 del log) | Baja | RF-012, RF-013 | Abierto: Q-165 | `disseny/mapa-general-motor-cedial.md:153`, `:161`; `disseny/mapa-motor.json:268`, `:293` |
+| DEF-126 | Siete frases de manuales contradecían el código: una ruta local con un nombre de usuario, «no desplega cap servei», «prototip», «el motor no s’executa al navegador», «no envia dades» (dos veces) y «178 preguntes» frente a 150 | `docs/generada/informe_limpieza.md:49-55` (G1 a G7) | Media | RF-020, RF-021, RF-027 | Corregido: `T-F05-01` (`550e07f`) | `docs/generada/informe_limpieza.md:49-55` |
+| DEF-127 | Ayudantes de prueba repetidos: `node`, `cli` y la lista de los nueve formularios (G8, G9); `fired_rules`, `pending_kinds`, `package_copy`, `lloc_de_prova` y los datos de acceso (L1 a L3) | `docs/generada/informe_limpieza.md:63-64` y `docs/generada/incrementos/I01/informe_limpieza.md:49-51` | Baja | RNF-008 | Corregido: `T-F05-01` (`bf4b3a3`) y `T-I01-05` (`72eb708`); lo que aún repiten las pruebas del servidor está abierto (Q-053) | `docs/generada/informe_limpieza.md:63-64`; `docs/generada/incrementos/I01/informe_limpieza.md:49-51`, `:84` |
+| DEF-128 | Código JavaScript sin uso: la constante `yesNoUnknown` y la función `renderFacts` | `docs/generada/informe_limpieza.md:70-71` (G10, G11) | Baja | RF-021, RF-022 | Corregido: `T-F05-01` (`44207d0`); el resto del código muerto está abierto (Q-082) | `docs/generada/informe_limpieza.md:70-71` |
+| DEF-129 | Cuatro imágenes sin uso en `assets/` (7,7 MB) | `docs/generada/informe_limpieza.md:89` | Baja | — | Abierto: Q-013 (resumen §16) | `docs/generada/informe_limpieza.md:89` |
+| DEF-130 | La opción `--amb-motor` de `portal/construeix.py` es obsoleta: solo se lee para rechazar la combinación con `--sense-motor` | `docs/generada/informe_limpieza.md:90` | Baja | RF-024 | Abierto: Q-100 | `docs/generada/informe_limpieza.md:90` |
+| DEF-131 | La página del expediente sintético llama «prototip» a la aplicación | `docs/generada/informe_limpieza.md:92` | Baja | RF-024 | Abierto: Q-101 | `portal/expedient_demo.py:46-49` |
+| DEF-132 | El manual de uso está incompleto: su tabla de carpetas no lista `portal/`, `revisor/`, `motor/`, `pipeline/`, `demo/`, `marca/`, `scripts/` ni `docs/` | `docs/generada/informe_limpieza.md:96` | Baja | — | Abierto: lo corrige `T-F11-02` (aún no hecha) | `docs/generada/informe_limpieza.md:96` |
+| DEF-133 | La constante `ACCIONS` de `portal/auditoria.py` no la lee ningún código: el servidor escribe los literales | `docs/generada/incrementos/I01/informe_limpieza.md:82` | Baja | RF-029 | Abierto: Q-099 | `portal/auditoria.py:43` |
+
+### 5.C. Heredados del registro anterior
+
+| ID | Defecto | Origen | Sev. propuesta | RF afectado | Estado | Evidencia |
+|---|---|---|---|---|---|---|
+| DEF-031 | El hecho `mateixa_unitat` es una sola fila en el revisor para las preguntas de M07, M09, M10, M11, M12 y M13 | Registro anterior (`docs/generada/registro_defectos.md:62` @ `5c089f8`) | Alta | RF-021, RF-022 | Abierto: Q-166 | `formulari/index.html:219`, `:248`, `:266`, `:280`, `:286`, `:292`; `revisor/index.html:155-156` |
+| DEF-033 | El formulario de ejemplo tiene respuestas de texto libre a preguntas que ahora son cerradas y el cribado `M06-Q12` ya no lo declara el peticionario | Registro anterior (`docs/generada/registro_defectos.md:64` @ `5c089f8`) | Baja | RF-020, RF-021 | Abierto: Q-166 | `exemples/formulari-peticionari-complet-sintetic.json:150`, `:475`, `:507`, `:543`, `:599` |
+| DEF-035 | El código cita `P-M10-001`, `P-M11-001` y `P-M12-001`, que no están en `disseny/decisions/` | Registro anterior (`docs/generada/registro_defectos.md:66` @ `5c089f8`) | Media | RF-011, RF-012, RF-013 | Abierto: Q-165 | `motor_cedial/m10.py:61`, `motor_cedial/m11.py:176`, `motor_cedial/m12.py:171`; el árbol `disseny/decisions/` de `5c089f8` no los contiene |
+| DEF-036 | La interpretación de M11 para los productos *in house* no está documentada como decisión | Registro anterior (`docs/generada/registro_defectos.md:67` @ `5c089f8`) | Media | RF-012 | Abierto: Q-165 | No encontrado en el código ni en specs (solo la ausencia de `P-M11-001`) |
+| DEF-037 | La política `P-M06-003` deriva como no aplicables las reglas 1 a 10, 12, 14 y 16 a 21, incluidas la 9 y la 10, que el mismo documento marca pendientes de validación experta | Registro anterior (`docs/generada/registro_defectos.md:68` @ `5c089f8`) | Alta | RF-007 | Abierto: Q-165 | `disseny/decisions/P-M06-003-cribratge-derivat.md:13`, `:29-31` |
+
+### 5.D. Hallazgos de las auditorías (`docs/auditorias/*.md`)
+
+Las filas de `T-F01-01` son sobre el resumen v0.3 (`4411d28`), que no se edita en esta fase. Los hallazgos de `T-F04-07` e `T-I01-04` que una tarea ya corrige están en §5.A: `T-F04-07` H-02 es `DEF-120`, H-04 y H-15 son `DEF-101`, H-06 es `DEF-105`, H-07 es `DEF-106`, H-11 es `DEF-107`, H-12 es `DEF-108`, H-14 es `DEF-102`, H-16 es `DEF-103`, H-18 es `DEF-109`, H-19 es `DEF-110`, H-21 es `DEF-104`, H-23 es `DEF-111`, H-24 es `DEF-112`; `T-I01-04` H-04 es `DEF-113`.
+
+| ID | Defecto | Origen | Sev. propuesta | RF afectado | Estado | Evidencia |
+|---|---|---|---|---|---|---|
+| DEF-140 | Resumen v0.3: Preguntas bloqueantes sin respuesta: nueve con propuesta sin confirmar, `Q-002` a medias y `S-001` pendiente; `Q-008` y `S-002` cerradas sin respuesta literal | `docs/auditorias/T-F01-01.md:178` (punto 1) | Alta | — | Abierto: Q-030 (el resumen no se edita en esta fase) | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-141 | Resumen v0.3: Tres riesgos sin tratamiento (`R-003`, `R-008`, `R-013`) y C-15 propuesto como `PASS` | `docs/auditorias/T-F01-01.md:179` (punto 2) | Alta | — | Abierto: Q-028 (el resumen no se edita en esta fase) | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-142 | Resumen v0.3: Tres controles propuestos como `PASS` con campos sin dato (C-10, C-11, C-14) | `docs/auditorias/T-F01-01.md:180` (punto 3) | Alta | — | Abierto: Q-029 (el resumen no se edita en esta fase) | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-143 | Resumen v0.3: Disponibilidad (99 % mensual) frente a recuperación (1 día laborable) incoherentes | `docs/auditorias/T-F01-01.md:184` (punto 4) | Media | RNF-001 | Abierto: Q-031 (el resumen no se edita en esta fase) | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-144 | Resumen v0.3: RPO sin máximo frente a HU-010, que quiere operar sin perder el trabajo de los validadores | `docs/auditorias/T-F01-01.md:185` (punto 5) | Media | RF-030 | Abierto: Q-032 (el resumen no se edita en esta fase) | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-145 | Resumen v0.3: RF-029 y RF-030 son «Should», pero de ellos dependen umbrales que no son opcionales | `docs/auditorias/T-F01-01.md:186` (punto 6) | Media | RF-029, RF-030 | Abierto: Q-033 (el resumen no se edita en esta fase) | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-146 | Resumen v0.3: RF-026 es crítico pero queda fuera de la lógica crítica de RNF-008; RF-028 contiene la contraseña y no es crítico | `docs/auditorias/T-F01-01.md:187` (punto 7) | Media | RF-026, RF-028 | Abierto: Q-034 (el resumen no se edita en esta fase) | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-147 | Resumen v0.3: La línea base de módulos evaluables en el entorno desplegado es «0 de 19» en un sitio y «No medido» en otro | `docs/auditorias/T-F01-01.md:188` (punto 8) | Baja | — | Abierto: Q-039 (el resumen no se edita en esta fase) | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-148 | Resumen v0.3: KPI-02 depende de algo que el alcance excluye | `docs/auditorias/T-F01-01.md:192` (punto 9) | Media | — | Abierto: Q-037 (el resumen no se edita en esta fase) | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-149 | Resumen v0.3: No está definido dónde se registran las observaciones de los juristas (de ello dependen OKR-01.2, OKR-01.3 y KPI-05) | `docs/auditorias/T-F01-01.md:193` (punto 10) | Media | — | Abierto: Q-038 (el resumen no se edita en esta fase) | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-150 | Resumen v0.3: Plazos de OKR-01.2 y OKR-01.3 posteriores a la entrega y a la revisión de casi todos los riesgos | `docs/auditorias/T-F01-01.md:194` (punto 11) | Baja | — | Abierto: Q-039 (el resumen no se edita en esta fase) | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-151 | Resumen v0.3: Trabajo planificado sin requisito: «límite de peticiones» y «responsable de responder a alertas» | `docs/auditorias/T-F01-01.md:198` (punto 12) | Media | RF-029, RF-027 | Abierto: Q-042 (el resumen no se edita en esta fase) | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-152 | Resumen v0.3: Navegadores: la guía dice «qualsevol navegador actual» y el repositorio dice que no se ha probado en Firefox ni Safari | `docs/auditorias/T-F01-01.md:199` (punto 13) | Media | RF-021, RF-022, RF-026 | Abierto: Q-041 (el resumen no se edita en esta fase) | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-153 | Resumen v0.3: 45 enlaces RN ↔ RF que no coinciden en los dos sentidos | `docs/auditorias/T-F01-01.md:200` (punto 14) | Baja | — | Abierto: Q-035 (el resumen no se edita en esta fase) | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-154 | Resumen v0.3: El resumen describe como futuro lo que ya existía en su commit (RF-029, RF-030 y RF-031 «a construir») | `docs/auditorias/T-F01-01.md:204` (punto 15) | Baja | RF-029, RF-030, RF-031 | Abierto: Q-043 (el resumen no se edita en esta fase) | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-155 | Resumen v0.3: Remite a borradores que describen otro repositorio (`modelo_datos.md`, `registro_defectos.md`, `revision_uso_ia.md`) | `docs/auditorias/T-F01-01.md:205` (punto 16) | Baja | — | Abierto: Q-043 (el resumen no se edita en esta fase) | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-156 | Resumen v0.3: Formas: RF-025 sin errores, HU-007 con un actor que no es `USR`, RF-002 cubierto solo de nombre, `USR-005` e `INT-002` sin enlace, R-004 redefinido | `docs/auditorias/T-F01-01.md:206` (punto 17) | Baja | RF-025, RF-002 | Abierto: Q-036 (el resumen no se edita en esta fase) | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-157 | Resumen v0.3: umbrales no funcionales sin método de medida | `docs/auditorias/T-F01-01.md:98` (§3.5) | Media | RNF-001 a RNF-012 | Abierto: Q-040 | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-160 | Diseño base: El diseño base afirma sobre el código cosas que no son ciertas (sin tiempo máximo por conexión, sin observabilidad, el `500` de escritura filtra el detalle) | `docs/auditorias/T-F02-02.md:210` (H-01) | Media | RF-027, RF-029 | Abierto: Q-062 y Q-167 | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-161 | Diseño base: 155 de 372 citas `ruta:líneas` del diseño base no apuntan a lo que dicen | `docs/auditorias/T-F02-02.md:217` (H-02) | Media | — | Abierto: Q-062 y Q-167 | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-162 | Diseño base: `openapi.yaml` no validado con una herramienta estándar | `docs/auditorias/T-F02-02.md:218` (H-03) | Media | RF-027 | Abierto: Q-064 | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-163 | Diseño base: El contrato no recoge `429`, `408`, `405`, `501` y rechazos de la capa HTTP que el código da | `docs/auditorias/T-F02-02.md:219` (H-04) | Media | RF-027 | Abierto: Q-167 | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-164 | Diseño base: Nueve de 23 amenazas sin riesgo asociado, dos de impacto alto (A-05, A-07) | `docs/auditorias/T-F02-02.md:211` (H-05) | Media | RF-025, RF-027 | Abierto: Q-063 | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-165 | Diseño base: Cuatro desajustes del catálogo de errores (`REG-001` y otros no están en ninguna spec) | `docs/auditorias/T-F02-02.md:226` (H-06) | Baja | RF-029 | Abierto: Q-167 | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-166 | Diseño base: La línea de arranque escribe `audit_records`, que el diseño del log no lista | `docs/auditorias/T-F02-02.md:227` (H-07) | Baja | RF-029 | Abierto: Q-167 | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-167 | Diseño base: Las specs citan `Q-020` a `Q-024` y el registro de preguntas estaba vacío | `docs/auditorias/T-F02-02.md:228` (H-08) | Baja | — | Corregido: `fd9e4a7`, `d2aeba8` y `a9442c3` registran las preguntas en `docs/PREGUNTAS.md` (la tarea que lo hizo no consta en los logs leídos) | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-168 | Diseño base: `T-F02-01` no dejó en el checklist el estado ni la evidencia de sus controles | `docs/auditorias/T-F02-02.md:220` (H-09) | Baja | — | Corregido: `d1b8fd5` actualiza las filas; la resincronización con el último diseño sigue pendiente | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-169 | Diseño base: Cifras sin remedir («338 pruebas en 37 ficheros», «12 pruebas», «456 líneas») | `docs/auditorias/T-F02-02.md:229` (H-10) | Baja | — | Abierto: Q-167 | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-170 | Diseño base: El límite de peticiones se justifica con RF-029 y con RNF-004 y ninguno lo contiene | `docs/auditorias/T-F02-02.md:230` (H-11) | Media | RF-029, RNF-004 | Abierto: Q-026 y Q-042 | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-180 | Mapa de incrementos: El mapa afirma que el orden del grafo se respeta y el historial lo desmiente (`T-001`, `T-002`, `T-003` son anteriores al mapa) | `docs/auditorias/T-F03-02.md:126` (H-01) | Media | — | Abierto: Q-027 | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-181 | Mapa de incrementos: El grafo omite la dependencia de la fase 4 respecto de la auditoría del diseño base | `docs/auditorias/T-F03-02.md:132` (H-02) | Baja | — | Abierto: Q-167 | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-182 | Mapa de incrementos: El mapa se apoya en un diseño base sin aprobar | `docs/auditorias/T-F03-02.md:133` (H-03) | Media | — | Abierto: Q-167 | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-183 | Mapa de incrementos: La ficha de I01 deja RNF-002 fuera de sus RNF | `docs/auditorias/T-F03-02.md:139` (H-04) | Baja | RF-029 | Abierto: Q-167 | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-184 | Mapa de incrementos: El grafo nombra `T-001` a `T-008` y faltan `T-009` y `T-010` | `docs/auditorias/T-F03-02.md:140` (H-05) | Baja | — | Abierto: Q-167 | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-185 | Mapa de incrementos: 28 RF marcados «Verificar» no remiten a la tarea que los verifica | `docs/auditorias/T-F03-02.md:141` (H-06) | Media | RF-001 a RF-028 | Abierto: Q-167 | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-186 | Mapa de incrementos: El mapa dice que no hay discordancias y contiene dos; el checklist decía que no había mapa | `docs/auditorias/T-F03-02.md:142` (H-07) | Media | — | Abierto: Q-026, Q-027 y Q-167 (la fila CT-14 del checklist sí está corregida) | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-200 | CI y estándar: No hay evidencia de CI del commit auditado: la rama no está en el remoto | `docs/auditorias/T-F04-07.md:275` (H-01) | Alta | RNF-008 | Abierto: Q-044 | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-202 | CI y estándar: Un fallo del CI no impide integrar ni desplegar: `main` sin proteger y Sliplane construye sin esperar a los flujos | `docs/auditorias/T-F04-07.md:277` (H-03) | Media | RNF-008 | Abierto: Q-019 (resumen §16) y Q-048 | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-204 | CI y estándar: Lectura de hasta 1 MiB antes de autenticar (segunda mitad del hallazgo; la primera es `DEF-113`) | `docs/auditorias/T-F04-07.md:284` (H-05) | Media | RF-027, RF-028 | Abierto: Q-056 | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-207 | CI y estándar: Las seis tareas no actualizaron `docs/CHECKLIST_TECNICO.md` | `docs/auditorias/T-F04-07.md:287` (H-08) | Baja | — | Corregido: las filas CT-15 a CT-22 llevan su evidencia en `5c089f8` | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-208 | CI y estándar: Las excepciones al estándar citan ADR que no estaban en el commit ni aprobados | `docs/auditorias/T-F04-07.md:288` (H-09) | Media | — | Abierto: Q-168 (los ADR-001 a ADR-010 existen, propuestos y sin aprobar) | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-209 | CI y estándar: Los commits no siguen las reglas que la propia `T-F04-06` escribe | `docs/auditorias/T-F04-07.md:289` (H-10) | Baja | — | Abierto: Q-168 (la historia no se reescribe) | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-212 | CI y estándar: La rama tiene código de implementación posterior al commit auditado sin que las auditorías estén aprobadas | `docs/auditorias/T-F04-07.md:292` (H-13) | Media | — | Abierto: Q-027 | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-216 | CI y estándar: El alcance real del escaneo de secretos (gitleaks) no está verificado | `docs/auditorias/T-F04-07.md:301` (H-17) | Media | RNF-005 | Abierto: Q-168, hasta la primera ejecución del CI (Q-044) | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-219 | CI y estándar: Inexactitudes de los logs de la fase 4 (horas, una cita fuera de rango, afirmaciones sin respaldo) | `docs/auditorias/T-F04-07.md:304` (H-20) | Baja | — | Abierto: Q-168 (los logs no se editan) | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-221 | CI y estándar: Q-018 y Q-019 en el resumen mientras `docs/PREGUNTAS.md` decía «empezará en Q-018» | `docs/auditorias/T-F04-07.md:306` (H-22) | Baja | — | Corregido: la cabecera de `docs/PREGUNTAS.md` explica dónde viven `Q-001` a `Q-019` | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-230 | Diseño y plan de I01: La auditoría no pudo actuar como puerta: `T-001`, `T-002` y `T-003` se construyeron antes de existir su tarea y su diseño | `docs/auditorias/T-I01-04.md:206` (H-01) | Media | — | Abierto: Q-027 | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-231 | Diseño y plan de I01: Nueve parejas de tareas pueden modificar el mismo fichero sin dependencia declarada | `docs/auditorias/T-I01-04.md:207` (H-02) | Baja | — | Abierto: Q-053 y Q-087 | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-232 | Diseño y plan de I01: `T-009` y `T-010` no tenían diseño ni alcance y cambian lo que la base fijó | `docs/auditorias/T-I01-04.md:208` (H-03) | Media | — | Corregido en el diseño §5.9 a §5.13 (`docs/logs/T-I01-02_20261215-0005.md` §4.1); abierto: Q-054 y Q-085 | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-234 | Diseño y plan de I01: `T-003`, el plan y el diseño describían un estado anterior al commit | `docs/auditorias/T-I01-04.md:215` (H-05) | Baja | RF-027 | Corregido en el diseño §5.3 y en el plan (log `T-I01-02` §4.1) | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-235 | Diseño y plan de I01: Diferencias entre specs y código resueltas sin pregunta (`REG-001`, texto de `PET-408`) y pruebas que faltan, entre ellas la del registro de auditoría del `411` | `docs/auditorias/T-I01-04.md:216` (H-06) | Media | RF-027, RF-029 | Abierto: Q-084; la prueba del `411` falta (`tests/test_desplegament.py:469` solo prueba la respuesta) | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-236 | Diseño y plan de I01: `T-009` y `T-010` no cubren todo lo que dicen (lectura de 1 MiB, H-23) | `docs/auditorias/T-I01-04.md:217` (H-07) | Media | RF-027 | Abierto: Q-056, Q-079 y Q-076 | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-237 | Diseño y plan de I01: Las tareas de pruebas piden una evidencia rojo → verde que no puede existir | `docs/auditorias/T-I01-04.md:218` (H-08) | Baja | — | Abierto: Q-055 | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-238 | Diseño y plan de I01: Preguntas y riesgos que el diseño cita no existían en sus registros | `docs/auditorias/T-I01-04.md:219` (H-09) | Baja | — | Corregido: preguntas registradas en `docs/PREGUNTAS.md` (log `T-I01-03` §4.1) | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-239 | Diseño y plan de I01: Un criterio de `T-003` sin comportamiento ni test (evaluar el expediente completo no alcanza el límite de escrituras) | `docs/auditorias/T-I01-04.md:225` (H-10) | Baja | RF-027 | Abierto: convertido en nota; Q-022 y Q-070 | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-240 | Diseño y plan de I01: El fichero de la prueba de humo con `--escriu` no es propio: es el aviso de «formulario nuevo» | `docs/auditorias/T-I01-04.md:226` (H-11) | Media | RF-031 | Abierto: Q-057 y Q-066 | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-241 | Diseño y plan de I01: Cifras y listas atrasadas al añadir `T-009` y `T-010` («las ocho», «66 tareas») | `docs/auditorias/T-I01-04.md:227` (H-12) | Baja | — | Abierto en parte: queda el comentario de `T-I01-05` y `docs/specs/mapa_incrementos.md:49` (Q-167) | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+| DEF-242 | Diseño y plan de I01: La petición se editó después de crearla para listar las tareas (`ba74abb`) | `docs/auditorias/T-I01-04.md:228` (H-13) | Baja | — | Abierto: Q-058 | Fila de la auditoría; el estado se ha comprobado en `5c089f8` |
+
+### 5.E. Preguntas con naturaleza de defecto
+
+| ID | Defecto | Origen | Sev. propuesta | RF afectado | Estado | Evidencia |
+|---|---|---|---|---|---|---|
+| DEF-250 | El contraste del foco de teclado es de 1,75:1 | Pregunta Q-061 (`T-006`) | Media | RNF-006 | Abierto: Q-061 | `docs/PREGUNTAS.md`, fila Q-061 |
+| DEF-251 | Los campos que crea el JavaScript no tienen la accesibilidad comprobada | Preguntas Q-059 y Q-060 (`T-006`, `T-012`) | Media | RF-021, RNF-006 | Abierto: Q-059 y Q-060 | `docs/PREGUNTAS.md` |
+| DEF-252 | La contraseña viaja en claro si el servicio se publica sin TLS | Preguntas Q-065 y Q-073 (`T-I01-03`) | Media | RF-028, RNF-005 | Abierto: Q-065 y Q-073 | `docs/PREGUNTAS.md`; el entorno de validación no está desplegado, así que no se ha verificado qué TLS tendrá |
+| DEF-253 | Una carrera posible en el ciclo de escritura de la prueba de humo | Pregunta Q-066 (`T-I01-03`) | Baja | RF-031 | Abierto: Q-066 | `docs/PREGUNTAS.md` |
+| DEF-254 | La carga del motor no tiene tiempo máximo | Pregunta Q-083 (`T-012`) | Baja | RF-026 | Abierto: Q-083 | `docs/PREGUNTAS.md` |
+
+## 6. Estado propuesto de CT-37
+
+`PENDING`. Propuesto `PASS` con reservas: el registro existe, cada fila tiene origen, severidad, requisito, estado y evidencia, y dice que no hay defectos críticos abiertos. Reservas: la severidad es de quien redacta y no está aprobada; la regresión es solo local; el resumen no puede editarse y sus 17 puntos siguen abiertos por eso; quedan 71 filas abiertas y 29 corregidas.
+
+Preguntas nuevas propuestas (`Q-165` a `Q-169`): ver el log de la tarea.
