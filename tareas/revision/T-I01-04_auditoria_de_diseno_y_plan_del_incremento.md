@@ -55,6 +55,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
 | 2026-12-14 | [`T-I01-04_20261214-2303.md`](../../docs/logs/T-I01-04_20261214-2303.md) | Auditoría independiente del diseño y plan de I01 sobre ba74abb: dictamen propuesto CONDITIONAL. 5 criterios: 2 PASS, 2 FAIL, 1 PENDING. Hallazgos H-01…H-13. CT-02 y CT-25 PENDING. Preguntas Q-052…Q-058 registradas. |
+| 2026-12-15 | [`T-I01-04_20261215-0052`](../../docs/logs/T-I01-04_20261215-0052.md) | Nueva auditoría sobre 5c089f8: CONDITIONAL propuesto (3 PASS, 1 FAIL por 11 parejas de tareas que comparten fichero sin dependencia, 1 PENDING). Condiciones: decidir Q-027, Q-054, Q-085; dependencias o excepción; integrar T-014 en alcance, diseño y plan; repetir acotada. CT-23…CT-25 PENDING. Preguntas Q-160, Q-161. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
