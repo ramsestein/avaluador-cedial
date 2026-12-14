@@ -3,6 +3,7 @@
 > **Tarea:** `T-F07-04` · **Control:** CT-49 · **Documento n.º 72** de `docs/MATRIZ_DOCUMENTAL.md`.
 > **Estado:** propuesto, pendiente de aprobación del responsable. Ningún resultado de este documento está aprobado.
 > **Describe:** `ramsestein/avaluador-cedial`, rama `kodex/arranque-y-cierre`, commit `0b6f481`, leído el 2026-12-14. Los logs que entraron después se leyeron en `a9442c3` y en `5c9c498`.
+> **Segunda ejecución (2026-12-15):** corrige el hallazgo AU-07 de `docs/auditorias/T-F07-07.md` (`:126`, `:86`). La primera ejecución dijo «27 de 27 logs con Claude Mythos 5.2»; hoy hay **82 logs** y no todos registran ese modelo. §4.5 recuenta **todos** los logs de `docs/logs/` por el modelo que declaran y §4.6 los commits por su firma `Co-Authored-By`; el resto del documento (§4.1 a §4.4 y §5) sigue siendo la foto del primer corte de 27 logs, y lo dice. El resumen §11.1 solo nombra Claude Mythos 5.2 (`docs/RESUMEN_PROYECTO.md:355`); si los otros dos modelos se admiten no lo decido yo: lo pregunta `Q-175`.
 > **Citas:** `ruta:líneas`, leídas con `git show` en `0b6f481`. Las que llevan «@» y otro commit se leyeron en ese commit. Un guion las comprobó antes de cerrar; el recuento está en el log de la tarea.
 > **Sustituye** entero al borrador anterior de este fichero, que describía otro repositorio (`docs/generada/revision_uso_ia.md:4` @ `0e73312`).
 > **Quién la escribe:** un agente de IA, con la misma herramienta y el mismo modelo que se revisan. No es una revisión independiente (hallazgo IA-09).
@@ -11,11 +12,11 @@
 
 | Criterio de la tarea | Estado propuesto | En una frase |
 |---|---|---|
-| Las herramientas registradas en los logs coinciden con las autorizadas en el resumen §11.1 | `PENDING` | Los 27 logs registran la herramienta y el modelo que nombra el resumen §11.1. Pero §11.1 es una propuesta sin confirmar (Q-010, Q-029): no hay todavía una autorización contra la que cerrar el criterio. Además, el trabajo anterior a `P-001` se hizo con otro modelo y no tiene logs (IA-04) |
+| Las herramientas registradas en los logs coinciden con las autorizadas en el resumen §11.1 | `PENDING` | De los 82 logs de hoy, 38 registran solo Claude Mythos 5.2, el modelo que nombra el resumen §11.1; 26 registran Claude Sonnet 5.5, 11 Claude Opus 5.5, 3 Claude Mythos 5.2 y Claude Opus 5.5 y 4 no nombran ningún modelo (§4.5). Los dos modelos que §11.1 no nombra aparecen en 40 logs (IA-10; `Q-175`). Y §11.1 es una propuesta sin confirmar (Q-010, Q-029): no hay todavía una autorización contra la que cerrar el criterio. Además, el trabajo anterior a `P-001` se hizo con otro modelo y no tiene logs (IA-04) |
 | Si aplica §11.2: cada riesgo listado tiene control con evidencia en el código | `N/A` propuesto | La aplicación no incorpora ningún modelo de IA ni llama a ningún servicio: comprobado en el código (§6). El resumen §11.2 no lista ningún riesgo |
 | El plan de evaluación del modelo se ha ejecutado y su resultado está enlazado | `N/A` propuesto | No hay modelo que evaluar (§6). No existe ni hace falta un plan de evaluación |
 
-**CT-49:** `PENDING`. Se propone `N/A` para la parte del control que habla de modelos dentro de la aplicación. La parte de las herramientas de desarrollo no puede pasar a `PASS` mientras el responsable no confirme el resumen §11.1 y no responda a Q-029.
+**CT-49:** `PENDING`. Se propone `N/A` para la parte del control que habla de modelos dentro de la aplicación. La parte de las herramientas de desarrollo no puede pasar a `PASS` mientras el responsable no confirme el resumen §11.1, decida si añade los otros dos modelos (`Q-175`) y responda a Q-029.
 
 ## 2. Alcance y método
 
@@ -49,7 +50,7 @@ Qué falta para que sea una autorización:
 
 ### 4.1. Herramienta y modelo, log por log
 
-Hay 27 logs: 19 en `0b6f481`, el de `T-I01-04`, que entró en `a9442c3`, y siete más, que entraron mientras se escribía este documento y se leyeron en `5c9c498`. La columna «Línea» es la del campo «Herramienta, modelo y versión».
+Primer corte, 27 logs (todos los de §4.5 marcados con «*»): 19 en `0b6f481`, el de `T-I01-04`, que entró en `a9442c3`, y siete más, que entraron mientras se escribía este documento y se leyeron en `5c9c498`. La columna «Línea» es la del campo «Herramienta, modelo y versión».
 
 | Log | Línea | Herramienta y modelo registrados | Quién ejecuta | ¿Es la de §11.1? |
 |---|---|---|---|---|
@@ -81,13 +82,13 @@ Hay 27 logs: 19 en `0b6f481`, el de `T-I01-04`, que entró en `a9442c3`, y siete
 | `docs/logs/T-007_20261214-2332.md` @ `5c9c498` | `:23` @ `5c9c498` | Ídem | Ídem | Sí |
 | `docs/logs/T-004_20261214-2333.md` @ `5c9c498` | `:23` @ `5c9c498` | Ídem | Ídem | Sí |
 
-Recuento: **27 de 27** logs registran Claude Code con Claude Mythos 5.2, que es lo que nombra el resumen §11.1. Ninguno registra otra herramienta ni otro modelo. En los 27, el responsable técnico que lanzó la tarea es `ramsestein`.
+Recuento **del primer corte**: 27 de 27 logs registran Claude Code con Claude Mythos 5.2, que es lo que nombra el resumen §11.1; ninguno registra otra herramienta ni otro modelo. En los 27, el responsable técnico que lanzó la tarea es `ramsestein`. **Esa cifra ya no vale para el conjunto:** con los logs que han entrado después son 82 y no todos registran ese modelo (§4.5).
 
 **Después del corte entraron tres logs más**, leídos en `75224f2`. No están en la tabla ni en los recuentos de este documento. Dos registran lo mismo que los demás: `docs/logs/T-010_20261214-2337.md:27` @ `75224f2` y `docs/logs/T-013_20261214-2345.md:21` @ `75224f2`. El tercero, la segunda ejecución de `T-005`, no sigue la plantilla. No tiene el campo «Herramienta, modelo y versión» sino «Ejecutada por», donde nombra Claude Code y el identificador del modelo, `claude-mythos-5-2`, y dice que no usó agentes auxiliares (`docs/logs/T-005_20261214-2346.md:8` @ `75224f2`). Y no copia la instrucción literal del responsable: la resume (`docs/logs/T-005_20261214-2346.md:23` @ `75224f2`).
 
 ### 4.2. Lo que el campo no registra
 
-- **Ningún log da la versión de la herramienta ni el identificador del modelo.** El campo se llama «Herramienta, modelo y versión» y en los 27 logs falta la tercera parte. El Estándar §4.9 pide registrarla «cuando estén disponibles» (`docs/basic_specs/ESTANDAR_DE_DESARROLLO_DE_APLICACIONES.md:432`). El identificador del modelo solo consta en la petición (`docs/peticiones/P-001_20261214-2108.md:12`). La versión de la aplicación de escritorio: No encontrado en el código ni en specs.
+- **Ningún log da la versión de la herramienta ni el identificador del modelo.** El campo se llama «Herramienta, modelo y versión» y en los 27 logs del primer corte falta la tercera parte. En los 82 de hoy sigue faltando: siete logs lo dicen expresamente (`Versión de la herramienta: no disponible para el agente`, p. ej. `docs/logs/T-F07-01_20261215-0051.md:20`) y el resto no lo menciona. El Estándar §4.9 pide registrarla «cuando estén disponibles» (`docs/basic_specs/ESTANDAR_DE_DESARROLLO_DE_APLICACIONES.md:432`). El identificador del modelo solo consta en la petición (`docs/peticiones/P-001_20261214-2108.md:12`). La versión de la aplicación de escritorio: No encontrado en el código ni en specs.
 - **Ningún log dice con qué cuenta o plan del proveedor se trabajó.** Tampoco el resumen (`docs/RESUMEN_PROYECTO.md:356`).
 
 ### 4.3. Apartado 2, «Instrucciones recibidas»
@@ -115,9 +116,51 @@ Los logs solo cubren el trabajo hecho desde `P-001`. Las firmas de coautoría de
 - **El repositorio ignora carpetas de otra herramienta de agente:** `.gitignore:8`, `.gitignore:21-22`. Qué herramienta era y con qué modelo se usó: No encontrado en el código ni en specs.
 - Ese trabajo anterior no tiene peticiones, tareas ni logs (`docs/peticiones/P-001_20261214-2108.md:14`; `docs/RESUMEN_PROYECTO.md:73`).
 
+### 4.5. Recuento de todos los logs, por el modelo que declaran (segunda ejecución)
+
+**Método.** Se tomaron los logs de `docs/logs/` con hora en el nombre hasta el 2026-12-15 01:28 (82: los de `HEAD` `e7644e2` y los dos de `T-F07-01` y `T-F07-03` de las 01:28, todavía sin commit) y, en cada uno, la fila de la tabla de §1 «Herramienta, modelo y versión» o, en los logs que no siguen la plantilla, «Ejecutada por»: la primera de las 60 primeras líneas. Se clasificó por los nombres de modelo que esa fila contiene (`Claude Mythos 5.2` o `claude-mythos-5-2`, `Claude Opus 5.5`, `Claude Sonnet 5.5`). Guion de solo lectura en la carpeta de trabajo, fuera del repositorio. Los logs de esta misma corrección y los que entren después no cuentan. Cada cita es `docs/logs/<nombre>.md:<línea de la fila>`; el «*» marca los 27 del primer corte.
+
+| Modelo declarado en el log | Logs |
+|---|---|
+| Claude Mythos 5.2 solo | **38** (27 del primer corte y 11 posteriores) |
+| Claude Sonnet 5.5 | **26** |
+| Claude Opus 5.5 solo | **11** |
+| Claude Mythos 5.2 y Claude Opus 5.5 | **3** (`T-F05-01`, `T-F05-02`, `T-I01-05`: lo empezó un subagente Mythos y lo terminó quien coordina, Opus) |
+| Ningún modelo nombrado | **4** (`T-F09-02`, `T-F09-03`, `T-F09-04` y `T-F09-05` de las 00:44) |
+| **Total** | **82** |
+
+- **Claude Mythos 5.2 solo: 38.** `T-001_20261214-2257:21`*, `T-002_20261214-2257:23`*, `T-003_20261214-2257:23`*, `T-004_20261214-2333:29`*, `T-005_20261214-2326:28`*, `T-005_20261214-2346:8`, `T-006_20261214-2315:26`*, `T-007_20261214-2332:28`*, `T-008_20261214-2258:22`*, `T-009_20261214-2257:23`*, `T-010_20261214-2337:27`, `T-011_20261214-2318:21`*, `T-012_20261214-2359:27`, `T-013_20261214-2345:21`, `T-014_20261215-0023:7`, `T-F00-01_20261214-2132:18`*, `T-F01-01_20261214-2221:22`*, `T-F02-01_20261214-2201:32`*, `T-F02-02_20261214-2316:27`*, `T-F03-01_20261214-2203:20`*, `T-F03-02_20261214-2317:26`*, `T-F04-01_20261214-2134:18`*, `T-F04-02_20261214-2136:18`*, `T-F04-03_20261214-2149:19`*, `T-F04-04_20261214-2154:19`*, `T-F04-05_20261214-2155:17`*, `T-F04-06_20261214-2201:19`*, `T-F04-07_20261214-2225:25`*, `T-F06-06_20261214-2347:21`, `T-F07-04_20261214-2347:22`, `T-F07-05_20261214-2347:24`, `T-F09-01_20261214-2349:7`, `T-I01-01_20261214-2213:20`*, `T-I01-02_20261214-2222:21`*, `T-I01-02_20261215-0005:25`, `T-I01-03_20261214-2229:20`*, `T-I01-03_20261215-0005:24`, `T-I01-04_20261214-2303:27`*
+- **Claude Sonnet 5.5: 26.** `T-F06-01_20261215-0100:20`, `T-F06-02_20261215-0100:20`, `T-F06-03_20261215-0100:20`, `T-F06-04_20261215-0046:24`, `T-F06-05_20261215-0046:22`, `T-F07-01_20261215-0051:20`, `T-F07-01_20261215-0128:19`, `T-F07-02_20261215-0050:19`, `T-F07-03_20261215-0051:20`, `T-F07-03_20261215-0128:19`, `T-F07-06_20261215-0050:19`, `T-F08-01_20261215-0049:18`, `T-F08-02_20261215-0048:19`, `T-F08-03_20261215-0049:19`, `T-F08-03_20261215-0117:16`, `T-F08-04_20261215-0049:17`, `T-F09-05_20261215-0117:16`, `T-F10-01_20261215-0049:19`, `T-F10-01_20261215-0117:18`, `T-F10-02_20261215-0049:19`, `T-F10-03_20261215-0049:19`, `T-I01-02_20261215-0111:23`, `T-I01-03_20261215-0111:24`, `T-I01-06_20261215-0051:20`, `T-I01-07_20261215-0051:19`, `T-I01-08_20261215-0051:20`
+- **Claude Opus 5.5 solo: 11.** `T-015_20261215-0101:17`, `T-F02-01_20261215-0113:23`, `T-F03-01_20261215-0113:22`, `T-F06-04_20261215-0110:17`, `T-F07-07_20261215-0113:23`, `T-F09-02_20261215-0119:17`, `T-F09-03_20261215-0119:17`, `T-F10-02_20261215-0119:17`, `T-F10-03_20261215-0119:17`, `T-F10-04_20261215-0110:19`, `T-I01-04_20261215-0052:23`
+- **Claude Mythos 5.2 (el subagente) y Claude Opus 5.5 (quien lo terminó): 3.** `T-F05-01_20261215-0030:7`, `T-F05-02_20261215-0030:7`, `T-I01-05_20261215-0030:7`
+- **ningún modelo nombrado: 4.** `T-F09-02_20261215-0044:19`, `T-F09-03_20261215-0044:19`, `T-F09-04_20261215-0044:19`, `T-F09-05_20261215-0044:18`
+
+Lo que dicen los números:
+
+- **El resumen §11.1 nombra un solo modelo y los logs nombran tres.** De 82, 38 registran solo el modelo que nombra §11.1. 40 registran Claude Sonnet 5.5 o Claude Opus 5.5 (26 + 11 + 3), que §11.1 no nombra; 4 no registran ninguno. Por modelo mencionado: 41 logs mencionan Claude Mythos 5.2, 26 Claude Sonnet 5.5 y 14 Claude Opus 5.5.
+- **Una corrección que ya constaba.** La nota de integración (§ final) dice que el log de `T-014` registra Claude Mythos 5.2 por error: lo hizo Claude Opus 5.5 (`docs/logs/T-014_20261215-0023.md:7` → «claude-mythos-5-2»). Con esa corrección, Mythos solo son 37 y Opus solo 12. No se ha editado el log: los anteriores no se editan. Es lo único que consta; no se ha podido comprobar si otro log tiene el mismo defecto.
+- **Los 26 logs de Claude Sonnet 5.5 son de subagentes lanzados por el agente que coordina** y empiezan el 2026-12-15 (`docs/logs/T-F06-04_20261215-0046.md:24` es el primero por hora; ninguno es anterior). Ni uno de ellos aparece en las firmas de los commits (§4.6).
+- **Agentes lanzados por otro agente.** 57 de los 82 logs lo dicen en el propio campo («subagente», «agente que coordina» o «lanzado por»); a ellos se suman los cuatro de §5 (`T-004`, `T-005`, `T-006`, `T-007`) que solo lo dicen en el cuerpo, de modo que son al menos 61.
+- **Cuatro logs sin modelo.** `docs/logs/T-F09-02_20261215-0044.md:19` → «Claude Code (agente de IA), subagente lanzado por el agente que coordina», sin modelo; igual `docs/logs/T-F09-03_20261215-0044.md:19`, `docs/logs/T-F09-04_20261215-0044.md:19` y `docs/logs/T-F09-05_20261215-0044.md:18`. Lo registrado en esos logs es lo que es (`Q-096`); `T-F09-05` tiene además otra ejecución posterior, `docs/logs/T-F09-05_20261215-0117.md:16`, que nombra Claude Sonnet 5.5.
+
+### 4.6. Lo que dicen las firmas de los commits, a `e7644e2` (segunda ejecución)
+
+Recuento sobre los 170 commits alcanzables desde `e7644e2` (`git log e7644e2 --format='%(trailers:key=Co-Authored-By,valueonly)'`):
+
+| Firma de coautoría del commit | Commits | Fechas |
+|---|---|---|
+| Claude Mythos 5.2 | 103 | 2026-12-05 a 2026-12-15 (hasta las 00:24) |
+| Claude Opus 5.5 | 60: 6 del 2026-12-05 y 54 desde las 00:26 del 2026-12-15 (`f99fa11`) | 2026-12-05 y 2026-12-15 |
+| Claude Sonnet 5.5 | **0** | — |
+| Sin firma | 7 (los mismos del primer corte) | 2026-10-05 a 2026-12-05 |
+
+- **Desde `P-001` (`12c2ff5`):** 133 commits, 79 con la firma de Claude Mythos 5.2 y 54 con la de Claude Opus 5.5.
+- **Ningún commit nombra Claude Sonnet 5.5**, aunque 26 logs lo declaran: los commits los hace, por lo que se ve en el historial, quien coordina (cada subagente se declara «lanzado por el agente que coordina», p. ej. `docs/logs/T-F07-01_20261215-0051.md:20`; que no hace commits es lo que indica la tarea que lo lanza, no se ha comprobado en el log), y la firma es la del modelo que hace el commit, no la del que escribió el contenido. El modelo del subagente solo consta en su log. Lo pregunta `Q-182`.
+- **La firma «Claude Mythos 5.2» tiene nueve commits que son de Claude Opus 5.5**, `916ce60` … `8c04dbe`, de las 00:19 a las 00:24 del 2026-12-15 (`git log 916ce60^..8c04dbe`: 9 commits, los 9 con la firma Mythos), por el error que dice la nota de integración. No se ha reescrito el historial. Corregidos esos nueve, las firmas serían 94 Mythos y 69 Opus; es una cuenta con lo que dice la nota, no una medida independiente.
+
 ## 5. Agentes auxiliares
 
-Quince de los 27 logs son de un agente lanzado por otro agente, o declaran uno. Once lo dicen en el propio campo y cuatro solo en el cuerpo del log:
+**En el primer corte de 27 logs** (los de hoy, en §4.5), quince son de un agente lanzado por otro agente, o declaran uno. Once lo dicen en el propio campo y cuatro solo en el cuerpo del log:
 
 | Forma | Logs | Qué consta |
 |---|---|---|
@@ -126,10 +169,10 @@ Quince de los 27 logs son de un agente lanzado por otro agente, o declaran uno. 
 | Agente que ejecuta una tarea de código y no lo dice en el campo | `T-004`, `T-005`, `T-006`, `T-007` | Mismo modelo. Git solo para leer: los commits los hace quien coordina (`docs/logs/T-004_20261214-2333.md:26` @ `5c9c498`; `docs/logs/T-005_20261214-2326.md:254` @ `5c9c498`) |
 | Agente auxiliar dentro de una tarea | `T-008` | Mismo modelo, sin permiso para cambiar nada en git. La sesión principal declara qué parte no repitió (`docs/logs/T-008_20261214-2258.md:10`) |
 
-- **Todos usan la misma herramienta y el mismo modelo que la sesión principal.** No aparece ningún otro proveedor.
+- **En el primer corte, todos usan la misma herramienta y el mismo modelo que la sesión principal; hoy ya no es así:** hay subagentes con Claude Sonnet 5.5 y quien coordina pasó a Claude Opus 5.5 (§4.5). Sigue sin aparecer ningún otro proveedor ni otra herramienta.
 - **El resumen §11.1 no dice nada de agentes auxiliares** (`docs/RESUMEN_PROYECTO.md:355-359`). Sí dice que el responsable técnico es la única persona que trabaja con el agente (`docs/RESUMEN_PROYECTO.md:73`). Los subagentes reciben sus instrucciones de otro agente, no del responsable. Hallazgo IA-03.
 - **Varios agentes escribieron a la vez en el mismo repositorio.** Lo declaran dos logs de auditoría (`docs/logs/T-F04-07_20261214-2225.md:171`; `docs/logs/T-I01-04_20261214-2303.md:28` @ `a9442c3`).
-- **Este documento también lo escribe un subagente**, lanzado por el agente coordinador, con Claude Code y Claude Mythos 5.2. Lo registra su log.
+- **Este documento también lo escribe un subagente**, lanzado por el agente coordinador. La primera ejecución, con Claude Code y Claude Mythos 5.2 (`docs/logs/T-F07-04_20261214-2347.md:22`); la segunda, con Claude Code y Claude Sonnet 5.5. Lo registra el log de cada ejecución.
 
 ## 6. IA dentro de la aplicación: no hay
 
@@ -199,12 +242,12 @@ Controles de §4.8 y §7.9 que se aplican al uso de IA **durante el desarrollo**
 
 | Control | Qué consta | Estado propuesto |
 |---|---|---|
-| Usar solo herramientas, modelos y extensiones autorizados (`docs/basic_specs/ESTANDAR_DE_DESARROLLO_DE_APLICACIONES.md:416`, `:942`) | Los logs registran una sola herramienta y un solo modelo, los de §11.1. La autorización es una propuesta sin confirmar | `PENDING` (Q-010) |
+| Usar solo herramientas, modelos y extensiones autorizados (`docs/basic_specs/ESTANDAR_DE_DESARROLLO_DE_APLICACIONES.md:416`, `:942`) | Hoy los logs registran una sola herramienta (Claude Code) y tres modelos, y §11.1 nombra uno (§4.5): 38 de 82 logs registran solo el de §11.1, 40 nombran Claude Sonnet 5.5 o Claude Opus 5.5 y 4 no nombran ninguno. La autorización es una propuesta sin confirmar | `PENDING` (Q-010, `Q-175`) |
 | Mínimo privilegio; limitar permisos de agentes (`docs/basic_specs/ESTANDAR_DE_DESARROLLO_DE_APLICACIONES.md:417`, `:944`) | Los subagentes de auditoría y el auxiliar de `T-008` trabajaron sin permiso para cambiar git. La sesión principal usa la credencial de administrador del responsable en GitHub | `PENDING` (IA-06) |
 | No enviar secretos, credenciales ni datos personales a proveedores no autorizados (`docs/basic_specs/ESTANDAR_DE_DESARROLLO_DE_APLICACIONES.md:418`, `:943`) | No constan secretos ni datos de pacientes en lo que la herramienta ha leído. Constan dos nombres de personas en el historial público | `PENDING` (IA-05) |
 | Revisar retención, entrenamiento, ubicación y acceso del proveedor (`docs/basic_specs/ESTANDAR_DE_DESARROLLO_DE_APLICACIONES.md:419`, `:942`) | Sin revisar | `PENDING` (Q-029) |
 | Analizar las dependencias y el código sugerido antes de incorporarlos (`docs/basic_specs/ESTANDAR_DE_DESARROLLO_DE_APLICACIONES.md:420`); revisar lo generado con controles independientes (`:945`) | Hay batería de pruebas, análisis estático y auditorías hechas por subagentes. No hay revisión de otra persona: CT-51 está en `FAIL` (`docs/CHECKLIST_TECNICO.md:105`) | `PENDING` (Q-018) |
-| Registrar herramienta, modelo y versión (`docs/basic_specs/ESTANDAR_DE_DESARROLLO_DE_APLICACIONES.md:432`) | Herramienta y modelo, en los 27 logs. Versión, en ninguno | `PENDING` (IA-02) |
+| Registrar herramienta, modelo y versión (`docs/basic_specs/ESTANDAR_DE_DESARROLLO_DE_APLICACIONES.md:432`) | Herramienta y modelo, en 78 de los 82 logs; los otros 4 no nombran modelo. Versión, en ninguno (§4.5) | `PENDING` (IA-02) |
 | La IA no aprueba excepciones, permisos, despliegues ni decisiones de seguridad (`docs/basic_specs/ESTANDAR_DE_DESARROLLO_DE_APLICACIONES.md:425`, `:950`) | Ninguna tarea está en `tareas/terminadas/` y los estados son propuestas a la espera del responsable (`docs/peticiones/P-001_20261214-2108.md:111`) | Propuesto `PASS`, a confirmar |
 | Proteger instrucciones del modelo, controlar inyección, fuga y abuso de herramientas (`docs/basic_specs/ESTANDAR_DE_DESARROLLO_DE_APLICACIONES.md:946`); validar las salidas del modelo (`:947`); límites de coste y comportamiento alternativo (`:948`); evaluar el modelo con casos adversariales (`:949`) | La aplicación no usa modelos (§6) | `N/A` propuesto |
 
@@ -215,13 +258,14 @@ Ninguno es un fallo de la aplicación. Son huecos entre lo que se ha hecho y lo 
 | ID | Hallazgo | Evidencia | Qué lo cierra |
 |---|---|---|---|
 | IA-01 | El resumen §11.1 es una propuesta sin confirmar: no hay todavía una autorización firme contra la que comparar los logs | `docs/RESUMEN_PROYECTO.md:4`, `:355-359` | Respuesta del responsable a Q-010 |
-| IA-02 | Ningún log registra la versión de la herramienta ni el identificador del modelo | §4.2 | `Q-096` |
-| IA-03 | Quince de 27 logs son de agentes lanzados por otro agente o declaran un agente auxiliar, y cuatro de ellos no lo dicen en el campo. El resumen no dice si eso está autorizado, y el auxiliar de `T-008` no tiene registradas sus instrucciones | §5 | `Q-097` |
-| IA-04 | Antes de `P-001` se usó otro modelo (seis commits firmados por Claude Opus 5.5) y otra herramienta de agente que el repositorio ignora. No hay logs ni autorización registrada de ese uso | §4.4 | `Q-095` |
-| IA-05 | El historial público, que la herramienta puede leer, conserva los nombres de dos profesionales. El resumen permite «el contenido del repositorio» sin distinguir el historial | `docs/generada/repositorio.md:106`; R-013 | Decisión sobre Q-013 y `Q-095` |
+| IA-02 | Ningún log registra la versión de la herramienta ni el identificador del modelo, y cuatro (`T-F09-02` a `T-F09-05`, 00:44) ni siquiera nombran el modelo | §4.2, §4.5 | `Q-096` |
+| IA-03 | Quince de 27 logs del primer corte (en los 82 de hoy, al menos 61; §4.5) son de agentes lanzados por otro agente o declaran un agente auxiliar, y cuatro de ellos no lo dicen en el campo. El resumen no dice si eso está autorizado, y el auxiliar de `T-008` no tiene registradas sus instrucciones | §5 | `Q-097` |
+| IA-04 | Antes de `P-001` se usó otro modelo (seis commits firmados por Claude Opus 5.5) y otra herramienta de agente que el repositorio ignora. No hay logs ni autorización registrada de ese uso | §4.4 | `Q-095` |
+| IA-05 | El historial público, que la herramienta puede leer, conserva los nombres de dos profesionales. El resumen permite «el contenido del repositorio» sin distinguir el historial | `docs/generada/repositorio.md:106`; R-013 | Decisión sobre Q-013 y `Q-095` |
 | IA-06 | El agente trabaja con la credencial de administrador de la cuenta del responsable en GitHub. Hasta ahora solo la ha usado para leer | `docs/generada/repositorio.md:17`; `docs/logs/T-F00-01_20261214-2132.md:56-63` | Decisión del responsable de seguridad; relacionado con Q-019 |
 | IA-07 | Las condiciones del proveedor no se pueden comprobar desde el repositorio | §8 | Respuesta a Q-029 |
-| IA-08 | Un log atribuye a `P-001` §2 una instrucción literal que la petición no contiene | `docs/logs/T-F04-05_20261214-2155.md:30-34` | `Q-098` |
+| IA-08 | Un log atribuye a `P-001` §2 una instrucción literal que la petición no contiene | `docs/logs/T-F04-05_20261214-2155.md:30-34` | `Q-098` |
+| IA-10 | Hay logs hechos con Claude Sonnet 5.5 (26) y con Claude Opus 5.5 (14, de ellos 3 compartidos con Mythos) y 4 sin modelo, y el resumen §11.1 solo nombra Claude Mythos 5.2. Ningún commit lleva la firma de Claude Sonnet 5.5; nueve commits firmados como Mythos son de Opus (§4.6) | `docs/RESUMEN_PROYECTO.md:355`; §4.5, §4.6 | Respuesta del responsable a `Q-175` y `Q-182` |
 | IA-09 | Esta revisión la hace la herramienta revisada. No hay una segunda persona que la contraste | R-010 (`docs/RESUMEN_PROYECTO.md:442`); Q-018 | Revisión del responsable; auditoría de la fase |
 
 ## 11. Qué falta y de quién depende
@@ -230,27 +274,30 @@ Ninguno es un fallo de la aplicación. Son huecos entre lo que se ha hecho y lo 
 |---|---|---|
 | Confirmar o corregir el resumen §11.1: herramienta, modelo, quién autoriza y qué datos puede recibir | Responsable del proyecto (Q-010) | Primer criterio de la tarea; CT-49; C-11 |
 | Decir dónde procesa los datos la herramienta, cuánto los retiene y si entrena con ellos | Responsable del proyecto (Q-029) | CT-49; C-11 |
-| Decidir si el uso anterior a `P-001` (otro modelo, otra herramienta) se añade al resumen §11.1 | Responsable del proyecto (`Q-095`) | Primer criterio de la tarea |
-| Decidir si los logs deben llevar la versión de la herramienta y el identificador del modelo | Responsable técnico (`Q-096`) | Nada; mejora la trazabilidad |
-| Decidir si el uso de subagentes consta como autorizado y qué debe registrar cada uno | Responsable del proyecto (`Q-097`) | Nada; afecta a cómo se leen los logs |
-| Aclarar la instrucción literal del log de `T-F04-05` | Responsable técnico (`Q-098`) | Nada |
+| Decidir si el uso anterior a `P-001` (otro modelo, otra herramienta) se añade al resumen §11.1 | Responsable del proyecto (`Q-095`) | Primer criterio de la tarea |
+| Decidir si los logs deben llevar la versión de la herramienta y el identificador del modelo | Responsable técnico (`Q-096`) | Nada; mejora la trazabilidad |
+| Decidir si el uso de subagentes consta como autorizado y qué debe registrar cada uno | Responsable del proyecto (`Q-097`) | Nada; afecta a cómo se leen los logs |
+| Aclarar la instrucción literal del log de `T-F04-05` | Responsable técnico (`Q-098`) | Nada |
 | Confirmar los dos `N/A` propuestos (§6.1, §6.2) | Responsable del proyecto | Segundo y tercer criterio de la tarea |
-| Repetir esta revisión al cierre, con los logs que falten | Quien ejecute la tarea | La tarea se ha ejecutado antes de que termine `T-F06-07`, de la que depende: quedan logs por escribir |
+| Decidir si Claude Sonnet 5.5 y Claude Opus 5.5 se añaden al resumen §11.1 como modelos autorizados, con qué datos pueden recibir, y si se repite `T-F07-04` con todos los logs | Responsable del proyecto (`Q-175`; Q-095 trata solo el uso anterior a `P-001`) | CT-49; criterio 3 de `T-F07-07` |
+| Repetir esta revisión al cierre, con los logs que falten | Quien ejecute la tarea | Esta segunda ejecución recontó 82 logs a las 01:28 del 2026-12-15; cada log nuevo (incluidos los de esta corrección) queda fuera. Hay que repetirla al cierre |
 
 ## 12. Preguntas propuestas
 
-Las registra quien coordina, con su número definitivo. Antes se comprobó que no repiten ninguna de Q-001 a Q-075, las registradas hasta el commit `a415f0d`.
+Las registra quien coordina, con su número definitivo. Antes se comprobó que no repiten ninguna de Q-001 a Q-075, las registradas hasta el commit `a415f0d`. En la segunda ejecución se ha vuelto a mirar `docs/PREGUNTAS.md` (hasta `Q-178`): `Q-175` (registrada por `T-F07-07`) ya pregunta si se añaden Claude Sonnet 5.5 y Claude Opus 5.5 al resumen §11.1, y no se repite aquí.
 
 | Clave | Pregunta | Bloquea | Responsable |
 |---|---|---|---|
-| `Q-095` | Antes de `P-001` se usaron otro modelo (seis commits firmados por Claude Opus 5.5) y otra herramienta de agente (el repositorio ignora sus carpetas), sin logs. ¿Se añaden al resumen §11.1 como uso anterior autorizado, con qué herramienta y qué datos recibieron? ¿El historial de git, con los dos nombres de R-013, cuenta como «contenido del repositorio» que la herramienta puede recibir? | Primer criterio de `T-F07-04`; CT-49 | Responsable del proyecto |
-| `Q-096` | Ningún log registra la versión de la herramienta ni el identificador del modelo. ¿Se exige en los logs a partir de ahora, y se anota la de los ya escritos en un solo sitio? | Nada | Responsable técnico |
-| `Q-097` | Quince de 27 logs son de agentes lanzados por otro agente, y cuatro no lo dicen en el campo «Herramienta, modelo y versión». ¿Consta como uso autorizado en el resumen §11.1? ¿Debe el campo decirlo siempre, y debe cada log copiar las instrucciones que recibió el subagente o el auxiliar, como ya hacen los de auditoría? | Nada; CT-49 | Responsable del proyecto |
-| `Q-098` | El log de `T-F04-05` cita como «recogida en `P-001` §2» una instrucción literal que la petición no contiene. ¿Se añade ese texto literal a la petición, o se deja constancia de que el log lo cita de memoria de la sesión? | Nada | Responsable técnico |
+| `Q-095` | Antes de `P-001` se usaron otro modelo (seis commits firmados por Claude Opus 5.5) y otra herramienta de agente (el repositorio ignora sus carpetas), sin logs. ¿Se añaden al resumen §11.1 como uso anterior autorizado, con qué herramienta y qué datos recibieron? ¿El historial de git, con los dos nombres de R-013, cuenta como «contenido del repositorio» que la herramienta puede recibir? | Primer criterio de `T-F07-04`; CT-49 | Responsable del proyecto |
+| `Q-096` | Ningún log registra la versión de la herramienta ni el identificador del modelo. ¿Se exige en los logs a partir de ahora, y se anota la de los ya escritos en un solo sitio? | Nada | Responsable técnico |
+| `Q-097` | Quince de 27 logs son de agentes lanzados por otro agente, y cuatro no lo dicen en el campo «Herramienta, modelo y versión». ¿Consta como uso autorizado en el resumen §11.1? ¿Debe el campo decirlo siempre, y debe cada log copiar las instrucciones que recibió el subagente o el auxiliar, como ya hacen los de auditoría? | Nada; CT-49 | Responsable del proyecto |
+| `Q-182` | La firma `Co-Authored-By` de un commit nombra el modelo de quien hace el commit (quien coordina), no el del subagente que escribió el contenido: ningún commit nombra Claude Sonnet 5.5 aunque 26 logs lo declaran, y nueve commits firmados como Mythos son de Opus. ¿Se exige que el commit nombre también el modelo del subagente (o que el log lo diga siempre en el campo «Herramienta, modelo y versión»), y se anota en un solo sitio la corrección de los nueve commits y del log de `T-014`? | Nada; CT-49 | Responsable técnico |
+| `Q-098` | El log de `T-F04-05` cita como «recogida en `P-001` §2» una instrucción literal que la petición no contiene. ¿Se añade ese texto literal a la petición, o se deja constancia de que el log lo cita de memoria de la sesión? | Nada | Responsable técnico |
 
 ## Nota de integración (2026-12-15)
 
 Añadida por quien integró esta revisión, después de cerrarla; la revisión se repite al cierre del proyecto:
 
 - **Cambio de modelo durante la sesión.** El 2026-12-15, mientras se integraba `T-012`, el agente que coordina pasó de Claude Mythos 5.2 a **Claude Opus 5.5**, porque se agotó el uso disponible del primero; los subagentes que aún usaban Claude Mythos 5.2 se detuvieron por el mismo motivo (uno, el de la limpieza `T-I01-05`/`T-F05-01`/`T-F05-02`, a medias). Los commits `916ce60` … `8c04dbe` y el log de `T-014` dicen Claude Mythos 5.2 por error: los hizo Claude Opus 5.5. A partir de entonces los commits y los logs dicen Claude Opus 5.5. No se ha reescrito el historial, porque cambiaría los hashes que citan los logs.
+- **Subagentes con Claude Sonnet 5.5 (añadido en la segunda ejecución).** La nota anterior solo nombra Claude Opus 5.5. Desde las 00:46 del 2026-12-15 hay además 26 logs de subagentes que registran Claude Sonnet 5.5 (§4.5), un modelo que el resumen §11.1 tampoco nombra (`Q-175`).
 - **Herramienta del navegador.** Para `T-014` el agente usó el navegador integrado de la aplicación de escritorio contra un servicio local con un usuario y una contraseña de prueba generados para la comprobación; no se envió nada a otro servidor.
