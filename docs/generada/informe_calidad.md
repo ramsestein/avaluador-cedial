@@ -209,4 +209,21 @@ Además, la batería lo comprueba en cada ejecución: `tests/test_portal.py:227`
 | CT-35 Resultados por tipo y cobertura ≥ 80 % global y ≥ 90 % en lógica crítica, sin exclusiones injustificadas | `PENDING`. Propuesto `PASS` | §3 y §4: 545 de 545; 95,0 % global; los 10 críticos entre 92,4 % y 100 %; exclusiones listadas y justificadas (§4.3). Reservas: el desglose por tipo es por fichero y no una medición; el JavaScript crítico no se mide (ADR-010); no hay ejecución de CI |
 | CT-36 Linter, tipos y análisis estático sin errores críticos | `PENDING`. Propuesto `PASS` para lo ejecutado en local | §5: `ruff` (con reglas de seguridad `S`), `mypy`, `pylint`, `node --check` y `pip-audit` sin incidencias. Reserva: CodeQL, `gitleaks` y ZAP no se han ejecutado (§8), y el motor queda como excepción declarada (§5.2) |
 
-Preguntas relacionadas, abiertas: Q-044 (subir la rama), Q-006 y Q-034 (qué es crítico), Q-076 y Q-077 (cobertura de `scripts/` y reglas de longitud y tipos), Q-079 (SBOM y versiones). Propuesta: `Q-164` (ver el log de la tarea).
+Preguntas relacionadas, abiertas: Q-044 (subir la rama), Q-006 y Q-034 (qué es crítico), Q-076 y Q-077 (cobertura de `scripts/` y reglas de longitud y tipos), Q-079 (SBOM y versiones). Propuesta: `Q-164` (ver el log de la tarea). Segunda medición con el intérprete exigido: §10.
+
+## 10. Segunda medición: puerta completa con el intérprete del navegador exigido (2026-12-15)
+
+Responde a N-5 de la auditoría de testing (`docs/auditorias/T-F06-07.md`, `Q-185`): la primera medición solo constaba resumida y la puerta local no exige el intérprete del navegador (`scripts/qualitat.py:276`, `CEDIAL_EXIGEIX_PYODIDE` vale `'0'` si no se da). Esta vez se dio `CEDIAL_EXIGEIX_PYODIDE=1`, como hacen el despliegue y el CI (`tests/test_desplegament.py:52`, `tests/test_workflows.py:64`), y la salida íntegra está en el log de esta ejecución (`docs/logs/T-F06-02_20261215-0149.md` §5).
+
+| Medición | Commit | Resultado |
+|---|---|---|
+| Batería sola, `CEDIAL_EXIGEIX_PYODIDE=1 python -m unittest discover -s tests` (Python 3.12.10, node 24.15.0) | `a7dee0e` (código idéntico a `44207d0`) | «Ran 545 tests in 135.097s» · «OK», sin `skipped`: 0 fallos, 0 errores, **0 omitidas**; código 0 |
+| Puerta completa, `CEDIAL_EXIGEIX_PYODIDE=1 python scripts/qualitat.py` | `42f4619` | Todas las etapas «bé» **salvo `lint`**: 545 pruebas OK bajo cobertura (157,1 s), 95,0 % global, críticos de 92,4 % a 100 %, `mypy` sin incidencias en 31 ficheros, motor igual que la línea base, 0 duplicados, 19 scripts, «No known vulnerabilities found», 43 de 43 licencias admitidas, inventario vigente. Código 1 |
+| Causa del fallo de `lint` | — | `ruff format --check` también comprueba los bloques de Python de los Markdown, y el guion de `docs/generada/matriz_trazabilidad_tests.md` (documentación de `T-F06-01`, no código del producto) no tenía su formato: «1 file would be reformatted, 402 files already formatted» |
+| Etapa `lint` repetida tras corregir la matriz (`3e10a04`) | `81e04b7` | «All checks passed!» · «414 files already formatted» · «lint: bé» |
+
+**Lo que cambia respecto a §2:**
+
+- «Sin omitidas» ya tiene registro versionado, y con el intérprete exigido: las pruebas del motor en el navegador (Pyodide bajo node) se ejecutaron todas.
+- El número de ficheros con formato pasa de 317 (§2, medido en `44207d0`) a 414: son los documentos Markdown de Kodex que han entrado desde entonces, que `ruff` también formatea. **Un documento con un bloque de Python sin formato rompe la puerta de calidad** (y el flujo `Qualitat` del CI cuando se suba la rama); quien escriba documentación con guiones tiene que pasar `ruff format --check` sobre sus ficheros.
+- La puerta completa con código 0 no se ha ejecutado de una sola vez después de la corrección: la batería, la cobertura y el resto de etapas son de `42f4619` y el `lint` de `81e04b7`. Entre los dos commits solo cambian documentos (`git diff --stat 42f4619 81e04b7 -- . ":!docs" ":!tareas"`: `portal/README.md` y `GUIA-VALIDACIO.md`, de `T-015`).

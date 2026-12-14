@@ -50,6 +50,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
 | 2026-12-15 | [`T-F06-02_20261215-0100.md`](../../docs/logs/T-F06-02_20261215-0100.md) | Informe de calidad con las cifras medidas en 44207d0 (545/545, 95,0 % global, críticos 92,4–100 %, análisis estático y dependencias limpios) y construcción reproducible (dos construcciones, misma huella). Sin CI, Python 3.9, Linux ni navegador real. CT-35, CT-36 PENDING. Pregunta Q-164. |
+| 2026-12-15 | [`T-F06-02_20261215-0149`](../../docs/logs/T-F06-02_20261215-0149.md) | Segunda medición con CEDIAL_EXIGEIX_PYODIDE=1 y salida íntegra (N-5 de T-F06-07): batería 545 OK, 0 omitidas; puerta completa bé salvo lint por un guion sin formato en la matriz (corregido en 3e10a04; lint bé en 81e04b7). CT-35, CT-36 PENDING. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
