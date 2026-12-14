@@ -55,6 +55,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
 | 2026-12-15 | [`T-F07-07_20261215-0113.md`](../../docs/logs/T-F07-07_20261215-0113.md) | Auditoría de seguridad: REJECTED propuesto para la puerta 7 (1 FAIL: dos altos de gobierno sin excepción aprobada; 2 PENDING). 19 de 19 afirmaciones contrastadas son ciertas. Bloquean: escáneres del CI sin ejecutar, sin prueba de penetración, H-01 fuera de la revisión de seguridad, sin escala de severidad común. CT-52 PENDING. Preguntas Q-174, Q-175. |
+| 2026-12-15 | [`T-F07-07_20261215-0205`](../../docs/logs/T-F07-07_20261215-0205.md) | Repetición acotada sobre 337288c: REJECTED propuesto de nuevo. Resueltos AU-04, AU-06, AU-09…AU-11; 13 de 13 afirmaciones nuevas ciertas en el código. Siguen 5 altos abiertos con la escala común (HS-01, HS-02, HS-05, HS-06, HS-15), excepciones sin aprobar, CT-46/48/50/51 sin evidencia y AU-12 (CT-46, CT-49, CT-51 con «Propuesto PASS» contra sus documentos). CT-52 PENDING; CT-43 cita el dictamen anterior @ 2a19c2e. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
