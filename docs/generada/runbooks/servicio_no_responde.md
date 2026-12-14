@@ -19,7 +19,8 @@
 
    Causas que distingue la primera línea (`portal/fum.py:95-103 @ 5c089f8`): «no hi ha cap servei que escolti en aquesta adreça», «no ha respost a temps», «no es troba cap servei amb aquest nom», «el certificat de la connexió segura (https) no és vàlid». Si la línea dice `el servei diu que no pot desar l'expedient`, no es esta situación: siga [`salut_falla.md`](salut_falla.md).
 2. Mire el log de la plataforma (acceso: **no verificado**). Busque la última línea con `"operation": "servei.engega"` o `"servei.atura"` (`portal/serveix.py:1233-1249 @ 5c089f8`) y cualquier línea con `"error_code": "ENG-001"`: es el arranque fallido, sale por la salida de errores y el proceso termina con código 2 (`portal/serveix.py:1221-1228 @ 5c089f8`).
-3. Compare con el último despliegue: si la construcción falló, Sliplane deja en marcha la versión anterior (`portal/README.md:80 @ 5c089f8`); si el servicio está caído, el fallo es de arranque o del proceso, no de la construcción.
+3. **Si el servicio se reinició sin despliegue (`AL-13`):** compare el campo `audit_records` de la nueva línea `servei.engega` con el de la anterior (`portal/serveix.py:1241 @ 5c089f8`; diseño: `docs/specs/observabilidad.md:212 @ e8d12cc`). Si es menor y nadie ha rotado el registro (al rotar vuelve a 0: [`auditoria_revisar_y_rotar.md`](auditoria_revisar_y_rotar.md)), el fichero de auditoría se ha perdido o se ha cambiado: verifíquelo con ese runbook y trátelo como `AL-12`. Si además las carpetas del expediente salen vacías, el volumen no está montado (abajo, «Datos»).
+4. Compare con el último despliegue: si la construcción falló, Sliplane deja en marcha la versión anterior (`portal/README.md:80 @ 5c089f8`); si el servicio está caído, el fallo es de arranque o del proceso, no de la construcción.
 
 ## Pasos
 

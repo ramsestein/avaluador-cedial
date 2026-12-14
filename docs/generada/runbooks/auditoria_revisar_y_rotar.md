@@ -51,6 +51,8 @@ Cuándo: `AL-06` (volumen > 80 % o más de 100 000 registros) o fin de la valida
 5. Arrancar. Con el fichero ausente el servidor empieza en `n = 1` con `anterior` = 64 ceros (`portal/auditoria.py:133-145`, `:41 @ 5c089f8`); la línea de arranque dice `audit_records: 0` (`portal/serveix.py:1241 @ 5c089f8`).
 6. Verificar el archivo con el paso manual de «Verificar un archivo rotado», y la cadena nueva (`verifica <carpeta de datos>`) tras el primer uso.
 
+**Ejecutado en local** con datos de prueba, en un servidor local sin contraseña (`docs/logs/T-F10-01_20261215-0210.md` §5): los pasos 1 a 6 dan lo que dicen. Tras rotar, la línea de arranque dice `audit_records: 0`. La cadena nueva verifica con 1 registro. El archivo, copiado a una carpeta temporal, da `íntegre: 3 registres` con la misma huella anotada. El mismo archivo con un registro cambiado da código 1 en la línea 1. La carpeta temporal sin fichero da `0 registres`. **No se ha hecho en el entorno desplegado** (acceso al volumen: `Q-124`).
+
 Si el servicio **no arranca** por la auditoría (`ENG-001`: «El registre d'auditoria no es pot continuar: el seu darrer registre no és sencer o s'ha canviat»), no borrar nada: el propio mensaje pide verificarlo y archivarlo antes de arrancar (`portal/auditoria.py:149-154 @ 5c089f8`); copiar el fichero, verificarlo, abrir el incidente, y solo después archivarlo para que arranque.
 
 ## Cómo comprobar que está resuelto
@@ -61,7 +63,7 @@ Si el servicio **no arranca** por la auditoría (`ENG-001`: «El registre d'audi
 
 ## A quién avisar
 
-`ramsestein`; si `AL-12` o un `buida` sin explicar, también [respuesta a incidentes](../respuesta_incidentes.md) (severidad alta). Sin segunda persona que revise (R-010, `Q-018`).
+`ramsestein`; si `AL-12` o un `buida` sin explicar, también [respuesta a incidentes](../respuesta_incidentes.md) (`AL-12` es S1, crítica: `docs/generada/respuesta_incidentes.md:21`). Sin segunda persona que revise (R-010, `Q-018`).
 
 ## Lo que no está verificado
 

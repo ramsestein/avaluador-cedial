@@ -48,7 +48,7 @@ El proceso termina con `SIGTERM` (lo que envía un contenedor) o Ctrl-C: cierra 
 
 ## 5. Actualización
 
-1. **Copia previa del expediente: obligatoria antes de cada despliegue** (`docs/generada/despliegue.md:84`, §5.2 paso 2; ADR-009: «la única red para el expediente», `docs/specs/adr/ADR-009_un_unico_entorno_desplegado_validacion.md:49 @ b13a318`). Hay que hacerla **antes** de integrar el cambio en `main`, porque la integración dispara el despliegue. Con `CEDIAL_USUARI` y `CEDIAL_CONTRASENYA` en el entorno (nunca en la orden):
+1. **Copia previa del expediente: obligatoria antes de cada despliegue** (`docs/generada/despliegue.md:84`, §5.2 paso 2; ADR-009: «la única red para el expediente», `docs/specs/adr/ADR-009_un_unico_entorno_desplegado_validacion.md:49 @ 8fa87ae`). Hay que hacerla **antes** de integrar el cambio en `main`, porque la integración dispara el despliegue. Con `CEDIAL_USUARI` y `CEDIAL_CONTRASENYA` en el entorno (nunca en la orden):
 
    ```sh
    python portal/copia.py desa --origen https://<dirección> --sortida copia-<AAAAMMDD>.zip

@@ -16,6 +16,7 @@ Lo que pasa el límite recibe `429`, código `LIM-429`, cabecera `Retry-After` e
 - Un usuario ve que guardar o evaluar falla (el motor evalúa en el navegador pero cada resultado se guarda por `PUT`).
 - Log: línea `WARN` con `"error_code": "LIM-429"` y `"status": 429`.
 - Métricas: sube `cedial_peticions_limitades_total` (y `cedial_errors_total{codi="LIM-429"}`) (`portal/serveix.py:495-500 @ 5c089f8`).
+- **También es `AL-10`** (diseño ampliado: `docs/specs/observabilidad.md:209 @ e8d12cc`): sube `cedial_errors_total{codi="PET-408"}`. Es una conexión que envió la primera línea y no terminó la petición a tiempo; recibe `408` y se cierra (`portal/serveix.py:191`, `:870-872 @ 5c089f8`; `tests/test_limits.py:225-237`). Si no llegó ni la primera línea, no hay respuesta ni métrica: solo una línea `WARN` de `peticio` en el log (`portal/serveix.py:858-860 @ 5c089f8`; `tests/test_limits.py:241-246`). El límite de peticiones no frena esto: solo cuenta escrituras e intentos fallidos.
 - La orden `portal/copia.py` imprime «… demana esperar N segons, perquè s'hi han fet massa canvis seguits» (`portal/copia.py:288-293 @ 5c089f8`).
 
 ## Cómo confirmarlo
@@ -34,7 +35,8 @@ Lo que pasa el límite recibe `429`, código `LIM-429`, cabecera `Retry-After` e
 2. **Identificar la causa:** una persona o un script con un bucle (el límite hace su trabajo); o varias personas evaluando a la vez desde la misma dirección. Cuatro evaluaciones completas en el mismo minuto desde una dirección ya superan 300.
 3. **Si es legítimo y recurrente:** subir `CEDIAL_ESCRIPTURES_PER_MINUT` en las variables del servicio y reiniciar (el valor se lee al arrancar: `portal/serveix.py:1214 @ 5c089f8`). Es una decisión del responsable (`Q-070`); sin cifra aprobada, no subirla por iniciativa propia. Un valor inválido deja el servicio sin arrancar con `ENG-001` ([`servicio_no_responde.md`](servicio_no_responde.md)).
 4. Apuntar el valor fijado en el registro de cambios del despliegue (no queda en ningún otro sitio: `Q-086`).
-5. Si es un cliente descontrolado: identificar el origen en la auditoría (`origen` solo está en `.auditoria/registre.jsonl`, no en el log: [`auditoria_revisar_y_rotar.md`](auditoria_revisar_y_rotar.md)); detrás del proxy puede ser la dirección del proxy y no informar.
+5. **Si suben los `PET-408`:** muchos y seguidos indican un cliente que retiene conexiones (`docs/specs/observabilidad.md:209 @ e8d12cc`). El log no guarda la dirección (`AGENTS.md` §17); mirar en el panel de la plataforma de dónde vienen (acceso: **no verificado**) y, si es un ataque, tratarlo como [incidente](../respuesta_incidentes.md). Uno suelto suele ser una red lenta.
+6. Si es un cliente descontrolado: identificar el origen en la auditoría (`origen` solo está en `.auditoria/registre.jsonl`, no en el log: [`auditoria_revisar_y_rotar.md`](auditoria_revisar_y_rotar.md)); detrás del proxy puede ser la dirección del proxy y no informar.
 
 ## Cómo comprobar que está resuelto
 
