@@ -30,6 +30,13 @@ BATERIA = 'python -m unittest discover -s tests'
 GENERADES = {'.git', '_site', '.pyodide', '__pycache__', 'node_modules'}
 
 
+def obre_per_a_la_classe(cls, context):
+    """Entra en un context fins que acabin les proves de la classe. És `enterClassContext`, que Python 3.9 no té."""
+    valor = context.__enter__()
+    cls.addClassCleanup(context.__exit__, None, None, None)
+    return valor
+
+
 class ConstruccioTests(unittest.TestCase):
     def test_the_site_is_built_only_after_the_whole_suite_passes(self):
         # Railpack executa les ordres en ordre i s’atura a la primera que falla: amb una prova en vermell no hi ha
@@ -79,8 +86,8 @@ class ServidorTests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.enterClassContext(mock.patch.object(serveix.Peticio, 'log_message', lambda *args: None))
-        tmp = Path(cls.enterClassContext(tempfile.TemporaryDirectory()))
+        obre_per_a_la_classe(cls, mock.patch.object(serveix.Peticio, 'log_message', lambda *args: None))
+        tmp = Path(obre_per_a_la_classe(cls, tempfile.TemporaryDirectory()))
         cls.carpeta = tmp / 'lloc'
         cls.fitxers = {
             'index.html': '<!doctype html><title>Portada</title>' + '<p>Avaluació</p>' * 200,
@@ -224,8 +231,8 @@ class CarpetesTests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.enterClassContext(mock.patch.object(serveix.Peticio, 'log_message', lambda *args: None))
-        cls.tmp = Path(cls.enterClassContext(tempfile.TemporaryDirectory()))
+        obre_per_a_la_classe(cls, mock.patch.object(serveix.Peticio, 'log_message', lambda *args: None))
+        cls.tmp = Path(obre_per_a_la_classe(cls, tempfile.TemporaryDirectory()))
         lloc = cls.tmp / 'lloc'
         (lloc / 'dades').mkdir(parents=True)
         (lloc / 'index.html').write_bytes(b'<!doctype html><title>Portada</title>')
@@ -346,7 +353,7 @@ class CarpetesTests(unittest.TestCase):
         self.assertEqual((estat, capcaleres['Allow']), (405, 'GET, HEAD'))
         self.assertEqual(self.demana('DELETE', serveix.SALUT)[0], 405)
         for metode in ['POST', 'PATCH', 'OPTIONS']:
-            self.assertEqual(self.demana(metode, serveix.API + 'M05/entrada.json', b'{}')[0], 501)
+            self.assertEqual(self.demana(metode, serveix.API + 'M05/entrada.json')[0], 501)
         # El que algú deixi a les carpetes per una altra via no arriba a les pàgines: ni altres fitxers ni el que
         # no és text.
         (self.dades / 'M05/altres.json').write_text('{}', encoding='utf-8')
