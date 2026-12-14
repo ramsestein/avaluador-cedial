@@ -48,6 +48,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
 | 2026-12-15 | [`T-F06-03_20261215-0100.md`](../../docs/logs/T-F06-03_20261215-0100.md) | Registro de defectos: 100 (29 corregidos con rojo/verde, 71 abiertos; ningún crítico abierto según una escala propuesta, 7 altos abiertos). Regresión 545/545 local. CT-37 PENDING. Preguntas Q-165…Q-169. |
+| 2026-12-15 | [`T-F06-03_20261215-0150`](../../docs/logs/T-F06-03_20261215-0150.md) | Registro rehecho como lista única (N-1, N-7 de T-F06-07): 127 defectos (29 corregidos, 98 abiertos), con HS-01…HS-15, H-01…H-21, E-05, rendimiento y accesibilidad; escala común propuesta (Q-174); 13 altos abiertos, 0 críticos (DEF-271 Crítica por la letra: Q-196); DEF-121 sin prueba que lo ejerza. CT-37 PENDING. Preguntas Q-196, Q-197. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
