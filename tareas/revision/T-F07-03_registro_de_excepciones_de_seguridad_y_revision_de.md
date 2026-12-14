@@ -49,6 +49,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
 | 2026-12-15 | [`T-F07-03_20261215-0051.md`](../../docs/logs/T-F07-03_20261215-0051.md) | Registro de excepciones: 15 de aplicación y 8 de herramientas, con riesgo, controles compensatorios y caducidad propuesta; ninguna aprobada. EX-12 (nombres en el historial público) pide decisión expresa. CT-48 PENDING. Preguntas Q-143, Q-144. |
+| 2026-12-15 | [`T-F07-03_20261215-0128`](../../docs/logs/T-F07-03_20261215-0128.md) | Correcciones de la auditoría T-F07-07: las 28 excepciones tienen fecha de caducidad; nuevas EX-16…EX-19 y EX-T09 (H-01, H-10, A-18, A-23, avisos de escáneres). Ninguna aprobada. CT-48 PENDING. Pregunta Q-181. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
