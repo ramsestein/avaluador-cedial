@@ -47,6 +47,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
 | | | |
+| 2026-12-15 | [`T-F06-06_20261214-2347`](../../docs/logs/T-F06-06_20261214-2347.md) | Preparación, sin ejecutar la UAT: plan con participantes, 11 precondiciones, 9 escenarios y acta vacía (docs/generada/informe_uat.md). Sigue en pendientes: la UAT la hacen personas. Su aviso del motor con contraseña se confirmó y se corrigió en T-014. Preguntas Q-088…Q-090. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
