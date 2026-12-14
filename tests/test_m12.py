@@ -1,7 +1,6 @@
 from copy import deepcopy
 import json
 from pathlib import Path
-import shutil
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -9,6 +8,9 @@ from unittest.mock import patch
 from motor_cedial import m09, m10, m12
 from tests.test_m10 import entry as m10_entry
 from tests.test_m09 import obs
+
+# El que es llegeix igual d’un resultat de M11 i d’un de M12, i la còpia d’un paquet per poder-lo alterar.
+from tests.test_m11 import fired_rules, package_copy, pending_kinds
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCK = 'motor_cedial/paquet-m12.lock.json'
@@ -56,26 +58,6 @@ def reseal(data):
 
 def outcome(result):
     return result['estat'], result['alt_risc_via_us']
-
-
-def fired_rules(result):
-    return [row['regla'] for row in result['traca']]
-
-
-def pending_kinds(result):
-    """Què queda pendent i de quina mena: «revisio» (contradicció o bloqueig) o «informacio» (falta acreditar-ho)."""
-    return {row['fet']: row['tipus'] for row in result['preguntes_pendents']}
-
-
-def package_copy(directory):
-    """Copia el paquet M12 (els fitxers del lock i el lock) a una carpeta temporal, per poder-lo alterar."""
-    root = Path(directory)
-    lock = json.loads((ROOT / LOCK).read_text(encoding='utf-8'))
-    for path in [row['ruta'] for row in lock['fitxers']] + [LOCK]:
-        destination = root / path
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(ROOT / path, destination)
-    return root, lock
 
 
 class M12Tests(unittest.TestCase):
@@ -276,7 +258,7 @@ class M12Tests(unittest.TestCase):
         # RF-025, CA-025: si el paquet de regles no coincideix amb el seu lock, M12 no es pot carregar.
         table = m12.DESIGN + 'taules-decisio.json'
         with tempfile.TemporaryDirectory() as directory:
-            root, lock = package_copy(directory)
+            root, lock = package_copy(directory, LOCK)
             # La còpia intacta es llegeix: les cinc regles de la taula i una pregunta per cada fet de M12.
             _, rules, questions = m12.load_package(root)
             self.assertEqual(set(rules), {'M12-G01', 'M12-A01', 'M12-N01', 'M12-F01', 'M12-X01'})
@@ -295,7 +277,7 @@ class M12Tests(unittest.TestCase):
                 m12.load_package(root)
             self.assertEqual(str(raised.exception), 'No es pot llegir M12: Inventari M12 incomplet.')
         with tempfile.TemporaryDirectory() as directory:
-            root, lock = package_copy(directory)
+            root, lock = package_copy(directory, LOCK)
             (root / 'motor_cedial/contracte-m12.md').unlink()
             with self.assertRaises(m12.PackageError) as raised:
                 m12.load_package(root)

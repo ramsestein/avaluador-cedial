@@ -15,14 +15,13 @@ import socket
 import tempfile
 import threading
 import unittest
-from base64 import b64encode
 from datetime import datetime, timezone
 from pathlib import Path
 from unittest import mock
 
 import servidor_de_prova as prova
 
-from portal import auditoria, construeix, serveix
+from portal import auditoria, serveix
 
 CAMPS = {
     'timestamp',
@@ -45,34 +44,24 @@ def obre_per_a_la_classe(cls, context):
     return valor
 
 
-def lloc_de_prova(carpeta):
-    (carpeta / 'dades').mkdir(parents=True)
-    (carpeta / 'index.html').write_bytes(b'<!doctype html><title>Portada</title>')
-    (carpeta / construeix.CARPETES).write_bytes(construeix.SENSE_CARPETES.encode('utf-8'))
-    return serveix.carrega(carpeta)
-
-
 class RegistreTests(unittest.TestCase):
-    USUARI, CONTRASENYA = 'validadora', 'frase de prova'
-    CLAU = {'Authorization': 'Basic ' + b64encode(b'validadora:frase de prova').decode('ascii')}
+    USUARI, CONTRASENYA, CLAU = prova.USUARI, prova.CONTRASENYA, prova.CLAU
 
     @classmethod
     def setUpClass(cls):
         cls.tmp = Path(obre_per_a_la_classe(cls, tempfile.TemporaryDirectory()))
-        cls.lloc = lloc_de_prova(cls.tmp / 'lloc')
+        cls.lloc = prova.lloc_de_prova(cls.tmp / 'lloc')
         cls.magatzem = serveix.Magatzem(cls.tmp / 'expedient')
         cls.sortida = io.StringIO()
         cls.registre = serveix.Registre(cls.sortida, entorn='proves', versio='v-prova', nivell='DEBUG')
-        clau = serveix.credencial({serveix.USUARI: cls.USUARI, serveix.CONTRASENYA: cls.CONTRASENYA})
         cls.port = cls.engega(None, cls.registre)
-        cls.tancat = cls.engega(clau, cls.registre)
+        cls.tancat = cls.engega(prova.credencial_de_prova(), cls.registre)
 
     @classmethod
     def engega(cls, credencial, registre):
-        servidor = serveix.Servidor(('127.0.0.1', 0), cls.lloc, credencial, cls.magatzem, registre=registre)
-        threading.Thread(target=servidor.serve_forever, daemon=True).start()
-        cls.addClassCleanup(servidor.server_close)
-        cls.addClassCleanup(servidor.shutdown)
+        servidor = prova.engega(
+            cls.addClassCleanup, cls.lloc, credencial=credencial, magatzem=cls.magatzem, registre=registre
+        )
         return servidor.server_address[1]
 
     def setUp(self):
@@ -349,7 +338,7 @@ class ConfiguracioDelRegistreTests(unittest.TestCase):
         carpeta = tempfile.TemporaryDirectory()
         self.addCleanup(carpeta.cleanup)
         self.tmp = Path(carpeta.name)
-        self.lloc = lloc_de_prova(self.tmp / 'lloc')
+        self.lloc = prova.lloc_de_prova(self.tmp / 'lloc')
 
     def linia(self, registre, sortida):
         registre.escriu('ERROR', 'prova', 'servei.engega')

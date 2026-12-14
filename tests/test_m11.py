@@ -121,11 +121,14 @@ def pending_kinds(result):
     return {row['fet']: row['tipus'] for row in result['preguntes_pendents']}
 
 
-def package_copy(directory):
-    """Copia el paquet M11 (els fitxers del lock i el lock) a una carpeta temporal, per poder-lo alterar."""
+def package_copy(directory, lock_path=LOCK):
+    """Copia un paquet del motor (els fitxers del lock i el lock) a una carpeta temporal, per poder-lo alterar.
+
+    Sense dir res, el de M11. Les proves de M12 hi passen el seu lock.
+    """
     root = Path(directory)
-    lock = json.loads((ROOT / LOCK).read_text(encoding='utf-8'))
-    for path in [row['ruta'] for row in lock['fitxers']] + [LOCK]:
+    lock = json.loads((ROOT / lock_path).read_text(encoding='utf-8'))
+    for path in [row['ruta'] for row in lock['fitxers']] + [lock_path]:
         destination = root / path
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / path, destination)
