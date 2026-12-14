@@ -1,6 +1,7 @@
 # Matriz de trazabilidad requisitos → tests — Avaluador CEDIAL
 
 > **Estado:** propuesto, pendiente de aprobación del responsable técnico. Tarea `T-F06-01` (controles CT-31, CT-32, CT-33 y CT-34). Nada de lo que sigue está aprobado.
+> **Segunda ejecución** (tras `docs/auditorias/T-F06-07.md`): corrige N-2 (recuento de pruebas que citan su requisito), N-3 (cobertura de H-7) y N-4 (pruebas que replican el fuente, §7). Las citas de documentos son @ `a7dee0e`.
 > **Describe:** el código y las pruebas del commit congelado `5c089f8` (rama `kodex/arranque-y-cierre`; el último cambio de código es `44207d0`). Las citas `ruta:líneas` son @ `5c089f8`, salvo las del resumen §8 (ver §1).
 > **Documento de la matriz documental:** n.º 4, 9 y 47 (`docs/MATRIZ_DOCUMENTAL.md`).
 > **Fuentes:** `docs/RESUMEN_PROYECTO.md` §4, §8 y §9; `tests/`; `docs/specs/estrategia_testing.md`; `docs/specs/incrementos/I01/diseno_tecnico.md` §8.1; logs de las tareas. Los requisitos del resumen son propuesta sin aprobar (Q-006), igual que su lista de «críticos».
@@ -27,16 +28,16 @@ El resumen empareja cada `RF` con un solo `CA` (§4 y §8); la matriz los trata 
 - **RF y CA sin ninguna prueba:** ninguno. Los 31 `RF` y los 31 `CA` tienen al menos una prueba enlazada (tablas de §3). **Pero** `RF-029`, `RF-030` y `RF-031` solo están enlazados porque la docstring del fichero de pruebas los cita (C-fichero) o por la asignación manual M: el resumen no lista pruebas para ellos.
 - **Partes de un RF o CA sin prueba**, dichas sin rodeos (§5): `RF-025` (detener el cálculo si el paquete cambia) solo tiene la prueba de alteración en 7 de los 19 módulos; no hay ninguna prueba en un navegador real para `RF-021`, `RF-022`, `RF-023`, `RF-026` ni `RF-027`; el JavaScript de `RF-026` no se mide; `INT-003` (Sliplane) no tiene ninguna prueba contra el entorno; el rechazo `411` del servidor no tiene prueba de su registro de auditoría.
 - **Granularidad:** solo 157 de las 545 pruebas están citadas por un `RF` o `CA` (por R o por C, a nivel de prueba, clase o fichero). El resto se relaciona con su requisito por el nombre del fichero (`test_m05.py` ↔ `RF-006`), no por una cita. Es una carencia de trazabilidad, no de pruebas.
-- **Citas de requisito dentro de las pruebas:** solo 157 pruebas citan un `RF`/`CA` en su propio texto, en su clase o en su fichero (4 ficheros citan en su docstring). Las 81 relaciones de R existen porque el resumen las escribió, no porque las pruebas las nombren.
+- **Citas de requisito dentro de las pruebas:** solo **76** de las 545 pruebas citan un `RF`, `CA` o `INT` (la primera ejecución decía 157, que mezclaba estas con las 81 de R; corregido por `docs/auditorias/T-F06-07.md` N-2): **5** en su propio texto (docstring, comentarios de su cuerpo o los de justo encima del `def`), **7** solo en la docstring de su clase y **64** solo en la docstring de su fichero (4 ficheros citan en su docstring). Las 81 relaciones de R existen porque el resumen las escribió, no porque las pruebas las nombren. Método: el recuento del apéndice A.1, con la misma expresión regular de identificadores y la regla «propio, si no clase, si no fichero» (cada prueba cuenta una vez), sobre `git show 5c089f8:tests/…`: 46 ficheros, 545 pruebas, 5 + 7 + 64 = 76; las 81 de R y las 76 no comparten ninguna prueba, y 81 + 76 = **157** es la cifra de la línea anterior (R o C a cualquier nivel).
 
 ### Estado propuesto de los controles
 
 | Control | Estado propuesto | Por qué |
 |---|---|---|
-| CT-31 (unitarias de la lógica de negocio, con casos positivos, negativos y límite) | `PENDING`. Propuesto `PASS` para la lógica de los 19 módulos | Cada `RF-001…RF-019` tiene su `CA` con pruebas unitarias que el resumen cita (§3), con casos negativos, desconocidos y contradictorios; ver hueco H-1 para la alteración del paquete |
+| CT-31 (unitarias de la lógica de negocio, con casos positivos, negativos y límite) | `PENDING`. Propuesto `PASS` para la lógica de los 19 módulos | Cada `RF-001…RF-019` tiene su `CA` con pruebas unitarias que el resumen cita (§3), con casos negativos, desconocidos y contradictorios; ver hueco H-1 para la alteración del paquete; y §7: siete pruebas o partes de prueba exigen frases literales del fuente (`Q-186`, la decide el responsable) |
 | CT-32 (integración y contrato) | `PENDING`. Propuesto `PASS` con reservas | Hay integración con peticiones HTTP reales (`CA-027`…`CA-029`), línea de órdenes (`CA-020`) y operación (`CA-030`, `CA-031`). Persistencia y transacciones: `N/A` propuesto (no hay base de datos, ADR-006). Reservas: `INT-001` y `INT-003` solo se prueban por lectura de la configuración (H-4, H-5); no hay comprobación automática del servidor contra `openapi.yaml` (`docs/specs/estrategia_testing.md` §3, fila «Contrato») |
 | CT-33 (E2E de los RF críticos) | `PENDING`. Propuesto `FAIL` parcial: no se cumple del todo | Los E2E existen bajo `node` con el intérprete real (`CA-024`, `CA-026`) y cubren `RF-024` y `RF-026`; los `RF-006…RF-013` solo los recorren indirectamente (la cadena de 19 módulos); ninguno se prueba en un navegador real (H-2). Los «críticos» son propuesta (Q-006) |
-| CT-34 (matriz sin huecos) | `PENDING` | Esta matriz existe y no deja ningún `RF`/`CA` sin prueba, pero lista huecos (§5) y las tareas que los cerrarían están propuestas, no creadas (§8) |
+| CT-34 (matriz sin huecos) | `PENDING` | Esta matriz existe y no deja ningún `RF`/`CA` sin prueba, pero lista huecos (§5) y las tareas que los cerrarían están propuestas, no creadas (§8); §7 añade, tras la auditoría `T-F06-07`, las pruebas que replican el fuente y la tensión de CA-021 con la página publicada (`Q-186`) |
 
 ## 3. Matriz RF/CA → pruebas
 
@@ -130,7 +131,7 @@ Dichos sin rodeos. Cada hueco indica qué requisito afecta, la evidencia y la ta
 | **H-4** | `INT-003` | Ninguna prueba contra el entorno desplegado | `T-F09-05` sin ejecutar; `docs/generada/informe_uat.md` | Depende de personas: desplegar y ejecutar `python portal/fum.py <dirección>` (`T-F09-05`) |
 | **H-5** | `INT-001` | Ningún flujo se ha ejecutado en GitHub: las pruebas de `test_workflows.py` leen texto | Q-044; `docs/auditorias/T-F04-07.md` H-01 | Depende del responsable: subir la rama (Q-044) |
 | **H-6** | `CA-029`, `CA-027` | El rechazo `411` de una escritura no tiene prueba de su registro de auditoría (los `413` y `400` sí). Y la concurrencia de escrituras sin ficheros a medias solo la mide `tests/performance/carrega.py`, que está fuera de la batería | `docs/specs/incrementos/I01/diseno_tecnico.md:464`; `docs/specs/estrategia_testing.md` §3 (fila «Rendimiento…») | `T-nueva-4`: la prueba del `411` (cabe en `T-I01-06`, que verifica los `CA` del incremento) |
-| H-7 | `RF-014`, `RF-018`, `RF-019` y otros módulos con 2 o 3 pruebas | No es un hueco de requisito: `test_m00`, `test_m17` y `test_m18` tienen 2 pruebas; `test_m01`, `test_m02`, `test_m03` y `test_m13`, 3. La cobertura de líneas de esos módulos es del 95 % al 97 % (`scripts/qualitat.py cobertura` @ `44207d0`), pero con tan pocos casos un cambio de regla puede no romper ninguna | `tests/test_m17.py`, `tests/test_m18.py` (2 pruebas) | Ninguna: se anota |
+| H-7 | `RF-014`, `RF-018`, `RF-019` y otros módulos con 2 o 3 pruebas | No es un hueco de requisito: `test_m00`, `test_m17` y `test_m18` tienen 2 pruebas; `test_m01`, `test_m02`, `test_m03` y `test_m13`, 3. La cobertura de líneas de esos módulos va del 87,4 % al 97,2 %: `m00` 95,2 %, `m01` 95,9 %, `m02` 97,2 %, `m03` 95,5 %, `m13` **87,4 %**, `m17` 96,8 % y `m18` **94,2 %** (`docs/generada/informe_calidad.md:91-94`, `:96`, `:100-101` @ `a7dee0e`; `m13` queda por debajo del 90 % sin incumplir nada porque no es lógica crítica, `docs/generada/informe_calidad.md:109` @ `a7dee0e`). La primera ejecución decía 95 %–97 % (N-3 de `docs/auditorias/T-F06-07.md`). Con tan pocos casos un cambio de regla puede no romper ninguna | `tests/test_m17.py`, `tests/test_m18.py` (2 pruebas); cifras de cobertura en el informe de calidad (columna anterior) | Ninguna: se anota |
 
 ### 5.1. Criterios de aceptación de la tarea, uno a uno
 
@@ -171,6 +172,8 @@ Medido o leído; lo que es juicio de quien redacta lo dice. Ninguna de estas pru
 | **Pruebas de caracterización sin rojo** (guardas que pasaron a la primera) | `T-009` (4 de 9), `T-006` (7 de 8 comprobaciones), `T-010` (17 de 24 de `test_qualitat.py`), `T-012` (2 de 4) en sus logs, §5.1 | No se vieron fallar por el motivo esperado: no se sabe si fallarían ante el defecto (`T-I01-04` H-08; Q-055) | Q-055 |
 | **Dobles (`mock.patch`)** | 77 líneas en 28 ficheros (`git grep -E "mock|patch\("`); las de los 19 `test_m*.py` son todas `patch('socket.socket', side_effect=AssertionError)`: comprueban que el motor no abre la red | Justificados: provocan fallos (disco lleno, `serve_forever`, el reloj) o prohíben la red; ninguno simula el comportamiento que se prueba. `tests/test_qualitat.py` y `tests/test_sbom.py` sustituyen `ruff`, `mypy`, `pylint` y `pip-audit` por respuestas simuladas, a propósito (es la prueba del guion, no de las herramientas) | Ninguna |
 | **Pruebas sin aserción visible** | El guion cuenta, por prueba, las llamadas `assert*`, `comprova*`, `fail` y `skipTest`: 8 de 545 no tienen ninguna a la vista | Las 8 afirman a través de una función auxiliar (`cap`, `assert_passa`/`assert_falla`; `tests/test_accessibilitat.py:1042`, `tests/test_qualitat.py:362`): revisadas a mano, no están vacías | Ninguna |
+| **Pruebas que exigen frases literales del código fuente** (N-4 de `docs/auditorias/T-F06-07.md`), no señaladas en la primera ejecución | `tests/test_formulari.py:51` «const generatedScreen = id === 'M06-Q12'» (`test_m06_q12_is_generated_internally_not_declared_by_petitioner`); `tests/test_formulari.py:65-66` «const hidden=article.classList.contains('hidden');» y «if(hidden&&!draft)return;» (`test_m06_device_control_details_are_conditional_and_descriptive`); `tests/test_formulari.py:72-75` «self.assertIn('localStorage', HTML)» (`test_no_network_dependency_is_declared`, enlazada a CA-021 por el resumen §8); `tests/test_expedient_navegador.py:205-219` (`test_the_form_hands_over_exactly_what_it_downloads`: siete fragmentos literales de cuatro ficheros, p. ej. `:211` «function loadExpedient(value) { const unmatched=applyData(value); …»); `tests/test_expedient_navegador.py:523` «self.assertEqual(len(re.findall(r'sessio\.anota\(', pagina + text('motor/pont.js'))), 3)» (dentro de la prueba de `:512`, CA-026); `tests/test_expedient_navegador.py:653` «self.assertIn("const DADES = '../dades/';", client)» (dentro de la prueba de `:608`, CA-027) | Pasarían con una página que no funcionase igual y fallarían con una que funcionase igual escrita de otra forma (Estándar §14.7, `docs/basic_specs/ESTANDAR_DE_DESARROLLO_DE_APLICACIONES.md:1245` @ `423a729`). Son siete: tres en `tests/test_formulari.py` y cuatro partes de dos ficheros más; ninguna se ha cambiado | `Q-186`: la decide el responsable técnico (sustituirlas por pruebas de comportamiento o aceptarlas como guardas); esta matriz no lo decide |
+| **CA-021, «la página no declara dependencias de red», frente a la página publicada** | El resumen §8 lo exige (`docs/RESUMEN_PROYECTO.md:290` @ `5c089f8`, columna «Resultado»: «y la página no declara dependencias de red»; prueba enlazada: `tests/test_formulari.py:72-75`, que lee el fichero del repositorio y exige que no contenga `fetch(`, `http://` ni `https://`). El constructor añade a la página publicada el puente (`portal/construeix.py:88` «'formulari/index.html': ('</body>', PONT),»; `portal/construeix.py:77` «'<script src="../motor/pont.js"></script>\n'»), que pide datos al servidor (`motor/pont.js:149` «await window.fetch(SINTETIC, { credentials: 'same-origin' })») | La prueba comprueba el fichero del repositorio, no el que se publica: la afirmación de CA-021 solo vale para el formulario abierto desde el repositorio (así lo dice RF-021 en `docs/RESUMEN_PROYECTO.md:178`: «Abierto desde el repositorio funciona sin red»), no para el desplegado. No hay prueba del formulario publicado que cubra «sin dependencias de red» | `Q-186`: reformular CA-021 (nueva versión del resumen) o aceptarlo; no lo decide esta matriz |
 
 ## 8. Tareas propuestas para los huecos
 
@@ -220,8 +223,11 @@ def ids_de(text):
 
 
 # ---- 1. Pruebas del commit
-ficheros = [f for f in git('ls-tree', '-r', '--name-only', COMMIT, 'tests/').split('\n')
-            if f.startswith('tests/test_') and f.endswith('.py')]
+ficheros = [
+    f
+    for f in git('ls-tree', '-r', '--name-only', COMMIT, 'tests/').split('\n')
+    if f.startswith('tests/test_') and f.endswith('.py')
+]
 pruebas, fich_info = [], {}
 for ruta in ficheros:
     fuente = git('show', f'{COMMIT}:{ruta}')
@@ -244,14 +250,22 @@ for ruta in ficheros:
                 while n in comentarios:
                     texto += '\n' + comentarios[n]
                     n -= 1
-                pruebas.append({
-                    'fichero': ruta, 'clase': clase.name, 'nombre': fn.name, 'linea': fn.lineno, 'fin': fn.end_lineno,
-                    'ids_propios': ids_de(texto), 'ids_clase': ids_de(doc_clase), 'ids_fichero': ids_de(modulo_doc),
-                })
+                pruebas.append(
+                    {
+                        'fichero': ruta,
+                        'clase': clase.name,
+                        'nombre': fn.name,
+                        'linea': fn.lineno,
+                        'fin': fn.end_lineno,
+                        'ids_propios': ids_de(texto),
+                        'ids_clase': ids_de(doc_clase),
+                        'ids_fichero': ids_de(modulo_doc),
+                    }
+                )
 
 # ---- 2. Resumen §8 (y §4/§9): ID -> lista de referencias fichero:línea
 resumen = git('show', f'{COMMIT}:docs/RESUMEN_PROYECTO.md').split('\n')
-declaradas = {}   # CA -> [(ruta, ini, fin)]
+declaradas = {}  # CA -> [(ruta, ini, fin)]
 rf_de_ca, ca_de_rf = {}, {}
 for lin in resumen:
     m = re.match(r'\| (CA-\d{3}) \| (RF-\d{3}) \|', lin)
@@ -262,7 +276,10 @@ for lin in resumen:
         for r in re.finditer(r'`(tests/[A-Za-z0-9_./]+\.py):(\d+)(?:-(\d+))?`', lin):
             refs.append((r.group(1), int(r.group(2)), int(r.group(3) or r.group(2))))
         declaradas[ca] = refs
-    m = re.match(r'\| (RF-\d{3}) \|.*\| (CA-\d{3}) \| \*\*Propuesta \(P-001\):\*\* (\w+) \| \*\*Propuesta \(P-001\):\*\* (Sí|No) \|', lin)
+    m = re.match(
+        r'\| (RF-\d{3}) \|.*\| (CA-\d{3}) \| \*\*Propuesta \(P-001\):\*\* (\w+) \| \*\*Propuesta \(P-001\):\*\* (Sí|No) \|',
+        lin,
+    )
     if m:
         ca_de_rf[m.group(1)] = (m.group(2), m.group(3), m.group(4))
 descr_rf = {}
@@ -282,7 +299,7 @@ for lin in resumen:
         integ[m.group(1)] = m.group(2)[:100]
 
 
-REF_COMMIT = '12c2ff5'   # las líneas del resumen §8 se tomaron en este commit (81 de 81 caen en un `def test`)
+REF_COMMIT = '12c2ff5'  # las líneas del resumen §8 se tomaron en este commit (81 de 81 caen en un `def test`)
 _viejo = {}
 
 
@@ -310,16 +327,48 @@ for ca, refs in declaradas.items():
         out.append({'ruta': ruta, 'ini': ini, 'fin': fin, 'pruebas': ps, 'exacta': True})
     resueltas[ca] = out
 
-json.dump({'commit': COMMIT, 'ficheros': fich_info, 'pruebas': pruebas, 'declaradas': resueltas, 'rf_de_ca': rf_de_ca,
-           'ca_de_rf': ca_de_rf, 'descr_rf': descr_rf, 'tipo_ca': tipo_ca, 'integ': integ},
-          open(SALIDA, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+json.dump(
+    {
+        'commit': COMMIT,
+        'ficheros': fich_info,
+        'pruebas': pruebas,
+        'declaradas': resueltas,
+        'rf_de_ca': rf_de_ca,
+        'ca_de_rf': ca_de_rf,
+        'descr_rf': descr_rf,
+        'tipo_ca': tipo_ca,
+        'integ': integ,
+    },
+    open(SALIDA, 'w', encoding='utf-8'),
+    ensure_ascii=False,
+    indent=1,
+)
 print(len(ficheros), 'ficheros;', len(pruebas), 'pruebas test*; CA con refs:', len(declaradas))
 tot = sum(len(v) for v in resueltas.values())
 ex = sum(1 for v in resueltas.values() for r in v if r['exacta'])
-sin = [(ca, r['ruta'], r['ini'], p) for ca, v in resueltas.items() for r in v for p in r['pruebas'] if p[2] is None] + [(ca, r['ruta'], r['ini'], 'sin prueba') for ca, v in resueltas.items() for r in v if not r['pruebas']]
+sin = [(ca, r['ruta'], r['ini'], p) for ca, v in resueltas.items() for r in v for p in r['pruebas'] if p[2] is None] + [
+    (ca, r['ruta'], r['ini'], 'sin prueba') for ca, v in resueltas.items() for r in v if not r['pruebas']
+]
 print('refs del resumen:', tot, '; pruebas citadas que ya no existen con ese nombre o sin prueba:', len(sin))
 for s in sin:
     print('  sin prueba:', s)
+```
+
+## Apéndice A.1. Recuento de las pruebas que citan su requisito (N-2)
+
+Mismo `ID` regular y misma lectura (`ast`, `tokenize`) que el apéndice A, sobre `git show 5c089f8:tests/…`. Cada prueba cuenta una sola vez, en el primer nivel en que cita: propio, si no clase, si no fichero. Resultado: 46 ficheros, 545 pruebas; propio 5, clase 7, fichero 64, suma **76**; 4 ficheros con cita en su docstring. Unión con las 81 pruebas de R (referencias del resumen §8 resueltas en `12c2ff5`): 157, intersección 0. Guion (en la carpeta de trabajo, fuera del repositorio): `recuento.py` y `union.py`.
+
+```python
+for ruta in ficheros:  # tests/test_*.py @ 5c089f8
+    for clase in clases(ruta):
+        for prueba in clase.pruebas:  # métodos test*
+            propio = docstring(prueba) + comentarios_del_cuerpo(prueba) + comentarios_justo_encima(prueba)
+            if ID.search(propio):
+                n_propio += 1
+            elif ID.search(docstring(clase)):
+                n_clase += 1
+            elif ID.search(docstring(ruta)):
+                n_fichero += 1
 ```
 
 ## Apéndice B. Pruebas por fichero y cuántas están citadas por un requisito

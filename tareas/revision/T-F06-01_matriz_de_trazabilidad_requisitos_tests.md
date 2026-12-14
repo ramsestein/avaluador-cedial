@@ -50,6 +50,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
 | 2026-12-15 | [`T-F06-01_20261215-0100.md`](../../docs/logs/T-F06-01_20261215-0100.md) | Matriz requisitos–pruebas generada con guion sobre las 545 pruebas: 31 RF y 31 CA con alguna prueba; huecos H-1…H-6 (alteración del paquete en 7 de 19 módulos, nada en navegador real, JS sin cobertura, integraciones sin prueba contra el entorno). CT-31…CT-34 PENDING. Preguntas Q-162, Q-163. |
+| 2026-12-15 | [`T-F06-01_20261215-0144`](../../docs/logs/T-F06-01_20261215-0144.md) | Correcciones de la auditoría T-F06-07 (N-2, N-3, N-4): 76 pruebas citan su requisito (no 157), con método; cobertura de m13 y m18 corregida en H-7; §7 recoge las siete pruebas que replican el fuente y CA-021 (Q-186). Bloques de Python con el formato de ruff (la puerta de calidad fallaba por ellos). CT-31…CT-34 PENDING. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
