@@ -50,7 +50,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-15 | [`T-F09-05_20261215-0044.md`](../../docs/logs/T-F09-05_20261215-0044.md) | Plantilla de evidencia del entorno de validación, todo en PENDING: no hay entorno desplegado. CT-68 y CT-69 PENDING. Pregunta Q-109. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
