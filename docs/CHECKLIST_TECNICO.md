@@ -154,7 +154,7 @@ Estados: `PASS` · `FAIL` · `N/A` (justificado) · `PENDING`. El texto de cada 
 | ID | Control | Base normativa | Tarea(s) | Estado | Evidencia |
 |---|---|---|---|---|---|
 | CT-77 | Matriz de trazabilidad requisito → tarea → commit/PR → test → despliegue completa | Estándar §4.9; Playbook §7 | T-F11-01 | PENDING | Propuesto `FAIL` parcial: la matriz docs/generada/trazabilidad_completa.md existe @ e1a8e77 y da una fila a cada RF (31), RNF (12), HU (10), CA (31), RN (15), OKR (4) y KPI (5), con la cadena requisito -> tarea -> commits -> prueba (295 citas ruta:lineas, 96 commits, 0 fallos) y la lista explícita de lo incompleto (§8: grupo A, solo falta despliegue y operación; grupo B, B-1 a B-11). Pero el control pide la matriz completa hasta despliegue y operación, y esos eslabones están vacíos en todas las filas: no hay Pull Request, CI ni despliegue (docs/generada/evidencia_staging.md:7; Q-044, Q-109). Cierra el responsable técnico: subir la rama, desplegar y regenerar la matriz. Log docs/logs/T-F11-01_20261215-0235.md. |
-| CT-78 | README final que permite instalar, configurar, ejecutar, probar y operar el proyecto desde cero, revisado contra el código y la documentación | Estándar §3, §12; Anexo A.3 | T-F11-02 | PENDING | **Parcial.** El README y el manual permiten instalar, ejecutar y probar (`README.md:1-38`, `MANUAL-CEDIAL.md:225-303`). No están revisados como README final ni cubren la operación |
+| CT-78 | README final que permite instalar, configurar, ejecutar, probar y operar el proyecto desde cero, revisado contra el código y la documentación | Estándar §3, §12; Anexo A.3 | T-F11-02 | PENDING | Propuesto `FAIL` hoy solo por el criterio 6 de `T-F11-02`: las incoherencias que afectan al código (RF-03, RF-04, RF-05, RF-08 y RF-09; correcciones `TC-1` … `TC-4`) están propuestas y sin tarea, a la espera de `Q-218`, `Q-206` y `Q-207`. Pasa a propuesto `PASS` si el responsable las acepta como diferencias conocidas o se corrigen. El README final (`README.md`) se ha seguido en dos clones limpios con todo en verde (547 pruebas, puerta completa, 95,0 %; `docs/logs/T-F11-02_20261215-0308.md` §5.2) y sus 58 enlaces resuelven. La revisión final (`docs/generada/revision_final.md`) lista 19 incoherencias: 10 resueltas (README final, `T-018` `fd0447c`, `a972eb3`, las correcciones de `T-F08-01`/`T-F08-04` y el resumen de este checklist), 2 sin incidencia, 5 ligadas a preguntas abiertas y 2 de código abiertas. |
 | CT-79 | Cada tarea ejecutada tiene su log en `docs/logs/` con los campos de trazabilidad del uso de IA | Estándar §4.9 | T-F11-03 | PENDING | **Ausente.** No hay `docs/logs/`: ninguna tarea tiene log |
 | CT-80 | Existe cada documento de `docs/MATRIZ_DOCUMENTAL.md` | Estándar §12; Formal §14; Checklist §12 | T-F11-03 | PENDING | **Parcial.** De los 95 documentos de la matriz existen en borrador los que lista `docs/auditorias/DIAGNOSTICO_KODEX_20261206.md` §5; ninguno es la salida aprobada de una tarea |
 | CT-81 | Evidencia de entrega con cada afirmación enlazada a su evidencia | Estándar §4.9; Formal §17 | T-F11-03 | PENDING | **Ausente.** No hay evidencia de entrega |
@@ -162,17 +162,20 @@ Estados: `PASS` · `FAIL` · `N/A` (justificado) · `PENDING`. El texto de cada 
 
 ## Resumen
 
+Recuento de la tabla de arriba (82 controles). Nada está aprobado: el responsable eligió «Todo seguido, apruebo al final» (`docs/peticiones/P-001_20261214-2108.md`), así que ningún control está en `PASS` y las tareas que los cierran están en `tareas/revision/`.
+
 | Estado | Número |
 |---|---:|
 | PASS | 0 |
-| FAIL | 8 |
+| FAIL | 4 |
 | N/A | 0 |
-| PENDING | 74 |
+| PENDING | 78 |
 
-| Situación real | Número | Controles |
+Estado que proponen las tareas y auditorías, a falta de la decisión del responsable (según cómo empieza la evidencia de cada control: «Propuesto `PASS`», «`N/A` propuesto»…). La última fila reúne los que empiezan de otra forma: parcial, ausente, con un dictamen de auditoría o a la espera de personas; su detalle está en la evidencia de cada uno:
+
+| Propuesto | Número | Controles |
 |---|---:|---|
-| Cubierto | 1 | CT-22 |
-| Parcial | 31 | CT-03, CT-06, CT-07, CT-08, CT-09, CT-10, CT-12, CT-20, CT-24, CT-28, CT-31, CT-32, CT-33, CT-34, CT-35, CT-37, CT-43, CT-44, CT-45, CT-49, CT-58, CT-59, CT-60, CT-61, CT-62, CT-63, CT-64, CT-71, CT-73, CT-78, CT-80 |
-| Ausente | 31 | CT-02, CT-04, CT-05, CT-13, CT-14, CT-17, CT-23, CT-25, CT-26, CT-27, CT-29, CT-38, CT-39, CT-40, CT-41, CT-46, CT-47, CT-48, CT-50, CT-52, CT-66, CT-69, CT-70, CT-72, CT-74, CT-75, CT-76, CT-77, CT-79, CT-81, CT-82 |
-| Incumplido | 8 | CT-01, CT-15, CT-16, CT-18, CT-21, CT-30, CT-36, CT-51 |
-| N/A propuesto | 11 | CT-11, CT-19, CT-42, CT-53, CT-54, CT-55, CT-56, CT-57, CT-65, CT-67, CT-68 |
+| PASS | 27 | CT-02, CT-06, CT-07, CT-08, CT-09, CT-10, CT-11, CT-12, CT-20, CT-23, CT-24, CT-26, CT-29, CT-31, CT-32, CT-35, CT-36, CT-37, CT-42, CT-43, CT-44, CT-45, CT-47, CT-59, CT-60, CT-61, CT-73 |
+| FAIL | 5 | CT-33, CT-41, CT-62, CT-77, CT-78 |
+| N/A | 3 | CT-19, CT-54, CT-65 |
+| Sin propuesta al principio de la evidencia | 47 | CT-01, CT-03, CT-04, CT-05, CT-13, CT-14, CT-15, CT-16, CT-17, CT-18, CT-21, CT-22, CT-25, CT-27, CT-28, CT-30, CT-34, CT-38, CT-39, CT-40, CT-46, CT-48, CT-49, CT-50, CT-51, CT-52, CT-53, CT-55, CT-56, CT-57, CT-58, CT-63, CT-64, CT-66, CT-67, CT-68, CT-69, CT-70, CT-71, CT-72, CT-74, CT-75, CT-76, CT-79, CT-80, CT-81, CT-82 |

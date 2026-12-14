@@ -58,7 +58,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-15 | [`T-F11-02_20261215-0308.md`](../../docs/logs/T-F11-02_20261215-0308.md) | README final (requisitos, configuración, despliegue y operación, carpetas, documentos, responsables, limitaciones y riesgos) seguido en dos clones limpios: 547 pruebas y puerta en verde. Revisión final con 19 incoherencias: 10 resueltas (README, T-018, resumen del checklist…), 5 ligadas a preguntas abiertas, 2 de código propuestas sin tarea (Q-218). CT-78 PENDING (propuesto FAIL por el criterio 6). |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
