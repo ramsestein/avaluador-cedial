@@ -200,7 +200,7 @@ def duplicacio() -> bool:
 def scripts_de(pagina: Path) -> Iterator[tuple[bool, str]]:
     """El JavaScript que una pàgina porta a dins: (és un mòdul?, text) de cada <script> sense src."""
     text = pagina.read_text(encoding='utf-8')
-    for etiqueta, cos in re.findall(r'<script\b([^>]*)>(.*?)</script>', text, re.S | re.I):
+    for etiqueta, cos in re.findall(r'<script\b([^>]*)>(.*?)</script\b[^>]*>', text, re.S | re.I):
         if 'src=' in etiqueta or not cos.strip():
             continue
         tipus_script = re.search(r'type=["\']?([^"\'\s>]+)', etiqueta)
