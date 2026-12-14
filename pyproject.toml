@@ -3,6 +3,8 @@
 
 [tool.ruff]
 target-version = "py39"
+# L’amplada a què el formatter ajusta el codi. No és un llindar del linter: E501 no és a `select`, de manera que
+# una cadena o un comentari que el formatter no pot partir poden passar de 120 sense que res falli.
 line-length = 120
 extend-exclude = ["_site", "_dades", "sortides", "exemples", "disseny", "referencies"]
 
@@ -47,6 +49,9 @@ max-statements = 50
 # mypy ja no admet 3.9 com a versió objectiu; que el codi funciona amb 3.9 ho comprova la bateria al CI.
 python_version = "3.10"
 files = ["motor_cedial", "portal", "scripts"]
+# scripts/ no té __init__.py: amb això els seus mòduls es diuen scripts.qualitat i scripts.sbom, i no qualitat i
+# sbom, i se’ls pot aplicar una regla pròpia més avall.
+explicit_package_bases = true
 check_untyped_defs = true
 warn_unused_ignores = true
 warn_redundant_casts = true
@@ -58,6 +63,12 @@ no_implicit_optional = true
 # anotar. La seva lògica la cobreix la bateria, amb el llindar de cobertura de la lògica crítica.
 module = "motor_cedial.*"
 check_untyped_defs = false
+
+[[tool.mypy.overrides]]
+# A scripts/ tota funció porta anotacions de tipus. A portal/ encara no s’exigeix: hi ha funcions anteriors sense
+# anotar, i el que mypy hi comprova és el cos de totes (check_untyped_defs).
+module = "scripts.*"
+disallow_untyped_defs = true
 
 [[tool.mypy.overrides]]
 # FACTS barreja tipus i llistes de valors permesos en un mateix diccionari (motor_cedial/m06.py:24-26). És

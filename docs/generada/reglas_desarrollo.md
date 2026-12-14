@@ -1,6 +1,6 @@
 # Reglas de desarrollo
 
-> **Tarea:** `T-F04-06` · **Control:** CT-20 · **Base:** Estándar §3.1, §3.4 y §8; `AGENTS.md` §4, §7 y §10.
+> **Tarea:** `T-F04-06`; corregido por `T-010` (hallazgos H-18, H-19 y H-23 de `docs/auditorias/T-F04-07.md`) · **Control:** CT-20 · **Base:** Estándar §3.1, §3.4 y §8; `AGENTS.md` §4, §7 y §10.
 > **Estado:** propuesta del agente, pendiente de la aprobación del responsable técnico.
 > **Qué es:** las reglas que sigue cualquier cambio de este repositorio, con la herramienta que comprueba cada una. Lo que una herramienta no comprueba lo comprueba quien revisa el Pull Request.
 
@@ -11,6 +11,8 @@ python -m pip install --require-hashes -r requirements-dev.txt   # una vez: las 
 python scripts/qualitat.py                                        # todas las comprobaciones
 python -m unittest discover -s tests                              # solo la batería; no necesita instalar nada
 ```
+
+`scripts/qualitat.py` termina con 0 si todas las comprobaciones pasan, con 1 si alguna falla y con 2 si se le pide una comprobación que no existe. **Una comprobación que no se ha podido hacer no pasa:** si la herramienta no se ejecuta (no está instalada, termina con un código de error propio) o no responde lo esperado (no es JSON, faltan campos, no ha medido nada), la comprobación termina en «MALAMENT» y las demás se ejecutan igualmente.
 
 ## 1. Ramas
 
@@ -68,13 +70,14 @@ Los comentarios explican por qué el código es así, no qué hace; el porqué d
 
 | Regla | Herramienta | Configuración |
 |---|---|---|
-| Formato: 120 columnas, comillas tal como están | `ruff format` | `pyproject.toml`, `[tool.ruff.format]` |
+| Formato: el formateador ajusta el código a 120 columnas; comillas tal como están. El motor no se formatea (ADR-004) | `ruff format` | `pyproject.toml`, `[tool.ruff]` (`line-length`) y `[tool.ruff.format]` |
 | Errores, imports, nombres sin uso, fallos probables | `ruff check` (`E4`, `E7`, `E9`, `F`, `B`, `PLE`, `RUF100`) | `pyproject.toml`, `[tool.ruff.lint]` |
 | Seguridad del código | `ruff check` (`S`) y CodeQL | `pyproject.toml`; `.github/workflows/codeql.yml` |
-| Tipos | `mypy` sobre `motor_cedial`, `portal` y `scripts`, también dentro de las funciones sin anotar | `pyproject.toml`, `[tool.mypy]` |
+| Tipos | `mypy` sobre `motor_cedial`, `portal` y `scripts`. En `portal` y `scripts` comprueba también el cuerpo de las funciones sin anotar (`check_untyped_defs = true`); en el motor no (`check_untyped_defs = false`, ADR-004) | `pyproject.toml`, `[tool.mypy]` y `[[tool.mypy.overrides]]` |
 | JavaScript: sintaxis válida, también el que va dentro de las páginas | `node --check` | `scripts/qualitat.py`, `js` |
 
-- El código nuevo de `portal/` y `scripts/` lleva tipos donde el comprobador no puede deducirlos.
+- **Anotaciones de tipos.** En `scripts/` toda función las lleva, y lo exige `mypy` (`disallow_untyped_defs`, `pyproject.toml`). En `portal/` las llevan las funciones públicas del código nuevo, pero ninguna herramienta lo exige: hay funciones anteriores sin anotar, y lo comprueba quien revisa el Pull Request. En el motor no se añaden (ADR-004).
+- **Longitud de línea.** No es un umbral: `ruff format` ajusta el código a 120 columnas, pero una cadena o un comentario que el formateador no puede partir pueden pasar de 120 sin que nada falle, porque la regla del linter que lo comprobaría (`E501`) no está en `select` (`pyproject.toml`). Hoy hay líneas más largas en `revisor/genera-guia.py`, en `tests/` y en `portal/`; activarla exige corregirlas antes.
 - JavaScript no tiene linter ni tipos (ADR-010): su comportamiento lo cubren las pruebas que lo ejecutan con Node.
 - Una regla del linter solo se silencia en la línea afectada y con el motivo al lado.
 
@@ -87,7 +90,8 @@ Umbrales fijados por `T-F04-02` (`docs/logs/T-F04-02_20261214-2136.md`):
 | Complejidad ciclomática por función | ≤ 15 | `pyproject.toml`, `max-complexity` |
 | Sentencias por función | ≤ 50 | `pyproject.toml`, `max-statements` |
 | Bloques repetidos de 8 líneas o más | 0 | `scripts/qualitat.py`, `LINIES_REPETIDES` |
-| Longitud de línea | ≤ 120 | `pyproject.toml`, `line-length` |
+
+La longitud de línea no está en esta tabla porque ninguna herramienta la hace cumplir (§6).
 
 **El motor (`motor_cedial/`) tiene una línea base que no puede empeorar**, en lugar de esos umbrales: complejidad máxima 57, 13 funciones por encima de 15, 163 sentencias como máximo, 12 funciones por encima de 50 y 4 bloques repetidos (`scripts/qualitat.py`, `LINIA_BASE`).
 
@@ -114,15 +118,19 @@ Umbrales fijados por `T-F04-02` (`docs/logs/T-F04-02_20261214-2136.md`):
 - El servidor se prueba con peticiones HTTP reales a un sitio de prueba; el motor, también dentro del intérprete del navegador, comparando byte a byte con la línea de órdenes.
 - Son independientes y deterministas, y solo usan datos ficticios.
 - Los simulacros (`mock`) se usan para provocar un fallo que no se puede provocar de verdad (un disco lleno), no para sustituir lo que se quiere comprobar.
-- Cobertura mínima: 80 % global y 90 % en la lógica crítica (`motor_cedial/m05.py`…`m12.py`, `motor_cedial/__main__.py`, `portal/serveix.py`). La mide `python scripts/qualitat.py cobertura`.
+- Cobertura mínima: 80 % global y 90 % en la lógica crítica (`motor_cedial/m05.py`…`m12.py`, `motor_cedial/__main__.py`, `portal/serveix.py`). La mide `python scripts/qualitat.py cobertura`, sobre `motor_cedial/` y `portal/`.
+- Las herramientas de `scripts/` tienen pruebas (`tests/test_qualitat.py`, `tests/test_sbom.py`) con las herramientas simuladas, porque la batería no puede depender de que estén instaladas. `scripts/` no entra en la medida de cobertura (`pyproject.toml`, `[tool.coverage.run]`).
 - No se borra ni se debilita una prueba para que pase el CI.
 
 ## 11. Dependencias
 
 - **La aplicación no tiene dependencias:** el motor y el servidor usan solo la biblioteca estándar de Python, y las páginas no cargan nada de fuera (ADR-007). El único componente de terceros que se distribuye es Pyodide, descargado de una dirección fija y verificado por tamaño y huella contra `portal/pyodide.lock.json`.
 - Las herramientas de desarrollo se declaran en `requirements-dev.in` y se fijan con huellas en `requirements-dev.txt`. Se instalan siempre con `--require-hashes`.
+- `requirements-dev.txt` se regenera con `python -m piptools compile --generate-hashes --strip-extras --no-header --output-file requirements-dev.txt requirements-dev.in`, que es la orden con la que se generó (`docs/logs/T-F04-01_20261214-2134.md:54`; el comentario de `requirements-dev.in:3` no lleva `--no-header`). **Sin cumplir hoy:** `pip-tools` no está fijado en ningún fichero; quien regenere el lockfile anota en su log la versión que ha usado (hallazgo H-23; excepción propuesta en el log de `T-010`).
+- Las acciones de GitHub Actions se fijan por la huella de su commit (40 cifras hexadecimales), con la versión en un comentario al lado, y la imagen del análisis dinámico por su resumen `sha256`. Lo comprueba `tests/test_workflows.py`. Actualizar una acción es cambiar la huella y el comentario a la vez, leyendo la huella del repositorio de la acción; es un cambio del CI y se revisa como cambio sensible.
 - Añadir una dependencia, de la aplicación o de desarrollo, necesita un ADR y la aprobación del responsable técnico.
 - El CI comprueba vulnerabilidades (`pip-audit`), licencias (`scripts/qualitat.py llicencies`) y que el inventario de componentes (`docs/generada/sbom.json`) está al día.
+- El inventario dice en sus propiedades hasta dónde llega (`cedial:abast`, `cedial:no_inclou`): cubre Pyodide y las herramientas de `requirements-dev.txt`, con una sola huella por herramienta; no cubre el intérprete de Python ni Node del despliegue, que `railpack.json` pide por versión menor o mayor (`3.12`, `24`) y no por versión exacta, ni las acciones del CI.
 
 ## 12. Seguridad
 
