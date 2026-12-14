@@ -270,6 +270,14 @@ class PortalTests(unittest.TestCase):
             self.assertIn(fragment, out['markdown'])
         self.assertNotIn('&amp;lt;', out['markdown'])
 
+    def test_the_synthetic_case_page_does_not_call_the_application_a_prototype(self):
+        # RF-024, CA-024 (T-016): el que escriu el constructor per a la pàgina tampoc presenta l’aplicació com a
+        # prototip. El que escriu el motor («Prototip no aprovat») no es toca: és dins de cada resultat (ADR-004).
+        for item in self.dades['moduls']:
+            for camp in ['titol', 'grup', 'descripcio', 'nota']:
+                with self.subTest(modul=item['modul'], camp=camp):
+                    self.assertNotRegex(item[camp], r'(?i)prototip|maqueta|mockup')
+
 
 if __name__ == '__main__':
     unittest.main()
