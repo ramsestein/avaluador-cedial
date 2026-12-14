@@ -79,7 +79,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-14 | [`T-004_20261214-2333.md`](../../docs/logs/T-004_20261214-2333.md) | Copia y restauración portal/copia.py con 25 pruebas. Rojo b49fd32 (el módulo no existía), verde 7b63a07 (25 de 25). Cobertura del fichero 97,0 % (medida por el agente). Sin verificar: Python 3.9, Linux, HTTPS real, CI, despliegue. Preguntas Q-072…Q-075. Cambio sensible (credencial y datos). |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
