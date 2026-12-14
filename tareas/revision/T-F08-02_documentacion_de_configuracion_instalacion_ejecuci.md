@@ -52,7 +52,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-15 | [`T-F08-02_20261215-0048.md`](../../docs/logs/T-F08-02_20261215-0048.md) | Entornos (10 variables, comprobado qué pasa con valores no válidos), instalación y ejecución (comandos verificados) y testing. Sin Python 3.9. CT-60 PENDING, propuesto PASS. Preguntas Q-119, Q-120. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
