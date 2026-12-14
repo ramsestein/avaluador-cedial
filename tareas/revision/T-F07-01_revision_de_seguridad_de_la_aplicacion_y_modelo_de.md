@@ -55,6 +55,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
 | 2026-12-15 | [`T-F07-01_20261215-0051.md`](../../docs/logs/T-F07-01_20261215-0051.md) | Revisión de seguridad: 14 hallazgos (0 críticos; 2 altos de gobierno: repositorio público y rama principal sin proteger, sin segunda revisión; 4 medios). Modelo de amenazas actualizado (A-33…A-35). Correcciones propuestas que reabren código: CP-01 credencial por http, CP-02 expedient.js. CT-42…CT-45 PENDING. Preguntas Q-141, Q-142. |
+| 2026-12-15 | [`T-F07-01_20261215-0128`](../../docs/logs/T-F07-01_20261215-0128.md) | Correcciones de la auditoría T-F07-07: HS-15 (el flujo de verificación envía la contraseña a la dirección que se le da) con amenaza A-36, escala de severidad común propuesta (altas abiertas: de 2 a 5, Q-174), referencias y cifras. HS-05, HS-06 siguen como decisión del responsable. CT-42…CT-45 PENDING. Preguntas Q-179, Q-180. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
