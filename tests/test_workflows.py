@@ -177,6 +177,20 @@ class QualitatWorkflowTests(unittest.TestCase):
         # L’anàlisi no pot obrir incidències al repositori pel seu compte.
         self.assertIn('allow_issue_writing: false', self.un('zaproxy/action-baseline@', passos))
 
+    def test_the_running_service_is_checked_with_the_smoke_test(self):
+        # El servei engegat es comprova amb la mateixa prova de fum que es fa servir contra el desplegament
+        # (RF-031), amb el cicle d’escriptura, i abans de l’anàlisi dinàmica. No amb dues peticions soltes.
+        passos = steps(job(QUALITAT, 'servei'))
+        fum = self.un('python portal/fum.py http://127.0.0.1:8080 --escriu', passos)
+        self.assertEqual(condition(fum), '')
+        self.assertNotIn('continue-on-error', fum)
+        ordre = [
+            next(i for i, pas in enumerate(passos) if text in pas)
+            for text in ['python portal/serveix.py', 'python portal/fum.py', 'zaproxy/action-baseline@']
+        ]
+        self.assertEqual(ordre, sorted(ordre))
+        self.assertNotIn('curl --silent --show-error --fail --output /dev/null', job(QUALITAT, 'servei'))
+
     def test_static_analysis_covers_python_and_javascript(self):
         self.assertIn('language: [python, javascript-typescript]', CODEQL)
         self.assertIn('queries: security-extended', CODEQL)
