@@ -29,7 +29,13 @@ El servidor no executa res ni consulta cap altre servei: el motor s’executa al
 - `POLITICA` prohibeix al navegador carregar res d’un altre lloc o enviar dades a cap altre lloc.
 - Amb les variables d’entorn `CEDIAL_USUARI` i `CEDIAL_CONTRASENYA`, el lloc demana aquest usuari i aquesta
   contrasenya. Sense, és obert a qui en tingui l’adreça. `SALUT` respon sempre, perquè la plataforma pugui
-  comprovar que el servidor funciona.
+  comprovar que el servidor funciona i que pot desar l’expedient.
+
+Què en queda escrit (`Registre`): una línia JSON per petició a la sortida estàndard, amb l’operació, l’estat, la
+durada i un identificador (`X-Correlation-ID`) que també rep qui l’ha feta. Cada error porta un codi d’`ERRORS`,
+el mateix a la resposta (`X-Error-Code`) i al registre. Al registre no hi arriba mai el contingut de l’expedient,
+la consulta d’una adreça ni cap credencial. Les variables `CEDIAL_ENTORN`, `CEDIAL_VERSIO` i `CEDIAL_NIVELL` en
+diuen l’entorn, la versió i el nivell mínim.
 """
 
 import argparse
@@ -40,10 +46,14 @@ import hmac
 import json
 import os
 import re
+import secrets
 import signal
 import sys
 import threading
+import time
+import traceback
 from collections import namedtuple
+from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit
@@ -51,7 +61,7 @@ from urllib.parse import quote, unquote, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 LLOC = ROOT / '_site'
 PORT = 8080
-# Ruta que respon sempre «ok», sense contrasenya: la que mira la plataforma per saber si el servidor funciona.
+# Ruta que respon «ok» sense contrasenya: la que mira la plataforma per saber si el servidor funciona.
 SALUT = '/salut'
 USUARI, CONTRASENYA = 'CEDIAL_USUARI', 'CEDIAL_CONTRASENYA'
 
@@ -123,6 +133,38 @@ CAPCALERES = {
     'X-Robots-Tag': 'noindex, nofollow',
 }
 
+# --- Registre i errors ---------------------------------------------------------------------------------------------
+SERVEI = 'avaluador-cedial'
+ENTORN, VERSIO, NIVELL = 'CEDIAL_ENTORN', 'CEDIAL_VERSIO', 'CEDIAL_NIVELL'
+NIVELLS = {'DEBUG': 10, 'INFO': 20, 'WARN': 30, 'ERROR': 40}
+# Capçalera amb l’identificador de la petició, que qui la fa pot triar, i la que diu quin error ha estat.
+CORRELACIO, CODI_ERROR = 'X-Correlation-ID', 'X-Error-Code'
+IDENTIFICADOR = re.compile(r'[A-Za-z0-9._-]{8,64}')
+# `traceparent` (W3C Trace Context), que envia un servidor intermedi que traça: versió, traça, tram i marques.
+TRACA = re.compile(r'(?!ff)[0-9a-f]{2}-(?!0{32})([0-9a-f]{32})-(?!0{16})[0-9a-f]{16}-[0-9a-f]{2}')
+# Catàleg d’errors: codi → (estat HTTP, nivell al registre). El codi va a la resposta i al registre; el text de
+# la resposta no diu mai res de dins del servidor.
+ERRORS = {
+    'AUT-401': (401, 'WARN'),  # falta l’usuari i la contrasenya, o no són els esperats
+    'LLOC-404': (404, 'WARN'),  # no és cap fitxer del lloc
+    'DAD-404': (404, 'WARN'),  # no és cap fitxer de les carpetes de l’expedient
+    'DAD-411': (411, 'WARN'),  # no es diu la mida del fitxer que es vol desar
+    'DAD-413': (413, 'WARN'),  # el fitxer passa de LIMIT
+    'DAD-400-INCOMPLET': (400, 'WARN'),  # han arribat menys octets dels anunciats
+    'DAD-400-UTF8': (400, 'WARN'),  # el fitxer no és text UTF-8
+    'DAD-500': (500, 'ERROR'),  # el sistema no deixa escriure a les carpetes
+    'SAL-405': (405, 'WARN'),  # SALUT només es pot llegir
+    'SAL-503': (503, 'ERROR'),  # no es pot desar l’expedient: el servei no està bé
+    'MET-501': (501, 'WARN'),  # un mètode que el servidor no admet
+    'PET-400': (400, 'WARN'),  # la petició no es pot llegir
+    'PET-414': (414, 'WARN'),  # l’adreça és massa llarga
+    'PET-431': (431, 'WARN'),  # les capçaleres són massa llargues
+    'PET-505': (505, 'WARN'),  # una versió d’HTTP que el servidor no parla
+    'INT-500': (500, 'ERROR'),  # una fallada que no s’esperava
+}
+# El servei no s’ha pogut engegar. No és cap resposta: només surt al registre.
+NO_ENGEGA = 'ENG-001'
+
 Recurs = namedtuple('Recurs', 'tipus dades comprimit empremta')
 
 
@@ -151,6 +193,72 @@ def carrega(carpeta):
     return lloc
 
 
+def versio_del_lloc(lloc):
+    """Nom de la versió que se serveix quan ningú no n’ha dit cap: una empremta de tots els fitxers del lloc."""
+    resum = hashlib.sha256()
+    for ruta in sorted(lloc):
+        resum.update((ruta + '\0' + lloc[ruta].empremta + '\n').encode('utf-8'))
+    return 'lloc-' + resum.hexdigest()[:12]
+
+
+def detall_de(exc):
+    """Una fallada, per al registre: de quina mena és, què diu i on ha passat."""
+    passos = traceback.extract_tb(exc.__traceback__)
+    lloc = f' ({Path(passos[-1].filename).name}:{passos[-1].lineno})' if passos else ''
+    return f'{type(exc).__name__}: {exc}{lloc}'
+
+
+class Registre:
+    """El registre del servei: una línia JSON per fet, amb els mateixos camps a totes.
+
+    No hi arriba mai el contingut de l’expedient, la consulta d’una adreça ni cap credencial: qui crida `escriu`
+    només hi passa camps que es poden llegir. Sense `sortida` no s’escriu enlloc.
+    """
+
+    def __init__(self, sortida=None, entorn='local', versio='', nivell='INFO'):
+        self.sortida, self.entorn, self.versio = sortida, entorn, versio
+        self.minim = NIVELLS[nivell]
+        self.pany = threading.Lock()
+        # Identificador de les línies que no són de cap petició: les d’engegar i aturar aquest procés.
+        self.proces = secrets.token_hex(16)
+
+    def escriu(self, nivell, missatge, operacio, correlation_id=None, trace_id=None, **camps):
+        """Escriu una línia. Els camps sense valor no hi surten."""
+        if self.sortida is None or NIVELLS[nivell] < self.minim:
+            return
+        ara = datetime.now(timezone.utc)
+        linia = {
+            'timestamp': ara.strftime('%Y-%m-%dT%H:%M:%S.') + '%03dZ' % (ara.microsecond // 1000),
+            'level': nivell,
+            'service': SERVEI,
+            'environment': self.entorn,
+            'version': self.versio,
+            'message': missatge,
+            'correlation_id': correlation_id or self.proces,
+            'trace_id': trace_id or self.proces,
+            'operation': operacio,
+        }
+        linia.update((nom, valor) for nom, valor in camps.items() if valor is not None)
+        # ensure_ascii: la línia es pot escriure a qualsevol consola i cap text no la pot partir en dues.
+        text = json.dumps(linia, ensure_ascii=True) + '\n'
+        with self.pany:
+            self.sortida.write(text)
+            self.sortida.flush()
+
+
+def registre_de(entorn, lloc, sortida):
+    """El registre que diuen les variables d’entorn: l’entorn, la versió i el nivell mínim."""
+    nivell = entorn.get(NIVELL, '').strip().upper() or 'INFO'
+    if nivell not in NIVELLS:
+        raise ErrorServidor(f'La variable {NIVELL} ha de ser una de: {", ".join(NIVELLS)}.')
+    return Registre(
+        sortida,
+        entorn.get(ENTORN, '').strip() or 'local',
+        entorn.get(VERSIO, '').strip() or versio_del_lloc(lloc),
+        nivell,
+    )
+
+
 class Magatzem:
     """Les carpetes de l’expedient. Només hi ha els fitxers de `CARPETES`, i cada un és text UTF-8."""
 
@@ -168,6 +276,10 @@ class Magatzem:
                 f'No es pot escriure a la carpeta de l’expedient ({self.carpeta}): {exc}. '
                 f'Se’n pot indicar una altra amb la variable {CARPETA_DADES}.'
             ) from exc
+
+    def disponible(self):
+        """Si ara mateix s’hi pot desar: hi ha totes les carpetes i s’hi pot escriure. És el que mira `SALUT`."""
+        return all((self.carpeta / nom).is_dir() for nom in CARPETES) and os.access(self.carpeta, os.W_OK | os.X_OK)
 
     def fitxer(self, ruta):
         """El fitxer d’una ruta com /dades/M05/entrada.json, o None si no és de la llista tancada."""
@@ -274,10 +386,88 @@ class Peticio(BaseHTTPRequestHandler):
     def do_DELETE(self):
         self.canvia(desa=False)
 
+    def handle_one_request(self):
+        """Atén una petició i, quan ja s’ha respost, en deixa una línia al registre."""
+        self.inici = time.perf_counter()
+        self.estat = self.codi_error = self.motiu = self.detall = self.usuari = None
+        self.ruta, self.operacio, self.octets = '', 'peticio', 0
+        # Fins que no s’han llegit les capçaleres, la petició té identificadors nous.
+        self.traca = self.correlacio = secrets.token_hex(16)
+        try:
+            super().handle_one_request()
+        except ConnectionError:
+            # Qui feia la petició ha tancat la connexió abans de rebre la resposta sencera.
+            self.close_connection = True
+        except Exception as exc:
+            # Una fallada que no s’esperava no pot deixar la petició sense resposta ni sense línia al registre.
+            self.close_connection = True
+            self.falla(exc)
+        if self.estat is not None:
+            self.anota()
+
+    def parse_request(self):
+        correcte = super().parse_request()
+        if correcte:
+            self.ruta = unquote(urlsplit(self.path).path)
+            traca = TRACA.fullmatch(self.headers.get('traceparent', '').strip())
+            if traca:
+                self.traca = self.correlacio = traca.group(1)
+            rebuda = self.headers.get(CORRELACIO, '').strip()
+            if IDENTIFICADOR.fullmatch(rebuda):
+                self.correlacio = rebuda
+        return correcte
+
+    def send_response(self, code, message=None):
+        self.estat = code
+        super().send_response(code, message)
+
     def end_headers(self):
         for nom, valor in CAPCALERES.items():
             self.send_header(nom, valor)
+        self.send_header(CORRELACIO, self.correlacio)
         super().end_headers()
+
+    def log_request(self, code='-', size='-'):
+        """La línia de cada petició s’escriu en acabar de respondre (`anota`), amb la durada."""
+
+    def log_message(self, format, *args):
+        # El que la capa HTTP diu pel seu compte: una petició que no acaba d’arribar.
+        self.server.registre.escriu('WARN', format % args, 'peticio', self.correlacio, self.traca)
+
+    def send_error(self, code, message=None, explain=None):
+        """Els errors de la capa HTTP, abans d’arribar a cap ruta: un mètode que no s’admet o una petició il·legible."""
+        tanca = [('Connection', 'close')]
+        if self.request_version == 'HTTP/0.9':
+            # Encara no se sap quin HTTP parla qui fa la petició, i a HTTP/0.9 una resposta no té estat ni capçaleres.
+            self.request_version = 'HTTP/1.0'
+        if code == 501:
+            return self.error('MET-501', 'Aquest servidor no admet aquest mètode.', self.command != 'HEAD', tanca)
+        codi = 'PET-%d' % code
+        self.error(codi if codi in ERRORS else 'PET-400', 'El servidor no ha pogut llegir la petició.', True, tanca)
+
+    def anota(self):
+        """La línia d’aquesta petició: què s’ha demanat, què s’ha respost i quant ha trigat."""
+        if self.codi_error:
+            nivell = ERRORS[self.codi_error][1]
+        else:
+            nivell = 'DEBUG' if self.operacio == 'salut' else 'INFO'
+        ruta = self.ruta[:200] or None
+        resum = ' '.join(part for part in [self.command, ruta, str(self.estat)] if part)
+        self.server.registre.escriu(
+            nivell,
+            resum + (': ' + self.motiu if self.motiu else ''),
+            self.operacio,
+            self.correlacio,
+            self.traca,
+            user_id=self.usuari,
+            method=self.command or None,
+            path=ruta,
+            status=self.estat,
+            duration_ms=round((time.perf_counter() - self.inici) * 1000, 1),
+            bytes=self.octets,
+            error_code=self.codi_error,
+            detail=self.detall,
+        )
 
     def envia(self, estat, tipus, cos, amb_cos, capcaleres=()):
         self.send_response(estat)
@@ -289,13 +479,33 @@ class Peticio(BaseHTTPRequestHandler):
         self.end_headers()
         if amb_cos and cos:
             self.wfile.write(cos)
+            self.octets = len(cos)
 
     def text(self, estat, missatge, amb_cos, capcaleres=()):
         self.envia(estat, 'text/plain' + UTF8, (missatge + '\n').encode('utf-8'), amb_cos, capcaleres)
 
+    def error(self, codi, missatge, amb_cos, capcaleres=(), detall=None):
+        """Respon amb un error del catàleg. `detall` només va al registre: a qui ha fet la petició no se li diu."""
+        self.codi_error, self.motiu, self.detall = codi, missatge, detall
+        self.text(ERRORS[codi][0], missatge, amb_cos, [(CODI_ERROR, codi), *capcaleres])
+
+    def falla(self, exc):
+        """Una fallada que no s’esperava: es respon sense dir què ha estat, si encara es pot, i s’anota."""
+        if self.estat is None:
+            try:
+                self.error(
+                    'INT-500', 'El servidor ha tingut un error intern.', self.command != 'HEAD', detall=detall_de(exc)
+                )
+            except OSError:
+                # Tampoc no es pot respondre: la connexió ja no hi és.
+                self.estat = self.estat or ERRORS['INT-500'][0]
+        else:
+            # La resposta ja havia començat i no es pot canviar: només en queda la línia del registre.
+            self.codi_error, self.motiu, self.detall = 'INT-500', 'La resposta s’ha interromput.', detall_de(exc)
+
     def demana_credencial(self, amb_cos):
-        self.text(
-            401,
+        self.error(
+            'AUT-401',
             'Cal l’usuari i la contrasenya que t’han donat amb l’adreça.',
             amb_cos,
             [('WWW-Authenticate', 'Basic realm="Avaluador CEDIAL", charset="UTF-8"')],
@@ -306,15 +516,31 @@ class Peticio(BaseHTTPRequestHandler):
         if esperada is None:
             return True
         esquema, _, valor = self.headers.get('Authorization', '').partition(' ')
-        return esquema.lower() == 'basic' and hmac.compare_digest(valor.strip().encode('utf-8'), esperada)
+        if esquema.lower() == 'basic' and hmac.compare_digest(valor.strip().encode('utf-8'), esperada):
+            self.usuari = self.server.usuari
+            return True
+        return False
+
+    def salut(self, amb_cos):
+        """Respon «ok» si el procés atén peticions i, quan desa l’expedient, si ara mateix el pot desar."""
+        magatzem = self.server.magatzem
+        if magatzem is not None and not magatzem.disponible():
+            return self.error('SAL-503', 'El servidor no pot desar l’expedient.', amb_cos)
+        self.text(200, 'ok', amb_cos)
 
     def respon(self, amb_cos):
-        ruta = unquote(urlsplit(self.path).path)
+        ruta = self.ruta
         if ruta == SALUT:
-            return self.text(200, 'ok', amb_cos)
+            self.operacio = 'salut'
+            return self.salut(amb_cos)
+        amb_carpetes = self.server.magatzem is not None and ruta.startswith(API)
+        if amb_carpetes:
+            self.operacio = 'carpetes.estat' if ruta == ESTAT else 'carpetes.llegeix'
+        else:
+            self.operacio = 'lloc.llegeix'
         if not self.autoritzada():
             return self.demana_credencial(amb_cos)
-        if self.server.magatzem is not None and ruta.startswith(API):
+        if amb_carpetes:
             return self.carpetes(ruta, amb_cos)
         lloc = self.server.lloc
         if ruta.endswith('/'):
@@ -324,7 +550,7 @@ class Peticio(BaseHTTPRequestHandler):
             if ruta + '/index.html' in lloc:
                 # Una carpeta sense la barra final: les pàgines enllacen els seus fitxers amb rutes relatives.
                 return self.envia(301, '', b'', amb_cos, [('Location', quote(ruta) + '/')])
-            return self.text(404, 'Aquesta pàgina no existeix.', amb_cos)
+            return self.error('LLOC-404', 'Aquesta pàgina no existeix.', amb_cos)
         comprimit = recurs.comprimit is not None and accepta_gzip(self.headers.get('Accept-Encoding'))
         etiqueta = '"' + recurs.empremta + ('-gzip' if comprimit else '') + '"'
         capcaleres = [('ETag', etiqueta)]
@@ -350,7 +576,7 @@ class Peticio(BaseHTTPRequestHandler):
             fitxer = magatzem.fitxer(ruta)
             cos = magatzem.llegeix(fitxer) if fitxer else None
             if cos is None:
-                return self.text(404, 'Aquest fitxer no és a les carpetes de l’expedient.', amb_cos)
+                return self.error('DAD-404', 'Aquest fitxer no és a les carpetes de l’expedient.', amb_cos)
             tipus = TIPUS[fitxer.suffix]
         capcaleres = [('Vary', 'Accept-Encoding')]
         if accepta_gzip(self.headers.get('Accept-Encoding')) and len(cos) > 1024:
@@ -361,19 +587,22 @@ class Peticio(BaseHTTPRequestHandler):
     def canvia(self, desa):
         """Desa un fitxer a la seva carpeta (PUT) o el treu (DELETE). `DELETE /dades/` les buida totes."""
         self.close_connection = True
-        ruta = unquote(urlsplit(self.path).path)
-        magatzem = self.server.magatzem
+        ruta, magatzem = self.ruta, self.server.magatzem
         # El cos es llegeix abans de respondre, també el d’una petició que es rebutja: si no, qui l’envia veu que
         # la connexió es talla i no la resposta que en diu el motiu. Un cos més gran que el límit no es llegeix.
         mida = self.headers.get('Content-Length', '')
         dades = self.rfile.read(int(mida)) if mida.isdigit() and int(mida) <= LIMIT else b''
         if ruta == SALUT:
-            return self.text(405, 'Aquesta ruta només es pot llegir.', True, [('Allow', 'GET, HEAD')])
+            self.operacio = 'salut'
+            return self.error('SAL-405', 'Aquesta ruta només es pot llegir.', True, [('Allow', 'GET, HEAD')])
+        self.operacio = 'carpetes.desa' if desa else 'carpetes.buida' if ruta == API else 'carpetes.treu'
         if not self.autoritzada():
             return self.demana_credencial(True)
         fitxer = magatzem.fitxer(ruta) if magatzem is not None else None
         if fitxer is None and not (magatzem is not None and ruta == API and not desa):
-            return self.text(404, 'Aquí no s’hi pot desar res: no és cap fitxer de les carpetes de l’expedient.', True)
+            return self.error(
+                'DAD-404', 'Aquí no s’hi pot desar res: no és cap fitxer de les carpetes de l’expedient.', True
+            )
         try:
             if not desa:
                 if fitxer is None:
@@ -382,30 +611,46 @@ class Peticio(BaseHTTPRequestHandler):
                     magatzem.treu(fitxer)
                 return self.text(200, 'tret', True)
             if not mida.isdigit():
-                return self.text(411, 'Cal dir la mida del fitxer.', True)
+                return self.error('DAD-411', 'Cal dir la mida del fitxer.', True)
             if int(mida) > LIMIT:
-                return self.text(413, f'El fitxer és massa gran: el límit és de {LIMIT // 1024} kB.', True)
+                return self.error('DAD-413', f'El fitxer és massa gran: el límit és de {LIMIT // 1024} kB.', True)
             if len(dades) != int(mida):
-                return self.text(400, 'El fitxer no ha arribat sencer.', True)
+                return self.error('DAD-400-INCOMPLET', 'El fitxer no ha arribat sencer.', True)
             try:
                 dades.decode('utf-8')
             except UnicodeDecodeError:
-                return self.text(400, 'A les carpetes de l’expedient només s’hi desa text UTF-8.', True)
+                return self.error('DAD-400-UTF8', 'A les carpetes de l’expedient només s’hi desa text UTF-8.', True)
             magatzem.desa(fitxer, dades)
             self.text(200, 'desat', True)
         except OSError as exc:
-            self.text(500, 'El servidor no ha pogut escriure a les carpetes de l’expedient: ' + str(exc), True)
+            # El motiu (el disc ple, un permís) és del servidor: va al registre i no a la resposta.
+            self.error(
+                'DAD-500',
+                'El servidor no ha pogut escriure a les carpetes de l’expedient.',
+                True,
+                detall=detall_de(exc),
+            )
 
 
 class Servidor(ThreadingHTTPServer):
     daemon_threads = True
 
-    def __init__(self, adreca, lloc, credencial=None, magatzem=None):
+    def __init__(self, adreca, lloc, credencial=None, magatzem=None, registre=None):
         super().__init__(adreca, Peticio)
         self.lloc = lloc
         self.credencial = credencial
+        # Qui entra amb la contrasenya surt al registre amb aquest nom; la contrasenya, mai.
+        self.usuari = base64.b64decode(credencial).decode('utf-8').partition(':')[0] if credencial else None
         # Sense magatzem només se serveix el lloc: les pàgines desen l’expedient a la pestanya.
         self.magatzem = magatzem
+        # Sense registre no s’escriu res.
+        self.registre = registre or Registre()
+
+    def handle_error(self, request, client_address):
+        """Una connexió que es trenca fora de cap petició: una línia del registre, i no una traça. No s’hi diu de qui."""
+        exc = sys.exc_info()[1]
+        detall = detall_de(exc) if exc is not None else None
+        self.registre.escriu('WARN', 'Una connexió s’ha tancat amb un error.', 'peticio', detail=detall)
 
 
 def atura(*_):
@@ -430,18 +675,29 @@ def main(argv=None):
     try:
         port = args.port if args.port is not None else port_de(os.environ)
         lloc, clau = carrega(args.lloc), credencial(os.environ)
+        registre = registre_de(os.environ, lloc, sys.stdout)
         magatzem = Magatzem(carpeta_dades(os.environ, args.dades))
-        servidor = Servidor((args.adreca, port), lloc, clau, magatzem)
+        servidor = Servidor((args.adreca, port), lloc, clau, magatzem, registre)
     except (ErrorServidor, OSError, OverflowError) as exc:
-        print('No s’ha engegat el servidor: ' + str(exc), file=sys.stderr)
+        # Encara no hi ha servei: la línia va a la sortida d’errors, amb el que se sap de l’entorn.
+        entorn = os.environ.get(ENTORN, '').strip() or 'local'
+        versio = os.environ.get(VERSIO, '').strip() or 'desconeguda'
+        Registre(sys.stderr, entorn, versio).escriu(
+            'ERROR', 'No s’ha engegat el servidor: ' + str(exc), 'servei.engega', error_code=NO_ENGEGA
+        )
         return 2
     # Un contenidor s’atura amb SIGTERM: sense això, el procés principal no hi respon i triga a aturar-se.
     signal.signal(signal.SIGTERM, atura)
+    adreca = f'http://{args.adreca}:{servidor.server_address[1]}/'
     acces = 'amb contrasenya' if servidor.credencial else 'obert'
-    print(
-        f'{len(servidor.lloc)} fitxers, {acces}, a http://{args.adreca}:{servidor.server_address[1]}/ · '
-        f'expedient a {magatzem.carpeta}',
-        flush=True,
+    registre.escriu(
+        'INFO',
+        f'Servei engegat a {adreca}: {len(servidor.lloc)} fitxers, {acces}.',
+        'servei.engega',
+        address=adreca,
+        files=len(servidor.lloc),
+        access=acces,
+        data_folder=str(magatzem.carpeta),
     )
     try:
         servidor.serve_forever()
@@ -449,6 +705,7 @@ def main(argv=None):
         pass
     finally:
         servidor.server_close()
+        registre.escriu('INFO', 'Servei aturat.', 'servei.atura')
     return 0
 
 
