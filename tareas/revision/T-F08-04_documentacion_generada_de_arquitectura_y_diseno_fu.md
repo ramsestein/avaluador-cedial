@@ -54,7 +54,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-15 | [`T-F08-04_20261215-0049.md`](../../docs/logs/T-F08-04_20261215-0049.md) | Arquitectura y diseño funcional tal como están construidos, con diagramas y 8 + 2 discordancias frente a las specs. RF-024 y RF-028 sin localizar en pantallas. CT-61 PENDING, propuesto PASS con reserva. Preguntas Q-117, Q-118. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
