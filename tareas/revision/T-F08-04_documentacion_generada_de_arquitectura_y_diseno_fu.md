@@ -56,6 +56,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 |---|---|---|
 | 2026-12-15 | [`T-F08-04_20261215-0049.md`](../../docs/logs/T-F08-04_20261215-0049.md) | Arquitectura y diseño funcional tal como están construidos, con diagramas y 8 + 2 discordancias frente a las specs. RF-024 y RF-028 sin localizar en pantallas. CT-61 PENDING, propuesto PASS con reserva. Preguntas Q-117, Q-118. |
 | 2026-12-15 | [`T-F08-04_20261215-0251`](../../docs/logs/T-F08-04_20261215-0251.md) | TP-1 de T-F08-05: arquitectura.md §5, §10, §11 y diseno_funcional.md §4, §5 rehechos contra 1e9e8da; RF-020, RF-023, RF-024 y RF-028 bien asignados; quedan A-06 (Q-207), F-D2 (Q-212) y dos defectos del §2 (A-09, F-D3) para la ejecución siguiente. CT-61 PENDING. |
+| 2026-12-15 | [`T-F08-04_20261215-0253`](../../docs/logs/T-F08-04_20261215-0253.md) | Corrige A-09 (identificadores INT del resumen en arquitectura.md §2) y F-D3 (RF del portal y del expediente de ejemplo en diseno_funcional.md §2). |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |

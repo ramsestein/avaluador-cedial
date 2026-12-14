@@ -2,7 +2,7 @@
 
 > **Estado:** propuesto, pendiente de aprobación del responsable técnico (tarea `T-F08-04`, control `CT-61`).
 > **Qué describe:** pantallas y flujos implementados en el commit congelado **`5c089f8`**. Toda cita `ruta:líneas` es `@ 5c089f8`. Se compara con `docs/specs/incrementos/I01/diseno_funcional.md` y `docs/RESUMEN_PROYECTO.md` leídos en ese commit.
-> **Cambios de esta ejecución (nueva ejecución de `T-F08-04`, TP-1 de `docs/auditorias/T-F08-05.md`):** solo el §4 y el §5, rehechos contra el resumen, las specs y el código de `1e9e8da`, y esta nota y la última frase del §6. El resto no se ha tocado y sigue siendo `@ 5c089f8`; el §2 tiene un defecto conocido (F-D3, §5.1) que no se corrige aquí.
+> **Cambios de esta ejecución (nueva ejecución de `T-F08-04`, TP-1 de `docs/auditorias/T-F08-05.md`):** solo el §4 y el §5, rehechos contra el resumen, las specs y el código de `1e9e8da`, y esta nota y la última frase del §6. El resto no se ha tocado y sigue siendo `@ 5c089f8`; el §2 tiene un defecto conocido (F-D3, §5.1) que no se corrige aquí. **Ejecución siguiente:** corrige ese defecto del §2 y nada más.
 > **No hay usuarios con cuentas ni permisos por usuario:** una credencial compartida (ADR-006). Las reglas del motor están pendientes de aprobación y cada resultado lo dice (`mode: prototip_no_aprovat`).
 > Nombres de botones y mensajes, tal como están en las páginas (catalán).
 
@@ -26,12 +26,12 @@ La barra del circuito la añade `motor/pont.js` a las páginas del recorrido.
 
 | Pantalla | Ruta | Para qué sirve | RF |
 |---|---|---|---|
-| Portal | `index.html` | Explica el circuito y lista los módulos con enlaces | RF-023 |
+| Portal | `index.html` | Explica el circuito y lista los módulos con enlaces | RF-024, RF-028 |
 | Formulari | `formulari/index.html` | Preparar las declaraciones del solicitante | RF-021, RN-012 |
 | Revisor | `revisor/index.html` | Revisar hechos y evidencias, y avanzar a la evaluación | RF-022 |
 | Pipeline | `pipeline/index.html` | Muestra la orden del motor por línea de órdenes; no ejecuta Python | RF-023 |
 | Motor y expediente | `motor/index.html` | Evaluar los módulos y ver el estado del expediente | RF-026, RF-027 |
-| Demo | `demo/index.html` | Resultados del motor sobre un expediente sintético, generados al construir | RF-023 |
+| Expedient d’exemple | `demo/index.html` | Resultados del motor sobre un expediente sintético, generados al construir | RF-024 |
 
 ### 2.1. Formulari
 
@@ -93,7 +93,7 @@ Todos los RF del resumen, de RF-001 a RF-031, tienen entrada en esta tabla. Ning
 | N.º | Spec (`@ 1e9e8da`) | Implementado o documento (`@ 1e9e8da`) | Efecto | Pregunta |
 |---|---|---|---|---|
 | F-D2 | La spec no recoge el estado `desfasat` de la tabla del motor ni el corte de una evaluación a los 120 s (0 coincidencias de «desfasat», «a_punt», «falten» y «120» en el fichero) | Implementados: `motor/expedient.js:25` → «const ESPERA_MAXIMA = 120000;»; `motor/expedient.js:288` → ««desfasat» : és a la sessió, però es va avaluar amb un antecedent que ha canviat» | No descrito | `Q-212` |
-| F-D3 | `docs/specs/incrementos/I01/diseno_funcional.md:57` → «RF-023» para el pipeline; `:59` → «RF-024, RF-028» para el portal | `docs/generada/diseno_funcional.md` §2 asigna `RF-023` al portal y a la página del expediente de ejemplo | La columna RF de la tabla del §2 contradice al §4 corregido. **No se corrige en esta ejecución**: el §2 queda fuera del alcance de TP-1; lo corrige la ejecución siguiente de `T-F08-04` | — |
+| F-D3 | `docs/specs/incrementos/I01/diseno_funcional.md:57` → «RF-023» para el pipeline; `:59` → «RF-024, RF-028» para el portal | `docs/generada/diseno_funcional.md` §2 asigna `RF-023` al portal y a la página del expediente de ejemplo | La columna RF de la tabla del §2 contradice al §4 corregido. **Corregida** en la ejecución de las 02:53 de `T-F08-04` (sobre `dcd9d42`): el portal es RF-024 y RF-028, y la página del expediente de ejemplo, RF-024, como en el §4 y en `docs/specs/incrementos/I01/diseno_funcional.md:59` | — |
 
 ### 5.2. Diferencias de la versión anterior que ya no existen
 

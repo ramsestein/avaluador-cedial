@@ -2,7 +2,7 @@
 
 > **Estado:** propuesto, pendiente de aprobación del responsable técnico (tarea `T-F08-04`, control `CT-61`).
 > **Qué describe:** el código congelado, commit **`5c089f8`** (último cambio de código: `44207d0`). Toda cita `ruta:líneas` es `@ 5c089f8`. Las diferencias con `docs/specs/arquitectura.md` (leído con `git show 1e9e8da:docs/specs/arquitectura.md`) están en el §10.
-> **Cambios de esta ejecución (nueva ejecución de `T-F08-04`, TP-1 de `docs/auditorias/T-F08-05.md`):** solo el §5 (su último punto y el del volumen), el §10 y el §11, rehechos contra la spec y el código de `1e9e8da`, y esta nota. El resto no se ha tocado y sigue siendo `@ 5c089f8`; el §2 tiene un defecto conocido (A-09, §10) que no se corrige aquí.
+> **Cambios de esta ejecución (nueva ejecución de `T-F08-04`, TP-1 de `docs/auditorias/T-F08-05.md`):** solo el §5 (su último punto y el del volumen), el §10 y el §11, rehechos contra la spec y el código de `1e9e8da`, y esta nota. El resto no se ha tocado y sigue siendo `@ 5c089f8`; el §2 tiene un defecto conocido (A-09, §10) que no se corrige aquí. **Ejecución siguiente:** corrige ese defecto del §2 y nada más.
 > **Qué no dice:** nada de lo que sigue está desplegado ni se ha probado en GitHub Actions o en Sliplane: la rama `kodex/arranque-y-cierre` no se ha subido. El despliegue se describe desde `railpack.json` y los flujos de trabajo, no desde un entorno que funcione (`PENDING`, fase 9).
 > **Lo no encontrado** se escribe «No encontrado en el código ni en specs».
 
@@ -32,10 +32,11 @@ Integraciones externas (resumen §8). Ninguna se hace en tiempo de ejecución de
 
 | ID | Qué es | Dónde está en el código | Comprobación |
 |---|---|---|---|
-| INT-001 | Pyodide, obtenido al construir | `portal/obte_pyodide.py:128-144`, huellas de `portal/pyodide.lock.json`; `railpack.json` (paso de construcción) | Tamaño y SHA-256 del archivo y de cada fichero; sin URL en ejecución |
-| INT-002 | Sliplane construye desde GitHub con Railpack | `railpack.json` (`provider python`, versiones, `startCommand`) | No verificado: nada desplegado |
-| INT-003 | GitHub Actions | `.github/workflows/` (5 ficheros, §8) | No ejecutado |
-| INT-004 | Intermediario de la plataforma delante del servidor | `/salut` sin credencial (`portal/serveix.py:1019-1024`); `PORT` (`:708-714`); la dirección de cliente que ve el proceso | No verificado; ver `docs/generada/api.md` §2.5 |
+| INT-004 | Pyodide, obtenido al construir | `portal/obte_pyodide.py:128-144`, huellas de `portal/pyodide.lock.json`; `railpack.json` (paso de construcción) | Tamaño y SHA-256 del archivo y de cada fichero; sin URL en ejecución |
+| INT-003 | Sliplane construye desde GitHub con Railpack | `railpack.json` (`provider python`, versiones, `startCommand`) | No verificado: nada desplegado |
+| INT-001 | GitHub: repositorio y Actions | `.github/workflows/` (5 ficheros, §8) | No ejecutado |
+| — (parte de INT-003; el resumen no le da identificador) | Intermediario de la plataforma delante del servidor | `/salut` sin credencial (`portal/serveix.py:1019-1024`); `PORT` (`:708-714`); la dirección de cliente que ve el proceso | No verificado; ver `docs/generada/api.md` §2.5 |
+| INT-002 | Fuentes normativas, consultadas a mano y registradas en `referencies/` | No está en el código: `referencies/` (`docs/specs/arquitectura.md:205`) | Fuera de la ejecución |
 
 ## 3. Componentes
 
@@ -236,7 +237,7 @@ Todos los ADR están «Propuesto, pendiente de aprobación» (`docs/specs/adr/`)
 | N.º | Spec (`@ 1e9e8da`) | Código o documento (`@ 1e9e8da`) | Efecto | Pregunta |
 |---|---|---|---|---|
 | A-06 | `docs/specs/arquitectura.md:157` → «Actions: Proves · Qualitat · CodeQL · Portal»; ninguna spec de arquitectura, de ADR ni de incremento nombra GitHub Pages (`git grep -i pages 1e9e8da -- docs/specs/adr docs/specs/arquitectura.md docs/specs/incrementos`: 0 coincidencias) | `.github/workflows/portal.yml:85-100` → «Publica a GitHub Pages» (`actions/deploy-pages`), solo si Pages está activado con origen «GitHub Actions»; atestigua además la procedencia del sitio | Hay un segundo destino público del sitio que el diseño no recoge y que ADR-009 (un único entorno desplegado) no prevé | `Q-207` |
-| A-09 | `docs/specs/arquitectura.md:204-207` → «INT-001 \| GitHub: repositorio y Actions», INT-002 fuentes normativas, INT-003 Sliplane, INT-004 Pyodide; son los del resumen (`docs/RESUMEN_PROYECTO.md:314-317`) | `docs/generada/arquitectura.md:34-37` (§2 de este documento) → «INT-001 \| Pyodide, obtenido al construir»: numera INT-001 Pyodide, INT-002 Sliplane, INT-003 GitHub Actions e INT-004 un intermediario que el resumen no tiene | Los identificadores del §2 no son los del resumen; los identificadores no se reutilizan ni se renumeran (`docs/RESUMEN_PROYECTO.md:21`). **No se corrige en esta ejecución**: el §2 queda fuera del alcance de TP-1; lo corrige la ejecución siguiente de `T-F08-04` | — |
+| A-09 | `docs/specs/arquitectura.md:204-207` → «INT-001 \| GitHub: repositorio y Actions», INT-002 fuentes normativas, INT-003 Sliplane, INT-004 Pyodide; son los del resumen (`docs/RESUMEN_PROYECTO.md:314-317`) | `docs/generada/arquitectura.md:34-37` (§2 de este documento) → «INT-001 \| Pyodide, obtenido al construir»: numera INT-001 Pyodide, INT-002 Sliplane, INT-003 GitHub Actions e INT-004 un intermediario que el resumen no tiene | Los identificadores del §2 no son los del resumen; los identificadores no se reutilizan ni se renumeran (`docs/RESUMEN_PROYECTO.md:21`). **Corregida** en la ejecución de las 02:53 de `T-F08-04` (sobre `dcd9d42`): el §2 usa los identificadores del resumen, en su orden de la tabla de este documento, y el intermediario queda sin identificador propio, dentro de INT-003 | — |
 
 ### 10.2. Diferencias de la versión anterior que ya no existen
 
