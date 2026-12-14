@@ -11,6 +11,7 @@ import http.client
 import io
 import json
 import re
+import socket
 import tempfile
 import threading
 import unittest
@@ -21,7 +22,17 @@ from unittest import mock
 
 from portal import construeix, serveix
 
-CAMPS = {'timestamp', 'level', 'service', 'environment', 'version', 'message', 'correlation_id', 'operation'}
+CAMPS = {
+    'timestamp',
+    'level',
+    'service',
+    'environment',
+    'version',
+    'message',
+    'correlation_id',
+    'trace_id',
+    'operation',
+}
 CAMPS_DE_PETICIO = {'method', 'path', 'status', 'duration_ms', 'bytes'}
 
 
@@ -149,6 +160,38 @@ class RegistreTests(unittest.TestCase):
         self.assertEqual(len(vistos), 6)
         self.assertEqual({linia['correlation_id'] for linia in self.linies(7)[1:]}, vistos)
 
+    def test_the_trace_id_is_the_one_of_the_proxy_or_a_new_one(self):
+        # Un servidor intermedi que traça les peticions envia `traceparent` (W3C): versió, traça, tram i marques.
+        traca = '0af7651916cd43dd8448eb211c80319c'
+        tram = {'traceparent': '00-' + traca + '-b7ad6b7169203331-01'}
+        _, capcaleres, _ = self.demana('GET', '/', capcaleres=tram)
+        self.assertEqual(capcaleres['X-Correlation-ID'], traca)
+        _, capcaleres, _ = self.demana('GET', '/', capcaleres={**tram, 'X-Correlation-ID': 'expedient-42'})
+        self.assertEqual(capcaleres['X-Correlation-ID'], 'expedient-42')
+        linies = self.linies(2)
+        self.assertEqual(
+            [(linia['trace_id'], linia['correlation_id']) for linia in linies],
+            [(traca, traca), (traca, 'expedient-42')],
+        )
+        # Sense la capçalera, o amb una que no és vàlida, la traça és nova i és també la correlació.
+        noves = set()
+        for dolenta in [
+            None,
+            '00-' + '0' * 32 + '-b7ad6b7169203331-01',
+            '00-' + traca[:31] + '-b7ad6b7169203331-01',
+            'ff-' + traca + '-b7ad6b7169203331-01',
+            '00-' + traca.upper() + '-b7ad6b7169203331-01',
+            traca,
+        ]:
+            with self.subTest(dolenta=dolenta):
+                _, capcaleres, _ = self.demana('GET', '/', capcaleres={'traceparent': dolenta} if dolenta else None)
+                linia = self.linies(3 + len(noves))[-1]
+                self.assertRegex(linia['trace_id'], r'^[0-9a-f]{32}$')
+                self.assertNotIn(linia['trace_id'], {traca, '0' * 32})
+                self.assertEqual((linia['correlation_id'], capcaleres['X-Correlation-ID']), (linia['trace_id'],) * 2)
+                noves.add(linia['trace_id'])
+        self.assertEqual(len(noves), 6)
+
     def test_every_error_carries_the_same_code_in_the_answer_and_in_the_log(self):
         ruta = serveix.API + 'M05/entrada.json'
         casos = [
@@ -159,7 +202,7 @@ class RegistreTests(unittest.TestCase):
             ('DAD-413', 413, 'WARN', dict(metode='PUT', ruta=ruta, mida=str(serveix.LIMIT + 1))),
             ('DAD-400-UTF8', 400, 'WARN', dict(metode='PUT', ruta=ruta, cos=b'\xff\xfe')),
             ('SAL-405', 405, 'WARN', dict(metode='PUT', ruta=serveix.SALUT, cos=b'x')),
-            ('MET-501', 501, 'ERROR', dict(metode='POST', ruta='/')),
+            ('MET-501', 501, 'WARN', dict(metode='POST', ruta='/')),
             ('AUT-401', 401, 'WARN', dict(metode='GET', ruta='/', port=self.tancat)),
             ('AUT-401', 401, 'WARN', dict(metode='PUT', ruta=ruta, cos=b'{}', port=self.tancat)),
         ]
@@ -188,6 +231,59 @@ class RegistreTests(unittest.TestCase):
         (linia,) = self.linies()
         self.assertEqual((linia['level'], linia['error_code'], linia['status']), ('ERROR', 'DAD-500', 500))
         self.assertIn('No space left on device', linia['detail'])
+
+    def test_an_unexpected_failure_is_answered_without_saying_what_it_was(self):
+        with mock.patch.object(self.magatzem, 'estat', side_effect=RuntimeError('detall intern de la fallada')):
+            estat, capcaleres, cos = self.demana('GET', serveix.ESTAT)
+        self.assertEqual((estat, capcaleres['X-Error-Code']), (500, 'INT-500'))
+        self.assertEqual(capcaleres['Content-Security-Policy'], serveix.POLITICA)
+        self.assertNotIn('detall intern', cos.decode('utf-8'))
+        self.assertNotIn('Traceback', cos.decode('utf-8'))
+        (linia,) = self.linies()
+        self.assertEqual(
+            (linia['level'], linia['error_code'], linia['status'], linia['operation']),
+            ('ERROR', 'INT-500', 500, 'carpetes.estat'),
+        )
+        self.assertEqual(linia['correlation_id'], capcaleres['X-Correlation-ID'])
+        self.assertIn('RuntimeError', linia['detail'])
+        self.assertIn('detall intern de la fallada', linia['detail'])
+        # El servidor continua atenent les peticions següents.
+        self.assertEqual(self.demana('GET', '/')[0], 200)
+
+    def envia_tal_qual(self, octets, metode):
+        """Envia aquests octets i tanca l’enviament: el que no faria cap navegador, i el servidor ha de respondre igual."""
+        connexio = socket.create_connection(('127.0.0.1', self.port), timeout=10)
+        try:
+            connexio.sendall(octets)
+            connexio.shutdown(socket.SHUT_WR)
+            resposta = http.client.HTTPResponse(connexio, method=metode)
+            resposta.begin()
+            return resposta.status, resposta.headers, resposta.read()
+        finally:
+            connexio.close()
+
+    def test_a_file_that_does_not_arrive_whole_is_not_stored(self):
+        ruta = serveix.API + 'M05/entrada.json'
+        capcalera = 'PUT %s HTTP/1.1\r\nHost: prova\r\nContent-Length: 10\r\n\r\n' % ruta
+        estat, capcaleres, _ = self.envia_tal_qual(capcalera.encode('ascii') + b'{"a"', 'PUT')
+        self.assertEqual((estat, capcaleres['X-Error-Code']), (400, 'DAD-400-INCOMPLET'))
+        self.assertIsNone(self.magatzem.llegeix(self.magatzem.fitxer(ruta)))
+        (linia,) = self.linies()
+        self.assertEqual(
+            (linia['level'], linia['error_code'], linia['operation']), ('WARN', 'DAD-400-INCOMPLET', 'carpetes.desa')
+        )
+
+    def test_a_request_the_server_cannot_read_is_refused_with_its_code(self):
+        estat, capcaleres, cos = self.envia_tal_qual(b'GET / HTTP/9.9\r\n\r\n', 'GET')
+        self.assertEqual((estat, capcaleres['X-Error-Code']), (505, 'PET-505'))
+        self.assertEqual(capcaleres['Content-Type'], 'text/plain; charset=utf-8')
+        self.assertNotIn(b'<', cos)
+        (linia,) = self.linies()
+        self.assertEqual(
+            (linia['level'], linia['error_code'], linia['status'], linia['operation']),
+            ('WARN', 'PET-505', 505, 'peticio'),
+        )
+        self.assertEqual(linia['correlation_id'], capcaleres['X-Correlation-ID'])
 
     def test_what_is_stored_and_the_password_never_reach_the_log(self):
         desat = 'TEXT-DE-L-EXPEDIENT-QUE-NO-HA-DE-SORTIR'
@@ -295,6 +391,7 @@ class ConfiguracioDelRegistreTests(unittest.TestCase):
         with (
             mock.patch.object(serveix.Servidor, 'serve_forever', side_effect=KeyboardInterrupt),
             mock.patch.dict('os.environ', {'CEDIAL_ENTORN': 'proves', 'CEDIAL_USUARI': '', 'CEDIAL_CONTRASENYA': ''}),
+            mock.patch.object(serveix.signal, 'signal'),
             contextlib.redirect_stdout(sortida),
         ):
             self.assertEqual(serveix.main(arguments), 0)
@@ -306,6 +403,47 @@ class ConfiguracioDelRegistreTests(unittest.TestCase):
         )
         self.assertTrue(re.fullmatch(r'http://127\.0\.0\.1:\d+/', engega['address']), engega['address'])
         self.assertEqual(Path(engega['data_folder']), dades.resolve())
+        # Les dues línies són del mateix procés: comparteixen identificadors.
+        self.assertRegex(engega['trace_id'], r'^[0-9a-f]{32}$')
+        self.assertEqual(
+            (linies[1]['correlation_id'], linies[1]['trace_id']), (engega['correlation_id'], engega['trace_id'])
+        )
+
+    def test_a_start_that_fails_is_one_json_line_with_its_code(self):
+        sortida, errors = io.StringIO(), io.StringIO()
+        with (
+            # Si el servidor arribés a engegar-se, la prova ha de fallar i no quedar-se servint.
+            mock.patch.object(serveix.Servidor, 'serve_forever', side_effect=KeyboardInterrupt),
+            mock.patch.object(serveix.signal, 'signal'),
+            mock.patch.dict('os.environ', {'CEDIAL_ENTORN': 'proves', 'CEDIAL_NIVELL': 'tot'}),
+            contextlib.redirect_stdout(sortida),
+            contextlib.redirect_stderr(errors),
+        ):
+            self.assertEqual(serveix.main(['--lloc', str(self.tmp / 'lloc'), '--port', '0']), 2)
+        self.assertEqual(sortida.getvalue(), '')
+        (linia,) = (json.loads(text) for text in errors.getvalue().splitlines())
+        self.assertEqual(
+            (linia['level'], linia['operation'], linia['error_code'], linia['environment']),
+            ('ERROR', 'servei.engega', 'ENG-001', 'proves'),
+        )
+        self.assertIn('CEDIAL_NIVELL', linia['message'])
+
+    def test_a_connection_that_breaks_is_a_line_of_the_log_too(self):
+        sortida, errors = io.StringIO(), io.StringIO()
+        registre = serveix.Registre(sortida, entorn='proves', versio='v', nivell='INFO')
+        servidor = serveix.Servidor(('127.0.0.1', 0), self.lloc, registre=registre)
+        self.addCleanup(servidor.server_close)
+        with contextlib.redirect_stderr(errors):
+            try:
+                raise ConnectionResetError('connexió tallada')
+            except ConnectionResetError:
+                servidor.handle_error(None, ('127.0.0.1', 1))
+        self.assertEqual(errors.getvalue(), '')
+        (linia,) = (json.loads(text) for text in sortida.getvalue().splitlines())
+        self.assertEqual((linia['level'], linia['operation']), ('WARN', 'peticio'))
+        self.assertIn('ConnectionResetError', linia['detail'])
+        # Qui s’ha connectat no surt al registre.
+        self.assertNotIn('127.0.0.1', sortida.getvalue())
 
 
 if __name__ == '__main__':

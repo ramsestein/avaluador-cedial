@@ -578,8 +578,9 @@ class ArrencadaTests(unittest.TestCase):
                 self.assertEqual(
                     serveix.main(['--lloc', str(lloc), '--dades', str(ocupat / 'expedient'), '--port', '0']), 2
                 )
-            self.assertIn('No es pot escriure a la carpeta de l’expedient', sortida.getvalue())
-            self.assertEqual(len(sortida.getvalue().splitlines()), 1)
+            # Una sola línia al registre, amb el motiu.
+            (linia,) = sortida.getvalue().splitlines()
+            self.assertIn('No es pot escriure a la carpeta de l’expedient', json.loads(linia)['message'])
             self.assertEqual(ocupat.read_text(encoding='utf-8'), 'un fitxer, no una carpeta')
 
     def test_one_variable_alone_does_not_leave_the_site_open(self):
@@ -609,7 +610,7 @@ class ArrencadaTests(unittest.TestCase):
             sortida = io.StringIO()
             with contextlib.redirect_stderr(sortida):
                 self.assertEqual(serveix.main(['--lloc', tmp, '--port', '0']), 2)
-            self.assertIn('no conté el lloc construït', sortida.getvalue())
+            self.assertIn('no conté el lloc construït', json.loads(sortida.getvalue())['message'])
             self.assertEqual(len(sortida.getvalue().splitlines()), 1)
 
 
