@@ -85,14 +85,14 @@ Si el expediente se perdió o cambió (por ejemplo, un despliegue sin volumen): 
 
 ## 6. Comunicación
 
-Avisar a las personas validadoras de que el servicio vuelve a la versión anterior y de que el trabajo posterior a la última copia puede haberse perdido: «No encontrado en el código ni en specs» el canal (`Q-008`).
+Avisar a las personas validadoras de que el servicio vuelve a la versión anterior y de que el trabajo posterior a la última copia puede haberse perdido: «No encontrado en el código ni en specs» el canal (`Q-125`).
 
 ## 7. Prueba del procedimiento
 
 | Prueba | Estado | Qué hace falta |
 |---|---|---|
 | Rollback en el entorno de validación (despliegue → versión anterior → prueba de humo) | `PENDING` | Que exista el servicio en Sliplane y al menos dos despliegues: lo hace `ramsestein`, sin tocar el expediente de los validadores (o con una copia previa). Registrar fecha, commits, duración y la salida de `portal/fum.py` |
-| Restauración del expediente (la parte de datos) | Probada **en local** el 2026-12-15, no en el entorno | `backups_y_restauracion.md` §6 |
+| Restauración del expediente (la parte de datos) | Probada **en local** el 2026-12-15, no en el entorno | `backups_y_restauracion.md` §4 |
 
 **No hay evidencia de una prueba de rollback**; el criterio «hay evidencia de una prueba de rollback en staging» queda `PENDING`. La razón: no hay staging (ADR-009: un único entorno, aún sin crear).
 
@@ -115,4 +115,4 @@ Plantilla de registro de la prueba (rellena quien la haga):
 | CT-65 | `N/A` propuesto | No hay base de datos ni migraciones (ADR-006, §4). Formato versionado y estrategia escrita |
 | CT-66 | `PENDING` | Procedimiento escrito (§1–§6); no está probado, y la primera vuelta atrás no existe. Impacto de migraciones: ninguno (§4) |
 
-Preguntas: `Q-018`, `Q-047`, `Q-008`; propuestas: `Q-105` (umbrales para decidir un rollback), `Q-106` (qué pasa con la cadena de auditoría si se vuelve a una versión que no la conoce).
+Preguntas: `Q-018`, `Q-047`, `Q-125` (canal de aviso); propuestas: `Q-105` (umbrales para decidir un rollback), `Q-106` (qué pasa con la cadena de auditoría si se vuelve a una versión que no la conoce).
