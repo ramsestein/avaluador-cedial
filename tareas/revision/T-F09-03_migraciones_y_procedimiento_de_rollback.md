@@ -49,7 +49,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-15 | [`T-F09-03_20261215-0044.md`](../../docs/logs/T-F09-03_20261215-0044.md) | Procedimiento de rollback escrito (redesplegar un commit anterior o revertir con PR; recuperación con copia.py). Sin migraciones: CT-65 N/A propuesto. Prueba del procedimiento sin hacer: CT-66 PENDING. Preguntas Q-105, Q-106. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
