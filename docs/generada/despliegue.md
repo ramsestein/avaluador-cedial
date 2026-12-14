@@ -80,10 +80,10 @@ Quien lo hace necesita: ser administradora del repositorio en GitHub, tener la c
 
 Fuera del horario de servicio (§2):
 
-1. **Confirma la aprobación:** el cambio está integrado en `main` por un Pull Request que el responsable técnico ha aprobado. Anota el identificador del commit (los 7 primeros caracteres).
+1. **Confirma la aprobación, sin integrar todavía:** el Pull Request está aprobado por el responsable técnico y **aún no** está integrado en `main`, porque integrar ya despliega (`portal/README.md:97`). Anota el identificador de su último commit (los 7 primeros caracteres).
 2. **Haz una copia del expediente** (obligatorio antes de cada despliegue, `ADR-009:48`): `python portal/copia.py desa --origen https://NOMBRE-DEL-SERVICIO.sliplane.app --sortida copia-AAAAMMDD.zip`, con la credencial en las variables de tu terminal (`docs/generada/backups_y_restauracion.md` §3). Comprueba que acaba con `Còpia desada` y guarda el fichero fuera del repositorio.
 3. **Mira qué versión hay ahora** (la «versión estable anterior»): anota el commit actual del servicio, para saber a cuál volver (`docs/generada/rollback.md` §3).
-4. Deja que Sliplane construya y despliegue (es automático con cada integración en `main`; si lo has desactivado, lanza el despliegue a mano desde Sliplane).
+4. **Integra el Pull Request en `main`** (lo hace el responsable técnico) y deja que Sliplane construya y despliegue: es automático con cada integración; si has desactivado el despliegue automático (`Q-104`), lánzalo a mano desde Sliplane.
 5. Espera a que Sliplane diga que el servicio está en marcha y pasa a §6. **No des el despliegue por bueno sin hacer §6.**
 
 ### 5.3. Parar el servicio
@@ -123,7 +123,7 @@ Además, a mano y en un navegador (`portal/README.md:97`): abre la dirección, e
 
 | # | Paso del Checklist §13 | En este proyecto | Dónde |
 |---|---|---|---|
-| 1 | Confirmar aprobación | Pull Request aprobado por el responsable e integrado en `main`; no la exige ninguna herramienta (CT-21) | §3, §5.2 paso 1 |
+| 1 | Confirmar aprobación | Pull Request aprobado por el responsable y todavía sin integrar en `main` (integrar despliega); no la exige ninguna herramienta (CT-21) | §3, §5.2 paso 1 |
 | 2 | Verificar versión y artefacto | Commit de `main`. No hay artefacto propio: Sliplane construye y sirve; no queda ligado a un commit (riesgo 3) | §8 |
 | 3 | Comprobar estado de la infraestructura | Servicio, volumen y variables en el panel de Sliplane; recursos y límites: «No encontrado en el código ni en specs» | §5.1, `docs/generada/evidencia_staging.md` §3 |
 | 4 | Verificar backups | `portal/copia.py desa` antes de cada despliegue | §5.2 paso 2 |
