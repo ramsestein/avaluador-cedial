@@ -56,6 +56,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 | 2026-12-14 | [`T-I01-03_20261214-2229.md`](../../docs/logs/T-I01-03_20261214-2229.md) | Creadas `T-001` … `T-008` en `tareas/pendientes/` y `docs/generada/plan_implementacion.md`; marcador de `T-I01-05` sustituido. Dependencias sin ciclos (comprobado con un guion). `T-001`, `T-002` y el límite de `T-003` ya tenían código antes de esta tarea: pregunta propuesta `Q-027`. CT-25: propuesto PASS tras la auditoría `T-I01-04`. Pendiente de aprobación |
 | 2026-12-15 | [`T-I01-03_20261215-0005`](../../docs/logs/T-I01-03_20261215-0005.md) | Segunda ejecución: plan corregido (tabla real de ficheros compartidos y orden seguido, tareas de corrección integradas, evidencia por tarea). Las nueve parejas siguen sin dependencia declarada (Q-053). Pregunta Q-087. |
 | 2026-12-15 | [`T-I01-03_20261215-0111`](../../docs/logs/T-I01-03_20261215-0111.md) | Tercera ejecución: quince tareas; corregida la afirmación falsa de que no había solapes: trece parejas de tareas que comparten fichero sin dependencia, con una excepción escrita propuesta (Q-053, Q-087, Q-160). CT-25 PENDING. Pregunta Q-173. |
+| 2026-12-15 | [`T-I01-03_20261215-0146`](../../docs/logs/T-I01-03_20261215-0146.md) | Cuarta ejecución (H-20, H-21): qué se repite por T-015 (T-I01-05 y T-I01-08, ya repetidas), frase del mapa al día con 31b7c1d, batería en la excepción de las parejas, Q-189. CT-25 PENDING. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
