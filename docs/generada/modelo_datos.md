@@ -1,7 +1,8 @@
 # Modelo de datos — Avaluador CEDIAL
 
 > **Estado:** propuesto, pendiente de aprobación del responsable técnico (tarea `T-F08-01`, control `CT-59`).
-> **Qué describe:** el código congelado, commit **`5c089f8`**. Toda cita `ruta:líneas` es `@ 5c089f8`, salvo que lleve otro commit. Las diferencias con `docs/specs/modelo_datos.md` (leído con `git show 5c089f8:docs/specs/modelo_datos.md`, porque otro agente lo está reescribiendo) están en el §10.
+> **Qué describe:** el código congelado, commit **`5c089f8`**. Toda cita `ruta:líneas` es `@ 5c089f8`, salvo que lleve otro commit. Las diferencias con `docs/specs/modelo_datos.md` (leído con `git show 1e9e8da:docs/specs/modelo_datos.md`) están en el §10.
+> **Cambios de esta ejecución (nueva ejecución de `T-F08-01`, TP-1 de `docs/auditorias/T-F08-05.md`):** solo el §10, rehecho contra la spec de `1e9e8da`, y esta nota. El resto no se ha tocado y sigue siendo `@ 5c089f8`; el código citado es idéntico en `1e9e8da` (§10).
 > **No hay base de datos** (ADR-006): el modelo son ficheros de texto con formato declarado y huellas que los enlazan. **No hay migraciones**: ni carpeta de migraciones, ni herramienta, ni versión de esquema de base de datos (No encontrado en el código ni en specs). El equivalente son las versiones de formato del §8.
 > Las rutas HTTP que leen y escriben estos ficheros están en `docs/generada/api.md`.
 
@@ -188,20 +189,31 @@ Migraciones de datos guardados: No encontrado en el código ni en specs. Al camb
 
 Ningún secreto se guarda en el repositorio ni en la carpeta de datos (`.env.example:1-4`).
 
-## 10. Diferencias con `docs/specs/modelo_datos.md` @ `5c089f8`
+## 10. Diferencias con `docs/specs/modelo_datos.md` @ `1e9e8da`
 
-| N.º | Spec | Código | Efecto |
-|---|---|---|---|
-| M-01 | Cabecera y §3: el registro de auditoría, la copia y las métricas son «a construir» (`T-002`, `T-004`, `T-001`) | Existen (§7) | Spec desfasada |
-| M-02 | §4: no lista `CEDIAL_ESCRIPTURES_PER_MINUT`; `CEDIAL_ENTORN`, `CEDIAL_VERSIO` y `CEDIAL_NIVELL` «a construir» | Existen todas (§9) | Falta una variable; el resto, desfasado |
-| M-03 | §2.5: la sesión lleva `formulari`, `revisio`, `moduls`, `pendents` | Lleva además `format` y `formulari_nou` (`motor/expedient.js:51`) | Campo no recogido |
-| M-04 | §2.1: «lo ajeno a la lista no se sirve ni se borra» | Además hay ficheros propios del servidor en la carpeta de datos: `.auditoria/`, `.prova` y provisionales `.….nou` | Informativo |
-| M-05 | §2.2: no dice qué pasa con un fichero ilegible o no UTF-8 | Se omite del estado en silencio (`portal/serveix.py:667-670`) | Comportamiento no descrito |
-| M-06 | §3.2: describe los campos del registro | Coinciden con `CAMPS` (`portal/auditoria.py:44-59`); la spec no dice que el registro carece de versión de formato ni la regla de continuar la cadena al arrancar | Coincide; detalles ausentes |
-| M-07 | §7: «No hay migraciones: `N/A` propuesto para `CT-65`» | Coincide: no hay migraciones (§8) | Sin discordancia |
-| M-08 | Citas de línea de `portal/serveix.py` (`:60-61`, `:172-177`, `:186-191`…) | Los números han cambiado | Todas desfasadas |
+> **Sección rehecha en la nueva ejecución de `T-F08-01` (TP-1 de `docs/auditorias/T-F08-05.md` §6).** La versión anterior comparaba con la spec de `5c089f8`, antes de su reescritura. Esta compara con `git show 1e9e8da:docs/specs/modelo_datos.md`. El código citado es el mismo en `5c089f8` y en `1e9e8da` (`git diff 5c089f8 1e9e8da -- portal/serveix.py portal/auditoria.py portal/copia.py motor/expedient.js` no devuelve nada). Todas son propuestas a la persona que decide.
 
-Coincide con el código: 21 carpetas y 79 ficheros; 1 MiB; texto UTF-8; escritura atómica; `cedial-carpetes-1.0`; forma de `window.CEDIAL_DADES`; campos del registro de auditoría y de la copia; las dependencias entre módulos.
+### 10.1. Diferencias que siguen
+
+| N.º | Spec (`@ 1e9e8da`) | Código (`@ 1e9e8da`) | Efecto | Pregunta |
+|---|---|---|---|---|
+| M-03 | `docs/specs/modelo_datos.md:99` → «`cedial-expedient-sessio-1.0`»: nombra el formato de la sesión y no sus campos | La sesión tiene `format`, `formulari`, `formulari_nou`, `revisio`, `moduls` y `pendents` (`motor/expedient.js:51` → «formulari_nou: false»; `:57`, `:109-110`) | `formulari_nou` (el formulario recibido todavía no cargado en el revisor) no se recoge | `Q-211` |
+| M-04 | `docs/specs/modelo_datos.md:51` → «No se sirve ni se borra, aunque esté en la carpeta» (sin decir cuáles son) | Hay ficheros propios del servidor en la carpeta de datos: `.auditoria/` (`portal/auditoria.py:39`), el fichero de comprobación `.prova` (`portal/serveix.py:228` → «PROVA = '.prova'»; `:569-573`) y los provisionales `.….nou` (`portal/serveix.py:634` → «'.' + fitxer.name + '.nou'») | Informativo: la spec nombra `.auditoria/` (§3.2) pero no `.prova` ni `.….nou` | `Q-211` |
+| M-05 | `docs/specs/modelo_datos.md:57-58` (§2.2) describe el estado que reciben las páginas y no dice qué pasa con un fichero ilegible | Un fichero que no se puede leer o no es UTF-8 se omite del estado en silencio (`portal/serveix.py:667-670` → «except (OSError, UnicodeDecodeError):») | Comportamiento no descrito | `Q-211` |
+| M-06 | `docs/specs/modelo_datos.md:119-120` (§3.2) describe los campos del registro y `:209` (§7) → «Añadir campos no rompe la cadena» | Los campos coinciden con `CAMPS` (`portal/auditoria.py:44-59`); el registro no lleva campo de versión de formato | Coincide en los campos; la ausencia de versión no está dicha | `Q-115` |
+
+### 10.2. Diferencias de la versión anterior que ya no existen
+
+- **M-01** (registro de auditoría, copia y métricas «a construir»): `git grep -i "a construir" 1e9e8da -- docs/specs/modelo_datos.md` devuelve 0 coincidencias; el §3 de la spec los describe como existentes (`docs/specs/modelo_datos.md:117` → «### 3.2. Registro de auditoría (I01, `T-002`; RF-029)»).
+- **M-02** (variables): `docs/specs/modelo_datos.md:166` → «`CEDIAL_ESCRIPTURES_PER_MINUT`», con el rango de 1 a 100 000, y las tres variables de entorno ya no están «a construir».
+- **M-07** (migraciones): nunca fue una discordancia; la spec sigue diciendo `docs/specs/modelo_datos.md:202` → «No hay base de datos ni migraciones de esquema».
+- **M-08** (citas de línea desfasadas): un guion comprobó 304 citas `ruta:líneas (símbolo)` de `docs/specs/arquitectura.md`, `docs/specs/modelo_datos.md` y `docs/specs/api/` contra `1e9e8da`: 0 fallos (el símbolo está en las líneas citadas). Otras 56 no llevan símbolo y no se comprobaron.
+
+`Q-113` no afecta a este documento. Detalle de la comparación en el §5.1 del log de esta ejecución (`docs/logs/T-F08-01_20261215-0251.md`).
+
+### 10.3. Coincide con el código
+
+21 carpetas y 79 ficheros; 1 MiB; texto UTF-8; escritura atómica; `cedial-carpetes-1.0`; forma de `window.CEDIAL_DADES`; campos del registro de auditoría y de la copia; las dependencias entre módulos.
 
 ## 11. Datos personales
 

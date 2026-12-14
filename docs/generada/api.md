@@ -1,7 +1,8 @@
 # API — Avaluador CEDIAL
 
 > **Estado:** propuesto, pendiente de aprobación del responsable técnico (tarea `T-F08-01`, control `CT-59`). Nada de lo que sigue está aprobado.
-> **Qué describe:** el código congelado, commit **`5c089f8`** (último cambio de código: `44207d0`). Describe lo que hace el código, no lo que dice el contrato. El contrato es `docs/specs/api/openapi.yaml`; las diferencias que se han encontrado en él, leído con `git show 5c089f8:docs/specs/api/openapi.yaml` porque otro agente lo está reescribiendo, están en el §9.
+> **Qué describe:** el código congelado, commit **`5c089f8`** (último cambio de código: `44207d0`). Describe lo que hace el código, no lo que dice el contrato. El contrato es `docs/specs/api/openapi.yaml`; las diferencias que siguen, leído con `git show 1e9e8da:docs/specs/api/openapi.yaml`, están en el §9.
+> **Cambios de esta ejecución (nueva ejecución de `T-F08-01`, TP-1 de `docs/auditorias/T-F08-05.md`):** solo el §9, que se rehace contra las specs del commit `1e9e8da`, y esta nota. El resto del documento no se ha tocado y sigue siendo `@ 5c089f8`; el código citado es idéntico en `1e9e8da` (§9).
 > **Convención de citas:** toda cita `ruta:líneas` de este documento es `@ 5c089f8`, salvo que lleve otro commit. Las citas de `tests/` indican qué prueba cubre el comportamiento, no que se haya ejecutado de nuevo.
 > **Qué se ha comprobado de verdad:** se arrancó `portal/serveix.py` (código idéntico al de `5c089f8`: `git diff 5c089f8 -- portal motor motor_cedial railpack.json` vacío) sobre un sitio y una carpeta de datos temporales, en el puerto que asigna el sistema, y se le hicieron 70 peticiones, con y sin credencial. Lo que se vio así lleva «**sonda**» en la columna de evidencia. Lo que no se pudo provocar (fallo de disco, fallo de auditoría, fallo interno, petición lenta de 30 s) se dice como «no provocado» y se apoya en el código y en la prueba que lo cubre.
 > **Lo que no existe:** una API de negocio (no hay `/api/…`), versionado en la ruta, paginación, CORS, sesiones ni tokens. Cada punto se marca «No encontrado en el código ni en specs».
@@ -280,25 +281,29 @@ No se copian: se enlazan. Son el contrato de cada módulo, en Markdown, junto al
 - **Salida:** el `resultat.json` de cada módulo lleva campos comunes (`modul`, `versio_motor`, `mode`, `habilitat_per_dictamens`, `estat`, `reproduccio`, `limits`: `motor_cedial/m00.py:46-52`) y el resto depende del módulo; el contrato de salida no está escrito aparte: se lee en el `evaluate` de cada módulo y en su `report`. `reproduccio` lleva `entrada_sha256`, `paquet_sha256` y `motor_sha256` (`motor_cedial/m00.py:49-50`).
 - **Antecedentes (RN-013):** M06←M05; M07←M06; M09←M08; M10←M09; M11←M07, M09, M10; M12←M09, M10; M13←M08, M09, M10; M15←M14; M16←M15, con el campo de huella de cada uno (`revisor/antecedents.js:7`).
 
-## 9. Diferencias con el contrato (`docs/specs/api/openapi.yaml` y `docs/specs/api/README.md` @ `5c089f8`)
+## 9. Diferencias con el contrato (`docs/specs/api/openapi.yaml` y `docs/specs/api/README.md` @ `1e9e8da`)
 
-Otro agente está reescribiendo `docs/specs/`; esto compara con lo que había en `5c089f8`. Todas son propuestas a la persona que decide: no se ha tocado ningún contrato.
+> **Sección rehecha en la nueva ejecución de `T-F08-01` (TP-1 de `docs/auditorias/T-F08-05.md` §6).** La versión anterior comparaba con las specs de `5c089f8`, antes de su reescritura (`e8d12cc` y la tercera ejecución de `T-F02-01`, `8fa87ae`). Esta compara con el contrato tal como está en el commit `1e9e8da` (`git show 1e9e8da:docs/specs/api/openapi.yaml`), porque el árbol de trabajo puede cambiar. El código que cita el documento es el mismo en `5c089f8` y en `1e9e8da`: `git diff 5c089f8 1e9e8da -- portal/serveix.py portal/auditoria.py portal/copia.py portal/fum.py portal/construeix.py` no devuelve nada. Todas las diferencias son propuestas a la persona que decide: no se ha tocado ningún contrato.
 
-| N.º | Contrato | Código | Efecto |
-|---|---|---|---|
-| D-01 | `openapi.yaml:2-9`: describe el estado «commit `73e21de`» y marca como «a construir» el registro, los códigos de error, las métricas, la auditoría y el límite | Todo existe en `5c089f8` (`ERRORS` `:175-196`, `Metriques` `:402-531`, `Limit` `:357-399`, `portal/auditoria.py`) | El contrato describe un estado anterior; los `x-estado` («a construir en T-F04-03», `T-001`…`T-003`) están desfasados |
-| D-02 | `openapi.yaml:216`, `:378`, `:425`: `429` solo en `DELETE /dades/`, `PUT` y `DELETE` de un fichero. Ni `GET /dades/expedient.js`, ni `GET` del fichero, ni el sitio, ni `/metriques` | `429` también en cualquier ruta que pida credencial, por demasiados intentos con una credencial errónea (`portal/serveix.py:984-990`) | Un cliente generado desde el contrato no prevé el `429` en lecturas |
-| D-03 | `openapi.yaml:779-810`: define `RechazadaPorLaCapaHTTP` (400, 408, 414, 431, 505) y `MetodoNoAdmitido` (501), pero ninguna operación los referencia | Esos estados se dan en cualquier ruta (§5) | Los códigos `PET-*` y `MET-501` no aparecen en ninguna operación |
-| D-04 | `openapi.yaml` no da `408` a `PUT`/`DELETE`; el `PET-408` figura como «a construir en T-003» | `408` en `PUT`/`DELETE` y en cualquier petición lenta (`portal/serveix.py:817-820`, `:1109-1110`) | Falta la respuesta en las operaciones |
-| D-05 | `openapi.yaml:295`: orden de comprobaciones del `PUT`: «credencial, ruta, Content-Length, tamaño, cuerpo completo, UTF-8». `api/README.md` §2: «salud (405) → credencial (401) → ruta → …» | El cuerpo se lee primero; el `405` va antes de la credencial; entre la credencial y la ruta está el límite de escrituras (`429`); el rechazo (`411`…) deja registro de auditoría (§3.5) | El orden del contrato es incompleto |
-| D-06 | `openapi.yaml:750`: «más de 300 escrituras en un minuto» | El tope es configurable con `CEDIAL_ESCRIPTURES_PER_MINUT` (1-100 000; por defecto 300), `portal/serveix.py:98-99`, `:717-724` | El contrato no recoge la variable ni el rango (`T-013`) |
-| D-07 | `/{ruta}` solo con `GET` y `HEAD` (`openapi.yaml:443-536`) | `PUT` y `DELETE` de cualquier ruta fuera de la lista dan `404` `DAD-404` tras pasar la credencial y gastar una escritura del límite (`portal/serveix.py:1117-1124`) | Comportamiento no descrito |
-| D-08 | `api/README.md` §5, `PET-408`: texto «propuesto» «La petició no ha arribat sencera.» | El texto es «La petició ha trigat massa a arribar.» (`portal/serveix.py:872`) | Texto distinto |
-| D-09 | `openapi.yaml:37`, `:57`: `503` de `/salut` «a construir»; no dice nada de la memoria | Escritura probada de verdad y recordada 5 s (`portal/serveix.py:226`, `:575-586`) | `/salut` puede tardar hasta 5 s en reflejar un cambio |
-| D-10 | `openapi.yaml:249`: el `GET` del fichero no dice que se comprima | Gzip si el cliente lo acepta y pasa de 1024 octetos (`portal/serveix.py:1077-1079`) | El del sitio y el de `expedient.js` sí lo dicen |
-| D-11 | El contrato no dice la versión de HTTP de las respuestas | `HTTP/1.0`, una petición por conexión (`portal/serveix.py:767-770`, sonda) | Informativo |
+### 9.1. Diferencias que siguen
 
-Coincide con el código: la lista de 20 códigos de `CodigoDeError` (`openapi.yaml:654-677`) es exactamente `ERRORS`; los 79 ficheros y 21 carpetas; los límites de 1 MiB, 300 escrituras/min y 10 intentos/300 s; el formato `cedial-carpetes-1.0`; los textos de los demás códigos; las cabeceras de seguridad; `Retry-After` mínimo 1.
+| N.º | Contrato (`@ 1e9e8da`) | Código (`@ 1e9e8da`) | Efecto | Pregunta |
+|---|---|---|---|---|
+| D-11 | `docs/specs/api/openapi.yaml:1617-1622` → «El servidor cierra la conexión.» (cabecera `Connection: close`, declarada solo en los rechazos de la capa HTTP y en el `408`). `docs/specs/api/README.md:27` → «cierra la conexión después» (solo `PUT` y `DELETE`). La cadena `HTTP/1.0` no aparece en ninguno de los dos ficheros (0 coincidencias) | `portal/serveix.py:767-770` → «class Peticio(BaseHTTPRequestHandler):» sin `protocol_version`: todas las respuestas llevan la línea de estado `HTTP/1.0` y el servidor cierra la conexión tras cada petición (sonda; §1) | El contrato no dice la versión de HTTP ni que no hay conexiones persistentes. Informativo: un cliente que espere `keep-alive` pierde la conexión en cada petición | `Q-210` |
+
+### 9.2. Diferencias de la versión anterior que ya no existen
+
+D-01 a D-10 de la versión anterior de este §9 dejaron de ser ciertas con la reescritura de `docs/specs/api/`: el contrato las recoge, con la misma redacción que el código. La comparación una por una, con la cita de cada lado, está en el §5.1 del log de esta ejecución (`docs/logs/T-F08-01_20261215-0251.md`). En resumen:
+
+- D-01 (estado «a construir»): `docs/specs/api/openapi.yaml:6` → «ninguna está «a construir»». Cada operación lleva `x-origen`.
+- D-02 (`429` en lecturas), D-03 (respuestas de la capa HTTP sin referenciar) y D-04 (`408` en `PUT` y `DELETE`): las 49 operaciones con `operationId` único declaran `408`, y las que piden credencial, `429` (`docs/specs/api/openapi.yaml:232`, `:401`, `:596`, `:805`, `:1046`, `:1255`); las respuestas `Peticio400`, `Temps408`, `Adreca414`, `Capcaleres431`, `Versio505` y `Metode501` están referenciadas en cada operación (`docs/specs/api/openapi.yaml:52-58`, `:156`).
+- D-05 (orden de las comprobaciones), D-06 (variable del límite), D-07 (`PUT`/`DELETE` fuera de la lista), D-08 (texto del `408`), D-09 (memoria de `/salut`) y D-10 (gzip del fichero): `docs/specs/api/openapi.yaml:855`, `:1918`, `:1755`, `:1839`, `:2051` y `:780`; `docs/specs/api/README.md:28`, `:29`, `:84`, `:101` y `:130`.
+
+`Q-114` (si es deseable que un `PUT` o un `DELETE` a una ruta fuera de la lista gaste una escritura del límite) sigue abierta, pero ya no es una diferencia: el contrato lo describe (`docs/specs/api/README.md:29` → «cuenta para el límite de escrituras antes de recibir el `404`»). `Q-113` preguntaba si D-02, D-03 y D-04 se corregirían en la reescritura de `docs/specs/`: la reescritura ya está hecha y las corrige; se propone al responsable darla por respondida por los hechos.
+
+### 9.3. Coincide con el código
+
+Comprobado con un guion de solo lectura sobre `1e9e8da`: las 20 claves de `ERRORS` (`portal/serveix.py:175-196`) son exactamente la lista de `CodigoDeError` del contrato menos `ENG-001` y `REG-001`, que el contrato añade porque no son HTTP (`docs/specs/api/README.md:86-87`); las 49 operaciones tienen `operationId` único; las 7 rutas del contrato (`/salut`, `/metriques`, `/dades/`, `/dades/expedient.js`, `/dades/{carpeta}/{fitxer}`, `/` y `/{ruta}`) son las del §3. Además coinciden, por lectura: los 79 ficheros y 21 carpetas, los límites de 1 MiB, 300 escrituras por minuto y 10 intentos en 300 s, el formato `cedial-carpetes-1.0`, los textos de los demás códigos, las cabeceras de seguridad y `Retry-After` mínimo 1.
 
 ## 10. No encontrado en el código ni en specs
 

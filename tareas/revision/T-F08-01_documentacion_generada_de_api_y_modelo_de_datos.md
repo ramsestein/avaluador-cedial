@@ -53,6 +53,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
 | 2026-12-15 | [`T-F08-01_20261215-0049.md`](../../docs/logs/T-F08-01_20261215-0049.md) | API y modelo de datos documentados desde el código (20 códigos de error, 21 carpetas del expediente), con 11 y 8 discordancias frente al contrato y las specs. Sonda real en local. CT-59 PENDING, propuesto PASS. Preguntas Q-113…Q-116. |
+| 2026-12-15 | [`T-F08-01_20261215-0251`](../../docs/logs/T-F08-01_20261215-0251.md) | TP-1 de T-F08-05: api.md §9 (queda D-11, Q-210) y modelo_datos.md §10 (quedan M-03…M-06, Q-211, Q-115) rehechos contra las specs de 1e9e8da. CT-59 PENDING. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
