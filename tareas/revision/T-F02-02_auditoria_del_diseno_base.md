@@ -57,7 +57,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-14 | [`T-F02-02_20261214-2316.md`](../../docs/logs/T-F02-02_20261214-2316.md) | Auditoría independiente del diseño base sobre ba74abb: dictamen propuesto REJECTED (3 PASS, 1 FAIL, 1 PENDING; 28 de 33 criterios de T-F02-01 en PASS). Hallazgos H-01…H-11; condiciones C-1…C-9. CT-13 PENDING. Preguntas Q-062…Q-064. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
