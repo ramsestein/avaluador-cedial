@@ -2,6 +2,7 @@
 
 > **Estado:** propuesto, pendiente de aprobación del responsable técnico (tarea `T-F08-04`, control `CT-61`).
 > **Qué describe:** pantallas y flujos implementados en el commit congelado **`5c089f8`**. Toda cita `ruta:líneas` es `@ 5c089f8`. Se compara con `docs/specs/incrementos/I01/diseno_funcional.md` y `docs/RESUMEN_PROYECTO.md` leídos en ese commit.
+> **Cambios de esta ejecución (nueva ejecución de `T-F08-04`, TP-1 de `docs/auditorias/T-F08-05.md`):** solo el §4 y el §5, rehechos contra el resumen, las specs y el código de `1e9e8da`, y esta nota y la última frase del §6. El resto no se ha tocado y sigue siendo `@ 5c089f8`; el §2 tiene un defecto conocido (F-D3, §5.1) que no se corrige aquí.
 > **No hay usuarios con cuentas ni permisos por usuario:** una credencial compartida (ADR-006). Las reglas del motor están pendientes de aprobación y cada resultado lo dice (`mode: prototip_no_aprovat`).
 > Nombres de botones y mensajes, tal como están en las páginas (catalán).
 
@@ -63,28 +64,43 @@ El pipeline imprime las órdenes para ejecutar el motor por línea de órdenes y
 
 ## 4. Cobertura de requisitos
 
+> **Sección rehecha en la nueva ejecución de `T-F08-04` (TP-1 de `docs/auditorias/T-F08-05.md` §6, B-3).** La versión anterior asignaba mal RF-020 y RF-023 y daba por no localizados RF-024 y RF-028. Los identificadores y su texto son los de `docs/RESUMEN_PROYECTO.md` §4 (leído en `1e9e8da`); las citas de código son `@ 1e9e8da`, que en estos ficheros es el mismo código que `5c089f8`.
+
 Esta tabla relaciona los RF del resumen con lo que se ha implementado; el estado de cada RF lo decide el responsable técnico y no se cambia aquí.
 
-| RF | Implementado en | Observación |
-|---|---|---|
-| RF-001 … RF-020 (módulos M00-M18) | `motor_cedial/mNN.py` y `contracte-mNN.md` | Las reglas están pendientes de aprobación jurídica |
-| RF-021 Formulario | `formulari/index.html` | |
-| RF-022 Revisor | `revisor/index.html`, `revisor/antecedents.js` | |
-| RF-023 Portal, pipeline y demo | `index.html`, `pipeline/`, `demo/` | |
-| RF-025 Paquete de reglas con huella | `motor_cedial/paquet-mNN.lock.json` | |
-| RF-026 Motor en el navegador | `motor/` | |
-| RF-027 Expediente en el servidor | `portal/serveix.py`, `motor/expedient.js` | |
-| RF-029, RF-030, RF-031 Operación | `portal/auditoria.py`, `portal/copia.py`, `portal/fum.py`, `/metriques` | No probado en un despliegue |
+| RF | Qué es (resumen) | Implementado en | Observación |
+|---|---|---|---|
+| RF-001 … RF-019 | Los módulos M00 … M18, uno por requisito: RF-001 es M00 y RF-019 es M18 (`docs/RESUMEN_PROYECTO.md:158` → «M00: fijar fecha, versiones, expediente y huellas»; `:176` → «M18: hacer seguimiento») | `motor_cedial/m00.py` … `m18.py`; contratos `motor_cedial/contracte-m00.md` … `contracte-m18.md`, salvo M05, cuyo contrato es `motor_cedial/contracte-entrada.md` (no hay `contracte-m05.md`) | Las reglas están pendientes de aprobación jurídica |
+| RF-020 | Ejecutar un módulo por línea de órdenes y conservar entrada, resultado e informe (`docs/RESUMEN_PROYECTO.md:177` → «Ejecutar un módulo por línea de órdenes») | `motor_cedial/__main__.py:144-164` (`def main`; termina con código 2 ante una entrada inválida) | No es un módulo ni una pantalla: es el punto de entrada `python -m motor_cedial`; el pipeline la menciona (§2.4) |
+| RF-021 | Formulario | `formulari/index.html` | |
+| RF-022 | Revisor | `revisor/index.html`, `revisor/antecedents.js` | |
+| RF-023 | Orientar el siguiente paso de un expediente a partir de un fichero del motor (`docs/RESUMEN_PROYECTO.md:180` → «Orientar el siguiente paso de un expediente») | `pipeline/index.html` (`pipeline/index.html:20` → «Pipeline CEDIAL») | Solo el pipeline. El portal y el expediente de ejemplo no son RF-023 |
+| RF-024 | Construir la aplicación web como un sitio de ficheros estáticos: herramientas, motor para el navegador y expediente de ejemplo (`docs/RESUMEN_PROYECTO.md:181` → «Construir la aplicación web como un sitio de ficheros estáticos») | `portal/construeix.py:44-61` (`PUBLICAT`, lista cerrada), `:166-192` (`def fitxers_demo`: el expediente de ejemplo, calculado con `portal/expedient_demo.py` `def executa`), `:213-242` (`def construeix`) | El portal (`index.html`) y la página del expediente de ejemplo (`demo/index.html`, ruta `/demo/`: `Q-206`) son lo que esta construcción publica. Localizado: responde a `Q-117` |
+| RF-025 | Detener el cálculo si el paquete de reglas ha cambiado (`docs/RESUMEN_PROYECTO.md:182`) | `motor_cedial/paquet-m00.lock.json` … `paquet-m18.lock.json`; la comprobación en `motor_cedial/m05.py:109-123` (`El paquet ha canviat`) | |
+| RF-026 | Motor en el navegador | `motor/` | |
+| RF-027 | Expediente en el servidor | `portal/serveix.py` (`class Magatzem`, `:548`; `def canvia`, `:1097`), `motor/expedient.js` | |
+| RF-028 | Servir la aplicación desplegada: el sitio construido, `/salut` siempre abierta, cabeceras de seguridad y acceso opcional con usuario y contraseña (`docs/RESUMEN_PROYECTO.md:185` → «Servir la aplicación desplegada») | `portal/serveix.py`: `def carrega` (`:246`, el sitio a memoria), `def salut` (`:1019`), `CAPCALERES` (`:155`), `def autoritzada` (`:1000`) | Localizado: responde a `Q-117`. Es el servidor; no tiene pantalla propia |
+| RF-029, RF-030, RF-031 | Operación: registro y auditoría, copia y restauración, prueba de humo | `portal/serveix.py` (`class Registre`, `:287`; `class Metriques`, `:402`), `portal/auditoria.py:163` (`class Auditoria`), `portal/copia.py:527`, `:547` (`def desa`, `def restaura`), `portal/fum.py:522` (`def comprovacions`) | No probado en un despliegue |
 
-Los RF sin entrada propia aquí (RF-024, RF-028 y los que no he podido localizar) no se cubren en este documento: No encontrado en el código ni en specs que lo asocie a una pantalla. Pendiente de que el responsable técnico confirme el reparto.
+Todos los RF del resumen, de RF-001 a RF-031, tienen entrada en esta tabla. Ninguno queda «sin localizar».
 
 ## 5. Diferencias con las specs
 
-| N.º | Spec | Implementado | Efecto |
-|---|---|---|---|
-| F-D1 | `incrementos/I01/diseno_funcional.md` describe parte de la operación como «a construir» | Existe (auditoría, copia, métricas, prueba de humo) | Spec desfasada |
-| F-D2 | La spec no recoge el estado `desfasat` de la tabla del motor ni el aviso de evaluación atascada a 120 s | Implementados (`motor/expedient.js:25`, `:286-327`) | No descrito |
+> **Sección rehecha en la nueva ejecución de `T-F08-04`.** Compara con `docs/specs/incrementos/I01/diseno_funcional.md` leído en `1e9e8da` (`git show 1e9e8da:docs/specs/incrementos/I01/diseno_funcional.md`). Propuestas a la persona que decide.
+
+### 5.1. Diferencias que siguen
+
+| N.º | Spec (`@ 1e9e8da`) | Implementado o documento (`@ 1e9e8da`) | Efecto | Pregunta |
+|---|---|---|---|---|
+| F-D2 | La spec no recoge el estado `desfasat` de la tabla del motor ni el corte de una evaluación a los 120 s (0 coincidencias de «desfasat», «a_punt», «falten» y «120» en el fichero) | Implementados: `motor/expedient.js:25` → «const ESPERA_MAXIMA = 120000;»; `motor/expedient.js:288` → ««desfasat» : és a la sessió, però es va avaluar amb un antecedent que ha canviat» | No descrito | `Q-212` |
+| F-D3 | `docs/specs/incrementos/I01/diseno_funcional.md:57` → «RF-023» para el pipeline; `:59` → «RF-024, RF-028» para el portal | `docs/generada/diseno_funcional.md` §2 asigna `RF-023` al portal y a la página del expediente de ejemplo | La columna RF de la tabla del §2 contradice al §4 corregido. **No se corrige en esta ejecución**: el §2 queda fuera del alcance de TP-1; lo corrige la ejecución siguiente de `T-F08-04` | — |
+
+### 5.2. Diferencias de la versión anterior que ya no existen
+
+- **F-D1** (la spec describe parte de la operación como «a construir»): `git grep -i "a construir" 1e9e8da -- docs/specs/incrementos/I01/diseno_funcional.md` devuelve 0 coincidencias; la spec describe auditoría, copia, métricas y prueba de humo en sus §5.1, §5.2, §5.4 y §5.5.
+
+`Q-117` (RF-024 y RF-028 sin asociar) queda respondida por los hechos: el §4 los localiza en `portal/construeix.py` y `portal/serveix.py`. Se propone al responsable darla por respondida. Detalle en el log de esta ejecución (`docs/logs/T-F08-04_20261215-0251.md`).
 
 ## 6. Estado propuesto
 
-`CT-61` (diseño funcional): `PENDING` con «Propuesto `PASS`»: pantallas y flujos salen del código y se relacionan con los RF. La relación RF-024 y RF-028 queda sin localizar.
+`CT-61` (diseño funcional): `PENDING` con «Propuesto `PASS`»: pantallas y flujos salen del código y se relacionan con los RF. RF-024 y RF-028 están localizados (§4).

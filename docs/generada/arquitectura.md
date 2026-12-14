@@ -1,7 +1,8 @@
 # Arquitectura — Avaluador CEDIAL (tal como está construida)
 
 > **Estado:** propuesto, pendiente de aprobación del responsable técnico (tarea `T-F08-04`, control `CT-61`).
-> **Qué describe:** el código congelado, commit **`5c089f8`** (último cambio de código: `44207d0`). Toda cita `ruta:líneas` es `@ 5c089f8`. Las diferencias con `docs/specs/arquitectura.md` (leído con `git show 5c089f8:docs/specs/arquitectura.md`, porque otro agente reescribe `docs/specs/`) están en el §10.
+> **Qué describe:** el código congelado, commit **`5c089f8`** (último cambio de código: `44207d0`). Toda cita `ruta:líneas` es `@ 5c089f8`. Las diferencias con `docs/specs/arquitectura.md` (leído con `git show 1e9e8da:docs/specs/arquitectura.md`) están en el §10.
+> **Cambios de esta ejecución (nueva ejecución de `T-F08-04`, TP-1 de `docs/auditorias/T-F08-05.md`):** solo el §5 (su último punto y el del volumen), el §10 y el §11, rehechos contra la spec y el código de `1e9e8da`, y esta nota. El resto no se ha tocado y sigue siendo `@ 5c089f8`; el §2 tiene un defecto conocido (A-09, §10) que no se corrige aquí.
 > **Qué no dice:** nada de lo que sigue está desplegado ni se ha probado en GitHub Actions o en Sliplane: la rama `kodex/arranque-y-cierre` no se ha subido. El despliegue se describe desde `railpack.json` y los flujos de trabajo, no desde un entorno que funcione (`PENDING`, fase 9).
 > **Lo no encontrado** se escribe «No encontrado en el código ni en specs».
 
@@ -122,11 +123,11 @@ flowchart LR
 ```
 
 - `railpack.json`: `provider python`, Python 3.12, Node 24; pasos de construcción `python portal/obte_pyodide.py`, la batería con `CEDIAL_EXIGEIX_PYODIDE=1` y `python portal/construeix.py --sortida _site`; `startCommand` `python portal/serveix.py --adreca 0.0.0.0`. Si la batería falla, no hay despliegue (ADR-003).
-- Sin volumen, el expediente y la auditoría se pierden en cada despliegue (`.env.example:16-18`). Comprobar que el volumen existe es tarea de la fase 9.
+- Sin volumen, el expediente y la auditoría se pierden en cada despliegue (`.env.example:16-18`). Comprobar que el volumen existe: plantilla de evidencia en `docs/generada/evidencia_staging.md:28`, en `PENDING` (`T-F09-05`).
 - Variables: `docs/generada/modelo_datos.md` §9 y `.env.example`. No hay secretos en el repositorio.
 - Entornos: uno solo previsto (ADR-009). No hay producción.
 - El servidor se niega a arrancar si no puede escribir en la carpeta de datos, o si la cadena de auditoría está rota (`portal/serveix.py:1217-1221`).
-- Rollback, reinicio y recuperación: copia y restauración con `portal/copia.py`; el procedimiento de operación y de rollback no está en esta documentación generada (No encontrado en el código; lo cubren las tareas de operación de la fase 10).
+- Rollback, reinicio y recuperación: copia y restauración con `portal/copia.py`. El procedimiento está en documentos generados: `docs/generada/rollback.md` (cuándo decidirlo, qué se restaura, procedimiento técnico en su §5; `T-F09-03`), `docs/generada/backups_y_restauracion.md` (`T-F09-04`), `docs/generada/manual_operacion.md` §6 (recuperación de un contenedor caído) y `docs/generada/runbooks/`. Ninguno se ha probado en un despliegue: no lo hay (`docs/generada/rollback.md:8` → «Nunca se ha desplegado»). `Q-118` queda respondida por estos hechos.
 
 ## 6. Flujos críticos
 
@@ -226,28 +227,39 @@ Todos los ADR están «Propuesto, pendiente de aprobación» (`docs/specs/adr/`)
 | 009 | Un único entorno de validación con datos ficticios | Propuesto | Parcial | Un solo `railpack.json`; entorno no desplegado |
 | 010 | JavaScript sin compilación, comprobado con Node | Propuesto | Sí | `qualitat.py js` revisa 19 ficheros |
 
-## 10. Diferencias con `docs/specs/arquitectura.md` @ `5c089f8`
+## 10. Diferencias con `docs/specs/arquitectura.md` @ `1e9e8da`
 
-| N.º | Spec | Código | Efecto |
-|---|---|---|---|
-| A-01 | Marca como «a construir»: `Registre`/`ERRORS`/`SAL-503`, `/metriques`, auditoría, `Limit`, `copia.py`, `fum.py`, `auditoria.py verifica` | Todo existe (`portal/serveix.py:175-196`, `:287-531`, `portal/auditoria.py`, `portal/copia.py`, `portal/fum.py`) | Spec desfasada |
-| A-02 | §9: no hay límite de tiempo por conexión | `TEMPS_CONNEXIO = 30` s, plazo total por petición (`portal/serveix.py:214`, `:737-764`), y envío a trozos de 64 KiB | Spec desfasada |
-| A-03 | 338 pruebas | 545 (cifra del encargo) | Spec desfasada |
-| A-04 | Cuatro flujos de trabajo | Cinco: `desplegament.yml` | Falta uno |
-| A-05 | No dice `request_queue_size` | 128 (`portal/serveix.py:1165`) | Detalle |
-| A-06 | `portal.yml` no distingue la publicación en Pages | Publica solo si Pages está activado con origen «GitHub Actions», y atestigua la procedencia | Detalle |
-| A-07 | `copia.py` sin reintentos | Repite un `429` hasta 5 veces (`portal/copia.py:99-100`) | Detalle |
-| A-08 | Citas de línea de `portal/serveix.py` | Han cambiado | Desfasadas |
+> **Sección rehecha en la nueva ejecución de `T-F08-04` (TP-1 de `docs/auditorias/T-F08-05.md` §6).** La versión anterior comparaba con la spec de `5c089f8`, antes de su reescritura. Esta compara con `git show 1e9e8da:docs/specs/arquitectura.md`. El código y los flujos de trabajo citados son los mismos en `5c089f8` y en `1e9e8da` (`git diff 5c089f8 1e9e8da -- portal/serveix.py portal/copia.py portal/fum.py portal/construeix.py motor .github railpack.json` no devuelve nada). Todas son propuestas a la persona que decide.
 
-Coincide con el código: sitio en memoria, una sola instancia, expediente en lista cerrada, motor en el navegador, ningún Dockerfile, métricas de `docs/specs/observabilidad.md`.
+### 10.1. Diferencias que siguen
+
+| N.º | Spec (`@ 1e9e8da`) | Código o documento (`@ 1e9e8da`) | Efecto | Pregunta |
+|---|---|---|---|---|
+| A-06 | `docs/specs/arquitectura.md:157` → «Actions: Proves · Qualitat · CodeQL · Portal»; ninguna spec de arquitectura, de ADR ni de incremento nombra GitHub Pages (`git grep -i pages 1e9e8da -- docs/specs/adr docs/specs/arquitectura.md docs/specs/incrementos`: 0 coincidencias) | `.github/workflows/portal.yml:85-100` → «Publica a GitHub Pages» (`actions/deploy-pages`), solo si Pages está activado con origen «GitHub Actions»; atestigua además la procedencia del sitio | Hay un segundo destino público del sitio que el diseño no recoge y que ADR-009 (un único entorno desplegado) no prevé | `Q-207` |
+| A-09 | `docs/specs/arquitectura.md:204-207` → «INT-001 \| GitHub: repositorio y Actions», INT-002 fuentes normativas, INT-003 Sliplane, INT-004 Pyodide; son los del resumen (`docs/RESUMEN_PROYECTO.md:314-317`) | `docs/generada/arquitectura.md:34-37` (§2 de este documento) → «INT-001 \| Pyodide, obtenido al construir»: numera INT-001 Pyodide, INT-002 Sliplane, INT-003 GitHub Actions e INT-004 un intermediario que el resumen no tiene | Los identificadores del §2 no son los del resumen; los identificadores no se reutilizan ni se renumeran (`docs/RESUMEN_PROYECTO.md:21`). **No se corrige en esta ejecución**: el §2 queda fuera del alcance de TP-1; lo corrige la ejecución siguiente de `T-F08-04` | — |
+
+### 10.2. Diferencias de la versión anterior que ya no existen
+
+- **A-01** («a construir»): `git grep -i "a construir" 1e9e8da -- docs/specs/arquitectura.md` devuelve 0 coincidencias; la spec inventaría `Registre`, `Metriques`, `Auditoria`, `Limit`, copia y prueba de humo con su tarea (`docs/specs/arquitectura.md:143-148`).
+- **A-02** (tiempo por conexión): `docs/specs/arquitectura.md:268` → «30 s para recibir la petición entera».
+- **A-03** (338 pruebas): la spec ya no da cifra de pruebas (0 coincidencias de «338», «545» y «546»). La cifra de 545 pruebas del §4 de este documento es otra cosa: la matriz cuenta 545 y hay 546 (`docs/auditorias/T-F08-05.md` N-3; `Q-201`; la resuelve `T-F11-01`). No se ha tocado.
+- **A-04** (cuatro flujos de trabajo): `docs/specs/arquitectura.md:157` → «+ Verifica el desplegament (manual)»; `:204` → «cinco workflows YAML».
+- **A-05** (`request_queue_size`): `docs/specs/arquitectura.md:137` → «cola de escucha de 128» y `:269`.
+- **A-07** (`copia.py` sin reintentos): `docs/specs/arquitectura.md:271` → «La copia reintenta un `429` hasta cinco veces».
+- **A-08** (citas de línea): un guion comprobó 304 citas con símbolo de `docs/specs/arquitectura.md`, `docs/specs/modelo_datos.md` y `docs/specs/api/` contra `1e9e8da`: 0 fallos. Otras 56 no llevan símbolo y no se comprobaron.
+
+La spec tiene ahora su propio diagrama de despliegue (`docs/specs/arquitectura.md:151-184`); lo que decía el §11 de este documento, que no existía, ya no es cierto. Detalle de la comparación en el §5.1 del log de esta ejecución (`docs/logs/T-F08-04_20261215-0251.md`).
+
+### 10.3. Coincide con el código
+
+Sitio en memoria, una sola instancia, expediente en lista cerrada, motor en el navegador, ningún Dockerfile, métricas de `docs/specs/observabilidad.md`, Python 3.12 y Node 24 en Railpack, las ocho variables de entorno y los diez ADR «propuestos».
 
 ## 11. No encontrado en el código ni en specs
 
-- Verificación del despliegue (intermediario, dirección de cliente, volumen, tiempo de respuesta): no hay despliegue.
-- Rendimiento medido en el entorno desplegado. Lo medido (`T-007`, `docs/logs/T-007_20261214-2332.md`) es local.
-- Procedimiento de rollback y de recuperación como documento generado.
+- Verificación del despliegue (intermediario, dirección de cliente, volumen, tiempo de respuesta): no hay despliegue. Existe la plantilla de evidencia, con todo en `PENDING` (`docs/generada/evidencia_staging.md:28` → «Volumen montado y valor de `CEDIAL_DADES`»).
+- Rendimiento medido en el entorno desplegado. Lo medido es local (`docs/generada/informe_rendimiento.md:8` → «Es una medida local en Windows»; `T-007`, `docs/logs/T-007_20261214-2332.md`).
+- Prueba del procedimiento de rollback y de recuperación en un despliegue: el procedimiento está escrito (`docs/generada/rollback.md`, §5) pero nunca se ha desplegado, así que nunca se ha ensayado (`docs/generada/rollback.md:8` → «Nunca se ha desplegado»).
 - Cifrado en reposo.
-- Un diagrama de despliegue oficial en `docs/specs/`: el de este documento sale del código.
 
 ## 12. Estado propuesto
 
