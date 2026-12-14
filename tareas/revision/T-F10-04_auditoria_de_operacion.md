@@ -54,6 +54,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
 | 2026-12-15 | [`T-F10-04_20261215-0110.md`](../../docs/logs/T-F10-04_20261215-0110.md) | Auditoría de operación: CONDITIONAL propuesto (2 PASS, 1 FAIL: sin simulacro ni restauración en el entorno; 1 PENDING: riesgos residuales sin aceptar). Correcciones de documentación H-01…H-07, H-09. CT-76 PENDING. Preguntas Q-170, Q-171. |
+| 2026-12-15 | [`T-F10-04_20261215-0204`](../../docs/logs/T-F10-04_20261215-0204.md) | Repetición acotada sobre 337288c: CONDITIONAL propuesto de nuevo. Corregidos H-01, H-02, H-04…H-07, H-09; criterio 2 PASS. Siguen el simulacro, la restauración en el entorno y la aceptación de riesgos (Q-170, Q-190). Nuevos: N-01 (despliegue.md pide la copia después de integrar), N-03 (AL-10 y AL-13 ampliadas en la base), menores N-02, N-04, N-05. CT-76 PENDING. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
