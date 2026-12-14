@@ -48,6 +48,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 |---|---|---|
 | | | |
 | 2026-12-15 | [`T-F06-06_20261214-2347`](../../docs/logs/T-F06-06_20261214-2347.md) | Preparación, sin ejecutar la UAT: plan con participantes, 11 precondiciones, 9 escenarios y acta vacía (docs/generada/informe_uat.md). Sigue en pendientes: la UAT la hacen personas. Su aviso del motor con contraseña se confirmó y se corrigió en T-014. Preguntas Q-088…Q-090. |
+| 2026-12-15 | [`T-F06-06_20261215-0145`](../../docs/logs/T-F06-06_20261215-0145.md) | Plan de UAT rehecho contra el código congelado (N-6, N-8): §0 con los cambios desde 0b6f481, credencial corregida en T-014, ESC-09 con copia, restauración y prueba de humo, precondición P12 del límite de escrituras. Sigue sin ejecutar: la hacen personas. CT-40 PENDING. Preguntas Q-194, Q-195. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
