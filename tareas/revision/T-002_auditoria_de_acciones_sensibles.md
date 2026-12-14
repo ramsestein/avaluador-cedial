@@ -88,7 +88,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-14 | [`T-002_20261214-2257.md`](../../docs/logs/T-002_20261214-2257.md) | Auditoría encadenada de las acciones sensibles con test primero (rojo b1fc5e9, verde 9bdff5a): 15 pruebas. Propuesto, pendiente de aprobación; cambio sensible, falta segunda revisión. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
