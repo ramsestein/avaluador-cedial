@@ -49,7 +49,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-15 | [`T-F07-04_20261214-2347.md`](../../docs/logs/T-F07-04_20261214-2347.md) | Revisión del uso de IA reescrita: 27 de 27 logs registran herramienta y modelo, ninguno la versión; la aplicación no usa IA (comprobado). Hallazgos IA-01…IA-09; nota del cambio de modelo a Claude Opus 5.5. CT-49 PENDING. Repetir al cierre. Preguntas Q-095…Q-098. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
