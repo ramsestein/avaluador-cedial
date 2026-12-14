@@ -378,7 +378,7 @@
   }
   // L’entrada d’un mòdul a l’expedient sintètic que publica aquest lloc.
   async function sintetica(modul) {
-    const resposta = await fetch('../demo/' + modul + '/entrada.json', { credentials: 'omit' });
+    const resposta = await fetch('../demo/' + modul + '/entrada.json', { credentials: 'same-origin' });
     if (!resposta.ok) throw Error('Aquesta còpia del lloc no té l’expedient sintètic de ' + modul + '.');
     return resposta.arrayBuffer();
   }
