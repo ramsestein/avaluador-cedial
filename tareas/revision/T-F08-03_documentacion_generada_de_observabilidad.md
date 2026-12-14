@@ -56,7 +56,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-15 | [`T-F08-03_20261215-0049.md`](../../docs/logs/T-F08-03_20261215-0049.md) | Seis documentos de observabilidad desde el código, con evidencias locales (log, métricas, traza, auditoría). Sin dashboards ni alertas configurados: CT-53, CT-55…CT-58 PENDING; CT-54 N/A propuesto. Preguntas Q-121…Q-123. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
