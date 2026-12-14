@@ -76,7 +76,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-14 | [`T-007_20261214-2332.md`](../../docs/logs/T-007_20261214-2332.md) | Herramienta de medida tests/performance/carrega.py. Rojo 22e91a9 (no mide nada, salida 2), verde b70896c (13 veredictos COMPLEIX en local: p95 227,5 ms con 20 clientes, 0 errores; peor módulo 0,245 s). Medido en local, no en el entorno desplegado. Hallazgos: cola de escucha de 5 y 76 escrituras por evaluación. Preguntas Q-068…Q-071. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
