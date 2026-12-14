@@ -52,7 +52,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-14 | [`T-F04-05_20261214-2155.md`](../../docs/logs/T-F04-05_20261214-2155.md) | CT-19: propuesto N/A (ADR-003): la imagen la construye Railpack en Sliplane; sin Dockerfile por decisión del responsable. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
