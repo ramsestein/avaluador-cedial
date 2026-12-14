@@ -1,129 +1,117 @@
 # Repositorio del proyecto
 
-> **Estado:** BORRADOR generado fuera del flujo de tareas de Kodex (sin tarea, log ni aprobación del responsable técnico). No cierra ningún control de `docs/CHECKLIST_TECNICO.md`.
-> **Describe:** `ailabclinic/avaluador-cedial` @ `4de2ff5` (rama `feat/portal-web`) y la configuración del repositorio en GitHub consultada el 2026-12-06.
-> **Documento(s) de la matriz documental:** n.º 1. Es la salida que Kodex pide a la tarea `T-F00-01` (control CT-01).
-> **Fuentes:** comandos `git` sobre un clon limpio y la API de GitHub (solo lectura) con una cuenta que tiene permiso `write` y **no** es administradora. Lo que esa cuenta no puede leer se indica como «no verificable con este permiso».
-> **Nota del 2026-12-09:** este borrador describe el commit `4de2ff5`. Después, el alcance pasó a ser una aplicación web completa, con el motor ejecutándose en el navegador ([README de docs](../README.md), «Actualización del 2026-12-09»), y las Pull Requests #3 a #7 se integraron en la rama principal. Lo que aquí se afirma sobre el portal sin motor y sobre la línea de órdenes como único modo de evaluar está superado; el resto no se ha revisado contra el código actual.
+> **Tarea:** `T-F00-01` · **Control:** CT-01 · **Documento n.º 1** de `docs/MATRIZ_DOCUMENTAL.md`.
+> **Describe:** `ramsestein/avaluador-cedial`, consultado el 2026-12-14 con `git` y con la API de GitHub (solo lectura), desde la cuenta `ramsestein`, que es administradora del repositorio.
+> **Sustituye** al borrador del 2026-12-06, que describía otro repositorio (`ailabclinic/avaluador-cedial`), hoy inaccesible.
 
 ## 1. Resumen
 
-| Criterio de `T-F00-01` | Situación | Evidencia |
+| Criterio de `T-F00-01` | Estado | Evidencia |
 |---|---|---|
-| Repositorio git con historial propio, creado desde la plantilla Kodex | **No se cumple.** El repositorio no nació de la plantilla y es un *fork* de otro repositorio privado | §2 |
-| Alojado en GitHub como **privado**, en la organización acordada | **Se cumple** (privado, organización `ailabclinic`). Que esa sea la organización «acordada» no consta por escrito | §2 |
-| `origin` apunta al repositorio y la rama principal local está sincronizada | **Se cumple** en el clon usado para este informe | §3 |
-| Rama principal protegida: sin push directo, sin push forzado ni borrado, Pull Request obligatorio | **No se cumple.** `main` no tiene protección ni reglas | §4 |
-| Las reglas de revisión exigen la aprobación del responsable técnico | **No se cumple.** No hay reglas; las dos PR integradas las fusionó su autor sin revisión | §4, §5 |
-| Escaneo de secretos y alertas de dependencias activados | **No verificable con este permiso.** Debe comprobarlo una persona administradora | §6 |
-| Acceso solo para las personas del proyecto, con el mínimo permiso | **Parcial.** Cuatro cuentas con escritura y la cuenta de la organización como administradora; que correspondan a «las personas del proyecto» no consta por escrito | §7 |
-| El historial no contiene secretos ni datos reales | **Secretos: sin indicios** en una búsqueda por patrones; no es una garantía. **Datos reales: por confirmar**: hay nombres de dos personas y dos borradores de dictamen sin marca de sintético | §8 |
+| Repositorio git con historial propio, creado desde la plantilla Kodex | `FAIL` | El historial empieza el 2026-10-05, antes de Kodex. La plantilla se incorporó el 2026-12-14 en `f2ad4d4` (§2). No puede cumplirse hacia atrás: excepción propuesta en `docs/specs/adr/` (ADR-001) |
+| En GitHub como **privado**, en la cuenta acordada | `FAIL` | Es **público** por decisión del responsable del 2026-12-14 (§3) |
+| `origin` apunta al repositorio y la rama principal está sincronizada | `PASS` | §4 |
+| Rama principal protegida: sin push directo, forzado ni borrado; Pull Request obligatorio | `FAIL` | Sin protección ni reglas (§5) |
+| Las reglas de revisión exigen la aprobación del responsable técnico | `FAIL` | No hay reglas (§5) |
+| Escaneo de secretos y alertas de dependencias activados | `PASS` parcial | Escaneo de secretos y protección de push: activados. Alertas de dependencias: desactivadas (§6) |
+| Acceso solo para las personas del proyecto, con el mínimo permiso; el agente sin permisos de administración | `PASS` parcial | Un solo colaborador, administrador (§7). El agente trabaja con las credenciales de esa cuenta: no tiene una identidad propia con menos permisos |
+| El historial no contiene secretos ni datos reales | `PENDING` | Secretos: sin indicios. Datos reales: el historial conserva dos scripts antiguos con nombres de profesionales (§8) |
 
-Control CT-01: **no se cumple hoy.** Lo que falta es configuración que solo puede hacer una persona administradora del repositorio (§9).
+**CT-01: no se cumple.** Lo que falta es configuración del repositorio en GitHub. El responsable indicó el 2026-12-14 «No toques el repo» (`docs/peticiones/P-001_20261214-2108.md` §6): no se ha cambiado nada y la decisión queda abierta (§9).
 
-## 2. Identificación
+## 2. Identificación e historial
 
-Salida de `gh api repos/ailabclinic/avaluador-cedial` (campos relevantes; GitHub, consultado el 2026-12-06):
-
-```json
-{"private": true, "visibility": "private", "default_branch": "main", "fork": true,
- "is_template": false, "created_at": "2026-12-05T12:04:57Z", "has_pages": false,
- "allow_auto_merge": false, "delete_branch_on_merge": false, "security_and_analysis": null}
+```text
+$ gh api repos/ramsestein/avaluador-cedial
+{"private": false, "visibility": "public", "fork": false, "default_branch": "main",
+ "created_at": "2026-12-14T11:25:00Z", "has_issues": true, "has_pages": false, "license": null,
+ "allow_merge_commit": true, "allow_squash_merge": true, "allow_rebase_merge": true,
+ "delete_branch_on_merge": false}
 ```
 
-- URL: `https://github.com/ailabclinic/avaluador-cedial`.
-- Es un *fork* (`"fork": true`) de otro repositorio privado con el mismo nombre, alojado en una cuenta personal. El historial empieza el 2026-10-06 con el commit `e475ceb` («Initial project upload»), no con la plantilla Kodex.
-- GitHub Pages no está activado (`"has_pages": false`).
+- URL: `https://github.com/ramsestein/avaluador-cedial`. No es un *fork*. Sin fichero de licencia. GitHub Pages no está activado.
+- El repositorio de GitHub se creó el 2026-12-14; su historial es anterior: 37 commits en `main`, el primero del 2026-10-05, con tres firmas de autor distintas. No nació de la plantilla Kodex.
+- El repositorio donde se trabajó hasta el 2026-12-10, `ailabclinic/avaluador-cedial`, responde 404 por API, por `git` y en el navegador del responsable. El clon de trabajo lo conserva como remoto `ailabclinic`, con siete ramas que no existen en ningún otro sitio.
 
-## 3. Remoto y sincronización
+## 3. Visibilidad
+
+El repositorio es **público**. El responsable lo decidió el 2026-12-14 al subir el historial («Sube tal cual, público»), sabiendo que incluye el código del motor, las tablas de decisión, las fuentes, el logotipo del hospital y el historial completo. Kodex pide que sea privado (Estándar §3.1; CT-01). Riesgos asociados en `docs/RESUMEN_PROYECTO.md` §15 (R-004, R-009, R-013).
+
+## 4. Remoto y sincronización
 
 ```text
 $ git remote -v
-origin  https://github.com/ailabclinic/avaluador-cedial.git (fetch)
-origin  https://github.com/ailabclinic/avaluador-cedial.git (push)
+ailabclinic  https://github.com/ailabclinic/avaluador-cedial.git (fetch)
+ailabclinic  https://github.com/ailabclinic/avaluador-cedial.git (push)
+origin       https://github.com/ramsestein/avaluador-cedial.git (fetch)
+origin       https://github.com/ramsestein/avaluador-cedial.git (push)
 
-$ git status -sb
-## feat/portal-web...origin/feat/portal-web
+$ git ls-remote origin
+12c2ff5e5c68ef852fe0fd837def8ab3f1767bcd  HEAD
+12c2ff5e5c68ef852fe0fd837def8ab3f1767bcd  refs/heads/main
 
-$ git rev-parse HEAD
-4de2ff523f36400b0c76a6ab8a85cb489001db13
-
-$ git rev-list --count origin/main
-13
+$ git rev-parse --short main origin/main
+12c2ff5
+12c2ff5
 ```
 
-## 4. Protección de la rama principal
+En GitHub solo existe `main`. La rama de trabajo `kodex/arranque-y-cierre` es local: no se ha subido.
+
+## 5. Protección de la rama principal y reglas de revisión
 
 ```text
-$ gh api repos/ailabclinic/avaluador-cedial/branches/main --jq '{protected,protection}'
-{"protected":false,"protection":{"enabled":false,"required_status_checks":{"checks":[],"contexts":[],"enforcement_level":"off"}}}
+$ gh api repos/ramsestein/avaluador-cedial/branches/main --jq '{protected, protection_enabled: .protection.enabled}'
+{"protected": false, "protection_enabled": false}
 
-$ gh api repos/ailabclinic/avaluador-cedial/rulesets
-[]
+$ gh api repos/ramsestein/avaluador-cedial/branches/main/protection
+{"message": "Branch not protected", …}
 
-$ gh api repos/ailabclinic/avaluador-cedial/rules/branches/main
-[]
-```
-
-`main` admite push directo, push forzado y borrado; ningún check es obligatorio para integrar. El CI existe (`.github/workflows/tests.yml:1-37`) pero no bloquea nada.
-
-## 5. Cómo han llegado los cambios a `main`
-
-Historial de primer padre de `origin/main` (`git log --first-parent origin/main`), sin nombres:
-
-| Commit | Fecha | Cómo llegó |
-|---|---|---|
-| `e475ceb` | 2026-10-06 | Sin Pull Request («Initial project upload»). Anterior a la creación de este repositorio |
-| `a9e62ef` | 2026-10-06 | Sin Pull Request (fusión con el commit inicial creado en GitHub). Anterior a la creación de este repositorio |
-| `a09a123` | 2026-10-08 | Sin Pull Request. Anterior a la creación de este repositorio |
-| `94bed4d` | 2026-10-08 | Sin Pull Request. Anterior a la creación de este repositorio |
-| `85252f1` | 2026-12-05 | Pull Request #1, fusionada por su propio autor, sin revisiones |
-| `bba3021` | 2026-12-05 | Pull Request #2, fusionada por su propio autor, sin revisiones |
-
-Los cuatro commits de octubre son anteriores a la creación de este repositorio (2026-12-05, §2): llegaron con el historial del repositorio de origen, sin Pull Request, sin revisión registrada y antes de que existiera el CI. Con el commit inicial que creó GitHub, son 5 de los 13 commits de `main`.
-
-La Pull Request #3 (esta rama) está abierta, sin revisiones. Detalle en `docs/generada/revision_codigo.md`.
-
-## 6. Escaneo de secretos y alertas de dependencias
-
-```text
-$ gh api repos/ailabclinic/avaluador-cedial --jq .security_and_analysis
-null
-
-$ gh api repos/ailabclinic/avaluador-cedial/secret-scanning/alerts
-HTTP 404 Not Found
-
-$ gh api repos/ailabclinic/avaluador-cedial/vulnerability-alerts
-HTTP 404 Not Found
-```
-
-Con permiso `write` GitHub no devuelve el estado de estas funciones: `null` y `404` pueden significar «desactivado» o «sin permiso para verlo». **No verificable con este permiso.** No hay `.github/dependabot.yml` en el árbol.
-
-## 7. Acceso
-
-`gh api repos/ailabclinic/avaluador-cedial/collaborators` devuelve cinco cuentas: cuatro con rol `write` y la cuenta de la organización con rol `admin`. No se listan aquí por ser datos personales; la lista está en *Settings → Collaborators and teams*. El agente de IA que ha generado este informe ha trabajado con una cuenta de rol `write`, sin permisos de administración.
-
-## 8. Secretos y datos reales en el historial
-
-Búsqueda por patrones de credenciales habituales (claves de AWS, tokens de GitHub y de otras plataformas, claves privadas PEM) sobre todos los parches del historial, excluida la carpeta `referencies/` (documentos normativos): **0 coincidencias**.
-
-```text
-$ git log -p --all -- . ':!referencies' | grep -c -E "AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36}|github_pat_…|-----BEGIN [A-Z ]*PRIVATE KEY-----|xox[baprs]-…|sk-[A-Za-z0-9]{32,}"
+$ gh api repos/ramsestein/avaluador-cedial/rulesets --jq length
 0
 ```
 
-No es un escaneo de secretos completo ni sustituye al de la plataforma. Además:
+`main` admite push directo, push forzado y borrado; no se exige Pull Request ni aprobación, y ninguna comprobación de CI es obligatoria. Los dos últimos commits de `main` (`646882d`, `12c2ff5`) se subieron directamente.
 
-- El árbol contiene **rutas locales de una persona** (nombre de usuario del sistema) en `MANUAL-CEDIAL.md:232`, `build_patient_discovery_dictamen.py:14-18` y `build_veuclin_cat_dictamen.py:13-16`.
-- El árbol contiene **los nombres de dos personas**, con tratamiento profesional y como promotoras de un proyecto, y el nombre de un centro, dentro de un script que maqueta un borrador de dictamen (`build_veuclin_cat_dictamen.py:211-215`). Un segundo script contiene el texto de otro borrador de dictamen sobre un proyecto con nombre (`build_patient_discovery_dictamen.py:366-371`). Ninguno lleva marca de sintético. Si son personas y proyectos reales solo puede confirmarlo alguien del proyecto (`docs/generada/revision_seguridad.md`, hallazgo H-05).
-- No se han encontrado direcciones de correo fuera de `referencies/`.
-- El repositorio declara que sus ejemplos son sintéticos (`README.md:38`). El formulario de ejemplo sitúa su caso ficticio en un hospital real (`portal/README.md:22`).
+## 6. Escaneo de secretos y dependencias
 
-## 9. Qué falta para cerrar CT-01
+```text
+$ gh api repos/ramsestein/avaluador-cedial --jq .security_and_analysis
+{"secret_scanning": {"status": "enabled"},
+ "secret_scanning_push_protection": {"status": "enabled"},
+ "secret_scanning_non_provider_patterns": {"status": "disabled"},
+ "secret_scanning_validity_checks": {"status": "disabled"},
+ "dependabot_security_updates": {"status": "disabled"}}
 
-Solo puede hacerlo una persona administradora del repositorio:
+$ gh api repos/ramsestein/avaluador-cedial/vulnerability-alerts -i
+HTTP/2.0 404 Not Found        ← las alertas de dependencias no están activadas
+```
 
-1. Proteger `main`: Pull Request obligatorio, al menos una aprobación (la del responsable técnico), checks de CI obligatorios, sin push forzado ni borrado.
-2. Activar el escaneo de secretos (con *push protection*) y las alertas de dependencias, o dejar constancia de que el plan de la organización no lo permite.
-3. Confirmar por escrito que las cuentas con acceso son las del proyecto y que el permiso de cada una es el mínimo necesario.
-4. Decidir cómo se trata el requisito «creado desde la plantilla Kodex» en un repositorio que ya existía (véase `docs/RESUMEN_PROYECTO.md` §16, pregunta Q-001).
+La aplicación no tiene dependencias en ejecución; las herramientas de desarrollo se auditan en el CI (`scripts/qualitat.py`, comprobación `dependencies`). Además, el workflow `Qualitat` busca secretos en todo el historial en cada cambio.
+
+## 7. Personas con acceso
+
+```text
+$ gh api repos/ramsestein/avaluador-cedial/collaborators --jq '.[] | {login, role_name}'
+{"login": "ramsestein", "role_name": "admin"}
+
+$ gh api repos/ramsestein/avaluador-cedial/actions/permissions/workflow
+{"default_workflow_permissions": "read", "can_approve_pull_request_reviews": false}
+```
+
+Una sola cuenta, administradora. Al ser público, cualquiera puede leerlo. El testigo de los workflows es de solo lectura por defecto y no puede aprobar Pull Requests.
+
+## 8. Secretos y datos reales en el historial
+
+- **Secretos.** Búsqueda por patrones (claves privadas, testigos de GitHub, de AWS y de Slack) en los 80 commits más recientes de todas las ramas: sin resultados. GitHub tiene activado el escaneo de secretos y no ha bloqueado ninguna subida. No es una garantía: es una búsqueda por patrones.
+- **Datos reales.** Los ejemplos del repositorio se declaran sintéticos. El historial conserva dos scripts de dictamen eliminados del árbol en `646882d`, uno de ellos con los nombres de dos profesionales. Siguen siendo públicos en el historial (R-013). Quitarlos exige reescribir el historial: es una decisión del responsable.
+
+## 9. Qué falta para cumplir CT-01
+
+Todo es configuración en GitHub y decisión del responsable; nada puede hacerlo el agente sin su permiso.
+
+| Qué | Dónde | Observación |
+|---|---|---|
+| Decidir si el repositorio vuelve a ser privado | Settings → General | En una cuenta gratuita, un repositorio privado no admite protección de ramas ni escaneo de secretos |
+| Proteger `main`: Pull Request obligatorio, sin push forzado ni borrado, comprobaciones obligatorias (`Proves`, `Portal`, `Qualitat`, `CodeQL`) | Settings → Rules | Con una sola persona no hay quien apruebe un Pull Request propio: GitHub no deja aprobarse a uno mismo (Q-018) |
+| Activar las alertas de dependencias | Settings → Advanced Security | — |
+| Decidir qué se hace con el historial que contiene los scripts eliminados | — | R-013 |

@@ -56,7 +56,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-14 | [`T-F00-01_20261214-2132.md`](../../docs/logs/T-F00-01_20261214-2132.md) | CT-01: FAIL propuesto. Repositorio público y main sin proteger; no se ha tocado por indicación del responsable. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
