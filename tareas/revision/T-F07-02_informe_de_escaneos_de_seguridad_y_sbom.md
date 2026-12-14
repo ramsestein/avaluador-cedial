@@ -49,7 +49,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-15 | [`T-F07-02_20261215-0050.md`](../../docs/logs/T-F07-02_20261215-0050.md) | Escaneos locales con herramientas reales: ruff S sin hallazgos con la configuración del proyecto, pip-audit sin vulnerabilidades, 43/43 licencias, 0 secretos en árbol e historial. CodeQL, gitleaks y ZAP sin ejecutar (rama sin subir). CT-46, CT-47 PENDING. Preguntas Q-145…Q-147. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
