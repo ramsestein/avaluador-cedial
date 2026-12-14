@@ -69,6 +69,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
+| 2026-12-15 | [`T-017_20261215-0238.md`](../../docs/logs/T-017_20261215-0238.md) | El expediente de ejemplo ya no se llama demostración (N-13 de T-F06-07): rojo 3a86318 (25 fallos), verde ad6c3bd; motor sin cambios; puerta completa con el intérprete exigido: 547 pruebas OK, 95,0 %, código 0. CT-30 PENDING. Pregunta sobre EXP-DEMO y /demo/. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
