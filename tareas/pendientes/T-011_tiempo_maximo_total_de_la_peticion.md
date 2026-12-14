@@ -41,7 +41,7 @@ Después de `T-009`: las dos cambian `portal/serveix.py`.
 |---|---|---|---|
 | 1 | Unas cabeceras que llegan octeto a octeto, sin dejar de llegar, reciben `408` (`PET-408`) y cierre al cumplirse el tiempo máximo contado desde que se abre la conexión | H-04 de `T-I01-04` | `tests/test_limits.py`: `test_headers_that_arrive_drop_by_drop_do_not_hold_the_thread_past_the_limit` |
 | 2 | Un cuerpo que llega octeto a octeto recibe `408` (`PET-408`) y cierre al cumplirse el tiempo máximo, y no se guarda nada | H-04 de `T-I01-04` | `test_a_file_that_arrives_drop_by_drop_does_not_hold_the_thread_past_the_limit` |
-| 3 | El tope es solo para recibir: enviar una respuesta sigue teniendo el tiempo máximo por escritura parada, no un total (una descarga grande por una conexión lenta no se corta) | — | `test_the_limit_is_for_what_arrives_not_for_what_is_sent` |
+| 3 | El tope es solo para recibir. Una respuesta grande se envía por trozos y cada trozo tiene su tiempo máximo: una descarga lenta que no se para no se corta (hoy `sendall` cuenta el tiempo máximo para la respuesta entera, así que un fichero grande tendría que acabar de bajar en 30 s) | Visto al ejecutar esta tarea; no estaba en el dictamen | `test_a_large_file_is_sent_in_pieces_so_each_piece_has_its_own_time` y `test_the_limit_is_for_what_arrives_not_for_what_is_sent` (esta segunda solo puede fallar donde el sistema no guarda de una vez todo lo que se le da a enviar: en Linux; en Windows pasa antes y después) |
 
 ## Ciclo obligatorio para cada comportamiento (test primero)
 1. **Rojo:** escribe el test que expresa el comportamiento o el CA. Ejecútalo y comprueba que **falla por el motivo esperado**. Copia la salida en el log.

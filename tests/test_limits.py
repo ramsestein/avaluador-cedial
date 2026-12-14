@@ -8,7 +8,10 @@ prova mou, per no haver d’esperar.
 
 import io
 import json
+import os
+import socket
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -243,6 +246,91 @@ class TempsMaximTests(unittest.TestCase):
     def test_a_request_that_arrives_in_time_is_not_affected(self):
         self.assertEqual(demana(self.servidor, 'PUT', '/dades/M05/entrada.json', b'{}')[0], 200)
         self.assertEqual(demana(self.servidor, 'GET', '/')[0], 200)
+
+    def gota_a_gota(self, principi, segons=3.0):
+        """Envia el principi d’una petició i després un octet cada cinc centèsimes, sense parar. Torna el que el
+        servidor ha respost i quant ha trigat a tallar."""
+        inici, rebut = time.monotonic(), b''
+        with socket.create_connection(('127.0.0.1', self.servidor.server_address[1]), timeout=5) as connexio:
+            connexio.sendall(principi)
+            connexio.settimeout(0.05)
+            while time.monotonic() - inici < segons:
+                try:
+                    connexio.sendall(b'a')
+                    tros = connexio.recv(65536)
+                except (socket.timeout, TimeoutError):
+                    continue
+                except OSError:
+                    break
+                if not tros:
+                    break
+                rebut += tros
+        return rebut, time.monotonic() - inici
+
+    def test_headers_that_arrive_drop_by_drop_do_not_hold_the_thread_past_the_limit(self):
+        # Cada octet arriba molt abans que s’esgoti el temps: el que compta és que la petició no acaba d’arribar.
+        resposta, durada = self.gota_a_gota(b'GET / HTTP/1.1\r\nHost: prova\r\nX-Gota: ')
+        self.assertRegex(resposta.decode('iso-8859-1'), r'^HTTP/1\.[01] 408 ')
+        self.assertIn(b'X-Error-Code: PET-408', resposta)
+        self.assertLess(durada, 2)
+        (linia,) = self.linies()
+        self.assertEqual((linia['level'], linia['status'], linia['error_code']), ('WARN', 408, 'PET-408'))
+
+    def test_a_file_that_arrives_drop_by_drop_does_not_hold_the_thread_past_the_limit(self):
+        resposta, durada = self.gota_a_gota(
+            b'PUT /dades/M05/entrada.json HTTP/1.1\r\nHost: prova\r\nContent-Length: 1000\r\n\r\n'
+        )
+        self.assertRegex(resposta.decode('iso-8859-1'), r'^HTTP/1\.[01] 408 ')
+        self.assertLess(durada, 2)
+        self.assertFalse((self.tmp / 'expedient' / 'M05' / 'entrada.json').exists())
+
+    def fitxer_gran(self, megues):
+        gran = os.urandom(megues * 1024 * 1024)
+        (self.tmp / 'lloc' / 'gran.bin').write_bytes(gran)
+        self.servidor.lloc = serveix.carrega(self.tmp / 'lloc')
+        return gran
+
+    def test_the_limit_is_for_what_arrives_not_for_what_is_sent(self):
+        # Un fitxer gran que algú es baixa a poc a poc, sense parar: triga més que el temps màxim i arriba sencer.
+        gran = self.fitxer_gran(24)
+        self.servidor.temps_connexio = 0.5
+        inici, rebut = time.monotonic(), bytearray()
+        with socket.create_connection(('127.0.0.1', self.servidor.server_address[1]), timeout=5) as connexio:
+            connexio.sendall(b'GET /gran.bin HTTP/1.1\r\nHost: prova\r\nConnection: close\r\n\r\n')
+            while True:
+                tros = connexio.recv(128 * 1024)
+                if not tros:
+                    break
+                rebut += tros
+                time.sleep(0.008)
+        self.assertGreater(time.monotonic() - inici, self.servidor.temps_connexio * 2)
+        capcalera, _, cos = bytes(rebut).partition(b'\r\n\r\n')
+        self.assertRegex(capcalera.decode('iso-8859-1'), r'^HTTP/1\.[01] 200 ')
+        self.assertEqual(len(cos), len(gran))
+        self.assertEqual(cos, gran)
+
+    def test_a_large_file_is_sent_in_pieces_so_each_piece_has_its_own_time(self):
+        # `sendall` compta el temps màxim per a tot el que se li dona: un fitxer gran donat d’un sol cop s’hauria
+        # d’acabar de baixar en trenta segons. Donat a trossos, cada tros té el seu temps.
+        gran = self.fitxer_gran(4)
+        trossos = []
+
+        class Espia(serveix.Peticio):
+            def setup(self):
+                super().setup()
+                escriu = self.wfile.write
+
+                def anota(dades):
+                    trossos.append(len(dades))
+                    return escriu(dades)
+
+                self.wfile.write = anota
+
+        self.servidor.RequestHandlerClass = Espia
+        estat, _, cos = demana(self.servidor, 'GET', '/gran.bin')
+        self.assertEqual((estat, cos), (200, gran))
+        self.assertLessEqual(max(trossos), 1024 * 1024)
+        self.assertGreaterEqual(sum(trossos), len(gran))
 
 
 class OrigenTests(unittest.TestCase):
