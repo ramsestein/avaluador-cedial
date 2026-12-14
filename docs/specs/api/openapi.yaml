@@ -1,0 +1,810 @@
+# Contrato OpenAPI del servidor de la aplicación (portal/serveix.py).
+# Estado: propuesto, pendiente de aprobación del responsable técnico (T-F02-01, P-001).
+# x-estado dice, en cada operación y respuesta, si existe en el commit 73e21de o está por construir.
+# Convenciones y catálogo de errores: docs/specs/api/README.md.
+openapi: "3.0.3"
+info:
+  title: "Avaluador CEDIAL — servidor de la aplicación (portal/serveix.py)"
+  version: "1.0.0"
+  description: "Contrato de la API real del servidor. Estado: propuesto, pendiente de aprobación del responsable técnico (T-F02-01, petición P-001).\n\nEl servidor sirve el sitio construido y guarda el expediente en carpetas compartidas, con una lista cerrada de ficheros. No calcula nada ni llama a otros servicios.\n\nCada operación y cada respuesta llevan el campo x-estado: «existente» describe lo que hace el código del commit 73e21de; «a construir» indica la tarea que lo construye. El log estructurado, los identificadores de correlación, los códigos de error y la salud ampliada los construye la tarea base T-F04-03; las métricas, la auditoría y el límite de peticiones, el incremento I01 (T-001, T-002, T-003).\n\nFormato de error: estado HTTP, cabecera X-Error-Code con un código del catálogo, cabecera X-Correlation-ID y un cuerpo de texto breve en catalán, que las páginas muestran a la persona. Convenciones y catálogo: docs/specs/api/README.md.\n\nTodas las respuestas, también las de error, llevan Cache-Control: no-cache, Content-Security-Policy, Referrer-Policy: no-referrer, X-Content-Type-Options: nosniff, X-Frame-Options: DENY y X-Robots-Tag: noindex, nofollow.\n\nCualquier método distinto de GET, HEAD, PUT y DELETE responde 501 (MET-501). Una petición que la capa HTTP rechaza antes de llegar a una ruta responde 400, 414, 431 o 505 (PET-400, PET-414, PET-431, PET-505); a construir en T-003, 408 (PET-408) si no llega entera en 30 s."
+servers:
+  - url: "http://127.0.0.1:8080"
+    description: "Local: python portal/serveix.py"
+  - url: "https://{servicio}"
+    description: "Entorno de validación en Sliplane. Aún sin desplegar (T-F09-05): la dirección no está fijada."
+    variables:
+      servicio:
+        default: "direccion-por-fijar.example"
+        description: "Nombre de host que asigne la plataforma."
+tags:
+  - name: "salud"
+    description: "Comprobación de salud, sin credencial."
+  - name: "sitio"
+    description: "Ficheros del sitio construido."
+  - name: "carpetas"
+    description: "Carpetas del expediente: lista cerrada de ficheros de texto."
+  - name: "operación"
+    description: "Métricas del servicio."
+security:
+  - credencialCompartida: []
+paths:
+  /salut:
+    get:
+      tags:
+        - "salud"
+      operationId: "salut"
+      summary: "Comprobación de salud"
+      description: "Responde siempre sin credencial, para que la plataforma pueda consultarla. PUT y DELETE sobre esta ruta responden 405 con Allow: GET, HEAD y el código SAL-405."
+      x-estado: "existente (200); la respuesta 503, a construir en T-F04-03 (base)"
+      x-operation: "salut"
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/X-Correlation-ID"
+        - $ref: "#/components/parameters/traceparent"
+      responses:
+        "200":
+          description: "El proceso responde y se puede escribir en las carpetas del expediente."
+          headers:
+            X-Correlation-ID:
+              $ref: "#/components/headers/X-Correlation-ID"
+          content:
+            "text/plain; charset=utf-8":
+              schema:
+                type: "string"
+              example: "ok\n"
+        "503":
+          description: "No se puede escribir en las carpetas del expediente."
+          x-error-codes:
+            - "SAL-503"
+          x-estado: "a construir en T-F04-03 (base)"
+          headers:
+            X-Error-Code:
+              $ref: "#/components/headers/X-Error-Code"
+            X-Correlation-ID:
+              $ref: "#/components/headers/X-Correlation-ID"
+          content:
+            "text/plain; charset=utf-8":
+              schema:
+                $ref: "#/components/schemas/MensajeDeError"
+    head:
+      tags:
+        - "salud"
+      operationId: "salutSinCuerpo"
+      summary: "Como GET, sin cuerpo"
+      x-estado: "existente (200); la respuesta 503, a construir en T-F04-03 (base)"
+      x-operation: "salut"
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/X-Correlation-ID"
+        - $ref: "#/components/parameters/traceparent"
+      responses:
+        "200":
+          description: "El proceso responde y se puede escribir en las carpetas del expediente."
+          headers:
+            X-Correlation-ID:
+              $ref: "#/components/headers/X-Correlation-ID"
+        "503":
+          description: "No se puede escribir en las carpetas del expediente."
+          x-error-codes:
+            - "SAL-503"
+          x-estado: "a construir en T-F04-03 (base)"
+          headers:
+            X-Error-Code:
+              $ref: "#/components/headers/X-Error-Code"
+            X-Correlation-ID:
+              $ref: "#/components/headers/X-Correlation-ID"
+  /metriques:
+    get:
+      tags:
+        - "operación"
+      operationId: "metriques"
+      summary: "Métricas del servicio en el formato de texto de Prometheus"
+      description: "Protegida por la misma credencial que el resto. El catálogo de métricas está en docs/specs/observabilidad.md, apartado 4. PUT y DELETE sobre esta ruta responden 405 con Allow: GET, HEAD y el código MTR-405. Las lecturas correctas se registran con nivel DEBUG."
+      x-estado: "a construir en T-001 (I01): en el commit 73e21de esta ruta responde 404; implementada despues, en el commit 77d3cf3"
+      x-operation: "metriques"
+      parameters:
+        - $ref: "#/components/parameters/X-Correlation-ID"
+        - $ref: "#/components/parameters/traceparent"
+      responses:
+        "200":
+          description: "Métricas, una por línea, con sus líneas HELP y TYPE."
+          headers:
+            X-Correlation-ID:
+              $ref: "#/components/headers/X-Correlation-ID"
+          content:
+            "text/plain; version=0.0.4; charset=utf-8":
+              schema:
+                type: "string"
+              example: "# HELP cedial_peticions_total Respostes enviades, per mètode i estat.\n# TYPE cedial_peticions_total counter\ncedial_peticions_total{metode=\"GET\",estat=\"200\"} 42\n"
+        "401":
+          $ref: "#/components/responses/NoAutorizado"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+    head:
+      tags:
+        - "operación"
+      operationId: "metriquesSinCuerpo"
+      summary: "Como GET, sin cuerpo"
+      x-estado: "a construir en T-001 (I01): en el commit 73e21de esta ruta responde 404; implementada despues, en el commit 77d3cf3"
+      x-operation: "metriques"
+      parameters:
+        - $ref: "#/components/parameters/X-Correlation-ID"
+        - $ref: "#/components/parameters/traceparent"
+      responses:
+        "200":
+          description: "Métricas, una por línea, con sus líneas HELP y TYPE."
+          headers:
+            X-Correlation-ID:
+              $ref: "#/components/headers/X-Correlation-ID"
+        "401":
+          $ref: "#/components/responses/NoAutorizado"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+  /dades/expedient.js:
+    get:
+      tags:
+        - "carpetas"
+      operationId: "carpetesEstat"
+      summary: "Estado completo del expediente, como script"
+      description: "Devuelve un script que asigna window.CEDIAL_DADES con el contenido de todas las carpetas. Las páginas lo cargan con una etiqueta script. El JSON va en ASCII y con las claves ordenadas. Se comprime con gzip si el cliente lo acepta y pasa de 1024 bytes."
+      x-estado: "existente"
+      x-operation: "carpetes.estat"
+      parameters:
+        - $ref: "#/components/parameters/X-Correlation-ID"
+        - $ref: "#/components/parameters/traceparent"
+      responses:
+        "200":
+          description: "El script con el estado. El objeto asignado sigue el esquema EstadoDeLasCarpetas."
+          headers:
+            X-Correlation-ID:
+              $ref: "#/components/headers/X-Correlation-ID"
+          content:
+            "text/javascript; charset=utf-8":
+              schema:
+                type: "string"
+              example: "window.CEDIAL_DADES = {\"carpetes\": {\"formulari\": {}, \"revisio\": {}, \"M00\": {}}, \"format\": \"cedial-carpetes-1.0\", \"limit\": 1048576};\n"
+        "401":
+          $ref: "#/components/responses/NoAutorizado"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+    head:
+      tags:
+        - "carpetas"
+      operationId: "carpetesEstatSinCuerpo"
+      summary: "Como GET, sin cuerpo"
+      x-estado: "existente"
+      x-operation: "carpetes.estat"
+      parameters:
+        - $ref: "#/components/parameters/X-Correlation-ID"
+        - $ref: "#/components/parameters/traceparent"
+      responses:
+        "200":
+          description: "El script con el estado. El objeto asignado sigue el esquema EstadoDeLasCarpetas."
+          headers:
+            X-Correlation-ID:
+              $ref: "#/components/headers/X-Correlation-ID"
+        "401":
+          $ref: "#/components/responses/NoAutorizado"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+  /dades/:
+    delete:
+      tags:
+        - "carpetas"
+      operationId: "carpetesBuida"
+      summary: "Vacía todas las carpetas del expediente"
+      description: "Quita todos los ficheros de la lista cerrada, para todas las personas. No toca la auditoría. No se puede deshacer salvo restaurando una copia (portal/copia.py, a construir en T-004). Acción sensible: deja un registro de auditoría (a construir en T-002)."
+      x-estado: "existente; auditoría y límite de peticiones, a construir en I01 (T-002, T-003)"
+      x-operation: "carpetes.buida"
+      x-auditada: true
+      parameters:
+        - $ref: "#/components/parameters/X-Correlation-ID"
+        - $ref: "#/components/parameters/traceparent"
+      responses:
+        "200":
+          description: "Carpetas vacías."
+          headers:
+            X-Correlation-ID:
+              $ref: "#/components/headers/X-Correlation-ID"
+          content:
+            "text/plain; charset=utf-8":
+              schema:
+                type: "string"
+              example: "tret\n"
+        "401":
+          $ref: "#/components/responses/NoAutorizado"
+        "429":
+          $ref: "#/components/responses/Limitado"
+        "500":
+          description: "No se ha podido vaciar (DAD-500), no se ha podido auditar (AUD-500) o error inesperado (INT-500)."
+          x-error-codes:
+            - "DAD-500"
+            - "AUD-500"
+            - "INT-500"
+          x-estado: "El 500 existe; códigos y auditoría, a construir (T-F04-03, T-002)"
+          headers:
+            X-Error-Code:
+              $ref: "#/components/headers/X-Error-Code"
+            X-Correlation-ID:
+              $ref: "#/components/headers/X-Correlation-ID"
+          content:
+            "text/plain; charset=utf-8":
+              schema:
+                $ref: "#/components/schemas/MensajeDeError"
+  /dades/{carpeta}/{fitxer}:
+    get:
+      tags:
+        - "carpetas"
+      operationId: "carpetesLlegeix"
+      summary: "Lee un fichero del expediente"
+      x-estado: "existente"
+      x-operation: "carpetes.llegeix"
+      parameters:
+        - $ref: "#/components/parameters/carpeta"
+        - $ref: "#/components/parameters/fitxer"
+        - $ref: "#/components/parameters/X-Correlation-ID"
+        - $ref: "#/components/parameters/traceparent"
+      responses:
+        "200":
+          description: "El fichero, tal como se guardó. El tipo depende de la extensión: application/json, o text/plain para .md y .txt."
+          headers:
+            X-Correlation-ID:
+              $ref: "#/components/headers/X-Correlation-ID"
+          content:
+            "application/json; charset=utf-8":
+              schema:
+                type: "string"
+            "text/plain; charset=utf-8":
+              schema:
+                type: "string"
+        "401":
+          $ref: "#/components/responses/NoAutorizado"
+        "404":
+          $ref: "#/components/responses/NoEstaEnLasCarpetas"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+    head:
+      tags:
+        - "carpetas"
+      operationId: "carpetesLlegeixSinCuerpo"
+      summary: "Como GET, sin cuerpo"
+      x-estado: "existente"
+      x-operation: "carpetes.llegeix"
+      parameters:
+        - $ref: "#/components/parameters/carpeta"
+        - $ref: "#/components/parameters/fitxer"
+        - $ref: "#/components/parameters/X-Correlation-ID"
+        - $ref: "#/components/parameters/traceparent"
+      responses:
+        "200":
+          description: "El fichero, tal como se guardó. El tipo depende de la extensión: application/json, o text/plain para .md y .txt."
+          headers:
+            X-Correlation-ID:
+              $ref: "#/components/headers/X-Correlation-ID"
+        "401":
+          $ref: "#/components/responses/NoAutorizado"
+        "404":
+          $ref: "#/components/responses/NoEstaEnLasCarpetas"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+    put:
+      tags:
+        - "carpetas"
+      operationId: "carpetesDesa"
+      summary: "Guarda un fichero del expediente"
+      description: "Sustituye el fichero entero o no lo toca. Idempotente: repetir la petición deja el mismo estado. Orden de las comprobaciones: credencial, ruta, Content-Length, tamaño, cuerpo completo, UTF-8. Acción sensible: deja un registro de auditoría (a construir en T-002)."
+      x-estado: "existente; auditoría y límite de peticiones, a construir en I01 (T-002, T-003)"
+      x-operation: "carpetes.desa"
+      x-auditada: true
+      parameters:
+        - $ref: "#/components/parameters/carpeta"
+        - $ref: "#/components/parameters/fitxer"
+        - $ref: "#/components/parameters/X-Correlation-ID"
+        - $ref: "#/components/parameters/traceparent"
+        - $ref: "#/components/parameters/Content-Length"
+      requestBody:
+        required: true
+        description: "Texto UTF-8 de hasta 1 048 576 bytes. El servidor no interpreta el contenido."
+        content:
+          application/json:
+            schema:
+              type: "string"
+              maxLength: 1048576
+          text/plain:
+            schema:
+              type: "string"
+              maxLength: 1048576
+      responses:
+        "200":
+          description: "Guardado."
+          headers:
+            X-Correlation-ID:
+              $ref: "#/components/headers/X-Correlation-ID"
+          content:
+            "text/plain; charset=utf-8":
+              schema:
+                type: "string"
+              example: "desat\n"
+        "400":
+          description: "El cuerpo no ha llegado entero (DAD-400-INCOMPLET) o no es texto UTF-8 (DAD-400-UTF8). No se guarda nada."
+          x-error-codes:
+            - "DAD-400-INCOMPLET"
+            - "DAD-400-UTF8"
+          x-estado: "El 400 existe; las cabeceras, a construir en T-F04-03 (base)"
+          headers:
+            X-Error-Code:
+              $ref: "#/components/headers/X-Error-Code"
+            X-Correlation-ID:
+              $ref: "#/components/headers/X-Correlation-ID"
+          content:
+            "text/plain; charset=utf-8":
+              schema:
+                $ref: "#/components/schemas/MensajeDeError"
+              example: "A les carpetes de l’expedient només s’hi desa text UTF-8.\n"
+        "401":
+          $ref: "#/components/responses/NoAutorizado"
+        "404":
+          $ref: "#/components/responses/NoEstaEnLasCarpetas"
+        "411":
+          description: "Falta Content-Length o no es un número."
+          x-error-codes:
+            - "DAD-411"
+          x-estado: "El 411 existe; las cabeceras, a construir en T-F04-03 (base)"
+          headers:
+            X-Error-Code:
+              $ref: "#/components/headers/X-Error-Code"
+            X-Correlation-ID:
+              $ref: "#/components/headers/X-Correlation-ID"
+          content:
+            "text/plain; charset=utf-8":
+              schema:
+                $ref: "#/components/schemas/MensajeDeError"
+              example: "Cal dir la mida del fitxer.\n"
+        "413":
+          description: "El fichero pasa de 1 MiB. El cuerpo no se lee."
+          x-error-codes:
+            - "DAD-413"
+          x-estado: "El 413 existe; las cabeceras, a construir en T-F04-03 (base)"
+          headers:
+            X-Error-Code:
+              $ref: "#/components/headers/X-Error-Code"
+            X-Correlation-ID:
+              $ref: "#/components/headers/X-Correlation-ID"
+          content:
+            "text/plain; charset=utf-8":
+              schema:
+                $ref: "#/components/schemas/MensajeDeError"
+              example: "El fitxer és massa gran: el límit és de 1024 kB.\n"
+        "429":
+          $ref: "#/components/responses/Limitado"
+        "500":
+          description: "El servidor no ha podido escribir el fichero (DAD-500), no ha podido dejar el registro de auditoría y por eso no ha hecho la acción (AUD-500), o ha fallado de forma inesperada (INT-500). El cuerpo no incluye el texto del error del sistema: va al log."
+          x-error-codes:
+            - "DAD-500"
+            - "AUD-500"
+            - "INT-500"
+          x-estado: "El 500 existe y hoy devuelve el texto del error del sistema; DAD-500 e INT-500 sin ese texto, a construir en T-F04-03 (base); AUD-500, a construir en T-002 (I01)"
+          headers:
+            X-Error-Code:
+              $ref: "#/components/headers/X-Error-Code"
+            X-Correlation-ID:
+              $ref: "#/components/headers/X-Correlation-ID"
+          content:
+            "text/plain; charset=utf-8":
+              schema:
+                $ref: "#/components/schemas/MensajeDeError"
+    delete:
+      tags:
+        - "carpetas"
+      operationId: "carpetesTreu"
+      summary: "Quita un fichero del expediente"
+      description: "Idempotente: quitar un fichero que no existe también responde 200. Acción sensible: deja un registro de auditoría (a construir en T-002)."
+      x-estado: "existente; auditoría y límite de peticiones, a construir en I01 (T-002, T-003)"
+      x-operation: "carpetes.treu"
+      x-auditada: true
+      parameters:
+        - $ref: "#/components/parameters/carpeta"
+        - $ref: "#/components/parameters/fitxer"
+        - $ref: "#/components/parameters/X-Correlation-ID"
+        - $ref: "#/components/parameters/traceparent"
+      responses:
+        "200":
+          description: "Quitado, o no existía."
+          headers:
+            X-Correlation-ID:
+              $ref: "#/components/headers/X-Correlation-ID"
+          content:
+            "text/plain; charset=utf-8":
+              schema:
+                type: "string"
+              example: "tret\n"
+        "401":
+          $ref: "#/components/responses/NoAutorizado"
+        "404":
+          $ref: "#/components/responses/NoEstaEnLasCarpetas"
+        "429":
+          $ref: "#/components/responses/Limitado"
+        "500":
+          description: "No se ha podido quitar (DAD-500), no se ha podido auditar (AUD-500) o error inesperado (INT-500)."
+          x-error-codes:
+            - "DAD-500"
+            - "AUD-500"
+            - "INT-500"
+          x-estado: "El 500 existe; códigos y auditoría, a construir (T-F04-03, T-002)"
+          headers:
+            X-Error-Code:
+              $ref: "#/components/headers/X-Error-Code"
+            X-Correlation-ID:
+              $ref: "#/components/headers/X-Correlation-ID"
+          content:
+            "text/plain; charset=utf-8":
+              schema:
+                $ref: "#/components/schemas/MensajeDeError"
+  /{ruta}:
+    get:
+      tags:
+        - "sitio"
+      operationId: "llocLlegeix"
+      summary: "Sirve un fichero del sitio construido"
+      description: "Solo responde con los ficheros que había en la carpeta del sitio al arrancar. La ruta puede tener varios tramos (por ejemplo /motor/index.html): OpenAPI 3.0 no permite expresar un parámetro de ruta con barras, y aquí se describe como un solo parámetro. Una ruta acabada en barra sirve su index.html. Cada fichero lleva su tipo exacto, ETag y, si el cliente lo acepta, gzip."
+      x-estado: "existente"
+      x-operation: "lloc.llegeix"
+      parameters:
+        - $ref: "#/components/parameters/ruta"
+        - $ref: "#/components/parameters/If-None-Match"
+        - $ref: "#/components/parameters/X-Correlation-ID"
+        - $ref: "#/components/parameters/traceparent"
+      responses:
+        "200":
+          description: "El fichero. El tipo depende de la extensión (text/html, text/javascript, text/css, application/json, application/wasm, image/png…)."
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+            X-Correlation-ID:
+              $ref: "#/components/headers/X-Correlation-ID"
+          content:
+            "text/html; charset=utf-8":
+              schema:
+                type: "string"
+            application/octet-stream:
+              schema:
+                type: "string"
+                format: "binary"
+        "301":
+          description: "La ruta es una carpeta del sitio sin la barra final: se redirige a la misma ruta con barra, dentro del mismo sitio."
+          headers:
+            Location:
+              description: "La ruta con la barra final."
+              schema:
+                type: "string"
+            X-Correlation-ID:
+              $ref: "#/components/headers/X-Correlation-ID"
+        "304":
+          description: "El cliente ya tiene esta versión del fichero (If-None-Match coincide con el ETag)."
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+            X-Correlation-ID:
+              $ref: "#/components/headers/X-Correlation-ID"
+        "401":
+          $ref: "#/components/responses/NoAutorizado"
+        "404":
+          $ref: "#/components/responses/NoEsDelSitio"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+    head:
+      tags:
+        - "sitio"
+      operationId: "llocLlegeixSinCuerpo"
+      summary: "Como GET, sin cuerpo"
+      x-estado: "existente"
+      x-operation: "lloc.llegeix"
+      parameters:
+        - $ref: "#/components/parameters/ruta"
+        - $ref: "#/components/parameters/If-None-Match"
+        - $ref: "#/components/parameters/X-Correlation-ID"
+        - $ref: "#/components/parameters/traceparent"
+      responses:
+        "200":
+          description: "El fichero. El tipo depende de la extensión (text/html, text/javascript, text/css, application/json, application/wasm, image/png…)."
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+            X-Correlation-ID:
+              $ref: "#/components/headers/X-Correlation-ID"
+        "301":
+          description: "La ruta es una carpeta del sitio sin la barra final: se redirige a la misma ruta con barra, dentro del mismo sitio."
+          headers:
+            Location:
+              description: "La ruta con la barra final."
+              schema:
+                type: "string"
+            X-Correlation-ID:
+              $ref: "#/components/headers/X-Correlation-ID"
+        "304":
+          description: "El cliente ya tiene esta versión del fichero (If-None-Match coincide con el ETag)."
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+            X-Correlation-ID:
+              $ref: "#/components/headers/X-Correlation-ID"
+        "401":
+          $ref: "#/components/responses/NoAutorizado"
+        "404":
+          $ref: "#/components/responses/NoEsDelSitio"
+        "500":
+          $ref: "#/components/responses/ErrorInterno"
+components:
+  securitySchemes:
+    credencialCompartida:
+      type: "http"
+      scheme: "basic"
+      description: "Autenticación básica con una única credencial compartida (CEDIAL_USUARI y CEDIAL_CONTRASENYA). Si las variables no están, el servidor es abierto y no pide credencial. No hay perfiles ni permisos: quien entra puede leer, cambiar y vaciar el expediente."
+  parameters:
+    carpeta:
+      name: "carpeta"
+      in: "path"
+      required: true
+      description: "Carpeta del expediente: una por etapa del circuito."
+      schema:
+        type: "string"
+        enum:
+          - "formulari"
+          - "revisio"
+          - "M00"
+          - "M01"
+          - "M02"
+          - "M03"
+          - "M04"
+          - "M05"
+          - "M06"
+          - "M07"
+          - "M08"
+          - "M09"
+          - "M10"
+          - "M11"
+          - "M12"
+          - "M13"
+          - "M14"
+          - "M15"
+          - "M16"
+          - "M17"
+          - "M18"
+    fitxer:
+      name: "fitxer"
+      in: "path"
+      required: true
+      description: "Fichero de la carpeta. formulari admite formulari.json y pendent-de-revisio.txt; revisio, revisio.json; M00 a M18, entrada.json, resultat.json, informe.md y resum.txt. Cualquier otra combinación responde 404."
+      schema:
+        type: "string"
+        enum:
+          - "formulari.json"
+          - "pendent-de-revisio.txt"
+          - "revisio.json"
+          - "entrada.json"
+          - "resultat.json"
+          - "informe.md"
+          - "resum.txt"
+    ruta:
+      name: "ruta"
+      in: "path"
+      required: true
+      description: "Ruta de un fichero del sitio; puede tener varios tramos."
+      schema:
+        type: "string"
+      example: "motor/index.html"
+    X-Correlation-ID:
+      name: "X-Correlation-ID"
+      in: "header"
+      required: false
+      description: "Identificador de correlación del llamante. Se acepta si cumple el patrón; si no, se usa el trace_id. A construir en T-F04-03."
+      schema:
+        type: "string"
+        pattern: "^[A-Za-z0-9._-]{8,64}$"
+    traceparent:
+      name: "traceparent"
+      in: "header"
+      required: false
+      description: "Cabecera W3C Trace Context. Si llega y es válida, su identificador de traza (32 dígitos hexadecimales) es el trace_id del log; si no, se genera uno. A construir en T-F04-03."
+      schema:
+        type: "string"
+      example: "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01"
+    Content-Length:
+      name: "Content-Length"
+      in: "header"
+      required: true
+      description: "Tamaño del cuerpo en bytes. Obligatorio al guardar."
+      schema:
+        type: "integer"
+        minimum: 0
+        maximum: 1048576
+    If-None-Match:
+      name: "If-None-Match"
+      in: "header"
+      required: false
+      description: "ETag que el cliente ya tiene."
+      schema:
+        type: "string"
+  headers:
+    X-Correlation-ID:
+      description: "Identificador de correlación de la petición; el mismo que queda en el log. Se devuelve siempre. A construir en T-F04-03."
+      schema:
+        type: "string"
+    X-Error-Code:
+      description: "Código del catálogo de errores; el mismo valor que queda en el log. Solo en respuestas de error. A construir en T-F04-03."
+      schema:
+        $ref: "#/components/schemas/CodigoDeError"
+    Retry-After:
+      description: "Segundos que faltan para poder repetir la petición."
+      schema:
+        type: "integer"
+        minimum: 1
+    WWW-Authenticate:
+      description: "Basic realm=\"Avaluador CEDIAL\", charset=\"UTF-8\""
+      schema:
+        type: "string"
+    ETag:
+      description: "Huella del fichero servido; lleva el sufijo -gzip si va comprimido."
+      schema:
+        type: "string"
+  schemas:
+    MensajeDeError:
+      type: "string"
+      description: "Texto breve en catalán, acabado en salto de línea, sin detalles internos. Las páginas lo muestran tal cual."
+    CodigoDeError:
+      type: "string"
+      enum:
+        - "AUT-401"
+        - "LLOC-404"
+        - "DAD-404"
+        - "DAD-411"
+        - "DAD-413"
+        - "DAD-400-INCOMPLET"
+        - "DAD-400-UTF8"
+        - "DAD-500"
+        - "SAL-405"
+        - "SAL-503"
+        - "MTR-405"
+        - "MET-501"
+        - "INT-500"
+        - "PET-400"
+        - "PET-408"
+        - "PET-414"
+        - "PET-431"
+        - "PET-505"
+        - "LIM-429"
+        - "AUD-500"
+      description: "Catálogo completo, con nivel de log y tarea que lo construye, en docs/specs/api/README.md. ENG-001 (el servicio no arranca) no es HTTP y solo aparece en el log."
+    EstadoDeLasCarpetas:
+      type: "object"
+      description: "El objeto que el script de /dades/expedient.js asigna a window.CEDIAL_DADES."
+      required:
+        - "format"
+        - "limit"
+        - "carpetes"
+      properties:
+        format:
+          type: "string"
+          enum:
+            - "cedial-carpetes-1.0"
+        limit:
+          type: "integer"
+          description: "Tamaño máximo de un fichero, en bytes."
+          example: 1048576
+        carpetes:
+          type: "object"
+          description: "Carpeta → {fichero: texto}. Las carpetas vacías también aparecen."
+          additionalProperties:
+            type: "object"
+            additionalProperties:
+              type: "string"
+  responses:
+    NoAutorizado:
+      description: "Falta la credencial o no es válida. Solo ocurre si el servidor tiene usuario y contraseña configurados."
+      x-error-codes:
+        - "AUT-401"
+      x-estado: "El 401 existe; las cabeceras X-Error-Code y X-Correlation-ID, a construir en T-F04-03 (base)"
+      headers:
+        X-Error-Code:
+          $ref: "#/components/headers/X-Error-Code"
+        X-Correlation-ID:
+          $ref: "#/components/headers/X-Correlation-ID"
+        WWW-Authenticate:
+          $ref: "#/components/headers/WWW-Authenticate"
+      content:
+        "text/plain; charset=utf-8":
+          schema:
+            $ref: "#/components/schemas/MensajeDeError"
+          example: "Cal l’usuari i la contrasenya que t’han donat amb l’adreça.\n"
+    NoEstaEnLasCarpetas:
+      description: "La ruta no es un fichero de la lista cerrada, o el fichero todavía no existe."
+      x-error-codes:
+        - "DAD-404"
+      x-estado: "El 404 existe; las cabeceras, a construir en T-F04-03 (base)"
+      headers:
+        X-Error-Code:
+          $ref: "#/components/headers/X-Error-Code"
+        X-Correlation-ID:
+          $ref: "#/components/headers/X-Correlation-ID"
+      content:
+        "text/plain; charset=utf-8":
+          schema:
+            $ref: "#/components/schemas/MensajeDeError"
+          example: "Aquest fitxer no és a les carpetes de l’expedient.\n"
+    NoEsDelSitio:
+      description: "La ruta no es un fichero del sitio construido."
+      x-error-codes:
+        - "LLOC-404"
+      x-estado: "El 404 existe; las cabeceras, a construir en T-F04-03 (base)"
+      headers:
+        X-Error-Code:
+          $ref: "#/components/headers/X-Error-Code"
+        X-Correlation-ID:
+          $ref: "#/components/headers/X-Correlation-ID"
+      content:
+        "text/plain; charset=utf-8":
+          schema:
+            $ref: "#/components/schemas/MensajeDeError"
+          example: "Aquesta pàgina no existeix.\n"
+    Limitado:
+      description: "Demasiadas peticiones desde la misma dirección: más de 300 escrituras en un minuto, o más de 10 autenticaciones fallidas en cinco minutos."
+      x-error-codes:
+        - "LIM-429"
+      x-estado: "a construir en T-003 (I01)"
+      headers:
+        X-Error-Code:
+          $ref: "#/components/headers/X-Error-Code"
+        X-Correlation-ID:
+          $ref: "#/components/headers/X-Correlation-ID"
+        Retry-After:
+          $ref: "#/components/headers/Retry-After"
+      content:
+        "text/plain; charset=utf-8":
+          schema:
+            $ref: "#/components/schemas/MensajeDeError"
+    ErrorInterno:
+      description: "Error interno inesperado. El cuerpo no dice nada interno: el detalle va solo al log (campo detail)."
+      x-error-codes:
+        - "INT-500"
+      x-estado: "a construir en T-F04-03 (base)"
+      headers:
+        X-Error-Code:
+          $ref: "#/components/headers/X-Error-Code"
+        X-Correlation-ID:
+          $ref: "#/components/headers/X-Correlation-ID"
+      content:
+        "text/plain; charset=utf-8":
+          schema:
+            $ref: "#/components/schemas/MensajeDeError"
+    RechazadaPorLaCapaHTTP:
+      description: "La capa HTTP rechaza la petición antes de llegar a una ruta (línea o cabeceras mal formadas o demasiado largas, versión no admitida). Estados 400, 414, 431 y 505. A construir en T-003 (I01): 408, si la petición no llega entera en 30 s."
+      x-error-codes:
+        - "PET-400"
+        - "PET-408"
+        - "PET-414"
+        - "PET-431"
+        - "PET-505"
+      x-estado: "a construir en T-F04-03 (base)"
+      headers:
+        X-Error-Code:
+          $ref: "#/components/headers/X-Error-Code"
+        X-Correlation-ID:
+          $ref: "#/components/headers/X-Correlation-ID"
+      content:
+        "text/plain; charset=utf-8":
+          schema:
+            $ref: "#/components/schemas/MensajeDeError"
+    MetodoNoAdmitido:
+      description: "El servidor solo admite GET, HEAD, PUT y DELETE."
+      x-error-codes:
+        - "MET-501"
+      x-estado: "El 501 existe; las cabeceras, a construir en T-F04-03 (base)"
+      headers:
+        X-Error-Code:
+          $ref: "#/components/headers/X-Error-Code"
+        X-Correlation-ID:
+          $ref: "#/components/headers/X-Correlation-ID"
+      content:
+        "text/plain; charset=utf-8":
+          schema:
+            $ref: "#/components/schemas/MensajeDeError"

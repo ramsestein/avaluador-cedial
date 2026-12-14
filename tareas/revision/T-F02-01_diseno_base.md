@@ -114,7 +114,7 @@ Sigue `AGENTS.md` §4, "Al terminar". En el log, organiza "Qué tienes que revis
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-14 | [`T-F02-01_20261214-2201.md`](../../docs/logs/T-F02-01_20261214-2201.md) | Siete partes del diseño base escritas en `docs/specs/` (arquitectura, modelo de datos, OpenAPI y catálogo de errores, diez ADR, amenazas, observabilidad y pruebas). CT-06, CT-07, CT-09, CT-10, CT-11, CT-12: propuesto PASS tras la auditoría `T-F02-02`. CT-08: PENDING (OpenAPI sin validar con una herramienta estándar). CT-75: PENDING. Preguntas propuestas Q-020 … Q-025; riesgos propuestos R-014 … R-019. Pendiente de aprobación |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
