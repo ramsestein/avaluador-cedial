@@ -6,7 +6,7 @@
 
 Aquest document explica què és l’Avaluador CEDIAL, com està construït, com s’utilitza, com es verifica, com es podria desplegar i com s’ha de mantenir quan canvia una font jurídica, una guia o un criteri intern. És alhora manual d’arquitectura, manual d’operació i manual de governança.
 
-L’aplicació és completa i funcional: tot el circuit, del formulari a l’avaluació, es fa al navegador, sense servidor. Les regles que aplica, però, no estan aprovades: no és un producte regulador en producció ni substitueix el CEDIAL, els assessors jurídics, els responsables clínics, els òrgans d’ètica, els responsables de protecció de dades o els organismes notificats. Els resultats actuals són propostes de classificació i registres de revisió. La decisió institucional continua fora del càlcul automàtic.
+L’aplicació és completa i funcional: tot el circuit, del formulari a l’avaluació, es fa al navegador; el servidor de l’aplicació només en serveix les pàgines i en desa l’expedient ([portal/README.md](portal/README.md#les-carpetes-de-lexpedient)). Les regles que aplica, però, no estan aprovades: no és un producte regulador en producció ni substitueix el CEDIAL, els assessors jurídics, els responsables clínics, els òrgans d’ètica, els responsables de protecció de dades o els organismes notificats. Els resultats actuals són propostes de classificació i registres de revisió. La decisió institucional continua fora del càlcul automàtic.
 
 ## 1. Què resol el projecte
 

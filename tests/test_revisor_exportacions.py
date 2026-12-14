@@ -80,6 +80,32 @@ contradictory.cribratge.MDR['15']={valor:null,estat:'contradictori',evidencies:[
 open(contradictory,'','');
 out.reloadedAutomaticRow=c.snapshot().cribratge_mdr.valor['15'];
 
+// --- M06: una fila que el revisor deixa «Pendent» sobreviu a exportar l’entrada i tornar-la a carregar ------
+// L’entrada del motor no pot portar «manual_override»: la fila s’ha de reconèixer pel que conté.
+const derivedOnly=copy(diagnostic);derivedOnly.cribratge={MDR:{}};
+const evidenceId=diagnostic.evidencies[0].id;
+const pendingRows={
+  '15':{valor:null,estat:'desconegut',evidencies:[evidenceId],revisor:'R-PROVA',data_revisio:'2026-12-05',
+    justificacio:'Cal el manual d’ús per descartar la finalitat anticonceptiva.',manual_override:true},
+  '22':{valor:null,estat:'desconegut',evidencies:[],revisor:'',data_revisio:'',justificacio:'',manual_override:true},
+  // Amb la nota que hi escriu la derivació: en una entrada exportada només la distingeix la signatura del revisor.
+  '13':{valor:null,estat:'desconegut',evidencies:[],revisor:'',data_revisio:'',
+    justificacio:'Pendent de revisar els fets necessaris per derivar aquesta regla.',manual_override:true}};
+open(derivedOnly,'R-PROVA','2026-12-05');
+out.pendingBase=c.buildM06();
+Object.assign(c.snapshot().cribratge_mdr.valor,copy(pendingRows));
+out.pendingExported=c.buildM06();
+open(copy(out.pendingExported),'R-PROVA','2026-12-05');
+out.pendingReloadedRows=copy(c.snapshot().cribratge_mdr.valor);
+out.pendingReexported=c.buildM06();
+// …i una fila pendent que ha escrit la derivació continua seguint els fets després de la mateixa anada i tornada.
+const waiting=copy(derivedOnly);waiting.fets.decisio_diagnostic_terapia={valor:null,estat:'desconegut'};
+open(waiting,'R-PROVA','2026-12-05');
+out.automaticPendingExported=c.buildM06().cribratge.MDR['11a'];
+open(copy(c.buildM06()),'R-PROVA','2026-12-05');
+c.snapshot().decisio_diagnostic_terapia=copy(diagnostic.fets.decisio_diagnostic_terapia);
+out.automaticPendingAfterFact=c.build().fets.cribratge_mdr.valor['11a'];
+
 // --- Metadades de revisió, data d’avaluació i context d’una entrada M05 carregada -------------------------
 const m05Entry=read('exemples/M05/diagnostic-sintetic.json');
 const withContext={...copy(m05Entry),context:{fase:'pilot',us_intern:true}};
@@ -166,6 +192,31 @@ class RevisorExportacionsTests(unittest.TestCase):
         self.assertEqual((self.out['screenAfter']['estat'], self.out['screenAfter']['valor']), ('derivat', 'aplicable'))
         row = self.out['reloadedAutomaticRow']
         self.assertEqual(row['estat'], 'derivat')
+        self.assertNotIn('manual_override', row)
+
+    def test_a_row_left_pending_by_the_reviewer_survives_export_and_reload(self):
+        base, exported, again = self.out['pendingBase'], self.out['pendingExported'], self.out['pendingReexported']
+        # Sense l’excepció, el motor resol; amb una regla pendent, no pot resoldre.
+        self.assertEqual(m06.evaluate(base)['estat'], 'resolt')
+        self.assertEqual(m06.evaluate(exported)['estat'], 'pendent_informacio')
+        for rule in ['13', '15', '22']:
+            with self.subTest(regla=rule):
+                self.assertNotIn('manual_override', exported['cribratge']['MDR'][rule])
+                reloaded = self.out['pendingReloadedRows'][rule]
+                self.assertEqual((reloaded['estat'], reloaded['valor'], reloaded.get('manual_override')), ('desconegut', None, True))
+                self.assertEqual(again['cribratge']['MDR'][rule], exported['cribratge']['MDR'][rule])
+        row = again['cribratge']['MDR']['15']
+        self.assertEqual(row['justificacio'], 'Cal el manual d’ús per descartar la finalitat anticonceptiva.')
+        self.assertEqual(len(row['evidencies']), 1)
+        self.assertEqual(m06.evaluate(again)['estat'], 'pendent_informacio')
+        # Les altres files no s’han tornat excepcions.
+        others = [rule for rule, item in self.out['pendingReloadedRows'].items() if item.get('manual_override')]
+        self.assertEqual(sorted(others), ['13', '15', '22'])
+
+    def test_a_pending_row_written_by_the_derivation_still_follows_the_facts_after_reload(self):
+        self.assertEqual(self.out['automaticPendingExported']['estat'], 'desconegut')
+        row = self.out['automaticPendingAfterFact']
+        self.assertEqual((row['estat'], row['valor']), ('derivat', 'aplicable'))
         self.assertNotIn('manual_override', row)
 
     def test_loaded_review_metadata_is_kept_until_the_fact_is_edited(self):

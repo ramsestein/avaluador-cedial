@@ -25,8 +25,12 @@ def validate(data):
  for e in data['evidencies']: require(isinstance(e,dict) and set(e)=={'id','referencia','localitzador'} and all(nonempty(v) for v in e.values()) and e['id'] not in ids,'M10: evidència invàlida o duplicada.'); ids.add(e['id'])
  require(isinstance(data['fets'],dict) and set(data['fets'])<=FACTS,'M10: fet desconegut.')
  for n,o in data['fets'].items():
-  require(isinstance(o,dict) and set(o)<=m09.m08.OBS_KEYS and o.get('estat') in ['verificat','declarat','desconegut','contradictori'],'M10: observació invàlida.'); v=o.get('valor'); require(v is None or type(v) is bool,'M10: valor invàlid.'); require(o['estat']!='desconegut' or v is None,'M10: desconegut requereix null.'); links=o.get('evidencies',[]); require(isinstance(links,list) and all(x in ids for x in links),'M10: evidència inexistent.')
-  if o['estat']=='verificat': require(v is not None and links and all(k in o for k in ['revisor','data_revisio','justificacio']) and valid_date(o['data_revisio']) and o['data_revisio']<=data['data_avaluacio'],'M10: verificació incompleta.')
+  require(isinstance(o,dict) and set(o)<=m09.m08.OBS_KEYS and o.get('estat') in ['verificat','declarat','desconegut','contradictori'],'M10: observació invàlida.'); v=o.get('valor'); require(v is None or type(v) is bool,'M10: valor invàlid.'); require(o['estat']!='desconegut' or v is None,'M10: desconegut requereix null.'); links=o.get('evidencies',[]); require(isinstance(links,list) and all(isinstance(x,str) and x in ids for x in links),'M10: evidència inexistent.')
+  # El mateix contracte d’observació que M09: en qualsevol estat, revisor i justificació no poden ser buits ni la data invàlida.
+  for k in ['revisor','justificacio']:
+   if k in o: require(nonempty(o[k]),'M10: '+n+': metadada invàlida.')
+  if 'data_revisio' in o: require(valid_date(o['data_revisio']) and o['data_revisio']<=data['data_avaluacio'],'M10: '+n+': data de revisió invàlida.')
+  if o['estat']=='verificat': require(v is not None and bool(links) and all(k in o for k in ['revisor','data_revisio','justificacio']),'M10: verificació incompleta.')
 
 def evaluate(data):
  lock,rules,src=load_package(); validate(data); up=m09.evaluate(data['entrada_m09']); require(digest(up)==data['resultat_m09_sha256'],'M10: empremta M09 diferent.'); data=deepcopy(data); missing=set(); conflicts=set(); used={}; trace=[]; indicators=[]

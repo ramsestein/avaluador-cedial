@@ -1,9 +1,11 @@
 # Avaluador CEDIAL
 
-Aplicació web autocontinguda per avaluar software sanitari amb un motor determinista i traçable: qualificació i classificació MDR, vies reguladores aplicables i anàlisi separada d’AI Act. Tot el circuit (formulari, revisió i avaluació) funciona al navegador, sense servidor.
+Aplicació web autocontinguda per avaluar software sanitari amb un motor determinista i traçable: qualificació i classificació MDR, vies reguladores aplicables i anàlisi separada d’AI Act. Tot el circuit (formulari, revisió i avaluació) funciona al navegador; l’aplicació desplegada desa l’expedient en carpetes del seu servidor, una per cada part del circuit.
 
 - [Manual complet del projecte](MANUAL-CEDIAL.md): arquitectura, ús, controls, desplegament i gestió de canvis normatius.
-- [Aplicació web](portal/README.md): pàgina d’entrada, formulari, revisor, expedient amb el [motor al navegador](motor/README.md) i un expedient d’exemple. Es construeix amb `python portal/construeix.py` i se serveix com a lloc estàtic.
+- [Aplicació web](portal/README.md): pàgina d’entrada, formulari, revisor, expedient amb el [motor al navegador](motor/README.md) i un expedient d’exemple. Es construeix amb `python portal/construeix.py` i se serveix amb `python portal/serveix.py`, que també en desa l’expedient; servida com a lloc estàtic, l’expedient es queda al navegador.
+- [Guia per a qui valida](GUIA-VALIDACIO.md): què s’hi pot comprovar i com, amb l’enllaç de l’aplicació i sense coneixements tècnics.
+- [Desplegament a Sliplane](portal/README.md#desplegar-la-a-sliplane): el servei es construeix des del repositori amb Railpack, i només si passen totes les proves.
 
 ## On continuar
 

@@ -7,14 +7,16 @@
     python portal/construeix.py --sortida CARPETA --versio IDENTIFICADOR
     python portal/construeix.py --sense-motor         # només les eines i la demostració
 
-El lloc és l’aplicació completa: tot el circuit (formulari, revisió i avaluació) funciona al navegador, sense
-servidor. Conté:
+El lloc és l’aplicació completa: tot el circuit (formulari, revisió i avaluació) funciona al navegador. Servit
+amb `portal/serveix.py`, l’expedient es desa a les carpetes del servidor; servit per qualsevol altre servidor de
+fitxers, es queda a la pestanya. Conté:
 
 - els fitxers de `PUBLICAT`, copiats byte a byte del repositori;
 - la demostració (`demo/`), generada executant el motor sobre un expedient sintètic;
 - el motor (`motor/`): la pàgina de l’expedient, el codi de `motor_cedial/` amb tots els fitxers que els seus
   paquets verifiquen (disseny i fonts) i l’intèrpret Pyodide, obtingut abans amb `python portal/obte_pyodide.py`
-  i verificat contra el seu lock. El formulari i el revisor hi reben el pont cap al motor (`AFEGITS`).
+  i verificat contra el seu lock. El formulari i el revisor hi reben el pont cap al motor (`AFEGITS`);
+- `CARPETES`, que les pàgines carreguen per saber què hi ha desat a l’expedient.
 
 No s’hi publica cap altra part del repositori (tests, exemples, sortides o eines).
 
@@ -69,7 +71,14 @@ MOTOR_PAGINA = [
 # El que el lloc amb motor afegeix a dues pàgines publicades: pàgina → (text davant del qual s’afegeix, afegit).
 # El formulari i el revisor carreguen el pont cap al motor. Al repositori no el porten: així es poden obrir
 # sols, amb doble clic, on el motor no es pot carregar.
-PONT = '<script src="../motor/expedient.js"></script>\n<script src="../motor/pont.js"></script>\n'
+PONT = ('<script src="../dades/expedient.js"></script>\n<script src="../motor/expedient.js"></script>\n'
+        '<script src="../motor/pont.js"></script>\n')
+# El que hi ha desat a les carpetes de l’expedient. El servidor de l’aplicació (portal/serveix.py) respon en
+# aquesta ruta amb el contingut de les carpetes. Al lloc hi ha aquest fitxer, que no defineix res: és el que
+# reben les pàgines quan el lloc el serveix un altre servidor, i llavors desen l’expedient a la pestanya.
+CARPETES = 'dades/expedient.js'
+SENSE_CARPETES = ('// Aquest lloc no el serveix portal/serveix.py: no hi ha carpetes de l’expedient al servidor,\n'
+                  '// i les pàgines desen l’expedient a la pestanya del navegador.\n')
 AFEGITS = {
     'formulari/index.html': ('</body>', PONT),
     'revisor/index.html': ('</body>', PONT),
@@ -129,6 +138,7 @@ def lloc_motor(versio='', pyodide=None, lock=None):
     except obte_pyodide.ErrorPyodide as exc:
         raise ErrorPortal(str(exc)) from exc
     fitxers = {rel: (ROOT / rel).read_bytes() for rel in MOTOR_PAGINA}
+    fitxers[CARPETES] = SENSE_CARPETES.encode('utf-8')
     for rel in AFEGITS:
         fitxers[rel] = amb_afegit(rel, (ROOT / rel).read_bytes())
     manifest = {'versio': versio, 'pyodide': {'versio': lock['versio'], 'python': lock['python']}, 'fitxers': []}

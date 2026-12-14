@@ -246,7 +246,8 @@ class LlocAmbMotorTests(unittest.TestCase):
         self.assertIn('motor=not args.sense_motor', codi)
 
     def test_with_the_option_the_site_adds_only_the_page_the_package_and_the_interpreter(self):
-        afegit = set(PAGINA) | {'motor/paquet.json'} | {'motor/paquet/' + rel for rel in self.paquet} | {'motor/pyodide/' + nom for nom in FALS}
+        afegit = set(PAGINA) | {'motor/paquet.json', construeix.CARPETES} | {'motor/paquet/' + rel for rel in self.paquet} \
+            | {'motor/pyodide/' + nom for nom in FALS}
         self.assertEqual(set(files(self.amb)), set(files(self.sense)) | afegit)
         self.assertEqual(self.publicats, sorted(set(files(self.amb)) - {'.nojekyll', construeix.MARCA}))
         self.assertEqual(construeix.MOTOR_PAGINA, PAGINA)
@@ -301,13 +302,22 @@ class LlocAmbMotorTests(unittest.TestCase):
                 self.assertTrue(resolt.is_file() and self.amb.resolve() in resolt.parents, target)
         # La pàgina només demana l’entrada de la demostració; el treballador, fitxers sota la seva carpeta.
         self.assertEqual(re.findall(r'fetch\(([^,)]*)', pagina), ["'../demo/' + modul + '/entrada.json'"])
+        # Abans de res, les pàgines carreguen el que hi ha a les carpetes de l’expedient.
+        self.assertEqual(re.findall(r'<script src="([^"]+)"', pagina), ['../dades/expedient.js', '../revisor/antecedents.js', 'expedient.js', 'pont.js'])
+        self.assertTrue(construeix.PONT.startswith('<script src="../%s"></script>' % construeix.CARPETES))
+        # Al lloc, aquest fitxer no defineix res: és el servidor de l’aplicació qui hi respon amb les carpetes.
+        self.assertEqual((self.amb / construeix.CARPETES).read_text(encoding='utf-8'), construeix.SENSE_CARPETES)
+        self.assertEqual([linia[:2] for linia in construeix.SENSE_CARPETES.splitlines()], ['//', '//'])
         # L’únic fil és el treballador del motor, tant des de la pàgina com des del pont del revisor.
         client, pont = (ROOT / 'motor/expedient.js').read_text(encoding='utf-8'), (ROOT / 'motor/pont.js').read_text(encoding='utf-8')
         self.assertEqual(re.findall(r'new Worker\(([^,)]*)', client), ['url'])
         self.assertEqual(re.findall(r'E\.client\(([^)]*)\)', pagina), ["'treballador.mjs'"])
         self.assertEqual(re.findall(r'E\.client\(([^)]*)\)', pont), ["'../motor/treballador.mjs'"])
         self.assertNotRegex(pagina + pont, r'new Worker\(')
-        self.assertNotIn('fetch(', client + pont)
+        # Fora del motor, només es parla amb les carpetes de l’expedient (el client) i es demana el formulari
+        # sintètic (el pont): tot dins d’aquest mateix lloc.
+        self.assertEqual(re.findall(r'fetch\(([^,)]*)', client), ['DADES + ruta'])
+        self.assertEqual(re.findall(r'fetch\(([^,)]*)', pont), ['SINTETIC'])
         treballador = (ROOT / 'motor/treballador.mjs').read_text(encoding='utf-8')
         self.assertEqual(re.findall(r'fetch\(([^,)]*)', treballador), ['adreca'])
         self.assertEqual(re.findall(r"from '([^']+)'", treballador), ['./pyodide/pyodide.mjs', './executor.mjs'])

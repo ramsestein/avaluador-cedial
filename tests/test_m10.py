@@ -31,4 +31,19 @@ class M10Tests(unittest.TestCase):
         data=entry(); data['resultat_m09_sha256']='0'*64
         with self.assertRaises(m10.InputError): m10.evaluate(data)
 
+    def test_observation_contract_is_the_one_of_m09(self):
+        # Un fet verificat sense revisor o sense justificació no pot acabar en «sense_indici_identificat».
+        fet='puntuacio_social_perjudicial'
+        for camp,valor in [('revisor',''),('revisor',None),('revisor',123),('justificacio','  ')]:
+            data=entry(); data['fets'][fet][camp]=valor
+            with self.subTest(camp=camp,valor=valor), self.assertRaises(m10.InputError): m10.evaluate(data)
+        # Les metadades es validen en qualsevol estat, i una evidència ha de ser un identificador de text.
+        data=entry(); data['fets'][fet]={'valor':None,'estat':'declarat','data_revisio':'ahir'}
+        with self.assertRaises(m10.InputError): m10.evaluate(data)
+        data=entry(); data['fets'][fet]['evidencies']=[['E1']]
+        with self.assertRaises(m10.InputError): m10.evaluate(data)
+        # El que M09 accepta, M10 també: un fet declarat amb la justificació del peticionari.
+        data=entry(); data['fets'][fet]={'valor':False,'estat':'declarat','justificacio':'Declarat pel sol·licitant.'}
+        self.assertEqual(m10.evaluate(data)['estat'],'pendent_informacio')
+
 if __name__=='__main__': unittest.main()

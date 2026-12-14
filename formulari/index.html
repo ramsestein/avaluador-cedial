@@ -90,7 +90,7 @@
     <p>Recollida estructurada d'informació per a la qualificació, classificació i via MDR de software, i per identificar sistemes d’IA. Les respostes del sol·licitant no són un dictamen ni una classificació.</p>
   </header>
   <main>
-    <aside class="notice" role="note"><strong>Abans de començar.</strong> No incloguis dades identificatives de pacients. El formulari només guarda dades en aquest navegador fins que les exportis. Un revisor ha de contrastar les respostes amb les evidències abans de crear l’entrada del motor.</aside>
+    <aside class="notice" role="note"><strong>Abans de començar.</strong> No incloguis dades identificatives de pacients. El formulari només desa l’esborrany en aquest navegador, fins que l’exportis o l’enviïs al revisor. Un revisor ha de contrastar les respostes amb les evidències abans de crear l’entrada del motor.</aside>
     <div class="toolbar">
       <button type="button" id="save">Desa en aquest navegador</button>
       <button type="button" class="secondary" id="export">Descarrega l’expedient</button>
@@ -467,9 +467,12 @@
     $('#clear').addEventListener('click',()=>{ if(!confirm('S’esborraran totes les respostes desades en aquest navegador. Descarrega abans l’expedient si el vols conservar. Vols continuar?'))return; clearTimeout(timer); $('#cedial-form').reset(); defaultDate(); try { localStorage.removeItem(DRAFT); } catch (_) { /* storage unavailable */ } updateVisibility(); $('#save-status').textContent='Formulari buit.'; });
     $('#print').addEventListener('click',()=>window.print());
     try { const saved=localStorage.getItem(DRAFT); if(saved) { applyData(JSON.parse(saved)); $('#save-status').textContent='S’ha recuperat el darrer esborrany local.'; } } catch (_) { /* Browser storage unavailable: the form still works. */ }
-    // What «Descarrega l’expedient» writes. The site built with the engine (portal/construeix.py)
-    // reads it to hand the answers to the reviewer in the same tab; nothing uses it otherwise.
-    window.CEDIAL_FORMULARI_CONTRACT={data};
+    // What the site built with the engine (portal/construeix.py) uses; nothing uses it otherwise. «data» is what
+    // «Descarrega l’expedient» writes: the site hands it to the reviewer. «load» puts an expedient in the form, as
+    // «Importa un expedient» does, and «answered» says how many questions have an answer now.
+    function loadExpedient(value) { const unmatched=applyData(value); clearTimeout(timer); persist(); return unmatched; }
+    const answered=()=>[...document.querySelectorAll('.question')].filter(hasResponse).length;
+    window.CEDIAL_FORMULARI_CONTRACT={data,load:loadExpedient,answered};
     updateVisibility();
   })();
   </script>

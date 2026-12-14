@@ -1,13 +1,13 @@
 # Expedient al navegador
 
-El motor CEDIAL executat dins del navegador, sense servidor, i el circuit que l’enllaça amb el formulari i el revisor: formulari → revisor → avaluació → mòdul següent, sense baixar fitxers ni fer servir la línia d’ordres.
+El motor CEDIAL executat dins del navegador, i el circuit que l’enllaça amb el formulari i el revisor: formulari → revisor → avaluació → mòdul següent, sense baixar fitxers ni fer servir la línia d’ordres.
 
 És l’aplicació que `python portal/construeix.py` construeix per defecte. Amb `--sense-motor` es construeix un lloc sense res d’això ([portal/README.md](../portal/README.md)).
 
 ## Què és i què no és
 
 - **És el mateix motor.** Cap pàgina reescriu cap regla: es carreguen els fitxers Python de `motor_cedial/`, sense tocar-los, dins de [Pyodide](https://pyodide.org) (l’intèrpret de Python compilat per a navegadors) i es crida `main`, la funció de la línia d’ordres. El resultat, l’informe, `motor_sha256` i `paquet_sha256` són idèntics, byte a byte, als de `python -m motor_cedial`.
-- **No hi ha servidor.** És un lloc estàtic. Les entrades i els resultats es queden al navegador, i les pàgines només demanen fitxers al seu propi lloc.
+- **El servidor no avalua res.** El motor s’executa al navegador. El servidor de l’aplicació (`portal/serveix.py`) serveix les pàgines i desa l’expedient en carpetes; servida com a lloc estàtic, per qualsevol altre servidor, l’aplicació funciona igual i l’expedient es queda al navegador. Les pàgines només parlen amb el seu propi lloc.
 - **El motor es verifica a si mateix.** Com fora del navegador, cada mòdul comprova l’empremta dels fitxers del seu paquet abans d’avaluar. A més, abans de la primera avaluació es comprova l’empremta de tots els fitxers carregats contra `paquet.json`.
 - **No decideix res de nou.** Les entrades de M04, M05 i M06 les construeix el revisor, amb les mateixes funcions i comprovacions que els seus botons d’exportació. La revisió humana continua sent la mateixa.
 - **Publicar-lo és publicar el motor.** El workflow de GitHub Pages construeix l’aplicació completa (vegeu «Abans de publicar-lo»).
@@ -17,19 +17,23 @@ El motor CEDIAL executat dins del navegador, sense servidor, i el circuit que l�
 
 | Pas | On | Què canvia amb el motor |
 |---|---|---|
-| 1. Formulari | `formulari/` | «Continua al revisor» passa les respostes al revisor de la mateixa pestanya. És el mateix JSON que «Descarrega l’expedient». |
-| 2. Revisió | `revisor/` | Carrega el formulari enviat. «Avalua M05», «Avalua M06» i «Avalua M04» avaluen aquí mateix l’entrada que el revisor exportaria. «Munta l’entrada M06 amb aquest M05» fa servir l’entrada i el resultat acabats d’avaluar, en lloc de dos fitxers. La revisió en curs es recupera en tornar a la pàgina. |
-| 3. Expedient | `motor/` | Mostra què s’ha avaluat i què es pot avaluar ara. Per als altres mòduls es carrega el fitxer d’entrada i la pàgina hi incorpora els antecedents (l’entrada avaluada i l’empremta del resultat dels mòduls anteriors). |
+| 1. Formulari | `formulari/` | «Continua al revisor» desa les respostes a l’expedient i obre el revisor. És el mateix JSON que «Descarrega l’expedient». «Carrega el formulari sintètic» l’omple amb el cas fictici de `exemples/`. |
+| 2. Revisió | `revisor/` | Carrega el formulari enviat. «Avalua M05», «Avalua M06» i «Avalua M04» avaluen aquí mateix l’entrada que el revisor exportaria. «Munta l’entrada M06 amb aquest M05» fa servir l’entrada i el resultat acabats d’avaluar, en lloc de dos fitxers. Si després d’avaluar M05 canvia algun dels seus fets a la revisió, M06 no es munta ni s’avalua fins que M05 es torna a avaluar. La revisió en curs es recupera en tornar a la pàgina. |
+| 3. Expedient | `motor/` | Mostra què s’ha avaluat i què es pot avaluar ara. L’entrada de cada mòdul es puja com a fitxer JSON, o es posa la de l’expedient sintètic, i queda desada; en avaluar-la, la pàgina hi incorpora els antecedents (l’entrada avaluada i l’empremta del resultat dels mòduls anteriors). «Avalua tots els mòduls que tenen entrada» els avalua en ordre. |
 
-La portada del repositori ja és la de l’aplicació completa. El formulari i el revisor reben el pont en construir el lloc: `construeix.py` hi insereix dos scripts (`AFEGITS`), i res més; al repositori no el porten, perquè es puguin obrir sols. Les exportacions a fitxer del revisor i del formulari continuen funcionant igual.
+La portada del repositori ja és la de l’aplicació completa. El formulari i el revisor reben el pont en construir el lloc: `construeix.py` hi insereix tres scripts (`AFEGITS`: les carpetes de l’expedient, `expedient.js` i `pont.js`), i res més; al repositori no el porten, perquè es puguin obrir sols. Les exportacions a fitxer del revisor i del formulari continuen funcionant igual.
 
-### La sessió
+### L’expedient
 
-El que es fa en una pestanya es desa a `sessionStorage`: el formulari enviat, la revisió en curs i, de cada mòdul avaluat, l’entrada que ha rebut el motor i el que el motor n’ha escrit.
+L’expedient és el formulari enviat, la revisió en curs i, de cada mòdul, l’entrada (avaluada o pendent d’avaluar) i el que el motor n’ha escrit. `expedient.js` el desa en un de dos llocs, segons qui serveix l’aplicació:
 
-- No surt del navegador i no es comparteix amb altres pestanyes. Es conserva mentre la pestanya és oberta; «Buida la sessió» l’esborra.
-- **Per continuar un altre dia**, «Desa l’expedient en un fitxer» en desa les entrades. En carregar-lo, el motor torna a avaluar cada entrada: cap resultat del fitxer es dona per bo, i la pàgina avisa si algun ha canviat. La revisió en curs es desa a part, amb «Desa supervisió» al revisor.
-- **Només el motor escriu resultats a la sessió.** Un resultat que no correspon a l’entrada avaluada (`reproduccio.entrada_sha256`) es rebutja.
+- **A les carpetes del servidor**, quan la serveix `portal/serveix.py`. Hi ha una carpeta per a cada part del circuit: `formulari/`, `revisio/` i `M00/` … `M18/`, amb `entrada.json`, `resultat.json`, `informe.md` i `resum.txt`. Cada pàgina rep el contingut de totes en carregar-se (`dades/expedient.js`) i hi desa, fitxer a fitxer, només el que canvia. Són compartides: tothom qui obre l’adreça veu i canvia el mateix expedient, i si dues persones desen el mateix fitxer queda el de l’última. «Buida les carpetes» les esborra per a tothom. Vegeu [portal/README.md](../portal/README.md#les-carpetes-de-lexpedient).
+- **A la pestanya** (`sessionStorage`), quan la serveix qualsevol altre servidor: al lloc construït, `dades/expedient.js` no defineix res. No surt del navegador ni es comparteix amb altres pestanyes, i es conserva mentre la pestanya és oberta.
+
+En tots dos casos:
+
+- **Per endur-se’l**, «Desa l’expedient en un fitxer» en desa les entrades. En carregar-lo, el motor torna a avaluar cada entrada: cap resultat del fitxer es dona per bo, i la pàgina avisa si algun ha canviat. La revisió en curs es desa a part, amb «Desa supervisió» al revisor.
+- **Només el motor escriu resultats a l’expedient.** Un resultat que no correspon a l’entrada avaluada (`reproduccio.entrada_sha256`) es rebutja. Amb les carpetes es comprova també en carregar la pàgina: si el resultat d’una carpeta no és el de la seva entrada, el mòdul torna a constar com a pendent d’avaluar.
 - **Desfasats.** Si es torna a avaluar un mòdul, els que es van avaluar amb el seu resultat anterior queden marcats com a desfasats fins que es tornen a avaluar. És un avís de la pàgina: el motor accepta cada entrada per separat, amb els antecedents que porta.
 - **Casos barrejats.** Si les entrades avaluades declaren més d’un expedient o més d’una unitat, la pàgina ho avisa. El revisor no munta M06 amb un M05 d’una altra unitat.
 
@@ -40,22 +44,23 @@ Des de l’arrel del repositori (a macOS i Linux, `python3`):
 ```sh
 python portal/obte_pyodide.py                 # un sol cop: descarrega Pyodide (6,4 MB) i el verifica
 python portal/construeix.py                   # escriu l’aplicació a _site/
-python -m http.server 8765 --bind 127.0.0.1 --directory _site
+python portal/serveix.py --port 8765          # el serveix en aquest ordinador
 ```
 
-i obre `http://localhost:8765/`. Cal servir el lloc: aquestes pàgines no funcionen obrint el fitxer amb doble clic, perquè el navegador no deixa carregar l’intèrpret des d’un fitxer local. Per provar el circuit sense omplir el formulari, importa-hi `exemples/formulari-peticionari-complet-sintetic.json`.
+i obre `http://localhost:8765/`. Cal servir el lloc: aquestes pàgines no funcionen obrint el fitxer amb doble clic, perquè el navegador no deixa carregar l’intèrpret des d’un fitxer local. Per provar el circuit sense omplir el formulari, prem «Carrega el formulari sintètic». El que es desa queda a `_dades/`, una carpeta per a cada part del circuit; es pot canviar amb `--dades`.
 
 ## Peces
 
 | Fitxer | Què fa |
 |---|---|
-| `index.html` | La pàgina de l’expedient: taula de mòduls, avaluació d’un mòdul amb els antecedents de la sessió, desar i carregar. Tot el que mostra s’escriu com a text. |
-| `expedient.js` | La sessió, els antecedents, la vigència i el client del motor. Només dades: no dibuixa res. Fa servir `revisor/antecedents.js` per a les empremtes. |
-| `pont.js` | El que s’afegeix al formulari i al revisor: la barra del circuit, «Continua al revisor» i el tauler d’avaluació. Només fa servir el que les pàgines exposen (`window.CEDIAL_REVISOR_CONTRACT`, `window.CEDIAL_FORMULARI_CONTRACT`). |
+| `index.html` | La pàgina de l’expedient: taula de mòduls amb la carpeta de cadascun, pujar una entrada, avaluar un mòdul o tots amb els antecedents de l’expedient, desar i carregar. Tot el que mostra s’escriu com a text. |
+| `expedient.js` | L’expedient (a les carpetes del servidor o a la pestanya), els antecedents, la vigència i el client del motor. Només dades: no dibuixa res. Fa servir `revisor/antecedents.js` per a les empremtes. |
+| `pont.js` | El que s’afegeix al formulari i al revisor: la barra del circuit, «Continua al revisor», «Carrega el formulari sintètic» i el tauler d’avaluació. Només fa servir el que les pàgines exposen (`window.CEDIAL_REVISOR_CONTRACT`, `window.CEDIAL_FORMULARI_CONTRACT`). |
+| `../portal/serveix.py` | El servidor de l’aplicació: serveix el lloc i desa les carpetes de l’expedient (`/dades/`). A `/dades/expedient.js` respon amb el contingut de totes. |
 | `treballador.mjs` | Fil de treball: carrega Pyodide i els fitxers del motor des del mateix lloc, perquè la pàgina no es quedi blocada. Si falla, es descarta i se’n crea un de nou. |
 | `executor.mjs` | Munta els fitxers al disc virtual de l’intèrpret, en verifica l’empremta i crida la línia d’ordres. El fan servir el fil de treball i els tests. |
 | `../portal/obte_pyodide.py` | Descarrega Pyodide de l’adreça fixada a `../portal/pyodide.lock.json` i comprova la mida i l’empremta de l’arxiu i de cada fitxer. No executa res. |
-| `../portal/construeix.py` | Posa al lloc aquesta carpeta, `paquet/` (el codi del motor i tot el que els seus paquets verifiquen), `paquet.json` (la llista, amb empremtes) i `pyodide/`, i afegeix el pont al formulari i al revisor. |
+| `../portal/construeix.py` | Posa al lloc aquesta carpeta, `paquet/` (el codi del motor i tot el que els seus paquets verifiquen), `paquet.json` (la llista, amb empremtes) i `pyodide/`, afegeix el pont al formulari i al revisor, i hi deixa un `dades/expedient.js` que no defineix res, per a quan el lloc no el serveix `serveix.py`. |
 
 ## Què es comprova
 
@@ -72,10 +77,13 @@ i obre `http://localhost:8765/`. Cal servir el lloc: aquestes pàgines no funcio
 
 - Sense el motor, les eines publicades són les del repositori; amb el motor, el formulari i el revisor reben una sola addició, i totes les pàgines porten el logotip amb l’estat de les regles.
 - La sessió només accepta el resultat de l’entrada avaluada, conserva només el que té la forma esperada i marca el que queda desfasat.
+- Amb les carpetes del servidor: l’estat és el que hi ha a les carpetes, un resultat que no és el de la seva entrada no compta, i cada canvi s’hi envia fitxer a fitxer, només el que canvia.
 - Les entrades de M04, M05 i M06 que s’avaluen des del revisor són, byte a byte, les que el revisor exportaria, i el que no exportaria no s’avalua. La revisió desada a la sessió es recupera igual.
-- El pont, amb un DOM mínim: passa el formulari, recupera la revisió, no la substitueix sense confirmació, desa cada avaluació i no munta M06 amb una altra unitat.
+- El pont, amb un DOM mínim: passa el formulari, recupera la revisió, no la substitueix sense confirmació, desa cada avaluació i no munta M06 amb una altra unitat. Amb les carpetes, no surt de la pàgina fins que el servidor ha desat el que s’hi ha fet.
 
-El circuit sencer s’ha provat a mà en un navegador (Chromium). **No hi ha cap prova automàtica amb un navegador real**, i no s’ha provat a Firefox ni a Safari.
+`tests/test_desplegament.py` prova el servidor amb peticions HTTP de veritat: què serveix, què desa a cada carpeta i què rebutja.
+
+El circuit sencer, amb les carpetes del servidor, s’ha provat a mà en un navegador (Chromium). **No hi ha cap prova automàtica amb un navegador real**, i no s’ha provat a Firefox ni a Safari.
 
 ## Diferències amb la línia d’ordres
 
@@ -89,12 +97,12 @@ El circuit sencer s’ha provat a mà en un navegador (Chromium). **No hi ha cap
 - **Publicar aquestes pàgines és publicar el motor.** El lloc ha de servir el codi de `motor_cedial/`, les taules de decisió de `disseny/` i els documents de `referencies/` que els paquets verifiquen (entre ells, vuit PDF de la Unió Europea). Un lloc de GitHub Pages és públic encara que el repositori sigui privat. És una decisió de qui respon del projecte: `portal.yml` construeix l’aplicació completa, de manera que activar GitHub Pages la fa pública amb tot això.
 - **Pes.** El lloc pesa uns 22 MB: 13,2 MB de Pyodide i 7,3 MB del paquet. El navegador els desa a la memòria cau després de la primera visita.
 - **Pyodide és la primera dependència externa del projecte.** No és al repositori: s’obté amb `obte_pyodide.py` i se serveix des del mateix lloc, de manera que qui el visita no fa cap petició a tercers. Llicència: MPL-2.0 (Pyodide) i PSF (CPython). Per canviar de versió cal actualitzar `pyodide.lock.json` amb la mida i les empremtes de la publicació nova i tornar a passar els tests.
-- **El que no canvia.** Les revisions continuen sense autenticació ni signatura, i les eines desen dades sense xifrar al navegador: l’esborrany del formulari i la sessió de la pestanya (revisió en curs, entrades i resultats). Aquests punts pesen més com més s’assembli això a un servei, i en un ordinador compartit cal buidar la sessió en acabar.
+- **El que no canvia.** Les revisions continuen sense autenticació ni signatura, i les dades es desen sense xifrar: l’esborrany del formulari, al navegador, i l’expedient (revisió en curs, entrades i resultats), a les carpetes del servidor o a la pestanya. Les carpetes no tenen usuaris ni historial: estan pensades per a casos ficticis. Amb l’expedient a la pestanya, en un ordinador compartit cal buidar-lo en acabar.
 
 ## Pendent
 
 - **Mòduls sense eina de revisió.** El revisor només prepara les entrades de M04, M05 i M06. Les dels altres mòduls s’han d’escriure segons el seu contracte i carregar com a fitxer; la pàgina hi incorpora els antecedents, no els fets.
-- **Una sola sessió per pestanya.** No hi ha llista d’expedients ni es desa res entre sessions si no és amb els fitxers.
+- **Un sol expedient.** No hi ha llista d’expedients ni usuaris: a les carpetes del servidor n’hi ha un, el mateix per a tothom, i a la pestanya, un per pestanya.
 - **El pipeline** (`pipeline/`) continua sent una eina a part: no llegeix la sessió.
 - **Aspecte.** Totes les pàgines comparteixen `marca/clinic.css` (paleta, tipografia, barra amb el logotip), però cada eina conserva els seus estils propis a sota; no s’han unificat.
 - **Aprovació de les regles.** Que el motor deixi de marcar els resultats com a «prototip no aprovat» no és un canvi d’aspecte: forma part dels paquets de regles i depèn de l’aprovació jurídica i institucional.

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://schema.railpack.com",
+  "provider": "python",
+  "packages": {
+    "python": "3.12",
+    "node": "24"
+  },
+  "steps": {
+    "build": {
+      "commands": [
+        "...",
+        "python portal/obte_pyodide.py",
+        "env CEDIAL_EXIGEIX_PYODIDE=1 python -m unittest discover -s tests",
+        "python portal/construeix.py --sortida _site"
+      ]
+    }
+  },
+  "deploy": {
+    "startCommand": "python portal/serveix.py --adreca 0.0.0.0"
+  }
+}

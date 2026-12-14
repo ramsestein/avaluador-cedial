@@ -1,0 +1,92 @@
+# Guia per a qui valida l’Avaluador CEDIAL
+
+Aquesta guia és per a qui ha de comprovar que l’Avaluador aplica bé les regles, sense coneixements tècnics. No cal instal·lar res ni escriure cap ordre: l’aplicació s’obre amb un enllaç i es fa servir al navegador.
+
+## Abans de començar
+
+- **Les regles estan pendents d’aprovació.** L’aplicació és completa i funciona, però no emet dictàmens del CEDIAL: cada resultat és una proposta que el motor marca com a «Prototip no aprovat».
+- **Tots els casos d’exemple són ficticis.** No hi introdueixis dades que identifiquin pacients.
+- **El que hi poses es desa a l’aplicació, i ho veu tothom qui hi entra.** El motor s’executa al teu navegador, però el formulari, la revisió, les entrades i els resultats es desen en carpetes del servidor de l’aplicació. Hi ha un sol expedient, compartit per totes les persones que tenen l’enllaç: fes-hi servir només casos ficticis.
+
+## Obrir-lo
+
+Obre al navegador l’enllaç que t’han donat. Serveix qualsevol navegador actual: Chrome, Edge, Firefox o Safari.
+
+- Si demana un usuari i una contrasenya, són els que t’han donat amb l’enllaç.
+- La primera vegada que s’avalua un mòdul, el navegador carrega el motor: pot trigar uns segons. Quan està preparat, la pàgina diu «Motor a punt».
+- La feina es desa sola. Cada part del circuit desa el que produeix a l’expedient de l’aplicació i hi recull el que li cal: per passar d’una pàgina a la següent no s’ha de descarregar ni carregar cap fitxer, i en tornar-hi un altre dia, o des d’un altre ordinador, hi ha el que s’hi havia deixat. L’única excepció és el formulari mentre s’omple: és un esborrany del teu navegador fins que prems «Continua al revisor →».
+- L’expedient és compartit. Si dues persones hi treballen alhora, el que desa l’última substitueix el que ha fet l’altra. «Buida les carpetes», a la pàgina de l’expedient, ho esborra tot per a tothom.
+
+## Què s’hi pot comprovar
+
+La pàgina d’entrada mostra el circuit: formulari, revisió, i expedient i avaluació. Hi ha tres maneres de veure les regles en acció, de la més ràpida a la més completa.
+
+### 1. Llegir un expedient ja avaluat
+
+«**Mostra l’expedient d’exemple**» obre un cas fictici recorregut pels 19 mòduls. Per a cada mòdul hi ha l’informe que ha escrit el motor: l’estat, la conclusió, la regla aplicada i la informació que falta.
+
+### 2. Fer avaluar un mòdul al moment
+
+«**Obre l’expedient**» carrega el motor al navegador. Per recórrer el cas d’exemple sencer:
+
+1. prem «**Posa-hi l’expedient sintètic**»: desa l’entrada dels 19 mòduls, cadascuna a la carpeta del seu mòdul;
+2. prem «**Avalua tots els mòduls que tenen entrada**».
+
+Per a un sol mòdul, a «Avalua un mòdul»: tria’l, prem «**Fes servir l’entrada de l’expedient sintètic**» i després «**Avalua**». A la taula, cada mòdul té també el seu botó per avaluar-lo o tornar-lo a avaluar.
+
+El resultat i l’informe apareixen a sota i queden desats a la carpeta del mòdul. És el motor de veritat, no una còpia del resultat: si es canvia l’entrada, canvia el resultat.
+
+#### Les carpetes de l’expedient
+
+La taula «Expedient» mostra la carpeta de cada mòdul, i cada fitxer s’obre amb el seu enllaç:
+
+| Carpeta | Què hi ha |
+|---|---|
+| `formulari` | `formulari.json`: les respostes que el formulari ha enviat al revisor. |
+| `revisio` | `revisio.json`: la revisió en curs. |
+| `M00` … `M18` | `entrada.json`, el que rep el motor; `resultat.json` i `informe.md`, el que n’escriu. |
+
+Cada pàgina hi desa el que produeix i hi recull el que li cal: el revisor troba el formulari, l’expedient troba el que s’ha avaluat al revisor, i cada mòdul rep el resultat dels anteriors.
+
+#### Provar una entrada pròpia
+
+Per veure què fa una regla amb uns altres fets, tria el mòdul i fes servir «**Puja una entrada (JSON)**» amb el fitxer de l’entrada. Es desa a la carpeta del mòdul en lloc de la que hi havia; el resultat anterior s’esborra, perquè era d’una altra entrada, i els mòduls que en depenien queden marcats com a desfasats fins que es tornen a avaluar. La manera més fàcil de preparar-ne una és obrir l’`entrada.json` d’un mòdul, desar-la i canviar-hi un fet.
+
+### 3. Tramitar un cas de principi a fi
+
+1. «**Obre el formulari**» i respon les preguntes. Per no escriure-ho tot, prem «**Carrega el formulari sintètic**»: l’omple amb un cas fictici.
+2. «**Continua al revisor →**» desa el formulari a l’expedient i obre el revisor, que el carrega tot sol. El revisor mostra cada declaració: s’hi indica el valor, si està verificat, amb quina evidència i per què. La revisió es desa a mesura que es fa.
+3. «**Avalua M05**» qualifica el software. «**Munta l’entrada M06 amb aquest M05**» i «**Avalua M06**» el classifiquen. Cada avaluació queda a la carpeta del seu mòdul.
+4. «**Continua a l’expedient: mòduls següents →**» per a la resta de mòduls: hi trobaràs ja avaluats els del revisor.
+
+## Què convé mirar
+
+- **La regla citada.** Cada resultat diu quina regla s’ha aplicat, amb quins fets i amb quina font: l’article o l’apartat, i la pàgina del document.
+- **El que no se sap.** Un fet desconegut o només declarat no es converteix mai en un «no»: el mòdul queda en «pendent d’informació».
+- **El que la regla no cobreix.** Quan els fets es contradiuen o la regla no arriba, el motor no conclou: deriva a «revisió experta».
+- **L’encadenament.** Cada mòdul torna a calcular els anteriors i en comprova l’empremta. Si es torna a avaluar un mòdul, els que en depenien queden marcats com a desfasats.
+
+Els estats possibles són: resolt, pendent d’informació, revisió experta, no aplicable, fora d’abast i fora de cobertura.
+
+### On són les regles i les fonts
+
+El motor només aplica les regles i les fonts que porta l’aplicació, i totes es poden obrir afegint la ruta a l’adreça que t’han donat:
+
+- les taules de regles de cada mòdul, tal com les executa el motor: per exemple, `motor/paquet/disseny/M05-qualificacio-mdr-ivdr/taules-decisio.json`;
+- les decisions de disseny que les justifiquen: per exemple, `motor/paquet/disseny/decisions/P-M05-001-prototip.md`;
+- els documents normatius, en PDF: per exemple, `motor/paquet/referencies/01_documents/mdr-ivdr/02017R0745-20260719.pdf`.
+
+La llista completa, amb l’empremta de cada fitxer, és a `motor/paquet.json`. Les taules de decisió redactades per llegir-les (`taules-decisio.md`) i els casos amb què s’han provat (`casos-validacio.md`) són al repositori del projecte, a la carpeta `disseny/`: demana’ls a qui t’ha donat l’enllaç.
+
+## Si alguna cosa no va
+
+| Què passa | Què cal fer |
+|---|---|
+| La pàgina no s’obre | Comprova la connexió a internet i que l’adreça és sencera. Si continua igual, avisa qui te l’ha donat. |
+| No accepta l’usuari i la contrasenya | Escriu-los tal com te’ls han donat, amb les mateixes majúscules. Si continua igual, demana’ls de nou. |
+| «Obre l’expedient» no arriba a dir «Motor a punt» | Torna a carregar la pàgina. Si continua igual, envia el missatge que surt en pantalla a qui t’ha donat l’enllaç. |
+| Surt l’avís «No s’ha pogut desar…» | El servidor no ha desat l’últim canvi. Torna a carregar la pàgina per veure què hi ha desat i repeteix l’últim pas. Si continua igual, avisa qui t’ha donat l’enllaç. |
+| Hi ha dades que no hi has posat, o en falten | L’expedient és compartit: hi ha treballat algú altre, o l’han buidat. També es pot haver buidat en actualitzar l’aplicació. «Posa-hi l’expedient sintètic» torna a deixar-hi el cas d’exemple. |
+| Un resultat sembla incorrecte | Obre `entrada.json` i `resultat.json` de la carpeta del mòdul, o prem «Desa l’expedient en un fitxer», i envia’ls: porten l’entrada, la regla aplicada i l’empremta del motor, que diuen exactament què s’ha avaluat i amb quina versió. |
+
+Per a qui desplega l’aplicació, els detalls tècnics són a [portal/README.md](portal/README.md#desplegar-la-a-sliplane).

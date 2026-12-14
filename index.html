@@ -83,12 +83,12 @@
 
     <!-- circuit -->
     <h2>Com es tramita un expedient</h2>
-    <p class="lead">Tot el circuit es fa en aquest navegador, sense servidor ni instal·lacions: cap dada surt de l’ordinador. El motor és el mateix codi que la línia d’ordres i dona els mateixos resultats, byte a byte.</p>
+    <p class="lead">El motor s’executa en aquest navegador, sense instal·lacions: és el mateix codi que la línia d’ordres i dona els mateixos resultats, byte a byte. El que produeix cada part del circuit es desa a l’expedient i la part següent ho recull: no cal descarregar ni tornar a carregar fitxers. Quan l’aplicació la serveix el seu servidor, l’expedient és en carpetes del servidor, compartides entre totes les persones que hi entren; si no, es queda a la pestanya del navegador.</p>
     <ol class="steps tres">
       <li>
         <h3>Formulari</h3>
         <p class="who">Persona sol·licitant</p>
-        <p>Recull les declaracions sobre la solució, la finalitat prevista i el context d’ús. Amb «Continua al revisor», les respostes passen a la revisió d’aquesta mateixa pestanya; també es poden descarregar en un fitxer.</p>
+        <p>Recull les declaracions sobre la solució, la finalitat prevista i el context d’ús. Amb «Continua al revisor», les respostes es desen a l’expedient i la revisió les hi recull. Amb «Carrega el formulari sintètic» s’omple amb un cas fictici, per provar el circuit.</p>
         <p class="action"><a class="button" href="formulari/index.html">Obre el formulari</a></p>
       </li>
       <li>
@@ -100,7 +100,7 @@
       <li>
         <h3>Expedient i avaluació</h3>
         <p class="who">Motor, en aquest navegador</p>
-        <p>Aplica regles versionades i escriu el resultat, la traça i un informe llegible. Mostra què s’ha avaluat i què es pot avaluar ara, i incorpora a cada mòdul els resultats dels anteriors.</p>
+        <p>Aplica regles versionades i escriu el resultat, la traça i un informe llegible. Cada mòdul conserva la seva entrada i el seu resultat: la pàgina mostra què s’ha avaluat i què es pot avaluar ara, i incorpora a cada mòdul els resultats dels anteriors.</p>
         <p class="action"><a class="button" href="motor/index.html">Obre l’expedient</a></p>
       </li>
     </ol>
@@ -115,7 +115,7 @@
     <div class="panel">
       <p>Un cas fictici recorregut pels 19 mòduls, amb l’informe que el motor genera a cada pas i els fitxers d’entrada i de resultat. Mostra què es resol i què queda pendent expressament mentre les regles no estiguin aprovades.</p>
       <p><a class="button" href="demo/index.html">Mostra l’expedient d’exemple</a></p>
-      <p>Per provar el circuit sense omplir el formulari, descarrega el <a href="exemples/formulari-peticionari-complet-sintetic.json" download>formulari sintètic complet</a> i importa’l al formulari o carrega’l al revisor.</p>
+      <p>Per provar el circuit sense omplir el formulari hi ha el <a href="exemples/formulari-peticionari-complet-sintetic.json" download>formulari sintètic complet</a>. A l’aplicació completa es carrega amb un botó del formulari; també es pot descarregar i importar al formulari o carregar al revisor.</p>
     </div>
 
     <h2>Què fa cada mòdul</h2>

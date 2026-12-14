@@ -67,7 +67,7 @@ Exemples disponibles:
 python3 -m unittest discover -s tests -v
 ```
 
-La bateria executa els casos sintètics MDR i les salvaguardes addicionals. També executa tots els exemples de `exemples/` i comprova que `sortides/` coincideix amb el motor actual. Les empremtes dels resultats inclouen l’empremta del codi del motor; si un canvi les altera, `python tests/actualitza_exemples.py` les recalcula i regenera les sortides. Cal revisar el diff abans de confirmar-lo: una diferència fora de les empremtes és un canvi de resultat. La integració contínua ([`.github/workflows/tests.yml`](../.github/workflows/tests.yml)) executa aquesta bateria a Linux i Windows amb Python 3.9 i 3.12 a cada pull request i a cada canvi de `main`. Vegeu el [registre de verificació tècnica](../disseny/M05-qualificacio-mdr-ivdr/verificacio-tecnica.md).
+La bateria executa els casos sintètics MDR i les salvaguardes addicionals. També executa tots els exemples de `exemples/` i comprova que `sortides/` coincideix amb el motor actual. Les empremtes dels resultats inclouen l’empremta del codi del motor; si un canvi les altera, `python tests/actualitza_exemples.py` les recalcula i regenera les sortides. Una diferència fora de les empremtes és un canvi de resultat: l’script diu en quins camps és, no escriu res i acaba amb error. Per acceptar-lo cal repetir l’ordre amb `--accepta-canvis`, i revisar el diff abans de confirmar-lo. La integració contínua ([`.github/workflows/tests.yml`](../.github/workflows/tests.yml)) executa aquesta bateria a Linux i Windows amb Python 3.9 i 3.12 a cada pull request i a cada canvi de `main`. Vegeu el [registre de verificació tècnica](../disseny/M05-qualificacio-mdr-ivdr/verificacio-tecnica.md).
 
 ## Disseny i manteniment
 

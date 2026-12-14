@@ -25,7 +25,6 @@ MAL_TIPATS = [
     ('M03', ['fets', 0, 'estat'], []),
     ('M04', ['actors', 0, 'id'], []),
     ('M04', ['rols', 0, 'actor_id'], {}),
-    ('M10', ['fets', 0, 'evidencies'], [[]]),
     ('M16', ['politica_conclusio', 'estat'], []),
     ('M17', ['decisio_institucional', 'estat'], []),
     ('M18', ['decisio_m17', 'estat'], []),

@@ -6,6 +6,8 @@
   el motor, el formulari i el revisor reben una sola addició i el pont només fa servir el que les pàgines exposen;
 - la sessió (`motor/expedient.js`) només accepta el resultat que correspon a l’entrada, incorpora a cada mòdul
   els antecedents que ha avaluat i marca el que queda desfasat;
+- l’entrada de cada mòdul es desa abans d’avaluar-la, i amb les carpetes de l’expedient del servidor
+  (`portal/serveix.py`) cada pàgina hi recull el que li cal i hi desa, fitxer a fitxer, el que produeix;
 - les entrades que el pont avalua des del revisor són les que el revisor exportaria, amb les mateixes
   comprovacions, i la revisió desada a la sessió es recupera igual;
 - el pont (`motor/pont.js`) passa el formulari al revisor, recupera la revisió i desa cada avaluació.
@@ -22,7 +24,7 @@ import unittest
 from pathlib import Path
 
 from motor_cedial.__main__ import evaluate_module, serialize
-from portal import construeix, expedient_demo, obte_pyodide
+from portal import construeix, expedient_demo, obte_pyodide, serveix
 from test_motor_navegador import FALS, arxiu_fals
 from test_portal import barra_identitat
 from test_revisor_antecedents import REVISOR, expedient_antecedents, node
@@ -133,7 +135,7 @@ class LlocEnllacatTests(unittest.TestCase):
                       + ',' + re.search(r'window\.CEDIAL_FORMULARI_CONTRACT=\{(.*?)\};', formulari).group(1) + ',')
         cridats = set(re.findall(r'\bcontracte\.(\w+)\(', pont + client))
         self.assertEqual(cridats, {'snapshot', 'build', 'buildM05', 'buildM06', 'attachM05', 'load', 'missingM05ExportFields',
-                                   'validateReviewed', 'data'})
+                                   'validateReviewed', 'data', 'answered'})
         for nom in cridats:
             with self.subTest(funcio=nom):
                 self.assertRegex(contractes, r'(?:^|,)%s[:,]' % nom)
@@ -150,7 +152,11 @@ class LlocEnllacatTests(unittest.TestCase):
     def test_the_form_hands_over_exactly_what_it_downloads(self):
         formulari, pont = text('formulari/index.html'), text('motor/pont.js')
         self.assertIn('new Blob([JSON.stringify(data(),null,2)]', formulari)
-        self.assertIn('window.CEDIAL_FORMULARI_CONTRACT={data};', formulari)
+        self.assertIn('window.CEDIAL_FORMULARI_CONTRACT={data,load:loadExpedient,answered};', formulari)
+        # El que el pont posa al formulari (el desat a l’expedient o el sintètic) entra com un fitxer importat.
+        self.assertIn('function loadExpedient(value) { const unmatched=applyData(value); clearTimeout(timer); persist(); return unmatched; }', formulari)
+        self.assertIn("const SINTETIC = '../exemples/formulari-peticionari-complet-sintetic.json';", pont)
+        self.assertIn('exemples/formulari-peticionari-complet-sintetic.json', construeix.PUBLICAT)
         self.assertIn('sessio.posaFormulari(JSON.stringify(contracte.data(), null, 2));', pont)
         # I el revisor avalua el text que descarregaria: JSON.stringify(valor, null, 2).
         self.assertIn('new Blob([JSON.stringify(v,null,2)]', text('revisor/index.html'))
@@ -253,12 +259,87 @@ const out={};
   Object.defineProperty(window,'sessionStorage',{get(){throw Error('desactivat')},configurable:true});
   const memoria=E.sessio();memoria.posaFormulari('{"a":1}');
   out.senseMagatzem={persistent:memoria.persistent,formulari:memoria.estat().formulari};
+  out.llocs=[memoria.lloc];
   const real=magatzem();
   Object.defineProperty(window,'sessionStorage',{value:real,configurable:true});
   const persistent=E.sessio();persistent.posaFormulari('{"a":1}');
   out.ambMagatzem={persistent:persistent.persistent,claus:[...real.dades.keys()],altra:E.sessio().estat().formulari};
+  out.llocs.push(persistent.lloc,await persistent.desat().then(()=>'desat'),typeof persistent.escolta(()=>{}));
   const ple={getItem:()=>null,setItem:(clau)=>{if(clau===E.CLAU)throw Error('QuotaExceededError')},removeItem:()=>{}};
   out.ple=intenta(()=>E.obre(ple).posaFormulari('x')).error;
+
+  // --- L’entrada desada d’un mòdul espera l’avaluació; avaluar-lo o treure’l la treu de pendents -----------------
+  const pend=E.obre(magatzem()),vist=()=>{const e=pend.estat();return [Object.keys(e.moduls),Object.keys(e.pendents)]};
+  out.pendents=[vist()];
+  pend.posaEntrada('M05',m05.entrada);
+  out.pendents.push(vist(),pend.estat().pendents.M05===m05.entrada,[E.vigencia(pend.estat()).M05.estat,E.vigencia(pend.estat()).M06.estat]);
+  pend.anota('M05',{...m05,resum:'r'});out.pendents.push(vist());
+  pend.posaEntrada('M05','{"una":"altra"}');out.pendents.push(vist());
+  pend.treu('M05');out.pendents.push(vist());
+  out.pendentDesconegut=intenta(()=>pend.posaEntrada('M99','{}')).error;
+  out.brutPendents=llegeix(JSON.stringify({format:'cedial-expedient-sessio-1.0',moduls:{M06:bo},pendents:{M05:'{}',M06:'x',M07:7,M99:'{}'}})).pendents;
+
+  // --- Les carpetes del servidor: l’estat és el que hi ha a les carpetes, i cada canvi s’hi envia fitxer a fitxer -
+  const carpetaDe=p=>({'entrada.json':p.entrada,'resultat.json':p.resultat,'informe.md':p.informe,'resum.txt':'resum '+p.modul});
+  const m07=pas('M07'),m08=pas('M08');
+  const carpetes={formulari:{'formulari.json':'{"f":1}','pendent-de-revisio.txt':'avís'},revisio:{'revisio.json':'{"r":1}'},
+    M05:carpetaDe(m05),M06:{'entrada.json':m06.entrada},M07:{...carpetaDe(m07),'resultat.json':m08.resultat},
+    M08:{'resultat.json':m08.resultat},M09:{'entrada.json':7},M99:carpetaDe(m05)};
+  const enviats=[];let noDesa='cap';
+  const envia=async(ruta,text)=>{enviats.push(text===null?'treu '+ruta:'desa '+ruta);if(ruta===noDesa)throw Error('no s’ha desat '+ruta)};
+  const servidor=E.compartit({carpetes},envia),comu=E.obre(servidor.magatzem);
+  const fets=async canvi=>{const des=enviats.length;canvi();const fi=await servidor.desat().then(()=>'desat',e=>e.message);return [...enviats.slice(des),fi]};
+  const rebut=comu.estat();
+  out.carpetes={rebut:{formulari:rebut.formulari,nou:rebut.formulari_nou,revisio:rebut.revisio,moduls:Object.keys(rebut.moduls),pendents:Object.keys(rebut.pendents),
+      resum:rebut.moduls.M05.resum,m07:rebut.pendents.M07===m07.entrada}};
+  out.carpetes.igual=await fets(()=>comu.posaFormulari('{"f":1}'));
+  out.carpetes.carregat=await fets(()=>comu.formulariCarregat());
+  out.carpetes.revisio=await fets(()=>comu.posaRevisio('{"r":2}'));
+  out.carpetes.avaluat=await fets(()=>comu.anota('M06',{...m06,resum:'resum M06'}));
+  out.carpetes.pujada=await fets(()=>comu.posaEntrada('M05','{"nova":1}'));
+  out.carpetes.tret=await fets(()=>comu.treu('M07'));
+  out.carpetes.sobrer=await fets(()=>comu.posaEntrada('M08','{}'));
+  noDesa='M10/entrada.json';
+  const avisats=[];servidor.escolta(e=>avisats.push(e.message));
+  out.carpetes.fallada=await fets(()=>{comu.posaEntrada('M10','{}');comu.posaEntrada('M11','{}')});
+  out.carpetes.despres=[avisats,Object.keys(comu.estat().pendents),await servidor.desat().then(()=>'desat',e=>e.message)];
+  out.carpetes.ultim=await (async()=>{const un=E.compartit({carpetes:{revisio:{'revisio.json':'{"r":1}'}}},envia),des=enviats.length;
+    E.obre(un.magatzem).posaRevisio(null);await un.desat();return enviats.slice(des)})();
+  out.carpetes.buidat=await fets(()=>servidor.buida());
+  out.carpetes.buit=[Object.keys(comu.estat().pendents),comu.estat().formulari,await fets(()=>servidor.buida())];
+  // La pàgina del formulari no carrega les empremtes: no pot comprovar cap resultat, i tampoc no en fa servir cap.
+  const empremtes=window.CEDIAL_ANTECEDENTS;delete window.CEDIAL_ANTECEDENTS;
+  const senseEmpremtes=E.compartit({carpetes},envia);
+  out.carpetes.senseEmpremtes=Object.keys(JSON.parse(senseEmpremtes.magatzem.getItem(E.CLAU)).moduls);
+  out.carpetes.noToca=await (async()=>{const des=enviats.length;E.obre(senseEmpremtes.magatzem).posaFormulari('{"f":9}');await senseEmpremtes.desat();return enviats.slice(des)})();
+  window.CEDIAL_ANTECEDENTS=empremtes;
+
+  // --- Amb les carpetes rebudes, la sessió és al servidor: hi desa amb PUT i en treu amb DELETE ------------------
+  const peticions=[],sortides={};let resposta={ok:true,status:200,text:async()=>'desat\n'};
+  window.fetch=async(adreca,opcions)=>{peticions.push([opcions.method,adreca,typeof opcions.body==='string'?opcions.body.length:null,opcions.keepalive,opcions.credentials]);
+    if(resposta instanceof Error)throw resposta;return resposta};
+  window.addEventListener=(tipus,oient)=>{sortides[tipus]=oient};
+  window.CEDIAL_DADES={format:'cedial-carpetes-1.0',limit:1048576,carpetes:{formulari:{'formulari.json':'{"a":0}'},revisio:{}}};
+  const remota=E.sessio(),motiu=()=>remota.desat().then(()=>'desat',e=>e.message);
+  out.servidor={lloc:remota.lloc,persistent:remota.persistent,limit:remota.limit,rebut:remota.estat().formulari,adreca:E.adreca('M05','informe')};
+  remota.posaRevisio('{"r":1}');await remota.desat();
+  // En sortir de la pàgina, el navegador ha d’acabar d’enviar el que és petit; una revisió llarga no ho admet.
+  sortides.pagehide();remota.posaRevisio('x'.repeat(30000));remota.posaRevisio('curta');await remota.desat();
+  sortides.pageshow();remota.buida();await remota.desat();
+  out.servidor.peticions=[...peticions];
+  resposta={ok:false,status:413,text:async()=>'El fitxer és massa gran: el límit és de 1024 kB.\n'};
+  remota.posaRevisio('{"r":2}');out.servidor.refusat=await motiu();
+  resposta={ok:false,status:500,text:async()=>''};
+  remota.posaRevisio('{"r":3}');out.servidor.senseMotiu=await motiu();
+  resposta=Error('xarxa');
+  remota.posaRevisio(null);out.servidor.tret=await motiu();
+  remota.posaFormulari('{"a":1}');await motiu();remota.buida();out.servidor.caigut=await motiu();
+  out.servidor.continua=[remota.estat().formulari,await motiu()];
+  window.CEDIAL_DADES={format:'una-altra-cosa',carpetes:{}};
+  out.servidor.altreFormat=E.sessio().lloc;
+  delete window.CEDIAL_DADES;
+  out.servidor.sense=E.sessio().lloc;
+  delete window.fetch;delete window.addEventListener;
 
   // --- El client del motor: un fil, una avaluació cada vegada, i un fil nou després d’un error ----------------
   const fils=[],avisos=[];
@@ -373,11 +454,83 @@ class ExpedientSessioTests(unittest.TestCase):
             self.assertRegex(crida, r'^\w+(?:\.modul)?, avaluacio\.pas$')
 
     def test_whatever_is_stored_in_the_browser_only_well_formed_parts_are_kept(self):
-        buit = {'format': 'cedial-expedient-sessio-1.0', 'formulari': None, 'formulari_nou': False, 'revisio': None, 'moduls': {}}
+        buit = {'format': 'cedial-expedient-sessio-1.0', 'formulari': None, 'formulari_nou': False, 'revisio': None, 'moduls': {},
+                'pendents': {}}
         brut = self.out['brut']
         self.assertEqual((brut['noJson'], brut['altreFormat'], brut['nul']), (buit, buit, buit))
         self.assertEqual(brut['parcial'], {**buit, 'revisio': '{}', 'moduls': {'M06': {'entrada': '{}', 'resultat': '{}', 'informe': '', 'resum': ''}}})
         self.assertTrue(self.out['prototip'])
+
+    def test_a_stored_entry_waits_to_be_evaluated(self):
+        buit, pendent, avaluat = [[], []], [[], ['M05']], [['M05'], []]
+        # Desada, encara no és avaluada: el mòdul es pot avaluar i el que en depèn encara no.
+        self.assertEqual(self.out['pendents'], [buit, pendent, True, ['a_punt', 'falten'], avaluat, pendent, buit])
+        self.assertEqual(self.out['pendentDesconegut'], 'Mòdul desconegut: M99.')
+        # Del que hi ha desat, una entrada pendent només es conserva si és text i el mòdul no està avaluat.
+        self.assertEqual(self.out['brutPendents'], {'M05': '{}'})
+
+    def test_the_server_folders_give_the_state_and_get_every_change_file_by_file(self):
+        carpetes = self.out['carpetes']
+        # Avaluat: tots els fitxers i el resultat de la seva entrada. Amb un resultat d’una altra entrada (M07),
+        # la carpeta només aporta l’entrada. Sense entrada (M08), amb un fitxer que no és text (M09) o fora de la
+        # llista (M99), res.
+        self.assertEqual(carpetes['rebut'], {'formulari': '{"f":1}', 'nou': True, 'revisio': '{"r":1}', 'moduls': ['M05'],
+                                             'pendents': ['M06', 'M07'], 'resum': 'resum M05', 'm07': True})
+        # Només s’envia el que canvia.
+        self.assertEqual(carpetes['igual'], ['desat'])
+        self.assertEqual(carpetes['carregat'], ['treu formulari/pendent-de-revisio.txt', 'desat'])
+        self.assertEqual(carpetes['revisio'], ['desa revisio/revisio.json', 'desat'])
+        # L’entrada de M06 ja hi era: en avaluar-lo s’hi afegeix el que ha escrit el motor.
+        self.assertEqual(carpetes['avaluat'], ['desa M06/resultat.json', 'desa M06/informe.md', 'desa M06/resum.txt', 'desat'])
+        # Una entrada nova en un mòdul avaluat en treu el resultat: era d’una altra entrada.
+        self.assertEqual(carpetes['pujada'], ['treu M05/resultat.json', 'treu M05/informe.md', 'treu M05/resum.txt',
+                                              'desa M05/entrada.json', 'desat'])
+        # El que sobrava en una carpeta es treu quan la pàgina hi canvia alguna cosa, i no abans.
+        self.assertEqual(carpetes['tret'], ['treu M07/entrada.json', 'treu M07/resultat.json', 'treu M07/informe.md',
+                                            'treu M07/resum.txt', 'desat'])
+        self.assertEqual(carpetes['sobrer'], ['treu M08/resultat.json', 'desa M08/entrada.json', 'desat'])
+        # Un fitxer que no es desa no atura els següents; la pàgina se n’assabenta, un sol cop.
+        self.assertEqual(carpetes['fallada'], ['desa M10/entrada.json', 'desa M11/entrada.json', 'no s’ha desat M10/entrada.json'])
+        self.assertEqual(carpetes['despres'], [['no s’ha desat M10/entrada.json'], ['M05', 'M08', 'M10', 'M11'], 'desat'])
+        # Treure l’últim que té la pàgina només en treu el fitxer: el que una altra pàgina hagi desat mentrestant
+        # es queda. Buidar les carpetes és una sola petició, i es fa encara que aquesta pàgina no hi vegi res.
+        self.assertEqual(carpetes['ultim'], ['treu revisio/revisio.json'])
+        self.assertEqual((carpetes['buidat'], carpetes['buit']), (['treu ', 'desat'], [[], None, ['treu ', 'desat']]))
+        # Sense les empremtes (la pàgina del formulari) els mòduls complets compten com a avaluats, i desar el
+        # formulari no toca cap carpeta de mòdul.
+        self.assertEqual(carpetes['senseEmpremtes'], ['M05', 'M07'])
+        self.assertEqual(carpetes['noToca'], ['desa formulari/formulari.json'])
+
+    def test_with_the_folders_the_session_is_on_the_server(self):
+        servidor = self.out['servidor']
+        self.assertEqual({clau: servidor[clau] for clau in ['lloc', 'persistent', 'limit', 'rebut', 'adreca']},
+                         {'lloc': 'servidor', 'persistent': True, 'limit': 1048576, 'rebut': '{"a":0}', 'adreca': '../dades/M05/informe.md'})
+        revisio = '../dades/revisio/revisio.json'
+        self.assertEqual(servidor['peticions'], [
+            ['PUT', revisio, 7, False, 'same-origin'],
+            # Mentre la pàgina es tanca: el que és petit ha d’arribar encara que el navegador la descarti.
+            ['PUT', revisio, 30000, False, 'same-origin'],
+            ['PUT', revisio, 5, True, 'same-origin'],
+            ['DELETE', '../dades/', None, False, 'same-origin'],
+        ])
+        self.assertEqual(servidor['refusat'], 'No s’ha pogut desar revisio/revisio.json a les carpetes de l’expedient: '
+                                              'El fitxer és massa gran: el límit és de 1024 kB.')
+        self.assertEqual(servidor['senseMotiu'], 'No s’ha pogut desar revisio/revisio.json a les carpetes de l’expedient: el servidor ha respost 500.')
+        self.assertEqual(servidor['tret'], 'No s’ha pogut treure revisio/revisio.json de les carpetes de l’expedient: el servidor no respon.')
+        self.assertEqual(servidor['caigut'], 'No s’han pogut buidar les carpetes de l’expedient: el servidor no respon.')
+        self.assertEqual(servidor['continua'], [None, 'desat'])
+        # Sense el que escriu el servidor de l’aplicació, o amb una altra cosa, l’expedient es queda a la pestanya.
+        self.assertEqual((servidor['altreFormat'], servidor['sense']), ('pestanya', 'pestanya'))
+        self.assertEqual(self.out['llocs'], ['memoria', 'pestanya', 'desat', 'function'])
+        # Les adreces i els noms de fitxer són els del servidor.
+        client = text('motor/expedient.js')
+        self.assertIn("const DADES = '../dades/';", client)
+        self.assertIn("const CARPETES = '%s';" % serveix.FORMAT_CARPETES, client)
+        self.assertEqual(serveix.ESTAT, '/' + construeix.CARPETES)
+        for nom in {nom for noms in serveix.CARPETES.values() for nom in noms}:
+            with self.subTest(fitxer=nom):
+                self.assertIn("'%s'" % nom, client)
+        self.assertEqual(serveix.MODULS, MODULS)
 
     def test_form_and_review_in_progress_travel_with_the_session(self):
         self.assertEqual(self.out['marques'], [
@@ -488,7 +641,8 @@ PONT = r'''
 const fs=require('fs'),vm=require('vm');
 const input=JSON.parse(fs.readFileSync(0,'utf8'));
 const tick=()=>new Promise(resol=>setImmediate(resol));
-let perId,fils,escoltes,resposta;
+let perId,fils,escoltes,resposta,peticions;
+let desa=()=>({ok:true,status:200,text:async()=>'desat',json:async()=>JSON.parse(formulari)});
 function element(tag){
   return {tag,children:[],attrs:{},parentNode:null,hidden:false,disabled:false,className:'',textContent:'',value:'',
     setAttribute(clau,valor){this.attrs[clau]=String(valor);if(clau==='id')perId[valor]=this},
@@ -511,14 +665,20 @@ class Fil{
 }
 global.Worker=Fil;
 // Una pàgina nova: el DOM de l’eina, el que hi ha a la sessió i el contracte que exposa.
-function pagina({sessio,magatzem=true,revisor,formulari,confirma=true}){
-  perId={};fils=[];escoltes={};
+// «carpetes»: el que el servidor de l’aplicació hauria escrit a window.CEDIAL_DADES abans de carregar la pàgina.
+function pagina({sessio,magatzem=true,revisor,formulari,confirma=true,carpetes}){
+  perId={};fils=[];escoltes={};peticions=[];
   const document={head:element('head'),body:element('body'),createElement:element,getElementById:id=>perId[id]||null};
   const dades=new Map(sessio?[['cedial-expedient-sessio',JSON.stringify({format:'cedial-expedient-sessio-1.0',moduls:{},...sessio})]]:[]);
   const window={CEDIAL_REVISOR_CONTRACT:revisor,CEDIAL_FORMULARI_CONTRACT:formulari,location:{href:'aquí'},confirm:()=>confirma,
     addEventListener:(tipus,fn)=>{escoltes[tipus]=fn}};
   Object.defineProperty(window,'sessionStorage',magatzem?{value:{getItem:k=>dades.has(k)?dades.get(k):null,setItem:(k,v)=>{dades.set(k,String(v))},removeItem:k=>{dades.delete(k)}}}
     :{get(){throw Error('desactivat')}});
+  if(carpetes){
+    window.CEDIAL_DADES={format:'cedial-carpetes-1.0',limit:1048576,carpetes};
+    window.fetch=async(adreca,opcions={})=>{peticions.push((opcions.method||'GET')+' '+adreca);return desa()};
+    document.addEventListener=(tipus,fn)=>{escoltes['document.'+tipus]=fn};
+  }
   global.window=window;global.document=document;
   const main=posa(document.body,'main');
   if(revisor){posa(main,'p','status');posa(main,'section','antecedents');posa(main,'div','antecedentStatus');posa(main,'input','m06Expedient').value='EXP-1'}
@@ -534,7 +694,7 @@ function revisor(opcions={}){
     build(){return {unitat:{...this.unitat},fets:this.fets}},
     load(valor){if(valor.peta)throw Error('fitxer estrany');this.carregats.push(valor);this.fets=valor.fets||{Q01:{}};if(valor.unitat)this.unitat=valor.unitat},
     missingM05ExportFields(){return this.falten},validateReviewed(){return []},
-    buildM05(){return JSON.parse(input.m05.entrada)},buildM06(){throw Error('munta primer l’entrada')},
+    buildM05(){return this.m05||JSON.parse(input.m05.entrada)},buildM06(){if(!this.m06)throw Error('munta primer l’entrada');return this.m06},
     attachM05(entrada,resultat,expedient){this.muntats.push([entrada===JSON.stringify(JSON.parse(input.m05.entrada),null,2),resultat===input.m05.resultat,expedient]);return 'Entrada M06 preparada.'}};
 }
 const bytes=text=>new TextEncoder().encode(text);
@@ -607,6 +767,27 @@ const out={};
   c.fets={};
   p.id('pontMunta').onclick();
   out.senseSessio={cridat:c.muntats.length};
+  // --- …ni el de la mateixa unitat, si després d’avaluar-lo ha canviat algun fet de M05 a la revisió ----------
+  const avaluada=()=>JSON.parse(input.m05.entrada);
+  const canviada=avaluada(),fet=Object.keys(canviada.fets).sort()[0];
+  canviada.fets[fet]={...canviada.fets[fet],justificacio:'Revisat de nou després d’avaluar M05.'};
+  c.fets={Q01:{}};c.unitat=avaluada().unitat;c.m05=canviada;
+  p.id('pontMunta').onclick();
+  out.fetsCanviats={fet,cridat:c.muntats.length,avis:[p.text('antecedentStatus'),p.id('antecedentStatus').className],estat:p.text('pontEstat')};
+  // Avaluar M06: el M05 que porta l’entrada ha de ser el de la pestanya, i el dels fets que hi ha ara.
+  resposta=()=>({codi:2,stdout:'',stderr:'rebutjat pel motor de prova\n',fitxers:{}});
+  const enviats=()=>fils[0].rebuts.filter(m=>m.tipus==='avalua'&&m.modul==='M06').length;
+  const m06=m05=>({schema_version:'M06-2.0',entrada_m05:m05});
+  const prova=async()=>{const abans=enviats();await p.id('pontM06').onclick();return {estat:p.text('pontEstat'),enviats:enviats()-abans}};
+  c.m06=m06(avaluada());
+  out.m06FetsCanviats=await prova();
+  c.m05=null;c.m06=m06(canviada);
+  out.m06AltreM05=await prova();
+  c.m06=m06(avaluada());
+  out.m06Coherent=await prova();
+  // Una entrada M06 d’una altra unitat, o una pestanya sense cap M05 avaluat, no es comparen amb res.
+  c.m06=m06({...canviada,unitat:{...canviada.unitat,id:'UNA-ALTRA'}});
+  out.m06AltraUnitat=await prova();
   // --- En sortir de la pàgina es desa la revisió, si n’hi ha ---------------------------------------------------
   c.fets={Q01:{estat:'verificat'}};c.unitat={id:'U-7'};
   escoltes.pagehide();
@@ -615,6 +796,64 @@ const out={};
   p=pagina({revisor:c});
   escoltes.pagehide();
   out.sortidaBuida={desat:p.desat()};
+
+  // --- Amb les carpetes del servidor: cada pàgina hi recull el que li cal i hi desa el que produeix ------------
+  const espera=async()=>{for(let i=0;i<12;i++)await tick()};
+  const notes=()=>tots(p.document.body.firstChild,node=>node.className.startsWith('pont-nota'))[0];
+  const tots_botons=()=>tots(p.document.body,node=>node.tag==='button').map(b=>b.textContent);
+  const botoDe=text=>tots(p.document.body,node=>node.tag==='button'&&node.textContent===text)[0];
+  const fc={carregats:[],respostes:0,data:()=>JSON.parse(formulari),load(valor){this.carregats.push(valor.format);this.respostes=3;return ['Q99']},answered(){return this.respostes}};
+  p=pagina({formulari:fc,carpetes:{formulari:{'formulari.json':formulari},revisio:{}}});
+  out.carpetes={nota:notes().textContent,recuperat:[...fc.carregats],avis:p.text('save-status'),botons:tots_botons(),
+    text:tots(p.document.body,node=>node.className==='pont-continua')[0].children[1].textContent,peticions:[...peticions],desat:p.desat()};
+  p.window.confirm=()=>false;
+  await botoDe('Carrega el formulari sintètic').onclick();botoDe('Recupera el formulari de l’expedient').onclick();
+  out.carpetes.senseConfirmar=fc.carregats.length;
+  p.window.confirm=()=>true;
+  await botoDe('Carrega el formulari sintètic').onclick();
+  out.carpetes.sintetic={carregats:fc.carregats.length,peticions:[...peticions],avis:p.text('save-status')};
+  botoDe('Recupera el formulari de l’expedient').onclick();
+  out.carpetes.ambBoto=[fc.carregats.length,p.text('save-status')];
+  botons()[0].onclick();
+  out.carpetes.continua={abans:[p.window.location.href,p.text('save-status')]};
+  await espera();
+  out.carpetes.continua.despres=[p.window.location.href,peticions.slice(1)];
+  // Si el servidor no desa el formulari, la pàgina no es mou i ho diu. Un formulari amb respostes no se substitueix.
+  const ple={...fc,carregats:[],respostes:5};
+  p=pagina({formulari:ple,carpetes:{formulari:{'formulari.json':formulari},revisio:{}}});
+  desa=()=>({ok:false,status:500,text:async()=>''});
+  botons()[0].onclick();await espera();
+  out.carpetes.noDesat={on:p.window.location.href,avis:p.text('save-status'),nota:[notes().textContent,notes().className],carregats:ple.carregats.length};
+  desa=()=>({ok:true,status:200,text:async()=>'desat',json:async()=>JSON.parse(formulari)});
+  // Sense cap formulari a l’expedient no hi ha res a recuperar; el sintètic sí que es pot carregar.
+  p=pagina({formulari:{...fc,carregats:[],respostes:0},carpetes:{formulari:{},revisio:{}}});
+  out.carpetes.senseFormulari=tots_botons();
+
+  c=revisor();
+  p=pagina({revisor:c,carpetes:{formulari:{'formulari.json':formulari,'pendent-de-revisio.txt':'x'},revisio:{}}});
+  await espera();
+  out.carpetesRevisor={status:p.text('status'),peticions:[...peticions],canvis:typeof escoltes['document.change'],
+    text:tots(p.id('pontMotor'),node=>node.className==='muted')[0].textContent.split('. ').pop()};
+  resposta=acceptat;
+  await p.id('pontM05').onclick();await espera();
+  const enllacos=tots(p.id('pontResultat'),node=>node.tag==='a');
+  out.carpetesRevisor.avaluat={estat:p.text('pontEstat'),peticions:peticions.slice(1),nota:notes().textContent,
+    enllacos:enllacos.map(a=>[a.textContent,a.attrs.href,a.attrs.download||'',a.attrs.target||''])};
+  // L’enllaç cap a l’expedient desa la revisió i espera que el servidor la tingui.
+  c.fets={Q01:{estat:'verificat'}};
+  let aturat=false;
+  enllacos[enllacos.length-1].onclick({preventDefault(){aturat=true}});
+  out.carpetesRevisor.sortida={aturat,abans:p.window.location.href};
+  await espera();
+  out.carpetesRevisor.sortida.despres=[p.window.location.href,peticions[peticions.length-1]];
+  // Amb la revisió a la carpeta, es recupera; i a la pestanya, el mateix enllaç no espera res.
+  c=revisor();
+  p=pagina({revisor:c,carpetes:{formulari:{'formulari.json':formulari},revisio:{'revisio.json':revisio}}});
+  out.carpetesRevisor.recuperada=[p.text('status'),c.carregats.map(valor=>valor.unitat&&valor.unitat.id),peticions.length];
+  p=pagina({revisor:revisor({fets:{Q01:{}}})});
+  let aturatPestanya=false;
+  tots(p.document.body.firstChild,node=>node.tag==='a')[2].onclick({preventDefault(){aturatPestanya=true}});
+  out.pestanya={aturat:aturatPestanya,revisio:typeof p.desat().revisio,primer:typeof tots(p.document.body.firstChild,node=>node.tag==='a')[1].onclick};
 })().then(()=>process.stdout.write(JSON.stringify(out)),error=>{console.error(error);process.exit(1)});
 '''
 
@@ -693,9 +932,74 @@ class PontTests(unittest.TestCase):
         # Sense cap revisió carregada no hi ha res a substituir: es munta la sessió de M06.
         self.assertEqual(self.out['senseSessio'], {'cridat': 2})
 
+    def test_m06_is_not_mounted_or_evaluated_with_an_m05_evaluated_before_the_facts_changed(self):
+        canviats = self.out['fetsCanviats']
+        missatge = ('els fets de M05 de la revisió ja no són els que es van avaluar en aquesta pestanya (%s). ' % canviats['fet'])
+        self.assertEqual(canviats['cridat'], 2)
+        self.assertEqual(canviats['avis'], ['No s’ha muntat l’entrada M06: ' + missatge + 'Torna a prémer «Avalua M05» abans de muntar l’entrada M06.',
+                                           'notice fingerprint'])
+        self.assertEqual(canviats['estat'], canviats['avis'][0])
+        # Muntada abans del canvi, tampoc no s’avalua: no arriba al motor.
+        self.assertEqual(self.out['m06FetsCanviats'], {
+            'estat': 'No es pot avaluar M06: ' + missatge + 'Torna a prémer «Avalua M05» i després «Munta l’entrada M06 amb aquest M05».',
+            'enviats': 0})
+        altre = self.out['m06AltreM05']
+        self.assertEqual(altre['enviats'], 0)
+        self.assertTrue(altre['estat'].startswith('No es pot avaluar M06: l’entrada M06 porta un M05 que no és el que hi ha ara a l’expedient'), altre['estat'])
+        # Amb el M05 de la pestanya i els mateixos fets, l’entrada arriba al motor.
+        self.assertEqual(self.out['m06Coherent'], {'estat': 'M06: rebutjat pel motor de prova', 'enviats': 1})
+        self.assertEqual(self.out['m06AltraUnitat'], {'estat': 'M06: rebutjat pel motor de prova', 'enviats': 1})
+
     def test_leaving_the_page_saves_the_review_only_if_there_is_one(self):
         self.assertEqual(self.out['sortida'], {'revisio': True})
         self.assertEqual(self.out['sortidaBuida'], {'desat': None})
+        # Els enllaços de la barra també la desen; a la pestanya no han d’esperar res, i el pas actual no en té.
+        self.assertEqual(self.out['pestanya'], {'aturat': False, 'revisio': 'string', 'primer': 'undefined'})
+
+    def test_with_the_folders_the_form_recovers_what_is_stored_and_waits_for_the_server(self):
+        carpetes, a_les_carpetes = self.out['carpetes'], 'a les carpetes de l’expedient'
+        sobrants = ' 1 respostes no corresponen a cap pregunta o opció d’aquest formulari i han quedat sense resposta: Q99.'
+        recuperat = 'S’ha recuperat el formulari desat ' + a_les_carpetes + '.' + sobrants
+        self.assertEqual(carpetes['nota'], 'Cap mòdul avaluat ' + a_les_carpetes + '.')
+        # Qui obre el formulari buit hi troba el que hi ha a la carpeta, sense demanar res al servidor ni tocar
+        # la pestanya.
+        self.assertEqual((carpetes['recuperat'], carpetes['avis']), (['cedial-formulari-preparacio-1.0'], recuperat))
+        self.assertEqual((carpetes['peticions'], carpetes['desat']), ([], None))
+        self.assertEqual(carpetes['botons'], ['Continua al revisor →', 'Carrega el formulari sintètic',
+                                              'Recupera el formulari de l’expedient', 'Continua al revisor →'])
+        self.assertIn('es desen a la carpeta «formulari» de l’expedient, al servidor', carpetes['text'])
+        # El que substitueix respostes es pregunta abans.
+        self.assertEqual(carpetes['senseConfirmar'], 1)
+        sintetic = '../exemples/formulari-peticionari-complet-sintetic.json'
+        self.assertEqual((carpetes['sintetic']['carregats'], carpetes['sintetic']['peticions']), (2, ['GET ' + sintetic]))
+        self.assertEqual(carpetes['sintetic']['avis'], 'S’ha carregat el formulari sintètic: és un cas fictici, per provar el circuit sense omplir-lo.' + sobrants)
+        self.assertEqual(carpetes['ambBoto'], [3, recuperat])
+        # «Continua al revisor» no surt de la pàgina fins que el formulari és a la carpeta.
+        self.assertEqual(carpetes['continua']['abans'], ['aquí', 'Desant el formulari a l’expedient…'])
+        self.assertEqual(carpetes['continua']['despres'], ['../revisor/index.html', [
+            'PUT ../dades/formulari/formulari.json', 'PUT ../dades/formulari/pendent-de-revisio.txt']])
+        no_desat, motiu = carpetes['noDesat'], 'a les carpetes de l’expedient: el servidor ha respost 500.'
+        self.assertEqual((no_desat['on'], no_desat['carregats']), ('aquí', 0))
+        self.assertEqual(no_desat['avis'], 'No s’ha pogut desar formulari/pendent-de-revisio.txt ' + motiu)
+        self.assertEqual(no_desat['nota'], [no_desat['avis'] + ' Torna a carregar la pàgina per veure què hi ha desat.', 'pont-nota pont-error'])
+        self.assertEqual(carpetes['senseFormulari'], ['Continua al revisor →', 'Carrega el formulari sintètic', 'Continua al revisor →'])
+
+    def test_with_the_folders_the_reviewer_stores_each_module_and_the_review(self):
+        revisor, a_les_carpetes = self.out['carpetesRevisor'], 'a les carpetes de l’expedient'
+        self.assertEqual(revisor['status'], 'S’ha carregat el formulari enviat ' + a_les_carpetes + ' · 1 fets detectats.')
+        # El formulari ja és a la revisió: se’n treu la marca. I la revisió es desa poc després de cada canvi.
+        self.assertEqual((revisor['peticions'], revisor['canvis']), (['DELETE ../dades/formulari/pendent-de-revisio.txt'], 'function'))
+        self.assertEqual(revisor['text'], 'L’entrada, el resultat i l’informe es desen a la carpeta del mòdul, i la revisió en curs, a la carpeta «revisio».')
+        avaluat = revisor['avaluat']
+        self.assertTrue(avaluat['estat'].startswith('M05 avaluat i desat a les carpetes de l’expedient.'), avaluat['estat'])
+        self.assertEqual(avaluat['peticions'], ['PUT ../dades/M05/' + nom for nom in ['entrada.json', 'resultat.json', 'informe.md', 'resum.txt']]
+                         + ['PUT ../dades/revisio/revisio.json'])
+        self.assertEqual(avaluat['nota'], 'Un mòdul avaluat ' + a_les_carpetes + '.')
+        # No es baixa res: els fitxers s’obren de la carpeta del mòdul.
+        self.assertEqual(avaluat['enllacos'], [['Obre %s' % nom, '../dades/M05/' + nom, '', '_blank'] for nom in ['resultat.json', 'informe.md', 'entrada.json']]
+                         + [['Continua a l’expedient: mòduls següents →', '../motor/index.html', '', '']])
+        self.assertEqual(revisor['sortida'], {'aturat': True, 'abans': 'aquí', 'despres': ['../motor/index.html', 'PUT ../dades/revisio/revisio.json']})
+        self.assertEqual(revisor['recuperada'], ['S’ha recuperat la revisió en curs de les carpetes de l’expedient · 2 fets.', ['U-9'], 0])
 
 
 if __name__ == '__main__':

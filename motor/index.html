@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="L’expedient de l’Avaluador CEDIAL avaluat mòdul a mòdul dins del navegador, sense servidor.">
+  <meta name="description" content="L’expedient de l’Avaluador CEDIAL avaluat mòdul a mòdul amb el motor dins del navegador.">
   <title>Avaluador CEDIAL · Expedient al navegador</title>
   <style>
     :root { --ink:#141b3a; --muted:#5e6b7e; --line:#dce3ea; --paper:#fff; --wash:#f7f9fb; --brand:#34506e; --brand-dark:#263d57; --warning:#c0185a; --warning-bg:#fbeff4; --focus:#dfe3f7; --error:#c0185a; --error-bg:#fbeff4; --ok:#3f7d2b; --ok-bg:#f3f7f0; --ample:980px; }
@@ -63,6 +63,7 @@
     td.detall { overflow-wrap:anywhere; }
     td.accions { white-space:nowrap; text-align:right; }
     td.accions button { margin-left:.3rem; }
+    td.carpeta a { display:block; white-space:nowrap; font-size:.9rem; }
     @media (max-width:720px) {
       .fields { grid-template-columns:1fr; } dl { grid-template-columns:1fr; }
       thead { display:none; }
@@ -84,7 +85,7 @@
   <header>
     <p class="crumb"><a href="../index.html">← Portal de l’Avaluador CEDIAL</a></p>
     <h1>Expedient al navegador</h1>
-    <p class="sub">Avalua l’expedient mòdul a mòdul amb el mateix motor que la línia d’ordres, sense instal·lar res i sense cap servidor.</p>
+    <p class="sub">Avalua l’expedient mòdul a mòdul amb el mateix motor que la línia d’ordres, sense instal·lar res: el motor s’executa en aquest navegador.</p>
   </header>
   <main>
     <aside class="notice" role="note"><strong>Regles pendents d’aprovació.</strong> El resultat no és cap dictamen del CEDIAL: és una proposta que el motor marca com a no aprovada, perquè les regles estan pendents d’aprovació jurídica i institucional. No hi carreguis dades identificatives de pacients.</aside>
@@ -98,17 +99,19 @@
     </section>
 
     <section class="panel" aria-labelledby="t-expedient">
-      <h2 id="t-expedient">Expedient d’aquesta pestanya</h2>
-      <p class="meta">El que s’ha avaluat aquí, i el que es pot avaluar ara. Es conserva mentre la pestanya és oberta; per continuar un altre dia, desa’l en un fitxer.</p>
+      <h2 id="t-expedient">Expedient</h2>
+      <p id="onEs" class="meta"></p>
       <p id="identitat" role="status" hidden></p>
       <table>
-        <thead><tr><th scope="col">Mòdul</th><th scope="col">Situació</th><th scope="col">Resultat</th><th scope="col">Accions</th></tr></thead>
+        <thead><tr id="columnes"></tr></thead>
         <tbody id="files"></tbody>
       </table>
       <div class="actions">
+        <button id="tot" type="button" class="primary" disabled>Avalua tots els mòduls que tenen entrada</button>
+        <button id="sintetic" type="button">Posa-hi l’expedient sintètic</button>
         <button id="desa" type="button" disabled>Desa l’expedient en un fitxer</button>
         <label id="etiquetaDesat" class="file-button">Carrega un expedient desat<input id="desat" type="file" accept="application/json,.json"></label>
-        <button id="buida" type="button" disabled>Buida la sessió</button>
+        <button id="buida" type="button" disabled>Buida l’expedient</button>
       </div>
       <p id="avisExpedient" class="meta" role="status" aria-live="polite"></p>
     </section>
@@ -119,14 +122,14 @@
         <label>Mòdul
           <select id="modul"></select>
         </label>
-        <label>Fitxer d’entrada (JSON)
+        <label>Puja una entrada (JSON)
           <input id="fitxer" type="file" accept="application/json,.json">
         </label>
       </div>
-      <p id="carregat" class="meta">Encara no hi ha cap entrada carregada.</p>
+      <p id="carregat" class="meta" role="status" aria-live="polite"></p>
       <div id="antecedents" class="box" hidden>
         <p id="textAntecedents"></p>
-        <label class="check"><input id="incorpora" type="checkbox"><span>Incorpora-hi els de l’expedient d’aquesta pestanya, en lloc dels que porti el fitxer.</span></label>
+        <label class="check"><input id="incorpora" type="checkbox"><span>Incorpora-hi els de l’expedient, en lloc dels que porti l’entrada.</span></label>
       </div>
       <div class="actions">
         <button id="avalua" type="button" class="primary" disabled>Avalua</button>
@@ -151,14 +154,16 @@
       <h2 id="t-que">Què fa aquesta pàgina</h2>
       <ul class="plain">
         <li><strong>Executa el motor de veritat.</strong> Carrega els mateixos fitxers Python que fa servir la línia d’ordres i en crida la mateixa funció. El resultat, l’informe i les empremtes són idèntics, byte a byte.</li>
-        <li><strong>Encadena els mòduls.</strong> Quan un mòdul incorpora l’entrada i l’empremta del resultat d’un d’anterior, la pàgina els hi posa a partir del que s’ha avaluat en aquesta pestanya. El motor ho torna a comprovar tot.</li>
+        <li><strong>Desa l’entrada de cada mòdul.</strong> L’entrada que hi puges, la que prepara el revisor o la de l’expedient sintètic es queda a l’expedient: no cal tornar-la a carregar per avaluar-la, ni per tornar-la a avaluar.</li>
+        <li><strong>Encadena els mòduls.</strong> Quan un mòdul incorpora l’entrada i l’empremta del resultat d’un d’anterior, la pàgina els hi posa a partir del que hi ha avaluat a l’expedient. El motor ho torna a comprovar tot.</li>
         <li><strong>Avisa del que ha quedat desfasat.</strong> Si tornes a avaluar un mòdul, els que es van avaluar amb el resultat anterior queden marcats fins que els tornis a avaluar.</li>
-        <li><strong>No dona per bo cap resultat desat.</strong> En carregar un expedient desat, el motor torna a avaluar cada entrada i la pàgina diu si algun resultat ha canviat.</li>
-        <li><strong>Res no surt d’aquest ordinador.</strong> Les entrades i els resultats es queden al navegador. La pàgina només demana fitxers a aquest mateix lloc.</li>
+        <li><strong>No dona per bo cap resultat desat.</strong> Un mòdul només consta com a avaluat si el resultat és el que el motor ha escrit per a la seva entrada. En carregar un expedient desat en un fitxer, el motor torna a avaluar cada entrada i la pàgina diu si algun resultat ha canviat.</li>
+        <li id="onVa"></li>
       </ul>
       <p class="meta">Els fets de cada mòdul els ha de revisar una persona. El <a href="../revisor/index.html">revisor</a> prepara les entrades de M04, M05 i M06; la dels altres mòduls s’ha d’escriure segons el seu contracte.</p>
     </section>
   </main>
+<script src="../dades/expedient.js"></script>
 <script src="../revisor/antecedents.js"></script>
 <script src="expedient.js"></script>
 <script src="pont.js"></script>
@@ -167,11 +172,13 @@
   const $ = id => document.getElementById(id);
   const E = window.CEDIAL_EXPEDIENT, A = window.CEDIAL_ANTECEDENTS, sessio = window.CEDIAL_PONT.sessio;
   const TITOLS = {M00:'Context reproduïble',M01:'Admissió',M02:'Fets',M03:'Classificacions prèvies',M04:'Actors i rols',M05:'Qualificació MDR',M06:'Classificació MDR',M07:'Via reguladora',M08:'Sistema d’IA',M09:'Àmbit AI Act',M10:'Prohibicions',M11:'Alt risc per producte',M12:'Alt risc per ús',M13:'Transparència/GPAI',M14:'Obligacions',M15:'Evidències',M16:'Proposta',M17:'Validació',M18:'Seguiment'};
-  const MIDA_MAXIMA = 5 * 1024 * 1024;
+  // On és l’expedient: a les carpetes del servidor (una per mòdul) o en aquesta pestanya.
+  const alServidor = sessio.lloc === 'servidor';
+  const MIDA_MAXIMA = sessio.limit || 5 * 1024 * 1024;
   const megues = bytes => (bytes / 1024 / 1024).toLocaleString('ca', { maximumFractionDigits: 1 }) + ' MB';
   const motor = E.client('treballador.mjs');
+  const on = modul => alServidor ? 'a la carpeta ' + modul : 'a l’expedient';
 
-  let entrada = null;      // {nom, bytes: ArrayBuffer}
   let ocupat = false;
   let volIncorporar = true;
   let adreces = [];        // adreces de baixada del resultat que es mostra
@@ -189,6 +196,17 @@
   window.CEDIAL_PONT.barra('expedient');
   for (const modul of E.MODULS) $('modul').appendChild(crea('option', { value: modul, text: modul + ' · ' + TITOLS[modul] }));
   $('modul').value = 'M05';
+  for (const titol of ['Mòdul', 'Situació', 'Resultat', ...(alServidor ? ['Carpeta'] : []), 'Accions']) {
+    $('columnes').appendChild(crea('th', { scope: 'col', text: titol }));
+  }
+  $('onEs').textContent = alServidor
+    ? 'És a les carpetes de l’expedient, al servidor: cada mòdul hi té la seva, amb l’entrada, el resultat i l’informe, i el formulari i la revisió, les seves. Cada part del circuit hi desa el que produeix i hi recull el que li cal. Les veu i les canvia tothom qui obre aquesta adreça.'
+    : sessio.persistent ? 'És en aquesta pestanya: es conserva mentre és oberta. Per continuar un altre dia, desa’l en un fitxer.'
+    : 'Aquest navegador no deixa desar-lo: es perd en sortir d’aquesta pàgina. Desa’l en un fitxer per conservar-lo.';
+  $('onVa').append(crea('strong', { text: alServidor ? 'L’expedient es desa al servidor.' : 'Res no surt d’aquest ordinador.' }),
+    alServidor ? ' Les entrades, els resultats i els informes es desen a les carpetes de l’expedient d’aquest servidor, compartides amb tothom qui obre aquesta adreça. El motor s’executa en aquest navegador. No hi posis dades reals.'
+      : ' Les entrades i els resultats es queden al navegador. La pàgina només demana fitxers a aquest mateix lloc.');
+  if (alServidor) $('buida').textContent = 'Buida les carpetes';
 
   // --- Motor ----------------------------------------------------------------------------------------------------
   function mostraEstat(marca, classe, missatge, detall) {
@@ -222,17 +240,23 @@
     actualitzaBotons();
   });
 
-  // --- Expedient de la pestanya ---------------------------------------------------------------------------------
+  // --- Expedient ------------------------------------------------------------------------------------------------
+  // L’entrada que un mòdul té desada: la que espera ser avaluada o, si ja s’ha avaluat, la que va rebre el motor.
+  function entradaDe(modul, estat) {
+    const pendent = estat.pendents[modul], pas = estat.moduls[modul];
+    return typeof pendent === 'string' ? pendent : pas ? pas.entrada : null;
+  }
   const SITUACIO = { avaluat: ['avaluat', 'ok'], desfasat: ['desfasat', 'warn'], a_punt: ['per avaluar', ''], falten: ['falten antecedents', ''] };
   function pintaExpedient() {
     const estat = sessio.estat(), vigencia = E.vigencia(estat), files = $('files');
     files.replaceChildren();
+    let avaluables = 0;
     for (const modul of E.MODULS) {
-      const pas = estat.moduls[modul], situacio = vigencia[modul], anteriors = E.necessita(modul);
+      const pas = estat.moduls[modul], situacio = vigencia[modul], anteriors = E.necessita(modul), teEntrada = entradaDe(modul, estat) !== null;
       const detall = situacio.estat === 'avaluat' ? pas.resum
         : situacio.estat === 'desfasat' ? pas.resum + ' Desfasat: ' + situacio.motius.join('; ') + '. Torna’l a avaluar.'
-        : situacio.estat === 'falten' ? 'Abans cal avaluar ' + E.llista(situacio.antecedents) + '.'
-        : anteriors.length ? 'Incorpora ' + E.llista(anteriors) + ', que ja ' + (anteriors.length > 1 ? 'són' : 'és') + ' a l’expedient.' : 'No incorpora cap mòdul anterior.';
+        : (teEntrada ? 'Té l’entrada desada. ' : 'Sense entrada. ') + (situacio.estat === 'falten' ? 'Abans cal avaluar ' + E.llista(situacio.antecedents) + '.'
+          : anteriors.length ? 'Incorpora ' + E.llista(anteriors) + ', que ja ' + (anteriors.length > 1 ? 'són' : 'és') + ' a l’expedient.' : 'No incorpora cap mòdul anterior.');
       const accions = crea('td', { class: 'accions' });
       const boto = (text, etiqueta, accio) => {
         const node = crea('button', { type: 'button', class: 'small', text, 'aria-label': etiqueta });
@@ -240,16 +264,27 @@
         node.disabled = ocupat;
         accions.appendChild(node);
       };
-      if (pas) {
-        boto('Mostra', 'Mostra el resultat de ' + modul, () => mostraResultat(modul, ''));
-        boto('Treu', 'Treu ' + modul + ' de l’expedient', () => { sessio.treu(modul); $('sortida').hidden = true; pinta(); });
-      } else {
-        boto('Prepara', 'Prepara l’avaluació de ' + modul, () => { $('modul').value = modul; pinta(); $('t-entrada').scrollIntoView({ block: 'start' }); $('fitxer').focus(); });
-      }
+      const avaluable = teEntrada && situacio.estat !== 'avaluat' && situacio.estat !== 'falten';
+      if (avaluable) avaluables += 1;
+      if (pas) boto('Mostra', 'Mostra el resultat de ' + modul, () => mostraResultat(modul, ''));
+      if (avaluable) boto('Avalua', 'Avalua ' + modul + ' amb l’entrada desada', () => { $('modul').value = modul; pinta(); avaluaTriat(); });
+      if (teEntrada) boto('Treu', 'Treu ' + modul + ' de l’expedient', () => { sessio.treu(modul); $('sortida').hidden = true; pinta(); });
+      else boto('Prepara', 'Prepara l’avaluació de ' + modul, () => { $('modul').value = modul; pinta(); $('t-entrada').scrollIntoView({ block: 'start' }); $('fitxer').focus(); });
       const [etiqueta, classe] = SITUACIO[situacio.estat];
-      files.appendChild(crea('tr', {}, crea('th', { scope: 'row', text: modul + ' · ' + TITOLS[modul] }),
+      const fila = crea('tr', {}, crea('th', { scope: 'row', text: modul + ' · ' + TITOLS[modul] }),
         crea('td', {}, crea('span', { class: 'badge' + (classe ? ' ' + classe : ''), text: etiqueta })),
-        crea('td', { class: 'detall', text: detall }), accions));
+        crea('td', { class: 'detall', text: detall }));
+      if (alServidor) {
+        // Els fitxers de la carpeta del mòdul, tal com són al servidor: s’obren en una altra pestanya.
+        const carpeta = crea('td', { class: 'carpeta' });
+        for (const [camp, nom] of [['entrada', 'entrada.json'], ['resultat', 'resultat.json'], ['informe', 'informe.md']]) {
+          if (camp === 'entrada' ? teEntrada : pas) carpeta.appendChild(crea('a', { href: E.adreca(modul, camp), target: '_blank', rel: 'noopener', text: nom }));
+        }
+        if (!teEntrada) carpeta.textContent = 'buida';
+        fila.appendChild(carpeta);
+      }
+      fila.appendChild(accions);
+      files.appendChild(fila);
     }
     const avaluats = Object.keys(estat.moduls).length, { expedients, unitats } = E.identitats(estat);
     const barrejat = expedients.length > 1 || unitats.length > 1;
@@ -259,28 +294,32 @@
       ? 'Les entrades avaluades no són totes del mateix cas: ' + [expedients.length ? 'expedients ' + E.llista(expedients) : '', unitats.length ? 'unitats ' + E.llista(unitats) : ''].filter(Boolean).join('; ') + '. El motor avalua cada entrada per separat i no ho impedeix.'
       : [expedients.length ? 'Expedient ' + expedients[0] : '', unitats.length ? 'unitat ' + unitats[0] : ''].filter(Boolean).join(' · ');
     $('desa').disabled = ocupat || !avaluats;
-    $('buida').disabled = ocupat || !(avaluats || estat.formulari !== null || estat.revisio !== null);
+    $('tot').disabled = ocupat || !avaluables;
+    $('buida').disabled = ocupat || !(avaluats || Object.keys(estat.pendents).length || estat.formulari !== null || estat.revisio !== null);
     window.CEDIAL_PONT.actualitza();
     return vigencia;
   }
-  function pintaAntecedents(vigencia) {
-    const modul = $('modul').value, anteriors = E.necessita(modul);
+  function pintaEntrada(vigencia) {
+    const modul = $('modul').value, estat = sessio.estat(), text = entradaDe(modul, estat), anteriors = E.necessita(modul);
+    $('carregat').textContent = text === null ? 'El mòdul ' + modul + ' encara no té cap entrada ' + on(modul) + '. Puja’n una o fes servir la de l’expedient sintètic.'
+      : 'Entrada de ' + modul + ': la que hi ha ' + on(modul) + ' (' + E.bytes(text).byteLength.toLocaleString('ca') + ' bytes), '
+        + (vigencia[modul].estat === 'avaluat' ? 'ja avaluada.' : vigencia[modul].estat === 'desfasat' ? 'avaluada amb antecedents que han canviat.' : 'per avaluar.');
     $('antecedents').hidden = !anteriors.length;
     if (!anteriors.length) return;
     const pendents = anteriors.filter(anterior => vigencia[anterior].estat !== 'avaluat');
     $('incorpora').disabled = ocupat || pendents.length > 0;
     $('incorpora').checked = !pendents.length && volIncorporar;
     $('textAntecedents').textContent = 'L’entrada de ' + modul + ' incorpora l’entrada avaluada i l’empremta del resultat de ' + E.llista(anteriors) + '. '
-      + (pendents.length ? 'A l’expedient d’aquesta pestanya ' + E.llista(pendents) + (pendents.length > 1 ? ' no hi són o estan desfasats' : ' no hi és o està desfasat')
-        + ': l’entrada s’avaluarà tal com és, amb els antecedents que porti.' : 'A l’expedient d’aquesta pestanya hi ' + (anteriors.length > 1 ? 'són tots.' : 'és.'));
+      + (pendents.length ? 'A l’expedient ' + E.llista(pendents) + (pendents.length > 1 ? ' no hi són o estan desfasats' : ' no hi és o està desfasat')
+        + ': l’entrada s’avaluarà tal com és, amb els antecedents que porti.' : 'A l’expedient hi ' + (anteriors.length > 1 ? 'són tots.' : 'és.'));
   }
   function actualitzaBotons() {
-    $('avalua').disabled = ocupat || !entrada;
-    for (const id of ['exemple', 'fitxer', 'modul', 'desat']) $(id).disabled = ocupat;
+    $('avalua').disabled = ocupat || entradaDe($('modul').value, sessio.estat()) === null;
+    for (const id of ['exemple', 'sintetic', 'fitxer', 'modul', 'desat']) $(id).disabled = ocupat;
     $('etiquetaDesat').classList.toggle('disabled', ocupat);
   }
   function pinta() {
-    pintaAntecedents(pintaExpedient());
+    pintaEntrada(pintaExpedient());
     actualitzaBotons();
   }
   function ocupa(valor) {
@@ -289,27 +328,45 @@
   }
 
   // --- Entrada --------------------------------------------------------------------------------------------------
-  function carrega(nom, bytes) {
+  // Desa una entrada a l’expedient, per avaluar-la. Si és la que el mòdul ja té, no es toca: l’avaluació que
+  // tingui continua valent. Si el mòdul ja està avaluat amb una altra entrada, «demana» fa que es pregunti
+  // abans de substituir-la. Retorna el mòdul on ha quedat, o null si no s’ha desat.
+  function posa(nom, bytes, modul, demana) {
     if (bytes.byteLength > MIDA_MAXIMA) {
-      entrada = null;
       $('carregat').textContent = nom + ' fa ' + megues(bytes.byteLength) + ': és massa gran per ser una entrada del motor (límit de ' + megues(MIDA_MAXIMA) + ').';
-      return pinta();
+      return null;
     }
-    entrada = { nom, bytes };
-    let nota = '';
+    let text;
     try {
-      // Només per proposar el mòdul: el motor rep els bytes del fitxer, no aquesta lectura.
-      const versio = JSON.parse(new TextDecoder('utf-8').decode(bytes)).schema_version;
-      const modul = typeof versio === 'string' ? versio.slice(0, 3) : '';
-      if (Object.prototype.hasOwnProperty.call(TITOLS, modul)) {
-        $('modul').value = modul;
-        nota = ' El camp schema_version indica el mòdul ' + modul + '.';
-      }
+      text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
     } catch (error) {
-      nota = ' No és un JSON llegible: el motor el rebutjarà.';
+      $('carregat').textContent = nom + ' no és un fitxer de text UTF-8: no pot ser una entrada del motor.';
+      return null;
     }
-    $('carregat').textContent = 'Entrada carregada: ' + nom + ' (' + bytes.byteLength.toLocaleString('ca') + ' bytes).' + nota;
-    pinta();
+    if (!modul) {
+      modul = $('modul').value;
+      try {
+        // Només per triar el mòdul: el motor rep el fitxer tal com és, no aquesta lectura.
+        const versio = JSON.parse(text).schema_version, indicat = typeof versio === 'string' ? versio.slice(0, 3) : '';
+        if (Object.prototype.hasOwnProperty.call(TITOLS, indicat)) modul = indicat;
+      } catch (error) {
+        // No és un JSON llegible: es desa igualment, i el motor el rebutjarà en avaluar-lo.
+      }
+    }
+    const actual = entradaDe(modul, sessio.estat());
+    let igual = actual === text;
+    try {
+      igual = igual || (actual !== null && A.digest(actual) === A.digest(text));
+    } catch (error) {
+      // Sense empremta comparable, és una altra entrada.
+    }
+    if (igual) return modul;
+    if (demana && sessio.estat().moduls[modul] && !window.confirm('El mòdul ' + modul + ' ja està avaluat amb una altra entrada. Si la substitueixes, se’n perd el resultat i caldrà tornar-lo a avaluar. Vols continuar?')) {
+      $('carregat').textContent = 'No s’ha canviat l’entrada de ' + modul + '.';
+      return null;
+    }
+    sessio.posaEntrada(modul, text);
+    return modul;
   }
   function llegeixFitxer(fitxer, comText) {
     return new Promise((resol, rebutja) => {
@@ -318,6 +375,12 @@
       lector.onerror = () => rebutja(Error('No s’ha pogut llegir ' + fitxer.name + '.'));
       if (comText) lector.readAsText(fitxer); else lector.readAsArrayBuffer(fitxer);
     });
+  }
+  // L’entrada d’un mòdul a l’expedient sintètic que publica aquest lloc.
+  async function sintetica(modul) {
+    const resposta = await fetch('../demo/' + modul + '/entrada.json', { credentials: 'omit' });
+    if (!resposta.ok) throw Error('Aquesta còpia del lloc no té l’expedient sintètic de ' + modul + '.');
+    return resposta.arrayBuffer();
   }
 
   // --- Resultat -------------------------------------------------------------------------------------------------
@@ -350,11 +413,15 @@
       afegeix('Motor (sha256)', reproduccio.motor_sha256);
       afegeix('Paquet (sha256)', reproduccio.paquet_sha256);
     } catch (error) {
-      // El resum ja es mostra; les empremtes són al fitxer que es baixa.
+      // El resum ja es mostra; les empremtes són al fitxer.
     }
     const baixades = $('baixades');
     baixades.replaceChildren();
     for (const [camp, nom, tipus] of [['resultat', 'resultat.json', 'application/json'], ['informe', 'informe.md', 'text/markdown'], ['entrada', 'entrada.json', 'application/json']]) {
+      if (alServidor) {
+        baixades.appendChild(crea('a', { href: E.adreca(modul, camp), target: '_blank', rel: 'noopener', text: 'Obre ' + nom }));
+        continue;
+      }
       const adreca = URL.createObjectURL(new Blob([pas[camp]], { type: tipus }));
       adreces.push(adreca);
       baixades.appendChild(crea('a', { href: adreca, download: modul + '-' + nom, text: 'Baixa ' + nom }));
@@ -369,7 +436,11 @@
     // Permet tornar a triar el mateix fitxer, per exemple després d’editar-lo.
     event.target.value = '';
     try {
-      carrega(fitxer.name, await llegeixFitxer(fitxer, false));
+      const modul = posa(fitxer.name, await llegeixFitxer(fitxer, false), '', true);
+      if (!modul) return;
+      $('modul').value = modul;
+      pinta();
+      $('carregat').textContent = fitxer.name + ' s’ha desat ' + on(modul) + '. ' + $('carregat').textContent;
     } catch (error) {
       $('carregat').textContent = error.message;
     }
@@ -378,47 +449,103 @@
     const modul = $('modul').value;
     if (!Object.prototype.hasOwnProperty.call(TITOLS, modul)) return;
     try {
-      const resposta = await fetch('../demo/' + modul + '/entrada.json', { credentials: 'omit' });
-      if (!resposta.ok) throw new Error(String(resposta.status));
-      carrega('expedient sintètic, ' + modul, await resposta.arrayBuffer());
+      if (!posa('L’entrada sintètica de ' + modul, await sintetica(modul), modul, true)) return;
+      pinta();
+      $('carregat').textContent = 'L’entrada de l’expedient sintètic és ' + on(modul) + '. ' + $('carregat').textContent;
     } catch (error) {
-      $('carregat').textContent = 'Aquesta còpia del lloc no té l’expedient sintètic de ' + modul + '.';
+      $('carregat').textContent = error.message;
     }
   };
   $('modul').onchange = () => pinta();
   $('incorpora').onchange = event => { volIncorporar = event.target.checked; };
 
-  $('avalua').onclick = async () => {
-    if (ocupat || !entrada) return;
-    const modul = $('modul').value, abans = E.vigencia(sessio.estat());
-    let bytes = entrada.bytes;
-    if (!$('antecedents').hidden && $('incorpora').checked) {
+  // Avalua un mòdul amb l’entrada que té desada. Hi incorpora els antecedents de l’expedient si «incorpora» ho
+  // diu. Retorna l’avaluació del motor, o {acceptat: false, missatge} si no s’ha arribat a avaluar.
+  async function avaluaModul(modul, incorpora) {
+    const text = entradaDe(modul, sessio.estat());
+    if (text === null) return { acceptat: false, missatge: modul + ' no té cap entrada ' + on(modul) + '.' };
+    let entrada = text;
+    if (incorpora) {
       try {
-        let text;
-        try {
-          text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-        } catch (error) {
-          throw Error('el fitxer no és text UTF-8.');
-        }
-        bytes = E.bytes(E.incorpora(modul, text, sessio.estat()).text);
+        entrada = E.incorpora(modul, text, sessio.estat()).text;
       } catch (error) {
-        return rebutja('No s’han pogut incorporar els antecedents: ' + error.message);
+        return { acceptat: false, missatge: 'No s’han pogut incorporar els antecedents: ' + error.message };
       }
     }
+    const avaluacio = await E.avalua(motor, modul, E.bytes(entrada));
+    if (avaluacio.acceptat) sessio.anota(modul, avaluacio.pas);
+    return avaluacio;
+  }
+  async function avaluaTriat() {
+    const modul = $('modul').value;
+    if (ocupat || entradaDe(modul, sessio.estat()) === null) return;
+    const abans = E.vigencia(sessio.estat()), incorpora = !$('antecedents').hidden && $('incorpora').checked;
     $('sortida').hidden = true;
     ocupa(true);
     try {
-      const avaluacio = await E.avalua(motor, modul, bytes);
+      const avaluacio = await avaluaModul(modul, incorpora);
       if (!avaluacio.acceptat) return rebutja(avaluacio.missatge);
-      sessio.anota(modul, avaluacio.pas);
       const ara = E.vigencia(sessio.estat());
       const nous = E.MODULS.filter(altre => abans[altre].estat === 'falten' && ara[altre].estat === 'a_punt');
       const desfasats = E.MODULS.filter(altre => abans[altre].estat === 'avaluat' && ara[altre].estat === 'desfasat');
-      mostraResultat(modul, 'Desat a l’expedient d’aquesta pestanya.'
+      mostraResultat(modul, 'Desat ' + on(modul) + '.'
         + (nous.length ? ' Ara ja es pot avaluar ' + E.llista(nous) + '.' : '')
         + (desfasats.length ? ' ' + E.llista(desfasats) + (desfasats.length > 1 ? ' han quedat desfasats' : ' ha quedat desfasat') + ': es van avaluar amb el resultat anterior.' : ''));
     } catch (error) {
       rebutja(error.message);
+    } finally {
+      ocupa(false);
+    }
+  }
+  $('avalua').onclick = avaluaTriat;
+
+  // --- Tot l’expedient ------------------------------------------------------------------------------------------
+  // Avalua, per ordre, cada mòdul que té l’entrada desada i no està avaluat, amb els antecedents de l’expedient.
+  $('tot').onclick = async () => {
+    if (ocupat) return;
+    const avis = $('avisExpedient'), fets = [], rebutjats = [], esperen = [];
+    $('sortida').hidden = true;
+    ocupa(true);
+    try {
+      for (const modul of E.MODULS) {
+        const estat = sessio.estat(), vigencia = E.vigencia(estat), situacio = vigencia[modul];
+        if (entradaDe(modul, estat) === null || situacio.estat === 'avaluat') continue;
+        if (situacio.estat === 'falten') {
+          esperen.push(modul + ' (abans cal ' + E.llista(situacio.antecedents) + ')');
+          continue;
+        }
+        avis.textContent = 'Avaluant ' + modul + '…';
+        // Un mòdul desfasat perquè un antecedent ja no hi és només es pot tornar a avaluar tal com és.
+        const avaluacio = await avaluaModul(modul, E.necessita(modul).every(anterior => vigencia[anterior].estat === 'avaluat'));
+        if (avaluacio.acceptat) fets.push(modul);
+        else rebutjats.push(modul + ' (' + avaluacio.missatge + ')');
+      }
+    } catch (error) {
+      rebutjats.push('s’ha interromput: ' + error.message);
+    } finally {
+      ocupa(false);
+    }
+    avis.textContent = (fets.length ? 'El motor ha avaluat ' + E.llista(fets) + '. ' : 'No s’ha avaluat cap mòdul. ')
+      + (rebutjats.length ? 'No avaluat: ' + rebutjats.join('; ') + '. ' : '')
+      + (esperen.length ? 'Queden per avaluar: ' + esperen.join('; ') + '.' : '');
+  };
+  // Posa a cada mòdul l’entrada de l’expedient sintètic. El que ja la té no es toca.
+  $('sintetic').onclick = async () => {
+    if (ocupat) return;
+    const avis = $('avisExpedient'), estat = sessio.estat();
+    if (E.MODULS.some(modul => entradaDe(modul, estat) !== null)
+      && !window.confirm('Els mòduls que tinguin una altra entrada la perdran, amb el seu resultat. Vols posar l’expedient sintètic a tots els mòduls?')) return;
+    $('sortida').hidden = true;
+    ocupa(true);
+    try {
+      avis.textContent = 'Carregant l’expedient sintètic…';
+      const entrades = await Promise.all(E.MODULS.map(sintetica));
+      const desats = E.MODULS.filter((modul, lloc) => posa('L’entrada sintètica de ' + modul, entrades[lloc], modul, false));
+      avis.textContent = desats.length === E.MODULS.length
+        ? 'Cada mòdul té l’entrada de l’expedient sintètic. Prem «Avalua tots els mòduls que tenen entrada».'
+        : 'No s’ha pogut desar l’entrada sintètica de tots els mòduls.';
+    } catch (error) {
+      avis.textContent = error.message;
     } finally {
       ocupa(false);
     }
@@ -470,10 +597,11 @@
       + (rebutjats.length ? 'No avaluat: ' + rebutjats.join('; ') : '');
   };
   $('buida').onclick = () => {
-    if (!window.confirm('S’esborraran d’aquesta pestanya el formulari enviat, la revisió en curs i tots els mòduls avaluats. Desa abans l’expedient si el vols conservar. Vols continuar?')) return;
+    if (!window.confirm((alServidor ? 'S’esborraran de les carpetes del servidor, per a tothom qui fa servir aquesta adreça,' : 'S’esborraran d’aquesta pestanya')
+      + ' el formulari enviat, la revisió en curs i les entrades i els resultats de tots els mòduls. Desa abans l’expedient en un fitxer si el vols conservar. Vols continuar?')) return;
     sessio.buida();
     $('sortida').hidden = true;
-    $('avisExpedient').textContent = 'Sessió buida.';
+    $('avisExpedient').textContent = alServidor ? 'Carpetes buides.' : 'Expedient buit.';
     pinta();
   };
 

@@ -33,13 +33,18 @@ jobs:
         if: github.event_name != 'pull_request'
         with:
           node-version: '24'
-      - name: Passa la bateria de proves
-        if: github.event_name != 'pull_request'
-        run: python -m unittest discover -s tests
       # L’intèrpret de Python per al navegador no és al repositori: es descarrega de l’adreça fixada a
-      # portal/pyodide.lock.json i es verifica per mida i empremta abans de construir res.
+      # portal/pyodide.lock.json i es verifica per mida i empremta abans de construir res. Va abans de la
+      # bateria perquè les proves que executen el motor amb aquest intèrpret, el que es publica, no se saltin.
       - name: Obté Pyodide, verificat contra portal/pyodide.lock.json
         run: python portal/obte_pyodide.py
+      # Amb l’exigència activada, si faltés l’intèrpret o node la bateria fallaria en lloc de saltar-se
+      # les proves del motor al navegador.
+      - name: Passa la bateria de proves
+        if: github.event_name != 'pull_request'
+        env:
+          CEDIAL_EXIGEIX_PYODIDE: '1'
+        run: python -m unittest discover -s tests
       # L’aplicació completa: les eines, la demostració i el motor, que s’executa al navegador de qui la
       # visita. Publica el codi del motor i les fonts que els seus paquets verifiquen (portal/README.md).
       - name: Construeix el lloc
