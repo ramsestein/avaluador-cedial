@@ -51,7 +51,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-15 | [`T-I01-06_20261215-0051.md`](../../docs/logs/T-I01-06_20261215-0051.md) | Informe de pruebas del incremento: los 31 CA con pruebas nombradas, 545 pruebas; test primero con rojo y verde separados en 13 de 14 tareas, con comportamientos sin rojo propio en varias (Q-055). Sin E2E en navegador real ni CI ejecutado. CT-26 PENDING. Preguntas Q-153…Q-155. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
