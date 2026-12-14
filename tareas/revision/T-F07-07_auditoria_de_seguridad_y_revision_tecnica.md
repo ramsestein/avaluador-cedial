@@ -54,7 +54,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-15 | [`T-F07-07_20261215-0113.md`](../../docs/logs/T-F07-07_20261215-0113.md) | Auditoría de seguridad: REJECTED propuesto para la puerta 7 (1 FAIL: dos altos de gobierno sin excepción aprobada; 2 PENDING). 19 de 19 afirmaciones contrastadas son ciertas. Bloquean: escáneres del CI sin ejecutar, sin prueba de penetración, H-01 fuera de la revisión de seguridad, sin escala de severidad común. CT-52 PENDING. Preguntas Q-174, Q-175. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
