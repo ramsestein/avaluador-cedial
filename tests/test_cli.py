@@ -2,6 +2,7 @@
 
 Una entrada que no es pot avaluar es rebutja amb un missatge i el codi 2, sense traça de Python ni fitxers.
 """
+
 import copy
 import json
 import os
@@ -31,7 +32,13 @@ MAL_TIPATS = [
 ]
 # Nombres que Python llegeix però que no són JSON vàlid o que el motor no pot conservar. Es posen en un camp
 # de l’entrada M14 que el validador no mira: abans arribaven fins al càlcul de l’empremta, que fallava.
-NO_FINITS = {'NaN': 'NaN', 'Infinity': 'Infinity', '-Infinity': '-Infinity', '1e999': 'fora de rang', '-1e999': 'fora de rang'}
+NO_FINITS = {
+    'NaN': 'NaN',
+    'Infinity': 'Infinity',
+    '-Infinity': '-Infinity',
+    '1e999': 'fora de rang',
+    '-1e999': 'fora de rang',
+}
 NO_JSON = {
     'enter desmesurat': '{"schema_version": ' + '9' * 5000 + '}',
     'massa nivells': '[' * 100000 + ']' * 100000,
@@ -48,8 +55,14 @@ def fondaria(valor):
 
 
 def run(*args):
-    return subprocess.run([sys.executable, '-m', 'motor_cedial', *map(str, args)], cwd=ROOT, capture_output=True,
-                          text=True, encoding='utf-8', env={**os.environ, 'PYTHONUTF8': '1'})
+    return subprocess.run(
+        [sys.executable, '-m', 'motor_cedial', *map(str, args)],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        encoding='utf-8',
+        env={**os.environ, 'PYTHONUTF8': '1'},
+    )
 
 
 class CliTests(unittest.TestCase):
@@ -72,8 +85,12 @@ class CliTests(unittest.TestCase):
             written = json.loads((sortida / 'resultat.json').read_text(encoding='utf-8'))
             # És l’empremta que una entrada M06 ha de declarar a «resultat_m05_sha256».
             self.assertEqual(lines[1], 'Empremta del resultat (sha256): ' + digest(written))
-            self.assertEqual(sorted(path.name for path in sortida.iterdir()), ['entrada.json', 'informe.md', 'resultat.json'])
-            self.assertEqual(json.loads((sortida / 'entrada.json').read_text(encoding='utf-8')), m06_entry['entrada_m05'])
+            self.assertEqual(
+                sorted(path.name for path in sortida.iterdir()), ['entrada.json', 'informe.md', 'resultat.json']
+            )
+            self.assertEqual(
+                json.loads((sortida / 'entrada.json').read_text(encoding='utf-8')), m06_entry['entrada_m05']
+            )
             self.assertEqual(digest(written), m06_entry['resultat_m05_sha256'])
 
     def test_refuses_an_existing_output_folder_and_invalid_input(self):

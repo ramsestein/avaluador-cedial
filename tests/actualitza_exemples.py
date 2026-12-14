@@ -13,6 +13,7 @@ escriu res i acaba amb codi 1. Per acceptar-lo, un cop revisat:
 
     python tests/actualitza_exemples.py --accepta-canvis
 """
+
 import argparse
 import difflib
 import importlib
@@ -126,8 +127,11 @@ def real_changes(name, old, new):
     if name.endswith('.json'):
         return list(_json_changes(json.loads(old), json.loads(new), ''))
     before, after = (EMPREMTA.sub('<empremta>', text).split('\n') for text in (old, new))
-    return [line for line in difflib.unified_diff(before, after, lineterm='', n=0)
-            if line[:1] in '+-' and line[:3] not in ('+++', '---')]
+    return [
+        line
+        for line in difflib.unified_diff(before, after, lineterm='', n=0)
+        if line[:1] in '+-' and line[:3] not in ('+++', '---')
+    ]
 
 
 def write(path, text):
@@ -150,7 +154,13 @@ def plan():
             if where:
                 changes.append((rel, where))
             indent = 2 if raw.lstrip().startswith('{\n') else None
-            writes.append((ROOT / rel, json.dumps(data, ensure_ascii=False, indent=indent) + '\n', 'empremtes actualitzades: ' + rel))
+            writes.append(
+                (
+                    ROOT / rel,
+                    json.dumps(data, ensure_ascii=False, indent=indent) + '\n',
+                    'empremtes actualitzades: ' + rel,
+                )
+            )
     for case in SORTIDES:
         for name, text in expected_outputs(case, refreshed[SORTIDES[case]]).items():
             target, rel = ROOT / case / name, case + '/' + name
@@ -162,14 +172,25 @@ def plan():
                 where = real_changes(name, current, text)
                 if where:
                     changes.append((rel, where))
-                writes.append((target, text, ('sortida regenerada, AMB CANVI DE RESULTAT: ' if where else 'sortida regenerada: ') + rel))
+                writes.append(
+                    (
+                        target,
+                        text,
+                        ('sortida regenerada, AMB CANVI DE RESULTAT: ' if where else 'sortida regenerada: ') + rel,
+                    )
+                )
     return writes, changes
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description='Actualitza les empremtes dels exemples i regenera les sortides publicades.')
-    parser.add_argument('--accepta-canvis', action='store_true',
-                        help='Escriu també les sortides el resultat de les quals canvia, no només les empremtes.')
+    parser = argparse.ArgumentParser(
+        description='Actualitza les empremtes dels exemples i regenera les sortides publicades.'
+    )
+    parser.add_argument(
+        '--accepta-canvis',
+        action='store_true',
+        help='Escriu també les sortides el resultat de les quals canvia, no només les empremtes.',
+    )
     args = parser.parse_args(argv)
     writes, changes = plan()
     if changes:

@@ -1,4 +1,5 @@
 """Els exemples documentats s’han de poder executar i les sortides publicades han de coincidir amb el motor."""
+
 import contextlib
 import io
 import json
@@ -11,7 +12,15 @@ from pathlib import Path
 from unittest.mock import patch
 
 import actualitza_exemples
-from actualitza_exemples import ROOT, SORTIDES, engine_examples, evaluate_module, expected_outputs, read_json, real_changes
+from actualitza_exemples import (
+    ROOT,
+    SORTIDES,
+    engine_examples,
+    evaluate_module,
+    expected_outputs,
+    read_json,
+    real_changes,
+)
 
 FIX = 'Executa `python tests/actualitza_exemples.py` i revisa el diff abans de confirmar-lo.'
 
@@ -83,22 +92,36 @@ class RegeneradorTests(unittest.TestCase):
 
     def test_only_fingerprints_are_not_a_result_change(self):
         a, b = 'a' * 64, 'b' * 64
-        old = {'estat': 'resolt', 'traca': [{'regla': 'R1'}], 'reproduccio': {'motor_sha256': a}, 'resultat_m05_sha256': a}
-        text = lambda value: json.dumps(value)
+        old = {
+            'estat': 'resolt',
+            'traca': [{'regla': 'R1'}],
+            'reproduccio': {'motor_sha256': a},
+            'resultat_m05_sha256': a,
+        }
+        text = json.dumps
         only_hashes = {**old, 'reproduccio': {'motor_sha256': b}, 'resultat_m05_sha256': b}
         self.assertEqual(real_changes('resultat.json', text(old), text(only_hashes)), [])
-        self.assertEqual(real_changes('resultat.json', text(old), text({**only_hashes, 'estat': 'pendent_informacio'})), ['estat'])
-        self.assertEqual(real_changes('resultat.json', text(old), text({**old, 'traca': [{'regla': 'R2'}]})), ['traca[0].regla'])
+        self.assertEqual(
+            real_changes('resultat.json', text(old), text({**only_hashes, 'estat': 'pendent_informacio'})), ['estat']
+        )
+        self.assertEqual(
+            real_changes('resultat.json', text(old), text({**old, 'traca': [{'regla': 'R2'}]})), ['traca[0].regla']
+        )
         self.assertEqual(real_changes('resultat.json', text(old), text({**old, 'traca': []})), ['traca'])
         self.assertEqual(real_changes('resultat.json', text(old), text({**old, 'nou': 1})), ['nou (nou)'])
         self.assertEqual(real_changes('resultat.json', text({**old, 'vell': 1}), text(old)), ['vell (eliminat)'])
         # Una empremta substituïda per un altre text, o un cert per un 1, no són canvis d’empremta.
-        self.assertEqual(real_changes('resultat.json', text(old), text({**old, 'resultat_m05_sha256': 'pendent'})), ['resultat_m05_sha256'])
+        self.assertEqual(
+            real_changes('resultat.json', text(old), text({**old, 'resultat_m05_sha256': 'pendent'})),
+            ['resultat_m05_sha256'],
+        )
         self.assertEqual(real_changes('resultat.json', text({'x': True}), text({'x': 1})), ['x'])
         informe = '- Estat: **resolt**\n- Motor: `%s`.\n'
         self.assertEqual(real_changes('informe.md', informe % a, informe % b), [])
-        self.assertEqual(real_changes('informe.md', informe % a, (informe % b).replace('resolt', 'pendent_informacio')),
-                         ['-- Estat: **resolt**', '+- Estat: **pendent_informacio**'])
+        self.assertEqual(
+            real_changes('informe.md', informe % a, (informe % b).replace('resolt', 'pendent_informacio')),
+            ['-- Estat: **resolt**', '+- Estat: **pendent_informacio**'],
+        )
 
     def run_script(self, root, *arguments):
         output = io.StringIO()

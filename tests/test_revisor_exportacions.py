@@ -3,6 +3,7 @@
 Carrega el revisor real (amb `identitat-m06.js`, com la pàgina) sobre un DOM fals i passa les entrades exportades
 pels validadors del motor. El DOM fals no té files de fets: les edicions es fan sobre l’estat (`snapshot`).
 """
+
 import json
 import subprocess
 import unittest
@@ -135,17 +136,41 @@ out.m04=c.buildM04();
 process.stdout.write(JSON.stringify(out));
 '''
 
-M05_FACTS = {'unitat_delimitada', 'finalitat_coherent', 'es_software', 'cas_especial', 'finalitat_medica_propia', 'accessori',
-             'control_dispositiu', 'regim_dispositiu', 'relacio_dispositiu', 'regim_combinacio_clar', 'accio_mes_enlla',
-             'benefici_individual', 'finalitat_mdr', 'previ_comparable'}
-M06_KEYS = {'schema_version', 'expedient', 'data_avaluacio', 'unitat', 'entrada_m05', 'resultat_m05_sha256', 'evidencies',
-            'fets', 'cribratge'}
+M05_FACTS = {
+    'unitat_delimitada',
+    'finalitat_coherent',
+    'es_software',
+    'cas_especial',
+    'finalitat_medica_propia',
+    'accessori',
+    'control_dispositiu',
+    'regim_dispositiu',
+    'relacio_dispositiu',
+    'regim_combinacio_clar',
+    'accio_mes_enlla',
+    'benefici_individual',
+    'finalitat_mdr',
+    'previ_comparable',
+}
+M06_KEYS = {
+    'schema_version',
+    'expedient',
+    'data_avaluacio',
+    'unitat',
+    'entrada_m05',
+    'resultat_m05_sha256',
+    'evidencies',
+    'fets',
+    'cribratge',
+}
 
 
 class RevisorExportacionsTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        result = subprocess.run(['node', '-e', NODE], cwd=ROOT, capture_output=True, text=True, encoding='utf-8', check=True)
+        result = subprocess.run(
+            ['node', '-e', NODE], cwd=ROOT, capture_output=True, text=True, encoding='utf-8', check=True
+        )
         cls.out = json.loads(result.stdout)
 
     def test_free_text_declarations_do_not_block_the_exports(self):
@@ -158,15 +183,22 @@ class RevisorExportacionsTests(unittest.TestCase):
         self.assertEqual(self.out['missingStandalone'], [])
         self.assertEqual(set(self.out['requiredControl']), M05_FACTS - device | {'regim_combinacio_clar'})
         self.assertTrue(any(item.startswith('regim_combinacio_clar') for item in self.out['missingControl']))
-        self.assertEqual(set(self.out['requiredAccessory']),
-                         M05_FACTS - device | {'regim_dispositiu', 'relacio_dispositiu'})
+        self.assertEqual(
+            set(self.out['requiredAccessory']), M05_FACTS - device | {'regim_dispositiu', 'relacio_dispositiu'}
+        )
 
     def test_m05_exports_are_resolved_by_the_engine(self):
-        expected = {'m05Standalone': ('mdsw_propi', 'MDR'), 'm05Control': ('mdsw_propi', 'MDR'), 'm05Accessory': ('accessori', 'MDR')}
+        expected = {
+            'm05Standalone': ('mdsw_propi', 'MDR'),
+            'm05Control': ('mdsw_propi', 'MDR'),
+            'm05Accessory': ('accessori', 'MDR'),
+        }
         for name, (qualification, regime) in expected.items():
             with self.subTest(entrada=name):
                 result = m05.evaluate(self.out[name])
-                self.assertEqual((result['estat'], result['qualificacio'], result['regim']), ('resolt', qualification, regime))
+                self.assertEqual(
+                    (result['estat'], result['qualificacio'], result['regim']), ('resolt', qualification, regime)
+                )
                 self.assertEqual(result['mancances'], [])
 
     def test_unanswered_questions_still_get_a_review_row(self):
@@ -203,7 +235,9 @@ class RevisorExportacionsTests(unittest.TestCase):
             with self.subTest(regla=rule):
                 self.assertNotIn('manual_override', exported['cribratge']['MDR'][rule])
                 reloaded = self.out['pendingReloadedRows'][rule]
-                self.assertEqual((reloaded['estat'], reloaded['valor'], reloaded.get('manual_override')), ('desconegut', None, True))
+                self.assertEqual(
+                    (reloaded['estat'], reloaded['valor'], reloaded.get('manual_override')), ('desconegut', None, True)
+                )
                 self.assertEqual(again['cribratge']['MDR'][rule], exported['cribratge']['MDR'][rule])
         row = again['cribratge']['MDR']['15']
         self.assertEqual(row['justificacio'], 'Cal el manual d’ús per descartar la finalitat anticonceptiva.')
@@ -241,8 +275,10 @@ class RevisorExportacionsTests(unittest.TestCase):
         self.assertIs(self.out['tolerant'], True)
 
     def test_m04_export_validates_the_evidence_list(self):
-        self.assertTrue(self.out['m04BadEvidence'].startswith('No es pot exportar M04: Evidència incompleta o duplicada: E-NOVA'),
-                        self.out['m04BadEvidence'])
+        self.assertTrue(
+            self.out['m04BadEvidence'].startswith('No es pot exportar M04: Evidència incompleta o duplicada: E-NOVA'),
+            self.out['m04BadEvidence'],
+        )
         self.assertEqual(m04.evaluate(self.out['m04'])['estat'], 'resolt')
 
 

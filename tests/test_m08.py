@@ -12,29 +12,61 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def obs(value):
-    return {'valor': value, 'estat': 'verificat', 'evidencies': ['E-SINTETICA'],
-            'revisor': 'REVISOR FICTICI — prova tècnica', 'data_revisio': '2026-09-17',
-            'justificacio': 'Hipòtesi de prova; no és evidència d’un producte real.'}
+    return {
+        'valor': value,
+        'estat': 'verificat',
+        'evidencies': ['E-SINTETICA'],
+        'revisor': 'REVISOR FICTICI — prova tècnica',
+        'data_revisio': '2026-09-17',
+        'justificacio': 'Hipòtesi de prova; no és evidència d’un producte real.',
+    }
 
 
 def fixture(**changes):
-    values = {'unitat_delimitada': True, 'arquitectura_descrita': True, 'sistema_maquina': True,
-              'autonomia': True, 'adaptabilitat': False, 'objectius': True, 'inferencia': True,
-              'tecnica': 'aprenentatge_automatic', 'sortida': True, 'influencia_entorn': True,
-              'models_integrats': False}
+    values = {
+        'unitat_delimitada': True,
+        'arquitectura_descrita': True,
+        'sistema_maquina': True,
+        'autonomia': True,
+        'adaptabilitat': False,
+        'objectius': True,
+        'inferencia': True,
+        'tecnica': 'aprenentatge_automatic',
+        'sortida': True,
+        'influencia_entorn': True,
+        'models_integrats': False,
+    }
     values.update(changes.pop('facts', {}))
-    data = {'schema_version': 'M08-1.0', 'expedient': 'M08-SINTETIC', 'data_avaluacio': '2026-09-17',
-            'unitat': {'id': 'M08-UNITAT', 'solucio': 'Solució sintètica', 'versio': '0.1.0',
-                       'funcio': 'Funció sintètica', 'finalitat': 'Finalitat sintètica de prova', 'context_us': 'Prova local'},
-            'evidencies': [{'id': 'E-SINTETICA', 'referencia': 'Document fictici', 'localitzador': 'Secció de prova'}],
-            'fets': {k: obs(v) for k, v in values.items()}, 'models': changes.pop('models', [])}
+    data = {
+        'schema_version': 'M08-1.0',
+        'expedient': 'M08-SINTETIC',
+        'data_avaluacio': '2026-09-17',
+        'unitat': {
+            'id': 'M08-UNITAT',
+            'solucio': 'Solució sintètica',
+            'versio': '0.1.0',
+            'funcio': 'Funció sintètica',
+            'finalitat': 'Finalitat sintètica de prova',
+            'context_us': 'Prova local',
+        },
+        'evidencies': [{'id': 'E-SINTETICA', 'referencia': 'Document fictici', 'localitzador': 'Secció de prova'}],
+        'fets': {k: obs(v) for k, v in values.items()},
+        'models': changes.pop('models', []),
+    }
     data.update(changes)
     return data
 
 
 def model(review=True):
-    return {'id': 'MODEL-1', 'nom': 'Model sintètic', 'versio': 'v1', 'procedencia': 'proveidor_extern',
-            'tipus': 'model_fundacional', 'funcio': 'Generar una sortida de prova', 'revisio': obs(review)}
+    return {
+        'id': 'MODEL-1',
+        'nom': 'Model sintètic',
+        'versio': 'v1',
+        'procedencia': 'proveidor_extern',
+        'tipus': 'model_fundacional',
+        'funcio': 'Generar una sortida de prova',
+        'revisio': obs(review),
+    }
 
 
 class M08Tests(unittest.TestCase):
@@ -43,7 +75,8 @@ class M08Tests(unittest.TestCase):
         for technique, adaptive in [('aprenentatge_automatic', False), ('logica_coneixement', True), ('hibrid', None)]:
             with self.subTest(technique=technique, adaptive=adaptive):
                 data = fixture(facts={'tecnica': technique, 'adaptabilitat': adaptive})
-                if adaptive is None: del data['fets']['adaptabilitat']
+                if adaptive is None:
+                    del data['fets']['adaptabilitat']
                 result = m08.evaluate(data)
                 self.assertEqual((result['estat'], result['es_sistema_ia']), ('sistema_ia', True))
                 activated |= {row['regla'] for row in result['traca']}
@@ -73,13 +106,26 @@ class M08Tests(unittest.TestCase):
                 self.assertIn('M08-X01', {row['regla'] for row in result['traca']})
 
     def test_unknown_or_declared_material_facts_never_become_non_ai(self):
-        for field in ['unitat_delimitada', 'arquitectura_descrita', 'sistema_maquina', 'autonomia', 'objectius', 'inferencia', 'tecnica', 'sortida', 'influencia_entorn', 'models_integrats']:
+        for field in [
+            'unitat_delimitada',
+            'arquitectura_descrita',
+            'sistema_maquina',
+            'autonomia',
+            'objectius',
+            'inferencia',
+            'tecnica',
+            'sortida',
+            'influencia_entorn',
+            'models_integrats',
+        ]:
             with self.subTest(field=field):
-                data = fixture(); data['fets'][field] = {'valor': None, 'estat': 'desconegut'}
+                data = fixture()
+                data['fets'][field] = {'valor': None, 'estat': 'desconegut'}
                 result = m08.evaluate(data)
                 self.assertEqual((result['estat'], result['es_sistema_ia']), ('pendent_informacio', None))
                 self.assertIn(field, {row['fet'] for row in result['preguntes_pendents']})
-                data = fixture(); data['fets'][field] = {'valor': data['fets'][field]['valor'], 'estat': 'declarat'}
+                data = fixture()
+                data['fets'][field] = {'valor': data['fets'][field]['valor'], 'estat': 'declarat'}
                 self.assertEqual(m08.evaluate(data)['estat'], 'pendent_informacio')
 
     def test_contradictions_take_precedence(self):
@@ -91,7 +137,8 @@ class M08Tests(unittest.TestCase):
         for facts in cases:
             with self.subTest(facts=facts):
                 data = fixture(facts=facts)
-                if facts.get('models_integrats') is False: data['models'] = [model()]
+                if facts.get('models_integrats') is False:
+                    data['models'] = [model()]
                 self.assertEqual(m08.evaluate(data)['estat'], 'revisio_experta')
                 self.assertIn('M08-G04', {row['regla'] for row in m08.evaluate(data)['traca']})
 
@@ -107,7 +154,8 @@ class M08Tests(unittest.TestCase):
     def test_missing_or_rejected_model_blocks_the_conclusion(self):
         data = fixture(facts={'models_integrats': True}, models=[])
         self.assertEqual(m08.evaluate(data)['estat'], 'revisio_experta')
-        data = fixture(facts={'models_integrats': True}, models=[model()]); data['models'][0]['revisio'] = {'valor': None, 'estat': 'desconegut'}
+        data = fixture(facts={'models_integrats': True}, models=[model()])
+        data['models'][0]['revisio'] = {'valor': None, 'estat': 'desconegut'}
         self.assertEqual(m08.evaluate(data)['estat'], 'pendent_informacio')
         data = fixture(facts={'models_integrats': True}, models=[model(False)])
         self.assertEqual(m08.evaluate(data)['estat'], 'revisio_experta')
@@ -120,32 +168,44 @@ class M08Tests(unittest.TestCase):
 
     def test_invalid_shapes_dates_evidence_and_models_rejected(self):
         changes = [
-            lambda d: d.update(extra=True), lambda d: d['fets'].update(unknown=obs(True)),
-            lambda d: d['fets']['autonomia'].update(valor=1), lambda d: d['fets']['autonomia'].update(evidencies=['NO']),
-            lambda d: d['fets']['autonomia'].pop('revisor'), lambda d: d.update(data_avaluacio='2026-09-16'),
+            lambda d: d.update(extra=True),
+            lambda d: d['fets'].update(unknown=obs(True)),
+            lambda d: d['fets']['autonomia'].update(valor=1),
+            lambda d: d['fets']['autonomia'].update(evidencies=['NO']),
+            lambda d: d['fets']['autonomia'].pop('revisor'),
+            lambda d: d.update(data_avaluacio='2026-09-16'),
             lambda d: d['evidencies'].append(deepcopy(d['evidencies'][0])),
-            lambda d: d.update(models=[model(), model()]), lambda d: d.update(models=[dict(model(), procedencia='other')]),
+            lambda d: d.update(models=[model(), model()]),
+            lambda d: d.update(models=[dict(model(), procedencia='other')]),
         ]
         for change in changes:
             with self.subTest(change=change):
-                data = fixture(); change(data)
-                with self.assertRaises(m08.InputError): m08.evaluate(data)
+                data = fixture()
+                change(data)
+                with self.assertRaises(m08.InputError):
+                    m08.evaluate(data)
 
     def test_determinism_and_no_network(self):
-        data = fixture(facts={'models_integrats': True}, models=[model()]); original = deepcopy(data)
+        data = fixture(facts={'models_integrats': True}, models=[model()])
+        original = deepcopy(data)
         with patch('socket.socket', side_effect=AssertionError('No network')):
             self.assertEqual(m08.evaluate(data), m08.evaluate(data))
         self.assertEqual(data, original)
 
     def test_lock_detects_change_without_repairing_it(self):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory); lock = json.loads((ROOT/'motor_cedial/paquet-m08.lock.json').read_text(encoding='utf-8'))
+            root = Path(directory)
+            lock = json.loads((ROOT / 'motor_cedial/paquet-m08.lock.json').read_text(encoding='utf-8'))
             for path in [entry['ruta'] for entry in lock['fitxers']] + ['motor_cedial/paquet-m08.lock.json']:
-                destination = root/path; destination.parent.mkdir(parents=True, exist_ok=True); shutil.copyfile(ROOT/path, destination)
-            before = (root/'motor_cedial/paquet-m08.lock.json').read_bytes()
-            with (root/(m08.DESIGN+'taules-decisio.json')).open('a') as changed: changed.write(' ')
-            with self.assertRaises(m08.PackageError): m08.load_package(root)
-            self.assertEqual((root/'motor_cedial/paquet-m08.lock.json').read_bytes(), before)
+                destination = root / path
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(ROOT / path, destination)
+            before = (root / 'motor_cedial/paquet-m08.lock.json').read_bytes()
+            with (root / (m08.DESIGN + 'taules-decisio.json')).open('a') as changed:
+                changed.write(' ')
+            with self.assertRaises(m08.PackageError):
+                m08.load_package(root)
+            self.assertEqual((root / 'motor_cedial/paquet-m08.lock.json').read_bytes(), before)
 
 
 if __name__ == '__main__':

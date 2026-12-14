@@ -23,6 +23,7 @@ No s’hi publica cap altra part del repositori (tests, exemples, sortides o ein
 Amb `--sense-motor`, el lloc porta només les eines i la demostració: no publica el motor ni cap font, i la
 portada explica el circuit amb el motor a la línia d’ordres (`SENSE_MOTOR`).
 """
+
 import argparse
 import hashlib
 import json
@@ -71,14 +72,18 @@ MOTOR_PAGINA = [
 # El que el lloc amb motor afegeix a dues pàgines publicades: pàgina → (text davant del qual s’afegeix, afegit).
 # El formulari i el revisor carreguen el pont cap al motor. Al repositori no el porten: així es poden obrir
 # sols, amb doble clic, on el motor no es pot carregar.
-PONT = ('<script src="../dades/expedient.js"></script>\n<script src="../motor/expedient.js"></script>\n'
-        '<script src="../motor/pont.js"></script>\n')
+PONT = (
+    '<script src="../dades/expedient.js"></script>\n<script src="../motor/expedient.js"></script>\n'
+    '<script src="../motor/pont.js"></script>\n'
+)
 # El que hi ha desat a les carpetes de l’expedient. El servidor de l’aplicació (portal/serveix.py) respon en
 # aquesta ruta amb el contingut de les carpetes. Al lloc hi ha aquest fitxer, que no defineix res: és el que
 # reben les pàgines quan el lloc el serveix un altre servidor, i llavors desen l’expedient a la pestanya.
 CARPETES = 'dades/expedient.js'
-SENSE_CARPETES = ('// Aquest lloc no el serveix portal/serveix.py: no hi ha carpetes de l’expedient al servidor,\n'
-                  '// i les pàgines desen l’expedient a la pestanya del navegador.\n')
+SENSE_CARPETES = (
+    '// Aquest lloc no el serveix portal/serveix.py: no hi ha carpetes de l’expedient al servidor,\n'
+    '// i les pàgines desen l’expedient a la pestanya del navegador.\n'
+)
 AFEGITS = {
     'formulari/index.html': ('</body>', PONT),
     'revisor/index.html': ('</body>', PONT),
@@ -103,8 +108,12 @@ def fitxers_motor():
     for rel in rutes:
         parts = rel.split('/')
         fitxer = (ROOT / rel).resolve()
-        if '\\' in rel or not all(part and part not in {'.', '..'} for part in parts) \
-                or ROOT not in fitxer.parents or not fitxer.is_file():
+        if (
+            '\\' in rel
+            or not all(part and part not in {'.', '..'} for part in parts)
+            or ROOT not in fitxer.parents
+            or not fitxer.is_file()
+        ):
             raise ErrorPortal('Un paquet del motor enumera un fitxer que no és dins del repositori: ' + rel)
     return sorted(rutes)
 
@@ -145,7 +154,9 @@ def lloc_motor(versio='', pyodide=None, lock=None):
     for rel in fitxers_motor():
         contingut = (ROOT / rel).read_bytes()
         fitxers['motor/paquet/' + rel] = contingut
-        manifest['fitxers'].append({'ruta': rel, 'mida': len(contingut), 'sha256': hashlib.sha256(contingut).hexdigest()})
+        manifest['fitxers'].append(
+            {'ruta': rel, 'mida': len(contingut), 'sha256': hashlib.sha256(contingut).hexdigest()}
+        )
     for nom, contingut in interpret.items():
         fitxers['motor/pyodide/' + nom] = contingut
     fitxers['motor/paquet.json'] = serialize(manifest).encode('utf-8')
@@ -161,13 +172,23 @@ def fitxers_demo(versio=''):
         fitxers[carpeta + 'entrada.json'] = serialize(pas['entrada'])
         fitxers[carpeta + 'resultat.json'] = serialize(pas['resultat'])
         fitxers[carpeta + 'informe.md'] = pas['informe']
-        moduls.append({clau: pas[clau] for clau in
-                       ['modul', 'titol', 'grup', 'descripcio', 'nota', 'estat', 'conclusio', 'regim', 'informe']})
-    dades = {'versio': versio, 'expedient': expedient_demo.EXPEDIENT,
-             'data_avaluacio': expedient_demo.DATA_AVALUACIO, 'unitat': expedient_demo.UNITAT, 'moduls': moduls}
-    fitxers['demo/dades.js'] = ('// Generat per portal/construeix.py. No l’editis a mà.\n'
-                                'window.CEDIAL_DEMO = '
-                                + json.dumps(dades, ensure_ascii=False, sort_keys=True, indent=1) + ';\n')
+        moduls.append(
+            {
+                clau: pas[clau]
+                for clau in ['modul', 'titol', 'grup', 'descripcio', 'nota', 'estat', 'conclusio', 'regim', 'informe']
+            }
+        )
+    dades = {
+        'versio': versio,
+        'expedient': expedient_demo.EXPEDIENT,
+        'data_avaluacio': expedient_demo.DATA_AVALUACIO,
+        'unitat': expedient_demo.UNITAT,
+        'moduls': moduls,
+    }
+    fitxers['demo/dades.js'] = (
+        '// Generat per portal/construeix.py. No l’editis a mà.\n'
+        'window.CEDIAL_DEMO = ' + json.dumps(dades, ensure_ascii=False, sort_keys=True, indent=1) + ';\n'
+    )
     return fitxers
 
 
@@ -201,7 +222,11 @@ def construeix(sortida, versio='', motor=False, pyodide=None, lock_pyodide=None)
     if sortida == ROOT or sortida in ROOT.parents:
         raise ErrorPortal('La sortida no pot ser el repositori ni una carpeta que el contingui.')
     generats = fitxers_demo(versio)  # abans de tocar la sortida: si el motor falla, no es destrueix res
-    executable = lloc_motor(versio, pyodide, lock_pyodide) if motor else {PORTADA: portada_sense_motor((ROOT / PORTADA).read_bytes())}
+    executable = (
+        lloc_motor(versio, pyodide, lock_pyodide)
+        if motor
+        else {PORTADA: portada_sense_motor((ROOT / PORTADA).read_bytes())}
+    )
     prepara_carpeta(sortida)
     escriu(sortida / MARCA, 'Carpeta generada per portal/construeix.py.\n')
     escriu(sortida / '.nojekyll', '')
@@ -220,13 +245,25 @@ def construeix(sortida, versio='', motor=False, pyodide=None, lock_pyodide=None)
 def main():
     parser = argparse.ArgumentParser(description='Construeix el lloc estàtic del portal CEDIAL.')
     parser.add_argument('--sortida', type=Path, default=ROOT / '_site', help='Carpeta del lloc; per defecte, _site/.')
-    parser.add_argument('--versio', default=os.environ.get('GITHUB_SHA', '')[:7],
-                        help='Identificador del codi publicat, per exemple el commit.')
-    parser.add_argument('--sense-motor', action='store_true',
-                        help='Només les eines i la demostració: no publica el motor, el disseny ni les fonts.')
-    parser.add_argument('--amb-motor', action='store_true', help='Ja és el comportament per defecte; es conserva per compatibilitat.')
-    parser.add_argument('--pyodide', type=Path, default=obte_pyodide.DESTI,
-                        help='Carpeta amb Pyodide, obtingut amb portal/obte_pyodide.py; per defecte, .pyodide/.')
+    parser.add_argument(
+        '--versio',
+        default=os.environ.get('GITHUB_SHA', '')[:7],
+        help='Identificador del codi publicat, per exemple el commit.',
+    )
+    parser.add_argument(
+        '--sense-motor',
+        action='store_true',
+        help='Només les eines i la demostració: no publica el motor, el disseny ni les fonts.',
+    )
+    parser.add_argument(
+        '--amb-motor', action='store_true', help='Ja és el comportament per defecte; es conserva per compatibilitat.'
+    )
+    parser.add_argument(
+        '--pyodide',
+        type=Path,
+        default=obte_pyodide.DESTI,
+        help='Carpeta amb Pyodide, obtingut amb portal/obte_pyodide.py; per defecte, .pyodide/.',
+    )
     args = parser.parse_args()
     try:
         if args.sense_motor and args.amb_motor:

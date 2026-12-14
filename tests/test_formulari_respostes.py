@@ -3,6 +3,7 @@
 Executa les funcions reals de `formulari/index.html` (lectura de respostes, exportació, importació) sobre un
 DOM mínim: una pregunta sense resposta no pot aparèixer a l’expedient com si s’hagués contestat.
 """
+
 import json
 import subprocess
 import unittest
@@ -89,7 +90,9 @@ process.stdout.write(JSON.stringify(out));
 class FormulariRespostesTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        result = subprocess.run(['node', '-e', NODE], cwd=ROOT, capture_output=True, text=True, encoding='utf-8', check=True)
+        result = subprocess.run(
+            ['node', '-e', NODE], cwd=ROOT, capture_output=True, text=True, encoding='utf-8', check=True
+        )
         cls.out = json.loads(result.stdout)
 
     def test_unanswered_questions_are_not_exported(self):
@@ -113,8 +116,17 @@ class FormulariRespostesTests(unittest.TestCase):
 
     def test_import_replaces_the_form_and_reports_what_it_could_not_apply(self):
         self.assertEqual(self.out['unmatched'], ['Q01', 'Q77', 'M06-Q12', 'Q05b'])
-        self.assertEqual(self.out['imported'], {'Q01': '', 'Q05': ['a', 'c'], 'Q09': 'Nou text',
-                                                'expedient': 'EXP-NOU', 'evidence': 'Manual', 'route': ''})
+        self.assertEqual(
+            self.out['imported'],
+            {
+                'Q01': '',
+                'Q05': ['a', 'c'],
+                'Q09': 'Nou text',
+                'expedient': 'EXP-NOU',
+                'evidence': 'Manual',
+                'route': '',
+            },
+        )
 
     def test_foreign_files_are_rejected_without_touching_the_form(self):
         self.assertEqual(self.out['rejected'], ['rebutjat'] * 4)

@@ -1,0 +1,81 @@
+# Configuració de les eines de qualitat. L’aplicació no té dependències: només la biblioteca estàndard de Python.
+# Les eines s’instal·len a part (requirements-dev.txt) i les executa scripts/qualitat.py, en local i al CI.
+
+[tool.ruff]
+target-version = "py39"
+line-length = 120
+extend-exclude = ["_site", "_dades", "sortides", "exemples", "disseny", "referencies"]
+
+[tool.ruff.format]
+quote-style = "preserve"
+# El text de cada mòdul del motor forma part de l’empremta dels seus resultats (`motor_sha256`,
+# motor_cedial/m00.py): canviar-ne el format canviaria l’empremta de tots els resultats publicats sense que
+# hagi canviat cap regla. El motor no es reformata fins que hi hagi una versió nova del motor
+# (docs/specs/adr/ADR-004).
+exclude = ["motor_cedial/*.py"]
+
+[tool.ruff.lint]
+# Conjunt fix, no el per defecte de l’eina, perquè una actualització no canviï el que es comprova.
+#   E4, E7, E9, F  errors de sintaxi i de pyflakes (noms sense definir, imports i variables sense ús)
+#   B              errors probables (flake8-bugbear)
+#   S              seguretat (bandit): és l’anàlisi estàtica de seguretat del codi Python
+#   C901, PLR0915  complexitat ciclomàtica i nombre de sentències de cada funció
+#   PLE            errors de pylint
+#   RUF100         supressions que ja no calen
+select = ["E4", "E7", "E9", "F", "B", "S", "C901", "PLR0915", "PLE", "RUF100"]
+
+[tool.ruff.lint.mccabe]
+# RNF-008: fora del motor, complexitat ciclomàtica ≤ 15 i com a màxim 50 sentències per funció.
+max-complexity = 15
+
+[tool.ruff.lint.pylint]
+max-statements = 50
+
+[tool.ruff.lint.per-file-ignores]
+# El motor: mateix motiu que al formatter. La seva complexitat es vigila amb una línia base que no pot créixer
+# (scripts/qualitat.py). E401, E701, E702 i E731 són d’estil (diverses instruccions en una línia): les resoldria
+# el formatter. Les tres troballes següents queden anotades per a la pròxima versió del motor.
+"motor_cedial/*.py" = ["C901", "PLR0915", "E401", "E701", "E702", "E731"]
+"motor_cedial/m08.py" = ["F401"]
+"motor_cedial/m10.py" = ["F841"]
+"motor_cedial/m13.py" = ["F841"]
+# Les proves fan servir assert, executen el motor i node com a processos, i tenen dades de prova complexes.
+# S311: l’atzar de les proves no protegeix res.
+"tests/*.py" = ["S101", "S311", "S603", "S607", "C901", "PLR0915"]
+
+[tool.mypy]
+# mypy ja no admet 3.9 com a versió objectiu; que el codi funciona amb 3.9 ho comprova la bateria al CI.
+python_version = "3.10"
+files = ["motor_cedial", "portal", "scripts"]
+check_untyped_defs = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+no_implicit_optional = true
+
+[[tool.mypy.overrides]]
+# El motor no porta anotacions de tipus i no se n’hi poden afegir sense canviar l’empremta dels resultats
+# (docs/specs/adr/ADR-004): se’n comprova el que mypy comprova per defecte, no el cos de les funcions sense
+# anotar. La seva lògica la cobreix la bateria, amb el llindar de cobertura de la lògica crítica.
+module = "motor_cedial.*"
+check_untyped_defs = false
+
+[[tool.mypy.overrides]]
+# FACTS barreja tipus i llistes de valors permesos en un mateix diccionari (motor_cedial/m06.py:24-26). És
+# correcte en execució; no es corregeix perquè el text del mòdul forma part de l’empremta dels resultats.
+module = "motor_cedial.m06"
+disable_error_code = ["call-overload"]
+
+[tool.coverage.run]
+branch = true
+# scripts/ són eines de desenvolupament, no part de l’aplicació: no es mesuren.
+source = ["motor_cedial", "portal"]
+# Les proves executen el motor i el servidor també com a processos a part.
+patch = ["subprocess"]
+parallel = true
+relative_files = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+precision = 1
+exclude_also = ["if __name__ == .__main__.:"]

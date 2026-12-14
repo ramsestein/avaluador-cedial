@@ -31,6 +31,7 @@ El servidor no executa res ni consulta cap altre servei: el motor s’executa al
   contrasenya. Sense, és obert a qui en tingui l’adreça. `SALUT` respon sempre, perquè la plataforma pugui
   comprovar que el servidor funciona.
 """
+
 import argparse
 import base64
 import gzip
@@ -98,18 +99,20 @@ COMPRIMIBLES = {'.css', '.html', '.js', '.json', '.md', '.mjs', '.py', '.wasm'}
 
 # Què pot fer el navegador amb aquestes pàgines: tot ve d’aquest lloc i res no en surt. Les pàgines porten els
 # scripts i els estils a dins ('unsafe-inline') i el motor és WebAssembly ('wasm-unsafe-eval').
-POLITICA = '; '.join([
-    "default-src 'self'",
-    "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
-    "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob:",
-    "connect-src 'self'",
-    "worker-src 'self' blob:",
-    "object-src 'none'",
-    "base-uri 'self'",
-    "form-action 'none'",
-    "frame-ancestors 'none'",
-])
+POLITICA = '; '.join(
+    [
+        "default-src 'self'",
+        "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
+        "style-src 'self' 'unsafe-inline'",
+        "img-src 'self' data: blob:",
+        "connect-src 'self'",
+        "worker-src 'self' blob:",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'none'",
+        "frame-ancestors 'none'",
+    ]
+)
 # Capçaleres de totes les respostes, també les d’error.
 CAPCALERES = {
     'Cache-Control': 'no-cache',
@@ -142,7 +145,9 @@ def carrega(carpeta):
         comprimit = gzip.compress(dades, 6, mtime=0) if sufix in COMPRIMIBLES else None
         if comprimit is not None and len(comprimit) >= len(dades):
             comprimit = None
-        lloc['/' + rel.as_posix()] = Recurs(TIPUS.get(sufix, ALTRES), dades, comprimit, hashlib.sha256(dades).hexdigest()[:32])
+        lloc['/' + rel.as_posix()] = Recurs(
+            TIPUS.get(sufix, ALTRES), dades, comprimit, hashlib.sha256(dades).hexdigest()[:32]
+        )
     return lloc
 
 
@@ -159,12 +164,14 @@ class Magatzem:
             prova.write_bytes(b'')
             prova.unlink()
         except OSError as exc:
-            raise ErrorServidor(f'No es pot escriure a la carpeta de l’expedient ({self.carpeta}): {exc}. '
-                                f'Se’n pot indicar una altra amb la variable {CARPETA_DADES}.') from exc
+            raise ErrorServidor(
+                f'No es pot escriure a la carpeta de l’expedient ({self.carpeta}): {exc}. '
+                f'Se’n pot indicar una altra amb la variable {CARPETA_DADES}.'
+            ) from exc
 
     def fitxer(self, ruta):
         """El fitxer d’una ruta com /dades/M05/entrada.json, o None si no és de la llista tancada."""
-        parts = ruta[len(API):].split('/') if ruta.startswith(API) else []
+        parts = ruta[len(API) :].split('/') if ruta.startswith(API) else []
         if len(parts) == 2 and parts[1] in CARPETES.get(parts[0], ()):
             return self.carpeta / parts[0] / parts[1]
         return None
@@ -195,7 +202,7 @@ class Magatzem:
 
     def tot(self):
         """Carpeta → {fitxer: text} amb el que hi ha ara. Les carpetes buides també hi són."""
-        contingut = {}
+        contingut: dict[str, dict[str, str]] = {}
         with self.pany:
             for carpeta, noms in CARPETES.items():
                 contingut[carpeta] = {}
@@ -242,13 +249,16 @@ def port_de(entorn):
 
 def accepta_gzip(capcalera):
     trobat = re.search(r'(?:^|,)\s*gzip\s*(?:;\s*q=([0-9.]+))?\s*(?:,|$)', capcalera or '', re.I)
+    if trobat is None:
+        return False
     try:
-        return bool(trobat) and (trobat.group(1) is None or float(trobat.group(1)) > 0)
+        return trobat.group(1) is None or float(trobat.group(1)) > 0
     except ValueError:
         return False
 
 
 class Peticio(BaseHTTPRequestHandler):
+    server: 'Servidor'
     server_version = 'CEDIAL'
     sys_version = ''
 
@@ -284,8 +294,12 @@ class Peticio(BaseHTTPRequestHandler):
         self.envia(estat, 'text/plain' + UTF8, (missatge + '\n').encode('utf-8'), amb_cos, capcaleres)
 
     def demana_credencial(self, amb_cos):
-        self.text(401, 'Cal l’usuari i la contrasenya que t’han donat amb l’adreça.', amb_cos,
-                  [('WWW-Authenticate', 'Basic realm="Avaluador CEDIAL", charset="UTF-8"')])
+        self.text(
+            401,
+            'Cal l’usuari i la contrasenya que t’han donat amb l’adreça.',
+            amb_cos,
+            [('WWW-Authenticate', 'Basic realm="Avaluador CEDIAL", charset="UTF-8"')],
+        )
 
     def autoritzada(self):
         esperada = self.server.credencial
@@ -401,10 +415,16 @@ def atura(*_):
 def main(argv=None):
     parser = argparse.ArgumentParser(description='Serveix el lloc construït del portal CEDIAL i en desa l’expedient.')
     parser.add_argument('--lloc', type=Path, default=LLOC, help='Carpeta del lloc construït; per defecte, _site/.')
-    parser.add_argument('--dades', type=Path,
-                        help=f'Carpeta on es desa l’expedient; per defecte, la de la variable {CARPETA_DADES} o _dades/.')
-    parser.add_argument('--adreca', default='127.0.0.1',
-                        help='Adreça on escolta; per defecte, només aquest ordinador. En un contenidor, 0.0.0.0.')
+    parser.add_argument(
+        '--dades',
+        type=Path,
+        help=f'Carpeta on es desa l’expedient; per defecte, la de la variable {CARPETA_DADES} o _dades/.',
+    )
+    parser.add_argument(
+        '--adreca',
+        default='127.0.0.1',
+        help='Adreça on escolta; per defecte, només aquest ordinador. En un contenidor, 0.0.0.0.',
+    )
     parser.add_argument('--port', type=int, help='Port on escolta; per defecte, el de la variable PORT o el 8080.')
     args = parser.parse_args(argv)
     try:
@@ -418,8 +438,11 @@ def main(argv=None):
     # Un contenidor s’atura amb SIGTERM: sense això, el procés principal no hi respon i triga a aturar-se.
     signal.signal(signal.SIGTERM, atura)
     acces = 'amb contrasenya' if servidor.credencial else 'obert'
-    print(f'{len(servidor.lloc)} fitxers, {acces}, a http://{args.adreca}:{servidor.server_address[1]}/ · '
-          f'expedient a {magatzem.carpeta}', flush=True)
+    print(
+        f'{len(servidor.lloc)} fitxers, {acces}, a http://{args.adreca}:{servidor.server_address[1]}/ · '
+        f'expedient a {magatzem.carpeta}',
+        flush=True,
+    )
     try:
         servidor.serve_forever()
     except KeyboardInterrupt:

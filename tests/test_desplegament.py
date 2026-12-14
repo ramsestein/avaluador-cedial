@@ -6,6 +6,7 @@ el provat és a la construcció. El servidor es prova de veritat, amb peticions 
 només serveix el que s’ha construït, i a les carpetes de l’expedient només hi desa els fitxers de cada part del
 circuit.
 """
+
 import contextlib
 import gzip
 import http.client
@@ -42,12 +43,15 @@ class ConstruccioTests(unittest.TestCase):
         # Railpack executa les ordres en ordre i s’atura a la primera que falla: amb una prova en vermell no hi ha
         # lloc, i Sliplane deixa en marxa la versió anterior. «...» són els passos del mateix Railpack, que van
         # davant. Amb l’exigència activada, les proves del motor al navegador no es poden saltar.
-        self.assertEqual(RAILPACK['steps']['build']['commands'], [
-            '...',
-            'python portal/obte_pyodide.py',
-            'env CEDIAL_EXIGEIX_PYODIDE=1 ' + BATERIA,
-            'python portal/construeix.py --sortida _site',
-        ])
+        self.assertEqual(
+            RAILPACK['steps']['build']['commands'],
+            [
+                '...',
+                'python portal/obte_pyodide.py',
+                'env CEDIAL_EXIGEIX_PYODIDE=1 ' + BATERIA,
+                'python portal/construeix.py --sortida _site',
+            ],
+        )
 
     def test_what_is_served_is_what_was_built(self):
         self.assertEqual(RAILPACK['deploy']['startCommand'], 'python portal/serveix.py --adreca 0.0.0.0')
@@ -67,15 +71,22 @@ class ConstruccioTests(unittest.TestCase):
         trobats = []
         for carpeta, subcarpetes, fitxers in os.walk(ROOT):
             subcarpetes[:] = [nom for nom in subcarpetes if nom not in GENERADES]
-            trobats += [str(Path(carpeta, nom).relative_to(ROOT)) for nom in fitxers
-                        if re.match(r'(dockerfile|containerfile|(docker-)?compose\.ya?ml$)', nom, re.I)]
+            trobats += [
+                str(Path(carpeta, nom).relative_to(ROOT))
+                for nom in fitxers
+                if re.match(r'(dockerfile|containerfile|(docker-)?compose\.ya?ml$)', nom, re.I)
+            ]
         self.assertEqual(trobats, [])
 
     def test_every_published_file_is_served_with_its_exact_type(self):
         # El navegador no carrega el motor si un .mjs o el .wasm arriben amb un altre tipus.
-        publicats = construeix.PUBLICAT + construeix.MOTOR_PAGINA + construeix.fitxers_motor() \
-            + [fitxer['ruta'] for fitxer in obte_pyodide.carrega_lock()['fitxers']] \
+        publicats = (
+            construeix.PUBLICAT
+            + construeix.MOTOR_PAGINA
+            + construeix.fitxers_motor()
+            + [fitxer['ruta'] for fitxer in obte_pyodide.carrega_lock()['fitxers']]
             + ['demo/dades.js', 'demo/M00/entrada.json', 'demo/M00/informe.md', 'motor/paquet.json']
+        )
         self.assertEqual({Path(rel).suffix for rel in publicats} - set(serveix.TIPUS), set())
         self.assertEqual(serveix.TIPUS['.mjs'], 'text/javascript; charset=utf-8')
         self.assertEqual(serveix.TIPUS['.wasm'], 'application/wasm')
@@ -123,9 +134,13 @@ class ServidorTests(unittest.TestCase):
             connexio.close()
 
     def test_pages_and_engine_files_arrive_whole_and_typed(self):
-        for rel, tipus in [('index.html', 'text/html; charset=utf-8'), ('demo/M05/informe.md', 'text/plain; charset=utf-8'),
-                           ('motor/treballador.mjs', 'text/javascript; charset=utf-8'),
-                           ('motor/pyodide/pyodide.asm.wasm', 'application/wasm'), ('marca/clinic-barcelona.png', 'image/png')]:
+        for rel, tipus in [
+            ('index.html', 'text/html; charset=utf-8'),
+            ('demo/M05/informe.md', 'text/plain; charset=utf-8'),
+            ('motor/treballador.mjs', 'text/javascript; charset=utf-8'),
+            ('motor/pyodide/pyodide.asm.wasm', 'application/wasm'),
+            ('marca/clinic-barcelona.png', 'image/png'),
+        ]:
             with self.subTest(fitxer=rel):
                 estat, capcaleres, cos = self.demana('/' + rel)
                 self.assertEqual((estat, capcaleres['Content-Type']), (200, tipus))
@@ -136,8 +151,17 @@ class ServidorTests(unittest.TestCase):
         self.assertEqual(self.demana('/demo/?modul=M05')[2], self.fitxers['demo/index.html'].encode('utf-8'))
 
     def test_only_the_built_site_is_served(self):
-        for ruta in ['/fora.md', '/../fora.md', '/%2e%2e/fora.md', '/demo/../../fora.md', '/..%2ffora.md',
-                     '/.portal-cedial', '/tests/test_cli.py', '/demo/M05', '/index.html/']:
+        for ruta in [
+            '/fora.md',
+            '/../fora.md',
+            '/%2e%2e/fora.md',
+            '/demo/../../fora.md',
+            '/..%2ffora.md',
+            '/.portal-cedial',
+            '/tests/test_cli.py',
+            '/demo/M05',
+            '/index.html/',
+        ]:
             with self.subTest(ruta=ruta):
                 estat, capcaleres, cos = self.demana(ruta)
                 self.assertEqual(estat, 404)
@@ -150,8 +174,14 @@ class ServidorTests(unittest.TestCase):
         self.assertEqual(directives['form-action'], "'none'")
         # Cap origen de fora, ni permís per executar text com a codi.
         self.assertNotRegex(serveix.POLITICA, r"https?:|\*|'unsafe-eval'")
-        casos = [('/', 'GET', self.obert, 200), ('/no-hi-es', 'GET', self.obert, 404), ('/demo', 'GET', self.obert, 301),
-                 ('/', 'POST', self.obert, 501), ('/', 'GET', self.tancat, 401), (serveix.SALUT, 'GET', self.tancat, 200)]
+        casos = [
+            ('/', 'GET', self.obert, 200),
+            ('/no-hi-es', 'GET', self.obert, 404),
+            ('/demo', 'GET', self.obert, 301),
+            ('/', 'POST', self.obert, 501),
+            ('/', 'GET', self.tancat, 401),
+            (serveix.SALUT, 'GET', self.tancat, 200),
+        ]
         for ruta, metode, port, esperat in casos:
             with self.subTest(ruta=ruta, metode=metode, estat=esperat):
                 estat, capcaleres, _ = self.demana(ruta, metode=metode, port=port)
@@ -187,7 +217,9 @@ class ServidorTests(unittest.TestCase):
                     self.assertEqual(cos, original)
         # Les dues formes del mateix fitxer no es confonen entre elles.
         self.assertNotEqual(self.demana('/', {'Accept-Encoding': 'gzip'})[1]['ETag'], self.demana('/')[1]['ETag'])
-        self.assertIsNone(self.demana('/marca/clinic-barcelona.png', {'Accept-Encoding': 'gzip'})[1]['Content-Encoding'])
+        self.assertIsNone(
+            self.demana('/marca/clinic-barcelona.png', {'Accept-Encoding': 'gzip'})[1]['Content-Encoding']
+        )
 
     def test_a_folder_without_its_final_slash_is_sent_to_the_same_site(self):
         for ruta in ['/demo', '/demo?x=//example.com']:
@@ -195,7 +227,12 @@ class ServidorTests(unittest.TestCase):
                 estat, capcaleres, _ = self.demana(ruta)
                 self.assertEqual((estat, capcaleres['Location']), (301, '/demo/'))
         # Cap adreça, per estranya que sigui, fa que el servidor enviï el navegador a un altre lloc.
-        for ruta in ['//example.com/demo', '/%2F%2Fexample.com/demo', '/%5Cexample.com/demo', '//example.com/%2e%2e/demo']:
+        for ruta in [
+            '//example.com/demo',
+            '/%2F%2Fexample.com/demo',
+            '/%5Cexample.com/demo',
+            '//example.com/%2e%2e/demo',
+        ]:
             with self.subTest(ruta=ruta):
                 self.assertIn(self.demana(ruta)[1]['Location'], [None, '/demo/'])
 
@@ -209,8 +246,13 @@ class ServidorTests(unittest.TestCase):
             return {'Authorization': 'Basic ' + b64encode((usuari + ':' + contrasenya).encode('utf-8')).decode('ascii')}
 
         for ruta in ['/', '/motor/treballador.mjs', '/no-hi-es', '/demo']:
-            for capcaleres in [{}, credencial(self.USUARI, 'una altra'), credencial('algú', self.CONTRASENYA),
-                               {'Authorization': 'Bearer ' + self.CONTRASENYA}, {'Authorization': 'Basic'}]:
+            for capcaleres in [
+                {},
+                credencial(self.USUARI, 'una altra'),
+                credencial('algú', self.CONTRASENYA),
+                {'Authorization': 'Bearer ' + self.CONTRASENYA},
+                {'Authorization': 'Basic'},
+            ]:
                 with self.subTest(ruta=ruta, capcaleres=sorted(capcaleres)):
                     estat, resposta, cos = self.demana(ruta, capcaleres, port=self.tancat)
                     self.assertEqual(estat, 401)
@@ -225,9 +267,13 @@ class ServidorTests(unittest.TestCase):
 
 class CarpetesTests(unittest.TestCase):
     """Les carpetes de l’expedient: cada part del circuit hi desa el que produeix i hi recull el que li cal."""
+
     USUARI, CONTRASENYA = 'validadora', 'frase de prova'
-    ENTRADA = json.dumps({'schema_version': 'cedial-m05-entrada-1.0', 'nota': 'Qualificació · l’expedient\u2028</script>'},
-                         ensure_ascii=False, indent=2)
+    ENTRADA = json.dumps(
+        {'schema_version': 'cedial-m05-entrada-1.0', 'nota': 'Qualificació · l’expedient\u2028</script>'},
+        ensure_ascii=False,
+        indent=2,
+    )
 
     @classmethod
     def setUpClass(cls):
@@ -278,26 +324,37 @@ class CarpetesTests(unittest.TestCase):
         self.assertEqual((estat, capcaleres['Content-Type']), (200, 'text/javascript; charset=utf-8'))
         text = cos.decode('ascii')
         self.assertTrue(text.startswith('window.CEDIAL_DADES = {') and text.endswith('};\n'), text[:80])
-        return json.loads(text[len('window.CEDIAL_DADES = '):-2])
+        return json.loads(text[len('window.CEDIAL_DADES = ') : -2])
 
     def test_there_is_one_folder_for_each_part_of_the_circuit(self):
         moduls = ['M%02d' % numero for numero in range(19)]
         self.assertEqual(sorted(serveix.CARPETES), sorted(['formulari', 'revisio'] + moduls))
-        self.assertEqual({serveix.CARPETES[modul] for modul in moduls}, {('entrada.json', 'resultat.json', 'informe.md', 'resum.txt')})
+        self.assertEqual(
+            {serveix.CARPETES[modul] for modul in moduls},
+            {('entrada.json', 'resultat.json', 'informe.md', 'resum.txt')},
+        )
         # Les carpetes hi són des que el servidor s’engega, encara que no s’hi hagi desat res.
         self.assertEqual(sorted(carpeta.name for carpeta in self.dades.iterdir()), sorted(serveix.CARPETES))
         self.assertEqual(self.desats(), [])
         buit = self.carpetes()
-        self.assertEqual(buit, {'format': serveix.FORMAT_CARPETES, 'limit': serveix.LIMIT,
-                                'carpetes': {carpeta: {} for carpeta in serveix.CARPETES}})
+        self.assertEqual(
+            buit,
+            {
+                'format': serveix.FORMAT_CARPETES,
+                'limit': serveix.LIMIT,
+                'carpetes': {carpeta: {} for carpeta in serveix.CARPETES},
+            },
+        )
 
     def test_each_part_stores_its_files_and_any_page_recovers_them(self):
         informe = '# Qualificació\n\nÉs una proposta, no un dictamen.\n'
-        for ruta, text, tipus in [('M05/entrada.json', self.ENTRADA, 'application/json; charset=utf-8'),
-                                  ('M05/informe.md', informe, 'text/plain; charset=utf-8'),
-                                  ('M05/resum.txt', 'M05 · apte', 'text/plain; charset=utf-8'),
-                                  ('formulari/formulari.json', '{"respostes": {}}', 'application/json; charset=utf-8'),
-                                  ('revisio/revisio.json', '{"fets": []}', 'application/json; charset=utf-8')]:
+        for ruta, text, tipus in [
+            ('M05/entrada.json', self.ENTRADA, 'application/json; charset=utf-8'),
+            ('M05/informe.md', informe, 'text/plain; charset=utf-8'),
+            ('M05/resum.txt', 'M05 · apte', 'text/plain; charset=utf-8'),
+            ('formulari/formulari.json', '{"respostes": {}}', 'application/json; charset=utf-8'),
+            ('revisio/revisio.json', '{"fets": []}', 'application/json; charset=utf-8'),
+        ]:
             with self.subTest(fitxer=ruta):
                 self.assertEqual(self.desa(serveix.API + ruta, text), (200, b'desat\n'))
                 # És un fitxer de la seva carpeta, amb exactament el que s’ha enviat.
@@ -309,11 +366,18 @@ class CarpetesTests(unittest.TestCase):
                 estat, capcaleres, cos = self.demana('HEAD', serveix.API + ruta)
                 self.assertEqual((estat, capcaleres['Content-Length'], cos), (200, str(len(text.encode('utf-8'))), b''))
         # No queda res a mig escriure, i cada pàgina ho rep tot alhora en carregar-se.
-        self.assertEqual(self.desats(), ['M05/entrada.json', 'M05/informe.md', 'M05/resum.txt', 'formulari/formulari.json', 'revisio/revisio.json'])
+        self.assertEqual(
+            self.desats(),
+            ['M05/entrada.json', 'M05/informe.md', 'M05/resum.txt', 'formulari/formulari.json', 'revisio/revisio.json'],
+        )
         carpetes = self.carpetes()['carpetes']
-        self.assertEqual(carpetes['M05'], {'entrada.json': self.ENTRADA, 'informe.md': informe, 'resum.txt': 'M05 · apte'})
-        self.assertEqual((carpetes['formulari'], carpetes['revisio'], carpetes['M06']),
-                         ({'formulari.json': '{"respostes": {}}'}, {'revisio.json': '{"fets": []}'}, {}))
+        self.assertEqual(
+            carpetes['M05'], {'entrada.json': self.ENTRADA, 'informe.md': informe, 'resum.txt': 'M05 · apte'}
+        )
+        self.assertEqual(
+            (carpetes['formulari'], carpetes['revisio'], carpetes['M06']),
+            ({'formulari.json': '{"respostes": {}}'}, {'revisio.json': '{"fets": []}'}, {}),
+        )
         # Desar-hi de nou substitueix el fitxer sencer.
         self.assertEqual(self.desa(serveix.API + 'M05/entrada.json', '{}'), (200, b'desat\n'))
         self.assertEqual(self.demana('GET', serveix.API + 'M05/entrada.json')[2], b'{}')
@@ -334,11 +398,27 @@ class CarpetesTests(unittest.TestCase):
 
     def test_nothing_but_the_files_of_the_circuit_can_be_stored(self):
         self.desa(serveix.API + 'M05/entrada.json', self.ENTRADA)
-        for ruta in ['/dades/M05/altres.json', '/dades/M19/entrada.json', '/dades/m05/entrada.json', '/dades/M05/entrada.json/',
-                     '/dades/M05', '/dades/', '/dades/expedient.js', '/dades//entrada.json', '/dades/M05//entrada.json',
-                     '/dades/formulari/../../fora.md', '/dades/%2e%2e/fora.md', '/dades/M05/..%2f..%2ffora.md',
-                     '/dades/M05/%2e%2e/M06/entrada.json', '/dades/M05/.entrada.json.nou', '/dades/revisio/formulari.json',
-                     '/index.html', '/fora.md', '/dades', '/M05/entrada.json']:
+        for ruta in [
+            '/dades/M05/altres.json',
+            '/dades/M19/entrada.json',
+            '/dades/m05/entrada.json',
+            '/dades/M05/entrada.json/',
+            '/dades/M05',
+            '/dades/',
+            '/dades/expedient.js',
+            '/dades//entrada.json',
+            '/dades/M05//entrada.json',
+            '/dades/formulari/../../fora.md',
+            '/dades/%2e%2e/fora.md',
+            '/dades/M05/..%2f..%2ffora.md',
+            '/dades/M05/%2e%2e/M06/entrada.json',
+            '/dades/M05/.entrada.json.nou',
+            '/dades/revisio/formulari.json',
+            '/index.html',
+            '/fora.md',
+            '/dades',
+            '/M05/entrada.json',
+        ]:
             with self.subTest(ruta=ruta):
                 estat, capcaleres, cos = self.demana('PUT', ruta, b'{"intrusa": true}')
                 self.assertEqual(estat, 404)
@@ -366,8 +446,10 @@ class CarpetesTests(unittest.TestCase):
     def test_a_file_is_text_of_limited_size(self):
         ruta = serveix.API + 'M05/entrada.json'
         self.desa(ruta, self.ENTRADA)
-        self.assertEqual(self.demana('PUT', ruta, b'\xff\xfe no \xe9s UTF-8')[::2],
-                         (400, 'A les carpetes de l’expedient només s’hi desa text UTF-8.\n'.encode('utf-8')))
+        self.assertEqual(
+            self.demana('PUT', ruta, b'\xff\xfe no \xe9s UTF-8')[::2],
+            (400, 'A les carpetes de l’expedient només s’hi desa text UTF-8.\n'.encode('utf-8')),
+        )
 
         def sense_cos(capcaleres):
             connexio = http.client.HTTPConnection('127.0.0.1', self.port, timeout=10)
@@ -383,14 +465,19 @@ class CarpetesTests(unittest.TestCase):
 
         self.assertEqual(sense_cos({}), (411, 'Cal dir la mida del fitxer.\n'))
         # Massa gran: es rebutja per la mida que anuncia, sense llegir-lo.
-        self.assertEqual(sense_cos({'Content-Length': str(serveix.LIMIT + 1)}),
-                         (413, 'El fitxer és massa gran: el límit és de 1024 kB.\n'))
+        self.assertEqual(
+            sense_cos({'Content-Length': str(serveix.LIMIT + 1)}),
+            (413, 'El fitxer és massa gran: el límit és de 1024 kB.\n'),
+        )
         self.assertEqual(self.demana('GET', ruta)[2], self.ENTRADA.encode('utf-8'))
         # Fins al límit, hi cap. L’entrada més grossa de la demostració en queda molt lluny.
         self.assertEqual(self.desa(ruta, 'x' * serveix.LIMIT), (200, b'desat\n'))
         self.assertEqual((self.dades / 'M05/entrada.json').stat().st_size, serveix.LIMIT)
-        mides = [len(json.dumps(pas[camp], ensure_ascii=False, indent=2).encode('utf-8'))
-                 for pas in expedient_demo.executa() for camp in ['entrada', 'resultat', 'informe']]
+        mides = [
+            len(json.dumps(pas[camp], ensure_ascii=False, indent=2).encode('utf-8'))
+            for pas in expedient_demo.executa()
+            for camp in ['entrada', 'resultat', 'informe']
+        ]
         self.assertEqual(len(mides), 3 * len(serveix.MODULS))
         self.assertLess(max(mides) * 4, serveix.LIMIT)
 
@@ -406,14 +493,31 @@ class CarpetesTests(unittest.TestCase):
         self.assertEqual(text.decode('ascii').count('\n'), 1)
         self.assertLess(len(cos), len(text))
         # Un fitxer sol també, si és prou llarg.
-        self.assertEqual(self.demana('GET', serveix.API + 'M05/informe.md', capcaleres={'Accept-Encoding': 'gzip'})[1]['Content-Encoding'], 'gzip')
-        self.assertIsNone(self.demana('GET', serveix.API + 'M05/entrada.json', capcaleres={'Accept-Encoding': 'gzip'})[1]['Content-Encoding'])
+        self.assertEqual(
+            self.demana('GET', serveix.API + 'M05/informe.md', capcaleres={'Accept-Encoding': 'gzip'})[1][
+                'Content-Encoding'
+            ],
+            'gzip',
+        )
+        self.assertIsNone(
+            self.demana('GET', serveix.API + 'M05/entrada.json', capcaleres={'Accept-Encoding': 'gzip'})[1][
+                'Content-Encoding'
+            ]
+        )
 
     def test_with_a_password_the_folders_are_closed_too(self):
         ruta = serveix.API + 'M05/entrada.json'
-        clau = {'Authorization': 'Basic ' + b64encode((self.USUARI + ':' + self.CONTRASENYA).encode('utf-8')).decode('ascii')}
-        for metode, on, cos in [('PUT', ruta, b'{}'), ('GET', serveix.ESTAT, None), ('GET', ruta, None),
-                                ('DELETE', ruta, None), ('DELETE', serveix.API, None)]:
+        clau = {
+            'Authorization': 'Basic '
+            + b64encode((self.USUARI + ':' + self.CONTRASENYA).encode('utf-8')).decode('ascii')
+        }
+        for metode, on, cos in [
+            ('PUT', ruta, b'{}'),
+            ('GET', serveix.ESTAT, None),
+            ('GET', ruta, None),
+            ('DELETE', ruta, None),
+            ('DELETE', serveix.API, None),
+        ]:
             with self.subTest(metode=metode, ruta=on):
                 estat, capcaleres, _ = self.demana(metode, on, cos, port=self.tancat)
                 self.assertEqual(estat, 401)
@@ -471,7 +575,9 @@ class ArrencadaTests(unittest.TestCase):
             self.assertIn('CEDIAL_DADES', str(error.exception))
             sortida = io.StringIO()
             with contextlib.redirect_stderr(sortida):
-                self.assertEqual(serveix.main(['--lloc', str(lloc), '--dades', str(ocupat / 'expedient'), '--port', '0']), 2)
+                self.assertEqual(
+                    serveix.main(['--lloc', str(lloc), '--dades', str(ocupat / 'expedient'), '--port', '0']), 2
+                )
             self.assertIn('No es pot escriure a la carpeta de l’expedient', sortida.getvalue())
             self.assertEqual(len(sortida.getvalue().splitlines()), 1)
             self.assertEqual(ocupat.read_text(encoding='utf-8'), 'un fitxer, no una carpeta')
@@ -479,8 +585,11 @@ class ArrencadaTests(unittest.TestCase):
     def test_one_variable_alone_does_not_leave_the_site_open(self):
         self.assertIsNone(serveix.credencial({}))
         self.assertIsNone(serveix.credencial({serveix.USUARI: '', serveix.CONTRASENYA: ''}))
-        for entorn in [{serveix.USUARI: 'validadora'}, {serveix.CONTRASENYA: 'frase de prova'},
-                       {serveix.USUARI: 'dos:punts', serveix.CONTRASENYA: 'frase de prova'}]:
+        for entorn in [
+            {serveix.USUARI: 'validadora'},
+            {serveix.CONTRASENYA: 'frase de prova'},
+            {serveix.USUARI: 'dos:punts', serveix.CONTRASENYA: 'frase de prova'},
+        ]:
             with self.subTest(entorn=sorted(entorn)), self.assertRaises(serveix.ErrorServidor):
                 serveix.credencial(entorn)
 

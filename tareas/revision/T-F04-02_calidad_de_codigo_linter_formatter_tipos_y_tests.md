@@ -53,7 +53,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-14 | [`T-F04-02_20261214-2136.md`](../../docs/logs/T-F04-02_20261214-2136.md) | CT-16: propuesto PASS. Linter, formatter, tipos, complejidad, duplicación y cobertura configurados; el motor queda con línea base (ADR-004). |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |

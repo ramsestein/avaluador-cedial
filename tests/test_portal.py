@@ -3,6 +3,7 @@
 L’aplicació completa (amb el motor al navegador) es comprova a tests/test_motor_navegador.py i
 tests/test_expedient_navegador.py.
 """
+
 import json
 import re
 import subprocess
@@ -16,13 +17,24 @@ ROOT = Path(__file__).resolve().parents[1]
 MODULS = ['M%02d' % n for n in range(19)]
 # Estat i conclusió de cada mòdul de l’expedient sintètic: un canvi aquí és un canvi de comportament del motor.
 ESPERAT = {
-    'M00': ('resolt', 'context_fixat'), 'M01': ('resolt', 'expedient_delimitat'), 'M02': ('resolt', 'fets_validats'),
-    'M03': ('resolt', 'dimensions_reutilitzables'), 'M04': ('resolt', 'rols_revisats'), 'M05': ('resolt', 'mdsw_propi'),
-    'M06': ('resolt', 'IIa'), 'M07': ('resolt', 'ordinaria'), 'M08': ('sistema_ia', 'sistema_ia'),
-    'M09': ('resolt', 'dins_ambit'), 'M10': ('resolt', 'sense_indici_identificat'), 'M11': ('resolt', 'alt_risc_via_producte'),
-    'M12': ('resolt', 'no_alt_risc_via_us'), 'M13': ('resolt', 'sense_disparador'),
-    'M14': ('pendent_informacio', 'pendent/revisió'), 'M15': ('pendent_informacio', 'pendent/revisió'),
-    'M16': ('pendent_informacio', 'pendent/revisió'), 'M17': ('pendent_informacio', 'pendent/revisió'),
+    'M00': ('resolt', 'context_fixat'),
+    'M01': ('resolt', 'expedient_delimitat'),
+    'M02': ('resolt', 'fets_validats'),
+    'M03': ('resolt', 'dimensions_reutilitzables'),
+    'M04': ('resolt', 'rols_revisats'),
+    'M05': ('resolt', 'mdsw_propi'),
+    'M06': ('resolt', 'IIa'),
+    'M07': ('resolt', 'ordinaria'),
+    'M08': ('sistema_ia', 'sistema_ia'),
+    'M09': ('resolt', 'dins_ambit'),
+    'M10': ('resolt', 'sense_indici_identificat'),
+    'M11': ('resolt', 'alt_risc_via_producte'),
+    'M12': ('resolt', 'no_alt_risc_via_us'),
+    'M13': ('resolt', 'sense_disparador'),
+    'M14': ('pendent_informacio', 'pendent/revisió'),
+    'M15': ('pendent_informacio', 'pendent/revisió'),
+    'M16': ('pendent_informacio', 'pendent/revisió'),
+    'M17': ('pendent_informacio', 'pendent/revisió'),
     'M18': ('seguiment_actiu', 'seguiment_actiu'),
 }
 
@@ -55,9 +67,16 @@ def barra_identitat(text, rel):
     """Què li falta a una pàgina per portar la barra d’identitat: el logotip, una sola vegada, amb l’estat de les regles."""
     prefix = '' if rel == 'index.html' else '../'
     # El logotip del Clínic no apareix mai sense l’avís que les regles no estan aprovades.
-    barra = re.search(r'<div class="clinic-barra" id="clinic-barra">\s*<a class="clinic-marca" href="' + re.escape(prefix) + r'index\.html">'
-                      r'<img src="' + re.escape(prefix) + r'marca/clinic-barcelona\.png" width="105" height="40" alt="Clínic Barcelona">'
-                      r'<span>Avaluador CEDIAL</span></a>\s*<span class="clinic-estat">Regles pendents d’aprovació</span>\s*</div>', text)
+    barra = re.search(
+        r'<div class="clinic-barra" id="clinic-barra">\s*<a class="clinic-marca" href="'
+        + re.escape(prefix)
+        + r'index\.html">'
+        r'<img src="'
+        + re.escape(prefix)
+        + r'marca/clinic-barcelona\.png" width="105" height="40" alt="Clínic Barcelona">'
+        r'<span>Avaluador CEDIAL</span></a>\s*<span class="clinic-estat">Regles pendents d’aprovació</span>\s*</div>',
+        text,
+    )
     falta = [] if barra else ['barra']
     if text.count('marca/clinic-barcelona.png') != 1:
         falta.append('un sol logotip')
@@ -72,21 +91,43 @@ class PortalTests(unittest.TestCase):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.site = Path(cls.tmp.name) / 'lloc'
         cls.published = construeix.construeix(cls.site, versio='prova', motor=False)
-        cls.dades = json.loads((cls.site / 'demo/dades.js').read_text(encoding='utf-8').split('window.CEDIAL_DEMO = ', 1)[1].rstrip().rstrip(';'))
+        cls.dades = json.loads(
+            (cls.site / 'demo/dades.js')
+            .read_text(encoding='utf-8')
+            .split('window.CEDIAL_DEMO = ', 1)[1]
+            .rstrip()
+            .rstrip(';')
+        )
 
     @classmethod
     def tearDownClass(cls):
         cls.tmp.cleanup()
 
     def test_site_contains_only_the_allowlist_and_the_generated_demo(self):
-        demo = {'demo/dades.js'} | {'demo/%s/%s' % (modul, name) for modul in MODULS for name in ['entrada.json', 'resultat.json', 'informe.md']}
+        demo = {'demo/dades.js'} | {
+            'demo/%s/%s' % (modul, name) for modul in MODULS for name in ['entrada.json', 'resultat.json', 'informe.md']
+        }
         self.assertEqual(set(files(self.site)), set(construeix.PUBLICAT) | demo | {'.nojekyll', construeix.MARCA})
         self.assertEqual(self.published, sorted(set(construeix.PUBLICAT) | demo))
         # Ni el motor, ni les fonts, ni el disseny, ni les sortides, ni els tests: només les eines i un exemple.
-        self.assertEqual({path.split('/')[0] for path in files(self.site)},
-                         {'index.html', 'demo', 'formulari', 'revisor', 'pipeline', 'exemples', 'marca', '.nojekyll', construeix.MARCA})
-        self.assertEqual([path for path in files(self.site) if path.startswith('exemples/')],
-                         ['exemples/formulari-peticionari-complet-sintetic.json'])
+        self.assertEqual(
+            {path.split('/')[0] for path in files(self.site)},
+            {
+                'index.html',
+                'demo',
+                'formulari',
+                'revisor',
+                'pipeline',
+                'exemples',
+                'marca',
+                '.nojekyll',
+                construeix.MARCA,
+            },
+        )
+        self.assertEqual(
+            [path for path in files(self.site) if path.startswith('exemples/')],
+            ['exemples/formulari-peticionari-complet-sintetic.json'],
+        )
 
     def test_published_files_are_byte_identical_copies(self):
         for rel in construeix.PUBLICAT:
@@ -102,7 +143,7 @@ class PortalTests(unittest.TestCase):
         self.assertEqual((original.count(inici), original.count(fi)), (1, 1))
         abans, _, resta = original.partition(inici)
         _, _, despres = resta.partition(fi)
-        mig = publicada[len(abans) + len(inici):len(publicada) - len(despres) - len(fi)]
+        mig = publicada[len(abans) + len(inici) : len(publicada) - len(despres) - len(fi)]
         # Tot el que hi ha fora de les marques és igual; a dins, el circuit amb el motor a la línia d’ordres.
         self.assertTrue(publicada.startswith(abans + inici) and publicada.endswith(fi + despres))
         self.assertEqual(mig.strip(), circuit.strip())
@@ -112,7 +153,11 @@ class PortalTests(unittest.TestCase):
         self.assertIn('<a class="button" href="motor/index.html">', original)
         self.assertEqual(original.count('<li>'), 3)
         self.assertEqual(circuit.count('<li>'), 4)
-        for cas, contingut in [('sense marques', '<html></html>'), ('repetides', original + original), ('girades', fi + '\n' + inici)]:
+        for cas, contingut in [
+            ('sense marques', '<html></html>'),
+            ('repetides', original + original),
+            ('girades', fi + '\n' + inici),
+        ]:
             with self.subTest(cas=cas), self.assertRaises(construeix.ErrorPortal):
                 construeix.portada_sense_motor(contingut.encode('utf-8'))
 
@@ -121,7 +166,9 @@ class PortalTests(unittest.TestCase):
             text = (self.site / rel).read_text(encoding='utf-8')
             self.assertNotRegex(text, r'(?:src|href|action)\s*=\s*["\'](?:https?:)?//', rel)
             self.assertNotRegex(text, r'\bfetch\(|XMLHttpRequest|\bimport\(|@import|url\(', rel)
-            self.assertIn('<link rel="stylesheet" href="%smarca/clinic.css">' % ('' if rel == 'index.html' else '../'), text)
+            self.assertIn(
+                '<link rel="stylesheet" href="%smarca/clinic.css">' % ('' if rel == 'index.html' else '../'), text
+            )
             for target in re.findall(r'(?:href|src)="([^"#$][^"]*)"', text):
                 with self.subTest(pagina=rel, enllac=target):
                     resolved = (self.site / rel).parent.joinpath(target.split('#')[0]).resolve()
@@ -129,12 +176,18 @@ class PortalTests(unittest.TestCase):
 
     def test_every_page_shows_the_logo_next_to_the_approval_label(self):
         pages = [path for path in files(self.site) if path.endswith('.html')]
-        self.assertEqual(pages, ['demo/index.html', 'formulari/index.html', 'index.html', 'pipeline/index.html', 'revisor/index.html'])
+        self.assertEqual(
+            pages,
+            ['demo/index.html', 'formulari/index.html', 'index.html', 'pipeline/index.html', 'revisor/index.html'],
+        )
         for rel in pages:
             with self.subTest(pagina=rel):
                 self.assertEqual(barra_identitat((self.site / rel).read_text(encoding='utf-8'), rel), [])
         self.assertEqual((self.site / 'marca/clinic-barcelona.png').read_bytes()[:8], b'\x89PNG\r\n\x1a\n')
-        self.assertEqual([path for path in files(self.site) if path.startswith('marca/')], ['marca/clinic-barcelona.png', 'marca/clinic.css'])
+        self.assertEqual(
+            [path for path in files(self.site) if path.startswith('marca/')],
+            ['marca/clinic-barcelona.png', 'marca/clinic.css'],
+        )
 
     def test_the_shared_stylesheet_loads_nothing_and_no_page_calls_itself_a_prototype(self):
         estils = (ROOT / 'marca/clinic.css').read_text(encoding='utf-8')
@@ -144,8 +197,17 @@ class PortalTests(unittest.TestCase):
             self.assertIn(color, estils)
         # L’aplicació no es presenta com una maqueta: el que està pendent d’aprovació són les regles. L’única
         # menció que queda de «prototip» és la que el motor escriu a cada resultat.
-        for rel in ['index.html', 'formulari/index.html', 'revisor/index.html', 'pipeline/index.html', 'demo/index.html',
-                    'motor/index.html', 'motor/pont.js', 'motor/expedient.js', construeix.SENSE_MOTOR]:
+        for rel in [
+            'index.html',
+            'formulari/index.html',
+            'revisor/index.html',
+            'pipeline/index.html',
+            'demo/index.html',
+            'motor/index.html',
+            'motor/pont.js',
+            'motor/expedient.js',
+            construeix.SENSE_MOTOR,
+        ]:
             with self.subTest(fitxer=rel):
                 self.assertNotRegex((ROOT / rel).read_text(encoding='utf-8'), r'(?i)prototip|maqueta|mockup')
 
@@ -183,11 +245,20 @@ class PortalTests(unittest.TestCase):
         with self.assertRaises(construeix.ErrorPortal):
             construeix.construeix(foreign)
         self.assertEqual(files(foreign), ['document.txt'])
-        construeix.construeix(self.site, versio='prova', motor=False)  # una carpeta pròpia sí que es pot tornar a escriure
+        construeix.construeix(
+            self.site, versio='prova', motor=False
+        )  # una carpeta pròpia sí que es pot tornar a escriure
 
     def test_demo_viewer_renders_the_reports_and_escapes_every_value(self):
         evil = '"><img src=x onerror=alert(1)>'
-        result = subprocess.run(['node', '-e', NODE, str(self.site), evil], cwd=ROOT, capture_output=True, text=True, encoding='utf-8', check=True)
+        result = subprocess.run(
+            ['node', '-e', NODE, str(self.site), evil],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            encoding='utf-8',
+            check=True,
+        )
         out = json.loads(result.stdout)
         self.assertEqual(out['buttons'], 19)
         self.assertIn('M07', out['shown'])
