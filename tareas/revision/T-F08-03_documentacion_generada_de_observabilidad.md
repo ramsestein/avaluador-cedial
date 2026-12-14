@@ -58,6 +58,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 |---|---|---|
 | 2026-12-15 | [`T-F08-03_20261215-0049.md`](../../docs/logs/T-F08-03_20261215-0049.md) | Seis documentos de observabilidad desde el código, con evidencias locales (log, métricas, traza, auditoría). Sin dashboards ni alertas configurados: CT-53, CT-55…CT-58 PENDING; CT-54 N/A propuesto. Preguntas Q-121…Q-123. |
 | 2026-12-15 | [`T-F08-03_20261215-0117`](../../docs/logs/T-F08-03_20261215-0117.md) | Corrección de la auditoría T-F10-04 (H-01): alertas.md enlaza el runbook de cada una de las 14 alertas. CT-57 PENDING. |
+| 2026-12-15 | [`T-F08-03_20261215-0210`](../../docs/logs/T-F08-03_20261215-0210.md) | Por N-03 y N-05 de T-F10-04: AL-10 con PET-408 y AL-13 con audit_records, como el diseño vigente; el límite de intentos refusa el undécimo. CT-57 PENDING. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
