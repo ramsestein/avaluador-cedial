@@ -55,6 +55,7 @@ import base64
 import gzip
 import hashlib
 import hmac
+import io
 import json
 import math
 import os
@@ -208,6 +209,8 @@ ADRECES = 10_000
 TEMPS_CONNEXIO = 30
 # El que diu el sistema quan s’esgota aquest temps. A Python 3.9, `socket.timeout` encara no és `TimeoutError`.
 TEMPS_ESGOTAT = (TimeoutError, socket.timeout)
+# Una resposta s’envia a trossos d’aquesta mida: el temps màxim és per a cada tros i no per a tota la resposta.
+TROS = 64 * 1024
 # La mida d’un cos: d’una a deu xifres planes. `str.isdigit` també accepta xifres d’altres alfabets, que `int` no
 # sap llegir, i `int` es nega a llegir milers de xifres: cap de les dues coses no pot acabar en un error intern.
 MIDA = re.compile(r'[0-9]{1,10}')
@@ -714,6 +717,36 @@ def accepta_gzip(capcalera):
         return False
 
 
+class Entrada(io.RawIOBase):
+    """El que arriba per una connexió, amb un temps màxim per a la petició sencera i no per a cada lectura (RS-12).
+
+    Amb un temps per lectura n’hi hauria prou d’enviar un octet de tant en tant per tenir un fil ocupat sense fi.
+    """
+
+    def __init__(self, connexio, temps):
+        super().__init__()
+        self.connexio, self.temps = connexio, temps
+        self.limit = time.monotonic() + temps
+
+    def readable(self):
+        return True
+
+    def comenca(self):
+        """Comença una petició: el temps per rebre-la torna a comptar."""
+        self.limit = time.monotonic() + self.temps
+
+    def readinto(self, lloc):
+        queda = self.limit - time.monotonic()
+        if queda <= 0:
+            raise socket.timeout('timed out')
+        self.connexio.settimeout(queda)
+        try:
+            return self.connexio.recv_into(lloc)
+        finally:
+            # El que s’envia després torna a tenir el temps màxim sencer.
+            self.connexio.settimeout(self.temps)
+
+
 class Peticio(BaseHTTPRequestHandler):
     server: 'Servidor'
     server_version = 'CEDIAL'
@@ -733,8 +766,11 @@ class Peticio(BaseHTTPRequestHandler):
 
     def setup(self):
         super().setup()
-        # El temps màxim és del servidor i val per a cada lectura i cada escriptura de la connexió.
+        # El temps màxim és del servidor. Enviant, val per a cada tros; rebent, per a la petició sencera (RS-12).
         self.connection.settimeout(self.server.temps_connexio)
+        self.rfile.close()
+        self.entrada = Entrada(self.connection, self.server.temps_connexio)
+        self.rfile = io.BufferedReader(self.entrada)
 
     def handle_one_request(self):
         """Atén una petició i, quan ja s’ha respost, en deixa una línia al registre."""
@@ -745,6 +781,7 @@ class Peticio(BaseHTTPRequestHandler):
         self.constancies = []
         # Fins que no s’han llegit les capçaleres, la petició té identificadors nous.
         self.traca = self.correlacio = secrets.token_hex(16)
+        self.entrada.comenca()
         try:
             super().handle_one_request()
         except ConnectionError:
@@ -869,7 +906,9 @@ class Peticio(BaseHTTPRequestHandler):
         self.send_header('Content-Length', str(len(cos)))
         self.end_headers()
         if amb_cos and cos:
-            self.wfile.write(cos)
+            dades = memoryview(cos)
+            for inici in range(0, len(dades), TROS):
+                self.wfile.write(dades[inici : inici + TROS])
             self.octets = len(cos)
 
     def text(self, estat, missatge, amb_cos, capcaleres=()):
