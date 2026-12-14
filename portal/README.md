@@ -103,7 +103,7 @@ L’adreça de Sliplane és **pública**: hi pot entrar qualsevol persona que la
 
 Qui hi entra també pot llegir, canviar i buidar l’expedient: les carpetes no tenen usuaris.
 
-Amb les variables `CEDIAL_USUARI` i `CEDIAL_CONTRASENYA`, l’aplicació demana aquest usuari i aquesta contrasenya abans de servir res o de desar res (tret de `/salut`, que només respon «ok»). És una sola contrasenya compartida per totes les persones a qui es dona: evita que hi entri qui només té l’adreça, però no identifica qui hi entra ni en deixa registre. Amb només una de les dues variables, el servidor no s’engega.
+Amb les variables `CEDIAL_USUARI` i `CEDIAL_CONTRASENYA`, l’aplicació demana aquest usuari i aquesta contrasenya abans de servir res o de desar res (tret de `/salut`, que només diu si el servei està bé: «ok», o un `503` quan no pot escriure a les carpetes de l’expedient). És una sola contrasenya compartida per totes les persones a qui es dona: evita que hi entri qui només té l’adreça, però no identifica qui hi entra ni en deixa registre. Amb només una de les dues variables, el servidor no s’engega.
 
 ### Les carpetes de l’expedient
 

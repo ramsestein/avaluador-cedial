@@ -208,6 +208,16 @@ ADRECES = 10_000
 TEMPS_CONNEXIO = 30
 # El que diu el sistema quan s’esgota aquest temps. A Python 3.9, `socket.timeout` encara no és `TimeoutError`.
 TEMPS_ESGOTAT = (TimeoutError, socket.timeout)
+# La mida d’un cos: d’una a deu xifres planes. `str.isdigit` també accepta xifres d’altres alfabets, que `int` no
+# sap llegir, i `int` es nega a llegir milers de xifres: cap de les dues coses no pot acabar en un error intern.
+MIDA = re.compile(r'[0-9]{1,10}')
+# Segons que val el que `SALUT` ha vist en provar d’escriure a les carpetes: la plataforma la mira cada pocs
+# segons i no cal escriure a cada mirada.
+MEMORIA_SALUT = 5
+# El fitxer amb què es prova que s’hi pot escriure. És fora de les carpetes de l’expedient: no surt a l’estat.
+PROVA = '.prova'
+# El que es deixa al registre d’un text que ve de fora o d’una fallada: el mètode i el que diu una excepció.
+MAXIM_METODE, MAXIM_DETALL = 16, 400
 
 # --- Mètriques -----------------------------------------------------------------------------------------------------
 TIPUS_METRIQUES = 'text/plain; version=0.0.4' + UTF8
@@ -252,11 +262,16 @@ def versio_del_lloc(lloc):
     return 'lloc-' + resum.hexdigest()[:12]
 
 
+def retalla(text, maxim):
+    """El text, o el seu començament amb uns punts suspensius si passa del màxim."""
+    return text if len(text) <= maxim else text[:maxim] + '…'
+
+
 def detall_de(exc):
-    """Una fallada, per al registre: de quina mena és, què diu i on ha passat."""
+    """Una fallada, per al registre: de quina mena és, què diu (acotat) i on ha passat."""
     passos = traceback.extract_tb(exc.__traceback__)
     lloc = f' ({Path(passos[-1].filename).name}:{passos[-1].lineno})' if passos else ''
-    return f'{type(exc).__name__}: {exc}{lloc}'
+    return f'{type(exc).__name__}: {retalla(str(exc), MAXIM_DETALL)}{lloc}'
 
 
 class Registre:
@@ -526,21 +541,43 @@ class Magatzem:
     def __init__(self, carpeta):
         self.carpeta = Path(carpeta).resolve()
         self.pany = threading.Lock()
+        # El que `SALUT` ha vist la darrera vegada que ha provat d’escriure-hi, i quan.
+        self.pany_salut = threading.Lock()
+        self.memoria_salut: float = MEMORIA_SALUT
+        self.rellotge = time.monotonic
+        self.s_hi_escrivia, self.provat = True, -math.inf
         try:
             for nom in CARPETES:
                 (self.carpeta / nom).mkdir(parents=True, exist_ok=True)
-            prova = self.carpeta / '.prova'
-            prova.write_bytes(b'')
-            prova.unlink()
+            self.prova_d_escriure()
         except OSError as exc:
             raise ErrorServidor(
                 f'No es pot escriure a la carpeta de l’expedient ({self.carpeta}): {exc}. '
                 f'Se’n pot indicar una altra amb la variable {CARPETA_DADES}.'
             ) from exc
 
+    def prova_d_escriure(self):
+        """Escriu i treu el fitxer de comprovació. `OSError` si no es pot: el disc ple, un permís, només lectura."""
+        prova = self.carpeta / PROVA
+        prova.write_bytes(b'')
+        prova.unlink()
+
+    def s_hi_pot_escriure(self):
+        """Si s’hi pot escriure, provant-ho de veritat. El que s’ha vist val durant `memoria_salut` segons."""
+        with self.pany_salut:
+            ara = self.rellotge()
+            if ara - self.provat >= self.memoria_salut:
+                try:
+                    self.prova_d_escriure()
+                    self.s_hi_escrivia = True
+                except OSError:
+                    self.s_hi_escrivia = False
+                self.provat = ara
+            return self.s_hi_escrivia
+
     def disponible(self):
         """Si ara mateix s’hi pot desar: hi ha totes les carpetes i s’hi pot escriure. És el que mira `SALUT`."""
-        return all((self.carpeta / nom).is_dir() for nom in CARPETES) and os.access(self.carpeta, os.W_OK | os.X_OK)
+        return all((self.carpeta / nom).is_dir() for nom in CARPETES) and self.s_hi_pot_escriure()
 
     def fitxer(self, ruta):
         """El fitxer d’una ruta com /dades/M05/entrada.json, o None si no és de la llista tancada."""
@@ -727,8 +764,11 @@ class Peticio(BaseHTTPRequestHandler):
             # La primera línia ha arribat, però les capçaleres no: ja se sap quin HTTP es parla i es pot respondre.
             self.send_error(408)
             return False
+        if correcte and not self.llegible():
+            # La petició s’ha entès com a HTTP, però diu una mida o una adreça que no es poden llegir.
+            self.send_error(400)
+            return False
         if correcte:
-            self.ruta = unquote(urlsplit(self.path).path)
             traca = TRACA.fullmatch(self.headers.get('traceparent', '').strip())
             if traca:
                 self.traca = self.correlacio = traca.group(1)
@@ -736,6 +776,17 @@ class Peticio(BaseHTTPRequestHandler):
             if IDENTIFICADOR.fullmatch(rebuda):
                 self.correlacio = rebuda
         return correcte
+
+    def llegible(self):
+        """Si la mida i l’adreça que diu la petició es poden llegir. Si es pot, en deixa la ruta a `self.ruta`."""
+        mida = self.headers.get('Content-Length')
+        if mida is not None and not MIDA.fullmatch(mida):
+            return False
+        try:
+            self.ruta = unquote(urlsplit(self.path).path)
+        except ValueError:
+            return False
+        return True
 
     def send_response(self, code, message=None):
         self.estat = code
@@ -790,7 +841,9 @@ class Peticio(BaseHTTPRequestHandler):
                 **{camp: constancia[camp] for camp in COPIA_AUDITORIA},
             )
         ruta = self.ruta[:200] or None
-        resum = ' '.join(part for part in [self.command, ruta, str(self.estat)] if part)
+        # El mètode ve de fora i pot ser tan llarg com una línia sencera: al registre n’hi va el començament.
+        metode = retalla(self.command, MAXIM_METODE) if self.command else None
+        resum = ' '.join(part for part in [metode, ruta, str(self.estat)] if part)
         self.server.registre.escriu(
             nivell,
             resum + (': ' + self.motiu if self.motiu else ''),
@@ -798,7 +851,7 @@ class Peticio(BaseHTTPRequestHandler):
             self.correlacio,
             self.traca,
             user_id=self.usuari,
-            method=self.command or None,
+            method=metode,
             path=ruta,
             status=self.estat,
             duration_ms=round(segons * 1000, 1),
