@@ -61,6 +61,7 @@ import os
 import re
 import secrets
 import signal
+import socket
 import sys
 import threading
 import time
@@ -181,6 +182,7 @@ ERRORS = {
     'MTR-405': (405, 'WARN'),  # METRIQUES només es pot llegir
     'MET-501': (501, 'WARN'),  # un mètode que el servidor no admet
     'PET-400': (400, 'WARN'),  # la petició no es pot llegir
+    'PET-408': (408, 'WARN'),  # la petició no ha acabat d’arribar dins de TEMPS_CONNEXIO
     'PET-414': (414, 'WARN'),  # l’adreça és massa llarga
     'PET-431': (431, 'WARN'),  # les capçaleres són massa llargues
     'PET-505': (505, 'WARN'),  # una versió d’HTTP que el servidor no parla
@@ -199,8 +201,13 @@ NOMES_LECTURA = {SALUT: ('salut', 'SAL-405'), METRIQUES: ('metriques', 'MTR-405'
 # (quants, en quants segons) per adreça: escriptures a l’expedient, i intents amb una credencial que no és l’esperada.
 LIMIT_ESCRIPTURES = (300, 60)
 LIMIT_ENTRADES = (10, 300)
-# Adreces que es recorden alhora. Les que fa més que no es veuen s’obliden: la taula no pot créixer sense límit.
+# Adreces que es recorden alhora: la taula no pot créixer sense límit.
 ADRECES = 10_000
+# Segons que una connexió pot estar sense enviar ni rebre res. Una petició que no acaba d’arribar no pot tenir un
+# fil ocupat sense fi.
+TEMPS_CONNEXIO = 30
+# El que diu el sistema quan s’esgota aquest temps. A Python 3.9, `socket.timeout` encara no és `TimeoutError`.
+TEMPS_ESGOTAT = (TimeoutError, socket.timeout)
 
 # --- Mètriques -----------------------------------------------------------------------------------------------------
 TIPUS_METRIQUES = 'text/plain; version=0.0.4' + UTF8
@@ -346,12 +353,25 @@ class Limit:
             while fets and fets[0] <= ara - self.finestra:
                 fets.popleft()
             self.fets[adreca] = fets
-            while len(self.fets) > self.adreces:
-                del self.fets[next(iter(self.fets))]
+            if len(self.fets) > self.adreces:
+                self.fa_lloc(ara, adreca)
             if len(fets) < self.maxim:
                 fets.append(ara)
                 return 0
             return max(1, math.ceil(fets[0] + self.finestra - ara))
+
+    def fa_lloc(self, ara, adreca):
+        """Oblida adreces fins que la taula hi cap: primer les que ja han sortit de la finestra, després les que fa
+        més que no es veuen. La que s’està mirant no s’oblida."""
+        vençudes = [
+            altra
+            for altra, fets in self.fets.items()
+            if altra != adreca and (not fets or fets[-1] <= ara - self.finestra)
+        ]
+        for altra in vençudes:
+            del self.fets[altra]
+        while len(self.fets) > self.adreces:
+            del self.fets[next(iter(self.fets))]
 
 
 class Metriques:
@@ -674,6 +694,11 @@ class Peticio(BaseHTTPRequestHandler):
     def do_DELETE(self):
         self.canvia(desa=False)
 
+    def setup(self):
+        super().setup()
+        # El temps màxim és del servidor i val per a cada lectura i cada escriptura de la connexió.
+        self.connection.settimeout(self.server.temps_connexio)
+
     def handle_one_request(self):
         """Atén una petició i, quan ja s’ha respost, en deixa una línia al registre."""
         self.inici = time.perf_counter()
@@ -696,7 +721,12 @@ class Peticio(BaseHTTPRequestHandler):
             self.anota()
 
     def parse_request(self):
-        correcte = super().parse_request()
+        try:
+            correcte = super().parse_request()
+        except TEMPS_ESGOTAT:
+            # La primera línia ha arribat, però les capçaleres no: ja se sap quin HTTP es parla i es pot respondre.
+            self.send_error(408)
+            return False
         if correcte:
             self.ruta = unquote(urlsplit(self.path).path)
             traca = TRACA.fullmatch(self.headers.get('traceparent', '').strip())
@@ -732,6 +762,9 @@ class Peticio(BaseHTTPRequestHandler):
             self.request_version = 'HTTP/1.0'
         if code == 501:
             return self.error('MET-501', 'Aquest servidor no admet aquest mètode.', self.command != 'HEAD', tanca)
+        if code == 408:
+            self.close_connection = True
+            return self.error('PET-408', 'La petició ha trigat massa a arribar.', self.command != 'HEAD', tanca)
         codi = 'PET-%d' % code
         self.error(codi if codi in ERRORS else 'PET-400', 'El servidor no ha pogut llegir la petició.', True, tanca)
 
@@ -962,7 +995,10 @@ class Peticio(BaseHTTPRequestHandler):
         # El cos es llegeix abans de respondre, també el d’una petició que es rebutja: si no, qui l’envia veu que
         # la connexió es talla i no la resposta que en diu el motiu. Un cos més gran que el límit no es llegeix.
         mida = self.headers.get('Content-Length', '')
-        dades = self.rfile.read(int(mida)) if mida.isdigit() and int(mida) <= LIMIT else b''
+        try:
+            dades = self.rfile.read(int(mida)) if mida.isdigit() and int(mida) <= LIMIT else b''
+        except TEMPS_ESGOTAT:
+            return self.send_error(408)
         if ruta in NOMES_LECTURA:
             self.operacio, codi = NOMES_LECTURA[ruta]
             return self.error(codi, 'Aquesta ruta només es pot llegir.', True, [('Allow', 'GET, HEAD')])
@@ -1033,6 +1069,7 @@ class Servidor(ThreadingHTTPServer):
         escriptures, entrades = limits or (Limit(*LIMIT_ESCRIPTURES), Limit(*LIMIT_ENTRADES))
         self.escriptures: Limit = escriptures
         self.entrades: Limit = entrades
+        self.temps_connexio: float = TEMPS_CONNEXIO
 
     def handle_error(self, request, client_address):
         """Una connexió que es trenca fora de cap petició: una línia del registre, i no una traça. No s’hi diu de qui."""
