@@ -52,7 +52,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-15 | [`T-F09-06_20261215-0217.md`](../../docs/logs/T-F09-06_20261215-0217.md) | Checklist de preparación rellenada para el primer despliegue en el entorno de validación: REJECTED propuesto. 167 controles: 0 PASS, 15 FAIL, 12 N/A propuesto, 140 PENDING (72 con Propuesto PASS). Bloquean: sin entorno, sin PR ni CI, altos abiertos sin excepción aprobada, sin simulacro ni restauración en el entorno, sin alertas, sin UAT, sin contacto del proveedor. CT-70 PENDING. Preguntas nuevas: commit candidato y soporte de Sliplane. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
