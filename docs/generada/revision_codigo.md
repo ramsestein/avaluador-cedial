@@ -96,16 +96,17 @@ El registro de excepciones existe: `docs/generada/seguridad/excepciones.md` (`T-
 
 | Hallazgo | Fila del registro | Cita | Qué hay |
 |---|---|---|---|
-| H-01 (flujo «Verifica el desplegament» envía los secretos a la dirección que escribe quien lo lanza) | **Ninguna** | — | Sin excepción ni corrección decidida; `Q-148` pregunta cómo corregirlo. `docs/auditorias/T-F07-07.md:93` y AU-04 (`:118`) lo señalan, y piden que entre en la revisión de seguridad, el modelo de amenazas y el registro (condición C-5); eso no es de este informe |
+| H-01 (flujo «Verifica el desplegament» envía los secretos a la dirección que escribe quien lo lanza) | EX-16 (propuesta, `PENDING`) | `docs/generada/seguridad/excepciones.md:36 @ f90107a` | Excepción propuesta con corrección propuesta CP-05 (acotar la dirección antes de pasar los secretos); `Q-148` pregunta cómo corregirlo. Ya está en la revisión de seguridad (HS-15) y en el modelo de amenazas (A-36), como pedía `docs/auditorias/T-F07-07.md:93` (AU-04). Añadido en la tercera ejecución: la segunda decía «ninguna» porque se escribió antes que EX-16 |
 | H-02 (arranca abierto si faltan las dos variables) | EX-04 | `excepciones.md:23` | Propuesta, `PENDING` |
 | H-03 (`copia.py` envía la credencial por `http://` sin avisar) | EX-05, con la propuesta de corrección CP-01 | `excepciones.md:24` | Propuesta, `PENDING`; recomienda corregir |
 | H-05 (ZAP no bloquea) | EX-T05 | `excepciones.md:44` | Propuesta, `PENDING`; `Q-144` |
 | H-06 (nadie avisa de versiones ni de avisos de las acciones y la imagen de ZAP) | Relacionada con EX-T06, que trata las versiones no exactas y el escaneo de componentes (HS-12); no nombra `dependabot` (`Q-078`) | `excepciones.md:45` | Sin fila propia |
 | H-07 (hilo por conexión sin tope) | EX-07 | `excepciones.md:26` | Propuesta, `PENDING` |
-| H-10 (el registro de auditoría solo crece y guarda la dirección de red) | **Ninguna** | — | Sin excepción ni corrección decidida; `Q-022` y `Q-150`. EX-15 y EX-13 tratan la dirección del proxy y el borrado de la auditoría, no la retención |
+| H-10 (el registro de auditoría solo crece y guarda la dirección de red) | EX-17 (propuesta, `PENDING`) | `docs/generada/seguridad/excepciones.md:37 @ f90107a` | Excepción propuesta; la corrección propuesta es aprobar la retención de `Q-122`. Siguen `Q-022` y `Q-150`. EX-15 y EX-13 tratan la dirección del proxy y el borrado de la auditoría, no la retención |
 | H-11 (CSP con `'unsafe-inline'`) | EX-09 | `excepciones.md:28` | Propuesta, `PENDING` |
 | H-20 (borrador del formulario en `localStorage`) | EX-10 | `excepciones.md:29` | Propuesta, `PENDING` |
-| H-04 y H-12 | Ninguna: proponen corrección (`persist-credentials: false`; un `timeout` en `urlopen`) | — | Tarea de corrección, a decidir por el responsable |
+| H-04 | Ninguna: propone corrección (`persist-credentials: false`) | — | Tarea de corrección, a decidir por el responsable |
+| H-12 | EX-T09 (propuesta, `PENDING`) | `docs/generada/seguridad/excepciones.md:53 @ f90107a` | Excepción propuesta con su corrección propuesta (un `timeout` en `urlopen`, con prueba en rojo primero); a decidir por el responsable |
 | H-08, H-09, H-13 a H-18, H-19, H-21 | Ninguna: son de calidad o de mantenimiento, sin riesgo de seguridad directo | — | Propuestas de corrección o preguntas de §9 |
 
 ## 5. Lo que sí cumple (comprobado en la lectura)
@@ -210,7 +211,7 @@ La aplicación no añade ninguna (`reglas_desarrollo.md` §11; `docs/generada/in
 | ¿Se ha revisado el modelo de amenazas? | Existe (`docs/specs/seguridad/modelo_amenazas.md`); los hallazgos H-01, H-02, H-07 no estaban en él como tales |
 | ¿Autenticación, autorización, sesiones, permisos? | Una credencial compartida, sin permisos por usuario (ADR-006); H-02 |
 | ¿Se han ejecutado los análisis de código, dependencias, secretos y configuración? | Parcialmente: `docs/generada/informe_escaneos.md` |
-| ¿Hallazgos de seguridad y excepciones formales? | Hay registro, con excepciones propuestas y ninguna aprobada (`docs/generada/seguridad/excepciones.md:4` @ `b1ab940`); qué hallazgo tiene cuál, en §4.5. Sin excepción ni corrección decidida: H-01 y H-10 |
+| ¿Hallazgos de seguridad y excepciones formales? | Hay registro, con excepciones propuestas y ninguna aprobada (`docs/generada/seguridad/excepciones.md:4` @ `b1ab940`); qué hallazgo tiene cuál, en §4.5. H-01 y H-10 tienen excepción propuesta (EX-16, EX-17), sin aprobar ni corrección decidida; H-04 no tiene ninguna |
 | ¿Riesgos de seguridad? | §4.1 |
 | ¿Dependencias innecesarias? | No (§6.5) |
 | ¿Documentación actualizada? | Tareas `T-F05-01` y `T-F08-*` |
