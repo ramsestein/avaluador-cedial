@@ -278,6 +278,14 @@ class PortalTests(unittest.TestCase):
                 with self.subTest(modul=item['modul'], camp=camp):
                     self.assertNotRegex(item[camp], r'(?i)prototip|maqueta|mockup')
 
+    def test_the_example_case_page_and_its_files_do_not_call_it_a_demonstration(self):
+        # RF-024, CA-024 (T-017): la pàgina es diu «Expedient d’exemple», i ni ella ni els fitxers que publica a demo/
+        # (els que enllaça a cada pas) parlen de «demostració». L’identificador del cas i la ruta /demo/ no es miren.
+        for path in [ROOT / 'demo/index.html', *sorted((self.site / 'demo').rglob('*'))]:
+            if path.is_file():
+                with self.subTest(fitxer=path.relative_to(path.parents[1]).as_posix()):
+                    self.assertNotRegex(path.read_text(encoding='utf-8'), r'(?i)demostraci')
+
 
 if __name__ == '__main__':
     unittest.main()
