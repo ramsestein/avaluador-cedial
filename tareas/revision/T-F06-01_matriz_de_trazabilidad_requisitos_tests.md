@@ -49,7 +49,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-15 | [`T-F06-01_20261215-0100.md`](../../docs/logs/T-F06-01_20261215-0100.md) | Matriz requisitos–pruebas generada con guion sobre las 545 pruebas: 31 RF y 31 CA con alguna prueba; huecos H-1…H-6 (alteración del paquete en 7 de 19 módulos, nada en navegador real, JS sin cobertura, integraciones sin prueba contra el entorno). CT-31…CT-34 PENDING. Preguntas Q-162, Q-163. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
