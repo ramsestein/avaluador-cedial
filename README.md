@@ -81,7 +81,7 @@ Es generen i no es versionen: `_site/` (el lloc construït), `_dades/` (l’expe
 - [Controls tècnics](docs/CHECKLIST_TECNICO.md), [preguntes obertes](docs/PREGUNTAS.md) i [matriu documental](docs/MATRIZ_DOCUMENTAL.md).
 - [Especificacions](docs/specs/), [documentació generada](docs/generada/), [auditories](docs/auditorias/) i [registres d’execució](docs/logs/).
 - [Traçabilitat completa](docs/generada/trazabilidad_completa.md) i [revisió final](docs/generada/revision_final.md).
-- Evidència de lliurament: `docs/auditorias/T-F11-03_evidencia_entrega.md`, que escriu l’auditoria de tancament.
+- [Evidència de lliurament](docs/auditorias/T-F11-03_evidencia_entrega.md): l’auditoria de tancament, amb el que s’entrega i el que falta per tancar.
 
 ## Responsables
 

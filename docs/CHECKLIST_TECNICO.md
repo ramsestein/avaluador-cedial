@@ -175,7 +175,7 @@ Estado que proponen las tareas y auditorías, a falta de la decisión del respon
 
 | Propuesto | Número | Controles |
 |---|---:|---|
-| PASS | 27 | CT-02, CT-06, CT-07, CT-08, CT-09, CT-10, CT-11, CT-12, CT-20, CT-23, CT-24, CT-26, CT-29, CT-31, CT-32, CT-35, CT-36, CT-37, CT-42, CT-43, CT-44, CT-45, CT-47, CT-59, CT-60, CT-61, CT-73 |
-| FAIL | 5 | CT-33, CT-41, CT-62, CT-77, CT-78 |
+| PASS | 29 | CT-02, CT-06, CT-07, CT-08, CT-09, CT-10, CT-11, CT-12, CT-20, CT-23, CT-24, CT-26, CT-29, CT-31, CT-32, CT-35, CT-36, CT-37, CT-42, CT-43, CT-44, CT-45, CT-47, CT-59, CT-60, CT-61, CT-73, CT-80, CT-81 |
+| FAIL | 7 | CT-33, CT-41, CT-62, CT-77, CT-78, CT-79, CT-82 |
 | N/A | 3 | CT-19, CT-54, CT-65 |
-| Sin propuesta al principio de la evidencia | 47 | CT-01, CT-03, CT-04, CT-05, CT-13, CT-14, CT-15, CT-16, CT-17, CT-18, CT-21, CT-22, CT-25, CT-27, CT-28, CT-30, CT-34, CT-38, CT-39, CT-40, CT-46, CT-48, CT-49, CT-50, CT-51, CT-52, CT-53, CT-55, CT-56, CT-57, CT-58, CT-63, CT-64, CT-66, CT-67, CT-68, CT-69, CT-70, CT-71, CT-72, CT-74, CT-75, CT-76, CT-79, CT-80, CT-81, CT-82 |
+| Sin propuesta al principio de la evidencia | 43 | CT-01, CT-03, CT-04, CT-05, CT-13, CT-14, CT-15, CT-16, CT-17, CT-18, CT-21, CT-22, CT-25, CT-27, CT-28, CT-30, CT-34, CT-38, CT-39, CT-40, CT-46, CT-48, CT-49, CT-50, CT-51, CT-52, CT-53, CT-55, CT-56, CT-57, CT-58, CT-63, CT-64, CT-66, CT-67, CT-68, CT-69, CT-70, CT-71, CT-72, CT-74, CT-75, CT-76 |
