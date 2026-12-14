@@ -1,4 +1,4 @@
-# Generado desde portal/serveix.py @ 5c089f8 (T-F02-01, segunda ejecución). Propuesto, pendiente de aprobación.
+# Generado desde portal/serveix.py @ 5c089f8 (T-F02-01, segunda ejecución); tercera ejecución: declaradas a mano las respuestas DAD-404 de GET y HEAD /dades/, PUT y DELETE /dades/expedient.js y PUT y DELETE / y quitado el 404 de GET y HEAD / (N-01; propuesta pendiente de Q-191). Propuesto, pendiente de aprobación.
 openapi: 3.0.3
 info:
   title: API del servidor del Avaluador CEDIAL
@@ -381,6 +381,59 @@ paths:
     - $ref: '#/components/parameters/XCorrelationIdEntrada'
     - $ref: '#/components/parameters/Traceparent'
   /dades/:
+    get:
+      tags:
+      - expediente
+      summary: 'GET sobre /dades/: no es un fichero'
+      operationId: dades_get
+      description: '`/dades/` no es ningún fichero de la lista cerrada: con la carpeta de datos configurada responde `404` `DAD-404` (`portal/serveix.py:1031-1038`, `amb_carpetes`; `portal/serveix.py:1071-1074`, `DAD-404`). Para leer todo el estado, `/dades/expedient.js`.'
+      responses:
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '401':
+          $ref: '#/components/responses/Autenticacion401'
+        '404':
+          $ref: '#/components/responses/Dades404'
+        '408':
+          $ref: '#/components/responses/Temps408'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '429':
+          $ref: '#/components/responses/Limit429'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '500':
+          $ref: '#/components/responses/Intern500'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: carpetes.llegeix
+      x-origen: existente, anterior a Kodex
+    head:
+      tags:
+      - expediente
+      summary: 'HEAD sobre /dades/: no es un fichero'
+      operationId: dades_head
+      responses:
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '401':
+          $ref: '#/components/responses/Autenticacion401SinCuerpo'
+        '404':
+          $ref: '#/components/responses/Dades404SinCuerpo'
+        '408':
+          $ref: '#/components/responses/Temps408SinCuerpo'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '429':
+          $ref: '#/components/responses/Limit429SinCuerpo'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '500':
+          $ref: '#/components/responses/Intern500SinCuerpo'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: carpetes.llegeix
+      x-origen: existente, anterior a Kodex
     put:
       tags:
       - expediente
@@ -517,7 +570,7 @@ paths:
       - expediente
       summary: Estado de todas las carpetas, como script
       operationId: estat_get
-      description: 'Lo lee cada página al abrirse. Forma del objeto: esquema `EstadoDeLasCarpetas`. Un `PUT` o `DELETE` en esta ruta responde como en `/dades/{carpeta}/{fitxer}` con una ruta fuera de la lista: `404` `DAD-404`.'
+      description: 'Lo lee cada página al abrirse. Forma del objeto: esquema `EstadoDeLasCarpetas`. Un `PUT` o `DELETE` en esta ruta no guarda ni quita nada: `404` `DAD-404`, como con cualquier ruta fuera de la lista (`portal/serveix.py:1117-1124`, `Aquí no s’hi pot desar res`).'
       responses:
         '200':
           description: Script que asigna `window.CEDIAL_DADES` (`portal/serveix.py:683-687`, `estat`). Puede ir comprimido.
@@ -582,6 +635,58 @@ paths:
         '505':
           $ref: '#/components/responses/Versio505'
       x-operation: carpetes.estat
+      x-origen: existente, anterior a Kodex
+    put:
+      tags:
+      - expediente
+      summary: 'PUT sobre /dades/expedient.js: no se puede guardar'
+      operationId: estat_put
+      responses:
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '401':
+          $ref: '#/components/responses/Autenticacion401'
+        '404':
+          $ref: '#/components/responses/NoDesable404'
+        '408':
+          $ref: '#/components/responses/Temps408'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '429':
+          $ref: '#/components/responses/Limit429'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '500':
+          $ref: '#/components/responses/Intern500'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: carpetes.desa
+      x-origen: existente, anterior a Kodex
+    delete:
+      tags:
+      - expediente
+      summary: 'DELETE sobre /dades/expedient.js: no se puede quitar'
+      operationId: estat_delete
+      responses:
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '401':
+          $ref: '#/components/responses/Autenticacion401'
+        '404':
+          $ref: '#/components/responses/NoDesable404'
+        '408':
+          $ref: '#/components/responses/Temps408'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '429':
+          $ref: '#/components/responses/Limit429'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '500':
+          $ref: '#/components/responses/Intern500'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: carpetes.treu
       x-origen: existente, anterior a Kodex
     post:
       tags:
@@ -905,7 +1010,7 @@ paths:
       - sitio
       summary: Página de la aplicación
       operationId: portada_get
-      description: Solo se sirven los ficheros que se construyeron (`portal/serveix.py:246-264`, `carrega`), leídos a memoria al arrancar.
+      description: 'Solo se sirven los ficheros que se construyeron (`portal/serveix.py:246-264`, `carrega`), leídos a memoria al arrancar. `/` no puede dar `404`: el servidor no arranca sin `index.html` (`portal/serveix.py:249`, `index.html`).'
       responses:
         '200': &id004
           description: El fichero del sitio construido, con su tipo exacto (`portal/serveix.py:120-133`, `TIPUS`); gzip si es comprimible y el cliente lo acepta (`portal/serveix.py:1049-1063`, `Content-Encoding`).
@@ -934,8 +1039,6 @@ paths:
           $ref: '#/components/responses/Peticio400'
         '401':
           $ref: '#/components/responses/Autenticacion401'
-        '404':
-          $ref: '#/components/responses/Lloc404'
         '408':
           $ref: '#/components/responses/Temps408'
         '414':
@@ -975,8 +1078,6 @@ paths:
           $ref: '#/components/responses/Peticio400'
         '401':
           $ref: '#/components/responses/Autenticacion401SinCuerpo'
-        '404':
-          $ref: '#/components/responses/Lloc404SinCuerpo'
         '408':
           $ref: '#/components/responses/Temps408SinCuerpo'
         '414':
@@ -990,6 +1091,58 @@ paths:
         '505':
           $ref: '#/components/responses/Versio505'
       x-operation: lloc.llegeix
+      x-origen: existente, anterior a Kodex
+    put:
+      tags:
+      - sitio
+      summary: 'PUT sobre /: no se puede guardar'
+      operationId: portada_put
+      responses:
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '401':
+          $ref: '#/components/responses/Autenticacion401'
+        '404':
+          $ref: '#/components/responses/NoDesable404'
+        '408':
+          $ref: '#/components/responses/Temps408'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '429':
+          $ref: '#/components/responses/Limit429'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '500':
+          $ref: '#/components/responses/Intern500'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: carpetes.desa
+      x-origen: existente, anterior a Kodex
+    delete:
+      tags:
+      - sitio
+      summary: 'DELETE sobre /: no se puede quitar'
+      operationId: portada_delete
+      responses:
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '401':
+          $ref: '#/components/responses/Autenticacion401'
+        '404':
+          $ref: '#/components/responses/NoDesable404'
+        '408':
+          $ref: '#/components/responses/Temps408'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '429':
+          $ref: '#/components/responses/Limit429'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '500':
+          $ref: '#/components/responses/Intern500'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: carpetes.treu
       x-origen: existente, anterior a Kodex
     post:
       tags:

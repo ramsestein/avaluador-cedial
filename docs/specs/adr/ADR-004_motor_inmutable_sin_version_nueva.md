@@ -5,7 +5,7 @@
 | Estado | **Propuesto, pendiente de aprobación del responsable técnico** |
 | Fecha | 2026-12-14; revisado el 2026-12-15 (`T-F02-01`, segunda ejecución) |
 | Tarea | `T-F02-01` (petición `P-001`) |
-| Commit de referencia | `5c089f8`: las citas `ruta:líneas` se refieren a ese commit |
+| Commit de referencia | `5c089f8`: las citas `ruta:líneas` se refieren a ese commit, salvo las que llevan su propio ` @ <commit>` (documentos del repositorio, que cambian) |
 | Requisitos y restricciones | RN-001 y RNF-012 (determinismo); RN-013 (antecedentes por huella); RNF-008 (mantenibilidad); OKR-02.1; controles CT-16, CT-32, CT-35 |
 
 ## Contexto
@@ -31,7 +31,7 @@ Se propone la opción C:
 1. El formatter excluye `motor_cedial/*.py` (`pyproject.toml:11-17` (`exclude = ["motor_cedial/*.py"]`)).
 2. En el motor, el linter no aplica las reglas de complejidad, tamaño y estilo de línea; sí las de errores y seguridad. Tres hallazgos quedan anotados para la versión siguiente (`pyproject.toml:36-43` (`"motor_cedial/*.py" = ["C901"`)).
 3. Los tipos del motor se comprueban solo en lo que no exige anotaciones (`pyproject.toml:60-65` (`module = "motor_cedial.*"`)).
-4. Complejidad, tamaño y duplicación del motor se comparan con la línea base medida el 2026-12-14 (`scripts/qualitat.py:63-69` (`LINIA_BASE = {`)): complejidad ciclomática máxima 57; 13 funciones por encima de 15; 163 sentencias la función mayor; 12 funciones por encima de 50; 4 bloques repetidos de 8 líneas o más. Ninguna cifra puede aumentar. En `44207d0` la medida coincide con la línea base (dato de quien coordina).
+4. Complejidad, tamaño y duplicación del motor se comparan con la línea base medida el 2026-12-14 (`scripts/qualitat.py:63-69` (`LINIA_BASE = {`)): complejidad ciclomática máxima 57; 13 funciones por encima de 15; 163 sentencias la función mayor; 12 funciones por encima de 50; 4 bloques repetidos de 8 líneas o más. Ninguna cifra puede aumentar. En `44207d0` la medida coincide con la línea base (`docs/logs/T-F06-02_20261215-0149.md:171-177 @ 337288c` (`complexitat_maxima: 57 (línia base 57)`), medido con el intérprete exigido sobre código idéntico a `44207d0`; `docs/logs/T-F05-01_20261215-0030.md:51 @ 337288c` (`iguales que en la línea base`)).
 5. Fuera del motor rigen los umbrales: complejidad ≤ 15, ≤ 50 sentencias por función y 0 bloques repetidos de 8 líneas o más (`pyproject.toml:29-34` (`max-complexity = 15`), `scripts/qualitat.py:70` (`LLINDAR_COMPLEXITAT, LLINDAR_SENTENCIES, LINIES_REPETIDES = 15, 50, 8`)).
 6. Un cambio en el texto de un módulo solo se hace como **versión nueva del motor**: con su petición, sus tareas, la regeneración de ejemplos y del expediente sintético, y una nota para quien tenga resultados anteriores. Corregir un defecto de una regla es un cambio de ese tipo.
 

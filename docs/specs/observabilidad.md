@@ -2,7 +2,7 @@
 
 > **Estado:** propuesto, pendiente de aprobación del responsable técnico (`T-F02-01`, segunda ejecución; petición `P-001`).
 > **Decisión de arquitectura:** `docs/specs/adr/ADR-008_observabilidad_en_un_solo_proceso.md`.
-> **Commit de referencia:** `5c089f8`. Toda cita `ruta:líneas` se refiere a ese commit; el nombre entre paréntesis es el símbolo o el texto que contienen esas líneas.
+> **Commit de referencia:** `5c089f8`. Toda cita `ruta:líneas` se refiere a ese commit, salvo las que llevan su propio ` @ <commit>` (documentos del repositorio, que cambian); el nombre entre paréntesis es el símbolo o el texto que contienen esas líneas.
 
 ## 1. Punto de partida y reparto del trabajo
 
@@ -268,7 +268,7 @@ No hay herramienta de paneles. Tres vistas, que la fase 8 documenta en `docs/gen
 | Límite, tiempo máximo, cola, límite configurable | `tests/test_limits.py` | `T-003`, `T-011`, `T-013` |
 | Evidencia en el entorno desplegado: una línea real, las métricas, una verificación de la auditoría | — | `T-F09-05`, `T-F08-03` |
 
-La batería completa dio 545 pruebas correctas en `44207d0` (dato de quien coordina; esta ejecución no la ha vuelto a pasar).
+La batería completa dio 545 pruebas correctas en `44207d0` (ejecución registrada: `docs/logs/T-F05-01_20261215-0030.md:48 @ 337288c` (`Ran 545 tests`) y, con el intérprete exigido, `docs/logs/T-F06-02_20261215-0149.md:46-53 @ 337288c` (`Ran 545 tests in 135.097s`); esta ejecución no la ha vuelto a pasar).
 
 ## 10. Lo que este diseño no cubre o no ha podido comprobar
 

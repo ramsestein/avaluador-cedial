@@ -42,6 +42,6 @@ Es la única opción que cumple a la vez RN-010 (mismo código, sin red), RN-015
 
 - El rendimiento de la evaluación depende del equipo de cada persona: RNF-001 y KPI-04 fijan ≤ 120 s para el expediente completo con el motor cargado. `T-007` lo midió en local bajo `node`, no en un navegador (`Q-069`); en el entorno, `T-F06-04`.
 - El servidor no sabe si una evaluación ha ido bien: solo ve los ficheros que el navegador guarda. KPI-01 se mide contando los `resultat.json` (`docs/specs/observabilidad.md` §5.3).
-- El motor del navegador no se ejecuta con la misma credencial: la carga del paquete usa `credentials: 'same-origin'` (`motor/treballador.mjs:15` (`credentials: 'same-origin'`); `T-014`).
-- No hay prueba automática con un navegador real (`motor/README.md:86` (`No hi ha cap prova automàtica amb un navegador`)): RNF-007 se comprueba a mano en `T-F06-05` y en la UAT (R-019, R-021).
+- El motor del navegador pide los ficheros con la misma credencial que la página: la carga del paquete usa `credentials: 'same-origin'`, y sin credencial el servicio con contraseña respondería `401` (`motor/treballador.mjs:13-15` (`credentials: 'same-origin'`); `T-014`).
+- No hay prueba automática con un navegador real (`motor/README.md:86` (`No hi ha cap prova automàtica amb un navegador`)): RNF-007 se comprueba a mano en `T-F06-05` y en la UAT (R-019, R-028).
 - Actualizar Pyodide cambia la versión de Python del navegador: exige cambiar el `lock` y volver a comprobar la igualdad con la línea de órdenes.

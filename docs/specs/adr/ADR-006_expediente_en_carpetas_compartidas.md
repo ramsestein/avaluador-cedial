@@ -5,7 +5,7 @@
 | Estado | **Propuesto, pendiente de aprobación del responsable técnico** (documenta una decisión ya implementada en `12c2ff5`) |
 | Fecha | 2026-12-14; revisado el 2026-12-15 (`T-F02-01`, segunda ejecución) |
 | Tarea | `T-F02-01` (petición `P-001`) |
-| Commit de referencia | `5c089f8`: las citas `ruta:líneas` se refieren a ese commit |
+| Commit de referencia | `5c089f8`: las citas `ruta:líneas` se refieren a ese commit, salvo las que llevan su propio ` @ <commit>` (documentos del repositorio, que cambian) |
 | Requisitos y restricciones | RF-027; RF-028; RN-014; RNF-003; RNF-010; R-005, R-011 y R-012; resumen §2 («Fuera del alcance»: cuentas individuales, permisos por usuario y base de datos); control CT-65 |
 
 ## Contexto
@@ -42,8 +42,8 @@ El expediente es un conjunto pequeño (como máximo 79 ficheros de texto) de dat
 ## Consecuencias
 
 - **Sin identidad de las personas.** La auditoría solo registra el usuario de la credencial compartida o `anonim`, y la dirección de red (R-011, `Q-022`). No hay control de acceso por rol: el Estándar §7.2 se cumple solo en la autenticación (`docs/specs/seguridad/modelo_amenazas.md` §9).
-- **Gana la última escritura**, sin aviso (`portal/README.md:123` (`Són compartides`)). Aceptado para 5 personas concurrentes (resumen §3.2).
+- **Gana la última escritura**, sin aviso (`portal/README.md:123 @ 5c089f8` (`Són compartides`)). Aceptado para 5 personas concurrentes (resumen §3.2).
 - **Sin cifrado en reposo.** Los ficheros están en claro en el volumen. Aceptable solo con datos ficticios (S-001, R-005).
-- **Sin volumen, cada despliegue vacía el expediente** (`portal/README.md:120` (`sense volum, l’expedient es buida`); R-012).
+- **Sin volumen, cada despliegue vacía el expediente** (`portal/README.md:120 @ 5c089f8` (`sense volum, l’expedient es buida`); R-012).
 - **Cambios de formato.** Sin migraciones: un cambio en la lista o en el formato exige subir la versión (`cedial-carpetes-1.1`) y decidir qué se hace con lo guardado (`docs/specs/modelo_datos.md` §7).
 - Un uso con expedientes reales invalida este ADR.

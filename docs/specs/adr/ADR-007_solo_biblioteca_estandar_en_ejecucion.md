@@ -5,7 +5,7 @@
 | Estado | **Propuesto, pendiente de aprobación del responsable técnico** |
 | Fecha | 2026-12-14; revisado el 2026-12-15 (`T-F02-01`, segunda ejecución) |
 | Tarea | `T-F02-01` (petición `P-001`) |
-| Commit de referencia | `5c089f8`: las citas `ruta:líneas` se refieren a ese commit |
+| Commit de referencia | `5c089f8`: las citas `ruta:líneas` se refieren a ese commit, salvo las que llevan su propio ` @ <commit>` (documentos del repositorio, que cambian) |
 | Requisitos y restricciones | Resumen §12 («Stack obligatorio»); RN-010; RNF-004; RNF-007; RNF-008; controles CT-15, CT-16, CT-45, CT-46 |
 
 ## Contexto
@@ -36,11 +36,11 @@ Se propone la opción C:
 
 ## Justificación
 
-El resumen fija la restricción (§12) y el plan de `P-001` la mantiene: dependencias nuevas «solo de desarrollo y de CI» (`docs/peticiones/P-001_20261214-2108.md:107` (`Solo de desarrollo y de CI`)). Con la aplicación sin dependencias, la cadena de suministro en ejecución se reduce al intérprete de la plataforma y a Pyodide.
+El resumen fija la restricción (§12) y el plan de `P-001` la mantiene: dependencias nuevas «solo de desarrollo y de CI» (`docs/peticiones/P-001_20261214-2108.md:107 @ 5c089f8` (`Solo de desarrollo y de CI`)). Con la aplicación sin dependencias, la cadena de suministro en ejecución se reduce al intérprete de la plataforma y a Pyodide.
 
 ## Consecuencias
 
-- El análisis de dependencias (CT-46) se hace sobre las herramientas de desarrollo y sobre Pyodide; para la aplicación no hay nada que analizar (`T-F07-02`). En `44207d0`, `pip-audit` sin vulnerabilidades y licencias 43 de 43 (dato de quien coordina).
+- El análisis de dependencias (CT-46) se hace sobre las herramientas de desarrollo y sobre Pyodide; para la aplicación no hay nada que analizar (`T-F07-02`). En `44207d0`, `pip-audit` sin vulnerabilidades y licencias 43 de 43 (`docs/logs/T-F05-01_20261215-0030.md:53-54 @ 337288c` (`No known vulnerabilities found`, `components: 43`); repetido con el intérprete exigido en `docs/logs/T-F06-02_20261215-0149.md:233-238 @ 337288c` (`components: 43`)).
 - Sin exportador de métricas ni cliente de trazas: `/metriques` se escribe a mano (`docs/specs/observabilidad.md` §4) y no hay trazas distribuidas (ADR-008).
 - Las herramientas no se instalan en la imagen desplegada: la construcción de Sliplane ejecuta la batería, no el linter ni la cobertura, que solo corren en GitHub Actions.
 - Actualizar una herramienta es un cambio revisable: se regenera el fichero con huellas y puede cambiar lo que el linter marca. La línea base del motor (ADR-004) se mide con la versión fijada.

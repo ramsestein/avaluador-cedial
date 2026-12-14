@@ -5,7 +5,7 @@
 | Estado | **Propuesto, pendiente de aprobación del responsable técnico** |
 | Fecha | 2026-12-14; revisado el 2026-12-15 (`T-F02-01`, segunda ejecución) |
 | Tarea | `T-F02-01` (petición `P-001`) |
-| Commit de referencia | `5c089f8`: las citas `ruta:líneas` se refieren a ese commit |
+| Commit de referencia | `5c089f8`: las citas `ruta:líneas` se refieren a ese commit, salvo las que llevan su propio ` @ <commit>` (documentos del repositorio, que cambian) |
 | Requisitos y restricciones | Resumen §12 («HTML y JavaScript sin dependencias»; `node` solo para tests); RNF-004; RNF-008; RF-021 … RF-023 y RF-026; controles CT-16 y CT-35 |
 
 ## Contexto
@@ -27,7 +27,7 @@ Las herramientas habituales de JavaScript (ESLint, Prettier, TypeScript) se inst
 
 Se propone la opción B:
 
-- **Sintaxis:** `scripts/qualitat.py` comprueba con `node` la sintaxis de cada fichero `.js` y `.mjs` publicado y de cada script de las páginas (`scripts/qualitat.py:225` (`def js`)). En `44207d0`, 19 scripts correctos (dato de quien coordina).
+- **Sintaxis:** `scripts/qualitat.py` comprueba con `node` la sintaxis de cada fichero `.js` y `.mjs` publicado y de cada script de las páginas (`scripts/qualitat.py:225` (`def js`)). En `44207d0`, 19 scripts correctos (`docs/logs/T-F05-01_20261215-0030.md:37-38 @ 337288c` (`scripts comprovats: 19`); repetido en `docs/logs/T-F06-02_20261215-0149.md:181-183 @ 337288c` (`scripts comprovats: 19`)).
 - **Comportamiento:** las pruebas ejecutan el JavaScript real con `node` y un DOM mínimo: formulario, revisor, pipeline, expediente y motor (`tests/test_formulari*.py`, `tests/test_revisor_*.py`, `tests/test_pipeline.py`, `tests/test_expedient_navegador.py`, `tests/test_motor_navegador.py`; 29 y 25 pruebas en los dos últimos), y lo que crea el JavaScript se comprueba también para accesibilidad (`tests/test_accessibilitat.py`, `T-012`).
 - **Seguridad:** el escapado de lo que se inserta en las páginas tiene su test (`tests/test_escapament_html.py`); CodeQL analiza JavaScript con `security-extended` (`.github/workflows/codeql.yml:27-34` (`security-extended`)).
 - **Estilo:** el del código existente; lo revisa quien revisa el cambio.

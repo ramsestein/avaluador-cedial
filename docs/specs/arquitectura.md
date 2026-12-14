@@ -1,7 +1,7 @@
 # Arquitectura — Avaluador CEDIAL
 
 > **Estado:** propuesto, pendiente de aprobación del responsable técnico (`T-F02-01`, segunda ejecución; petición `P-001`).
-> **Commit de referencia:** `5c089f8` (código congelado; el último cambio de código es `44207d0`). Toda cita `ruta:líneas` de este documento se refiere a ese commit; el nombre entre paréntesis que la sigue es el símbolo o el texto que contienen esas líneas.
+> **Commit de referencia:** `5c089f8` (código congelado; el último cambio de código es `44207d0`). Toda cita `ruta:líneas` de este documento se refiere a ese commit, salvo las que llevan su propio ` @ <commit>` (documentos del repositorio, que cambian); el nombre entre paréntesis que la sigue es el símbolo o el texto que contienen esas líneas.
 > **Qué describe:** el sistema tal como es en `5c089f8`. Lo que añadió el incremento I01 se nombra con su tarea (`T-001` … `T-014`); su diseño está en `docs/specs/incrementos/I01/diseno_tecnico.md` y aquí no se repite. Lo que no existe en el commit se escribe **«no existe en `5c089f8`»**, con la fase que lo trata.
 > **Contrato:** `docs/RESUMEN_PROYECTO.md` v0.3, borrador; la puerta 1 no está superada (resumen §17). Los identificadores `RF`, `RNF`, `RN`, `INT`, `USR`, `R`, `OKR` y `KPI` son los del resumen.
 
@@ -189,9 +189,9 @@ flowchart TB
 | Arranque | `python portal/serveix.py --adreca 0.0.0.0`; puerto de `PORT` o 8080 | `railpack.json:19` (`startCommand`), `portal/serveix.py:708-714` (`def port_de`) |
 | Variables | Las ocho del diagrama; ninguna obligatoria. `CEDIAL_ESCRIPTURES_PER_MINUT`, entero de 1 a 100 000 (`T-013`) | `.env.example`; `portal/serveix.py:98-99` (`CEDIAL_ESCRIPTURES_PER_MINUT`, `MAXIM_ESCRIPTURES = 100_000`), `portal/serveix.py:717-724` (`def limits_de`) |
 | Salud | `/salut`, que la plataforma consulta | `portal/README.md:91` (`/salut`) |
-| Datos | Carpeta de `CEDIAL_DADES` o `_dades/` junto al proyecto; sin volumen se vacía en cada despliegue | `portal/serveix.py:703-705` (`def carpeta_dades`), `portal/README.md:120` (`sense volum`) |
+| Datos | Carpeta de `CEDIAL_DADES` o `_dades/` junto al proyecto; sin volumen se vacía en cada despliegue | `portal/serveix.py:703-705` (`def carpeta_dades`), `portal/README.md:120 @ 5c089f8` (`sense volum`) |
 | Parada | `SIGTERM` detiene el servidor | `portal/serveix.py:1230` (`SIGTERM`) |
-| HTTPS | Lo termina la plataforma; el proceso habla HTTP | `portal/README.md:97` (`amb HTTPS`). **No verificado**: el entorno no está desplegado |
+| HTTPS | Lo termina la plataforma; el proceso habla HTTP | `portal/README.md:97 @ 5c089f8` (`amb HTTPS`). **No verificado**: el entorno no está desplegado |
 | Entornos | Local, pruebas (CI) y validación; sin producción | ADR-009 |
 | Contenedor | Sin `Dockerfile`; la imagen la produce Railpack | ADR-003 |
 
@@ -265,7 +265,7 @@ Es un control de acceso de entorno de validación con datos ficticios. No cumple
 | Aspecto | Diseño | Fuente |
 |---|---|---|
 | Dependencias en ejecución | El proceso y la carpeta de datos. Ninguna llamada saliente | `portal/serveix.py:25` (`cap altre servei`) |
-| Tiempo máximo en el servidor | 30 s para recibir la petición entera (línea, cabeceras y cuerpo); pasado ese tiempo, `408` con `PET-408`. No cubre la descarga lenta de la respuesta (I01 §5.11). Qué significan los 30 s: `Q-052` | `portal/serveix.py:214-216` (`TEMPS_CONNEXIO = 30`), `portal/serveix.py:737-764` (`class Entrada`), `portal/serveix.py:819` (`send_error(408)`) (`T-003`, `T-011`) |
+| Tiempo máximo en el servidor | 30 s para recibir la petición entera (línea, cabeceras y cuerpo). Pasado ese tiempo: si ya llegó la primera línea (cabeceras o cuerpo a medias), `408` con `PET-408`; si no llegó ni esa, la conexión se cierra sin respuesta, aunque queda una línea `WARN` de la operación `peticio` en el registro, sin `status`. No cubre la descarga lenta de la respuesta (I01 §5.11). Qué significan los 30 s: `Q-052` | `portal/serveix.py:214-216` (`TEMPS_CONNEXIO = 30`), `portal/serveix.py:737-764` (`class Entrada`), `portal/serveix.py:817-819` (`send_error(408)`), `portal/serveix.py:858-860` (`def log_message`), `tests/test_limits.py:241-246` (`test_a_connection_that_says_nothing_is_closed_without_an_answer`) (`T-003`, `T-011`) |
 | Cola de escucha | 128 conexiones pendientes | `portal/serveix.py:1165` (`request_queue_size = 128`) (`T-013`) |
 | Tiempo máximo en el navegador | Una evaluación de más de 120 s se detiene y el hilo se descarta | `motor/expedient.js:25` (`ESPERA_MAXIMA = 120000`), `motor/expedient.js:466-473` (`L’avaluació ha trigat massa`) |
 | Reintentos | El navegador no reintenta un guardado fallido: se muestra y la persona decide. El motor se vuelve a cargar con un botón. La copia reintenta un `429` hasta cinco veces esperando `Retry-After` | `motor/expedient.js:175` (`async function enviaAlServidor`), `motor/index.html:98` (`Torna a carregar el motor`), `portal/copia.py:95-99` (`INTENTS = 5`) |

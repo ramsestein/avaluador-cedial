@@ -5,8 +5,8 @@
 | Estado | **Propuesto, pendiente de aprobación del responsable técnico** |
 | Fecha | 2026-12-14; revisado el 2026-12-15 (`T-F02-01`, segunda ejecución) |
 | Tarea | `T-F02-01` (petición `P-001`) |
-| Commit de referencia | `5c089f8`: las citas `ruta:líneas` se refieren a ese commit |
-| Requisitos y restricciones | Resumen §12 (entornos) y §13 (operación); S-001; Q-008; INT-003; RNF-002; R-002; decisión del responsable (`docs/peticiones/P-001_20261214-2108.md:86` (`entorno de validación`)); controles CT-18, CT-63 … CT-76 |
+| Commit de referencia | `5c089f8`: las citas `ruta:líneas` se refieren a ese commit, salvo las que llevan su propio ` @ <commit>` (documentos del repositorio, que cambian) |
+| Requisitos y restricciones | Resumen §12 (entornos) y §13 (operación); S-001; Q-008; INT-003; RNF-002; R-002; decisión del responsable (`docs/peticiones/P-001_20261214-2108.md:86 @ 5c089f8` (`entorno de validación`)); controles CT-18, CT-63 … CT-76 |
 
 ## Contexto
 
@@ -46,6 +46,6 @@ Un entorno llamado «producción» con datos ficticios no añade garantías y au
 ## Consecuencias
 
 - **No hay ensayo previo:** un despliegue defectuoso que pase los tests lo ven los validadores. Mitigación: prueba de humo inmediata, ventana de mantenimiento fuera del horario laboral (resumen §13) y vuelta atrás redesplegando el commit anterior (`T-F09-03`).
-- **El volumen es único:** la copia previa a un despliegue (`portal/copia.py`, RF-030) es la única red para el expediente (R-012, R-023).
+- **El volumen es único:** la copia previa a un despliegue (`portal/copia.py`, RF-030) es la única red para el expediente (R-012, R-030).
 - `CEDIAL_ENTORN` distingue en el log el entorno; sus valores previstos son `local`, `proves` y `validacio`.
 - Si el CEDIAL aprueba las reglas y se plantea un uso real, hay que crear producción y revisar este ADR junto con ADR-003 y ADR-006.

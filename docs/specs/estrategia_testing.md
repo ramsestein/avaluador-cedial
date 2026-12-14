@@ -1,14 +1,14 @@
 # Estrategia de pruebas — Avaluador CEDIAL
 
 > **Estado:** propuesto, pendiente de aprobación del responsable técnico (`T-F02-01`, segunda ejecución; petición `P-001`).
-> **Commit de referencia:** `5c089f8`. Toda cita `ruta:líneas` se refiere a ese commit; el nombre entre paréntesis es el símbolo o el texto que contienen esas líneas.
+> **Commit de referencia:** `5c089f8`. Toda cita `ruta:líneas` se refiere a ese commit, salvo las que llevan su propio ` @ <commit>` (documentos del repositorio, que cambian); el nombre entre paréntesis es el símbolo o el texto que contienen esas líneas.
 
 ## 1. Punto de partida
 
 | Dato | Valor | Fuente |
 |---|---|---|
-| Pruebas | 545 `def test_` en 46 ficheros `tests/test_*.py`, todas con `unittest` (recuento estático en `5c089f8`) | `grep -c "def test_"`. La batería completa dio 545 pruebas correctas en `44207d0`, último cambio de código (dato de quien coordina; **esta ejecución no la ha vuelto a pasar**) |
-| Cobertura | 95,0 % global (3944 sentencias, 170 sin ejecutar). Lógica crítica: m05 95,2 %, m06 92,4 %, m07 97,2 %, m08 94,6 %, m09 93,9 %, m10 97,5 %, m11 100 %, m12 100 %, `motor_cedial/__main__.py` 97,5 %, `portal/serveix.py` 98,1 % | `python scripts/qualitat.py` en `44207d0`, todas las comprobaciones correctas (dato de quien coordina; no repetido aquí) |
+| Pruebas | 545 `def test_` en 46 ficheros `tests/test_*.py`, todas con `unittest` (recuento estático en `5c089f8`) | `grep -c "def test_"`. La batería completa dio 545 pruebas correctas en `44207d0`, último cambio de código (ejecución registrada: `docs/logs/T-F05-01_20261215-0030.md:48 @ 337288c` (`Ran 545 tests`); con el intérprete exigido, `docs/logs/T-F06-02_20261215-0149.md:46-53 @ 337288c` (`Ran 545 tests in 135.097s`); **esta ejecución no la ha vuelto a pasar**) |
+| Cobertura | 95,0 % global (3944 sentencias, 170 sin ejecutar). Lógica crítica: m05 95,2 %, m06 92,4 %, m07 97,2 %, m08 94,6 %, m09 93,9 %, m10 97,5 %, m11 100 %, m12 100 %, `motor_cedial/__main__.py` 97,5 %, `portal/serveix.py` 98,1 % | `python scripts/qualitat.py` en `44207d0`, todas las comprobaciones correctas (ejecución registrada: `docs/logs/T-F05-01_20261215-0030.md:49-51 @ 337288c` (`95.0%`); desglose por módulo con el intérprete exigido, `docs/logs/T-F06-02_20261215-0149.md:199-226 @ 337288c` (`92.4%`); no repetido aquí) |
 | Matriz del CI | Python 3.12 en Linux y Windows; 3.9 en Ubuntu 24.04 y Windows; node 24 | `.github/workflows/tests.yml:23-27` (`ubuntu-24.04`). **Ningún workflow se ha ejecutado para el código de I01** (`Q-044`) |
 | Batería en el despliegue | Entera, antes de construir el sitio | `railpack.json:13` (`unittest discover`) |
 | Navegador real | **No hay ninguna prueba automática en un navegador real** | `motor/README.md:86` (`No hi ha cap prova automàtica amb un navegador`) |

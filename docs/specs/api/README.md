@@ -17,7 +17,7 @@ La única API del sistema es la del servidor, `portal/serveix.py`. La usan las p
 | Fichero del expediente | `/dades/{carpeta}/{fitxer}` | `GET`, `HEAD`, `PUT`, `DELETE` | `portal/serveix.py:1065-1080` (`def carpetes`), `portal/serveix.py:1097-1158` (`def canvia`) | Anterior a Kodex; límite `T-003`; auditoría `T-002` |
 | Todas las carpetas | `/dades/` | `DELETE` | `portal/serveix.py:1097-1158` (`def canvia`) | Anterior a Kodex; auditoría `T-002` |
 
-`openapi.yaml` declara además lo que el servidor responde cuando se usa mal una ruta: `PUT` y `DELETE` sobre `/salut` y `/metriques` (`405`), `PUT` sobre `/dades/` y sobre el sitio (`404`), y `POST`, `PATCH` y `OPTIONS` en todas las rutas (`501`).
+`openapi.yaml` declara además lo que el servidor responde cuando se usa mal una ruta: `PUT` y `DELETE` sobre `/salut` y `/metriques` (`405`), `GET` y `HEAD` sobre `/dades/` (`404` `DAD-404`: no es ningún fichero de la lista), `PUT` sobre `/dades/` y `PUT` y `DELETE` sobre `/dades/expedient.js`, sobre `/` y sobre el resto del sitio (`404` `DAD-404`: no hay nada que guardar ni quitar; `portal/serveix.py:1031-1038` (`amb_carpetes`), `portal/serveix.py:1071-1074` (`DAD-404`), `portal/serveix.py:1121-1124` (`Aquí no s’hi pot desar res`)), y `POST`, `PATCH` y `OPTIONS` en todas las rutas (`501`). Las seis combinaciones de `404` (`GET` y `HEAD` sobre `/dades/`, `PUT` y `DELETE` sobre `/dades/expedient.js`, `PUT` y `DELETE` sobre `/`) las añadió la tercera ejecución de `T-F02-01` por el hallazgo N-01 de `T-F02-02`; es una propuesta pendiente de `Q-191`, que pregunta si el contrato recoge los usos indebidos que no tienen operación. `GET /` y `HEAD /` ya no declaran `404`: el servidor no arranca sin `index.html` (`portal/serveix.py:249` (`index.html`)).
 
 ## 2. Métodos e idempotencia
 
@@ -164,4 +164,4 @@ python -m openapi_spec_validator docs/specs/api/openapi.yaml
 docs/specs/api/openapi.yaml: OK
 ```
 
-El fichero se genera desde un guion de la tarea que no forma parte del repositorio; la salida y la comprobación estructural (43 operaciones con `operationId` único, ningún componente sin usar, los 20 códigos de `ERRORS` presentes en alguna respuesta, ninguna respuesta a `HEAD` con cuerpo salvo los rechazos `PET-*` de §4) están en el log `docs/logs/T-F02-01_*` de esta ejecución. Dónde se valida de forma permanente (CI u otra herramienta) es `Q-064`.
+El fichero se generó desde un guion de la tarea que no forma parte del repositorio (y la tercera ejecución añadió a mano las seis declaraciones de `404` de §1); la salida y la comprobación estructural (49 operaciones con `operationId` único, ningún componente sin usar, los 20 códigos de `ERRORS` presentes en alguna respuesta, ninguna respuesta a `HEAD` con cuerpo salvo los rechazos `PET-*` de §4) están en el log `docs/logs/T-F02-01_*` de esta ejecución. Dónde se valida de forma permanente (CI u otra herramienta) es `Q-064`.
