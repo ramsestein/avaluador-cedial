@@ -3,6 +3,7 @@
 > **Tarea:** `T-F07-02` · **Controles:** CT-46, CT-47 · **Documento n.º** de `docs/MATRIZ_DOCUMENTAL.md`: el que fija esa ruta.
 > **Estado:** propuesta del agente, pendiente de la aprobación del responsable técnico. Nada de lo que sigue está aprobado.
 > **Commit escaneado:** `5c089f8` (código congelado; el último cambio de código es `44207d0`). `git diff --stat 5c089f8 -- portal scripts revisor .github pyproject.toml motor motor_cedial formulari demo pipeline index.html` no mostró diferencias al terminar.
+> **Segunda ejecución (2026-12-15):** corrige los hallazgos AU-08 y AU-10 de `docs/auditorias/T-F07-07.md` (`:127`, `:134`): el registro de excepciones existe y se enlaza (§7, §10), la hora de las ejecuciones es la del log (§2) y el recuento de inserciones de HTML es el comprobado (§3.4). No se ha vuelto a ejecutar ningún escáner: los resultados, las salidas y los tres escaneos sin ejecutar (CodeQL, `gitleaks`, ZAP; AU-03) siguen como estaban.
 > **Fuentes:** el árbol de trabajo en ese commit, la salida literal de cada orden (más abajo), `docs/RESUMEN_PROYECTO.md` §14, el Estándar §7.5, §7.6 y §7.10, y los ficheros que cada afirmación cita.
 
 ## 1. Resumen
@@ -29,7 +30,7 @@
 
 | Dato | Valor |
 |---|---|
-| Fecha y hora de las ejecuciones | 2026-12-15, entre las 00:35 y las 01:10 (+09:00) |
+| Fecha y hora de las ejecuciones | 2026-12-15, de las 00:35 a las 00:50 (+09:00): `docs/logs/T-F07-02_20261215-0050.md:18` → «2026-12-15 00:35 / 00:50 (+09:00)». La primera versión de este informe decía «01:10», hora imposible: su commit, `554c329`, es de las 00:52:45 (`git log -1 --format=%ad --date=iso 554c329`) |
 | Sistema | Windows 11, Git Bash |
 | Python | 3.12.10 (el del entorno virtual de desarrollo) |
 | `ruff` | 0.17.7 (fijado en `requirements-dev.in:4`) |
@@ -94,7 +95,7 @@ Los 38 hallazgos están **todos en `tests/`** (17 ficheros de prueba de los 50 q
 ### 3.4. Límites del SAST
 
 - **Falsos negativos que se conocen.** `portal/obte_pyodide.py:77` y `:114` pasan `urllib.request.urlopen` como valor por defecto de un parámetro, no como llamada, y `ruff` no lo marca (`S310`). Revisado a mano: la dirección debe empezar por `https://github.com/pyodide/pyodide/releases/download/` (`portal/obte_pyodide.py:30,80-81`) y el archivo se verifica por tamaño y huella antes de abrirlo (`portal/obte_pyodide.py:88-92`). No hay temporizador en esa llamada: ver el hallazgo H-12 de `docs/generada/revision_codigo.md`.
-- **Solo Python.** El JavaScript de las páginas (19 scripts, `python scripts/qualitat.py js`) solo pasa `node --check` (sintaxis). No hay SAST de JavaScript ejecutado: lo haría CodeQL (§3.5). Como comprobación manual, la búsqueda de sumideros peligrosos (`eval`, `new Function`, `document.write`: 0; `innerHTML`/`insertAdjacentHTML`/`outerHTML`: 26 usos en las páginas y sus scripts, la interpolación de cada uno revisada en `docs/generada/revision_codigo.md` §4.3, H-19) no sustituye a un análisis.
+- **Solo Python.** El JavaScript de las páginas (19 scripts, `python scripts/qualitat.py js`) solo pasa `node --check` (sintaxis). No hay SAST de JavaScript ejecutado: lo haría CodeQL (§3.5). Como comprobación manual, la búsqueda de sumideros peligrosos (`eval`, `new Function`, `document.write`: 0; `innerHTML`/`insertAdjacentHTML`/`outerHTML`: 21 líneas con 27 apariciones en las páginas y sus scripts —`demo/index.html` 3, `formulari/index.html` 3, `pipeline/index.html` 8, `revisor/index.html` 4 y `revisor/actors-rols.js` 3; no hay ninguna `outerHTML`—, recuento con `git grep` en `5c089f8`; la interpolación de cada una se revisó en `docs/generada/revision_codigo.md` §4.3, H-19, y en `docs/auditorias/T-F07-07.md` §3.2) no sustituye a un análisis.
 - `ruff` con `S` es un subconjunto de `bandit`; no es un SAST de flujo de datos.
 
 ### 3.5. CodeQL: no ejecutado
@@ -232,7 +233,19 @@ Las 10 coincidencias del historial son las mismas familias que las del árbol, e
 | E-04 | patrones de secretos | 19 coincidencias (9 en el árbol, 10 en el historial, mismas familias), 0 secretos | Informativa | Falsos positivos y valores de prueba (§6) | Cerrado, a confirmar |
 | E-05 | revisión manual de `obte_pyodide.py` | `urlopen` sin temporizador (falso negativo de `ruff`) | Baja | Tarea de corrección propuesta (H-12 de `revision_codigo.md`) | Abierto |
 
-**No hay vulnerabilidades críticas ni altas, ni excepciones de riesgo vigentes.** El registro de excepciones de seguridad (`T-F07-03`, Q-025) no existe todavía.
+**No hay vulnerabilidades críticas ni altas, ni excepciones de riesgo vigentes.** El registro de excepciones de seguridad existe: `docs/generada/seguridad/excepciones.md` (`T-F07-03`; ruta de `docs/MATRIZ_DOCUMENTAL.md:80`; Q-025 pregunta si debe ser otra). Todas sus filas son propuestas y ninguna está aprobada (`docs/generada/seguridad/excepciones.md:4` → «Ninguna excepción está aprobada»), de modo que «vigente» sigue siendo «ninguna». Se escribió sin leer este informe (`docs/generada/seguridad/excepciones.md:6` → «No he leído `docs/generada/informe_escaneos.md`»), y por eso los hallazgos de esta tabla se asignan aquí a sus filas (citas @ `b1ab940`; la segunda ejecución de `T-F07-03` puede cambiar los números de línea, no los identificadores):
+
+| Hallazgo | Fila del registro | Qué dice la fila |
+|---|---|---|
+| E-01 (`ruff S` en `tests/`, supresión de `scripts/qualitat.py:79`) | EX-T02 (`excepciones.md:41`) y EX-T03 (`:42`) | Reglas `S101`, `S311`, `S603` y `S607` desactivadas en las pruebas; 12 `# noqa`, ninguno `nosec`, `type: ignore` ni `pragma`. Coincide con §3.3 |
+| Carpetas que `ruff` no mira (§3, `pyproject.toml:9`) | EX-T04 (`excepciones.md:43`) | `_site`, `_dades`, `sortides`, `exemples`, `disseny`, `referencies` |
+| E-04 (patrones de secretos) | EX-12 (`excepciones.md:31`) para los nombres de dos personas en el historial público (R-013), que este informe no buscó (§6.2); el resto son falsos positivos y valores de prueba, sin fila | EX-12 no es dispensable sin decisión expresa (`excepciones.md:53`) |
+| E-05 (`urlopen` sin temporizador) | Sin excepción: H-12 de `docs/generada/revision_codigo.md` propone una corrección | — |
+| Pyodide, Python y Node de la plataforma sin escáner (§4, `Q-145`) | EX-T06 (`excepciones.md:45`), con HS-12 y R-023 (`:66`) | Versiones no exactas y componentes sin escaneo |
+| CodeQL y `gitleaks` sin ejecutar (§3.5, §6) | EX-T04 (`excepciones.md:43`) y EX-T07 (`:46`) los citan como control compensatorio «no ejecutado»; R-025 (`:68`) | Ningún análisis del CI se ha ejecutado |
+| ZAP sin ejecutar y sin bloquear (§1, §10) | EX-T05 (`excepciones.md:44`), `Q-144` | `fail_action: false`; «Avisos de ZAP registrados aquí: ninguno» |
+
+El registro no tiene filas de resultados de escáneres de CI (`docs/generada/seguridad/excepciones.md:83`) porque ninguno se ha ejecutado; cuando se ejecuten, sus avisos entran en este informe y en ese registro (`excepciones.md:5`, `:78`).
 
 ## 8. Contenedores e infraestructura
 
@@ -257,9 +270,9 @@ Las 10 coincidencias del historial son las mismas familias que las del árbol, e
 | Quién | Qué |
 |---|---|
 | Responsable técnico | Subir `kodex/arranque-y-cierre` y abrir la pull request del grupo (Q-044); leer el resultado de `CodeQL`, de `gitleaks` (job `secrets`) y de ZAP (artefacto `zap-<commit>`), y pasarlos a este informe; aprobar o rechazar los `N/A` de §8 |
-| Responsable de seguridad | Decidir si ZAP debe bloquear (hoy `fail_action: false`, `.github/workflows/qualitat.yml:103`; el Estándar §7.6 exige bloquear ante críticas o altas) y crear el registro de excepciones (`T-F07-03`, Q-025) |
+| Responsable de seguridad | Decidir si ZAP debe bloquear (hoy `fail_action: false`, `.github/workflows/qualitat.yml:103`; el Estándar §7.6 exige bloquear ante críticas o altas) y decidir, fila por fila, las excepciones de `docs/generada/seguridad/excepciones.md` que traten lo de este informe (EX-T02 a EX-T07, EX-12; `excepciones.md:75`), y resolver Q-025 (ruta del registro) |
 | Responsable técnico | Decidir la licencia del proyecto y el aviso de Pyodide (`Q-146`) |
 
 ## 11. Citas y verificación
 
-Todas las citas `ruta:líneas` de este informe son del commit `5c089f8`. Se comprobaron con un guion que lee cada fichero con `git show 5c089f8:<ruta>` y verifica que el número de línea existe: el resultado está en el log de la tarea.
+Las citas de código `ruta:líneas` de este informe son del commit `5c089f8`; las de documentos (`docs/…`, `portal/README.md`), de `b1ab940`; las de logs, del árbol de trabajo. Se comprobaron con un guion que lee cada fichero con `git show <commit>:<ruta>` y verifica que el número de línea existe. En la segunda ejecución el guion revisó 676 citas de los cuatro informes corregidos (676 correctas, 0 fallidas); el resultado está en el log de la tarea. El guion comprueba que la línea existe, no que diga lo que se afirma; eso se leyó a mano.

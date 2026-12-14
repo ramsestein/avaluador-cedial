@@ -50,6 +50,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
 | 2026-12-15 | [`T-F07-02_20261215-0050.md`](../../docs/logs/T-F07-02_20261215-0050.md) | Escaneos locales con herramientas reales: ruff S sin hallazgos con la configuración del proyecto, pip-audit sin vulnerabilidades, 43/43 licencias, 0 secretos en árbol e historial. CodeQL, gitleaks y ZAP sin ejecutar (rama sin subir). CT-46, CT-47 PENDING. Preguntas Q-145…Q-147. |
+| 2026-12-15 | [`T-F07-02_20261215-0133`](../../docs/logs/T-F07-02_20261215-0133.md) | Correcciones de la auditoría T-F07-07 (AU-08, AU-10): el registro de excepciones existe y se enlaza; 25 uses: en los flujos; hora real del informe. CodeQL, gitleaks y ZAP siguen sin ejecutar (AU-03). CT-46 PENDING. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
