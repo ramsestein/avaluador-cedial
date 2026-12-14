@@ -48,18 +48,26 @@ El proceso termina con `SIGTERM` (lo que envía un contenedor) o Ctrl-C: cierra 
 
 ## 5. Actualización
 
-1. El cambio llega a `main` por Pull Request aprobado por el responsable técnico (flujo de Kodex, `AGENTS.md` §4). `main` no está protegida y el responsable pidió «No toques el repo» (`Q-019`).
-2. Cada `push` a la rama vuelve a construir y a desplegar (se puede desactivar en el servicio: `portal/README.md:97 @ 5c089f8`). La construcción pasa toda la batería antes de servir nada (`railpack.json:13 @ 5c089f8`).
-3. **Reinicio y ventana:** cada despliegue reinicia el servicio; con volumen, el servicio deja de responder unos momentos mientras cambia de versión (`portal/README.md:120 @ 5c089f8`). El resumen propone hacer mantenimiento fuera de lunes a viernes 8:00–18:00 (hora de Barcelona) (resumen §13). Avisar antes a los validadores: no hay canal (`Q-125`).
-4. **Comprobar el despliegue:** ejecutar a mano el flujo «Verifica el desplegament» (`.github/workflows/desplegament.yml:10-52 @ 5c089f8`; entradas: dirección, `escriu`, número de módulos) o, en local, `python portal/fum.py https://<dirección> [--escriu] [--exigeix-moduls N]`. Si falla, el despliegue no se da por bueno: [`rollback.md`](rollback.md).
-5. Tras un despliegue sin volumen el expediente está vacío (`portal/README.md:120 @ 5c089f8`): [runbook de restauración](runbooks/restaurar_expediente.md). Tras cualquiera, alguien debe pulsar «Avalua tots els mòduls que tenen entrada» para que KPI-01 (19 de 19) se pueda medir (`portal/fum.py:31-32 @ 5c089f8`).
-6. Dependencias y acciones de CI: [`operacion_continua.md`](operacion_continua.md).
+1. **Copia previa del expediente: obligatoria antes de cada despliegue** (`docs/generada/despliegue.md:84`, §5.2 paso 2; ADR-009: «la única red para el expediente», `docs/specs/adr/ADR-009_un_unico_entorno_desplegado_validacion.md:49 @ b13a318`). Hay que hacerla **antes** de integrar el cambio en `main`, porque la integración dispara el despliegue. Con `CEDIAL_USUARI` y `CEDIAL_CONTRASENYA` en el entorno (nunca en la orden):
+
+   ```sh
+   python portal/copia.py desa --origen https://<dirección> --sortida copia-<AAAAMMDD>.zip
+   python portal/copia.py comprova copia-<AAAAMMDD>.zip
+   ```
+
+   `desa` debe acabar con `Còpia desada` y `comprova` con código 0 (`portal/copia.py:585-590 @ 5c089f8`). Guardar el fichero fuera del repositorio. Sin esta copia, el paso 6 no tiene de dónde restaurar. Detalle: [copias y restauración](backups_y_restauracion.md) y [`despliegue.md`](despliegue.md) §5.2.
+2. El cambio llega a `main` por Pull Request aprobado por el responsable técnico (flujo de Kodex, `AGENTS.md` §4). `main` no está protegida y el responsable pidió «No toques el repo» (`Q-019`).
+3. Cada `push` a la rama vuelve a construir y a desplegar (se puede desactivar en el servicio: `portal/README.md:97 @ 5c089f8`). La construcción pasa toda la batería antes de servir nada (`railpack.json:13 @ 5c089f8`).
+4. **Reinicio y ventana:** cada despliegue reinicia el servicio; con volumen, el servicio deja de responder unos momentos mientras cambia de versión (`portal/README.md:120 @ 5c089f8`). El resumen propone hacer mantenimiento fuera de lunes a viernes 8:00–18:00 (hora de Barcelona) (resumen §13). Avisar antes a los validadores: no hay canal (`Q-125`; `Q-131` y `Q-135` son la misma pregunta, duplicadas).
+5. **Comprobar el despliegue:** ejecutar a mano el flujo «Verifica el desplegament» (`.github/workflows/desplegament.yml:10-52 @ 5c089f8`; entradas: dirección, `escriu`, número de módulos) o, en local, `python portal/fum.py https://<dirección> [--escriu] [--exigeix-moduls N]`. Si falla, el despliegue no se da por bueno: [`rollback.md`](rollback.md).
+6. Tras un despliegue sin volumen el expediente está vacío (`portal/README.md:120 @ 5c089f8`): restaurar la copia del paso 1 con el [runbook de restauración](runbooks/restaurar_expediente.md). Tras cualquiera, alguien debe pulsar «Avalua tots els mòduls que tenen entrada» para que KPI-01 (19 de 19) se pueda medir (`portal/fum.py:31-32 @ 5c089f8`).
+7. Dependencias y acciones de CI: [`operacion_continua.md`](operacion_continua.md).
 
 ## 6. Recuperación de un contenedor caído
 
 El servicio es un único proceso: si cae, no hay réplica. Qué hace Sliplane ante la caída o ante un `503` de `/salut` (reinicio, aviso): **no verificado** (`docs/specs/observabilidad.md:183 @ 5c089f8`). Procedimiento: [`runbooks/servicio_no_responde.md`](runbooks/servicio_no_responde.md). Resumen:
 
-1. Confirmar con `python portal/fum.py` (primera línea `FALLA Salut`).
+1. Confirmar con `python portal/fum.py`: la primera línea es la cabecera «Prova de fum de …» (`portal/fum.py:592`) y la comprobación que falla sale como `FALLA Salut: …`.
 2. Buscar `ENG-001` en el log y corregir la causa (tabla del runbook).
 3. Si el arranque falla tras un despliegue, desplegar el último commit bueno ([`rollback.md`](rollback.md)).
 4. Con volumen, el expediente sigue; sin volumen, se pierde y se restaura de una copia ([runbook](runbooks/restaurar_expediente.md)).
@@ -100,7 +108,7 @@ El servicio es un único proceso: si cae, no hay réplica. Qué hace Sliplane an
 | `python portal/copia.py desa --origen <dirección o carpeta> --sortida <zip>` | Copia | Sí, contra servicio local | `PENDING` |
 | `python portal/copia.py comprova <zip>` | Verificar una copia | Sí | `PENDING` |
 | `python portal/copia.py restaura --copia <zip> --desti <dirección o carpeta> [--substitueix]` | Restaurar | Sí: sin `--substitueix` (código 1, no escribe) y con él (código 0) | `PENDING` |
-| `python portal/auditoria.py verifica <carpeta de datos>` | Verificar la cadena | Sí: íntegra (0) y alterada (1) | `PENDING` |
+| `python portal/auditoria.py verifica <carpeta de datos>` | Verificar la cadena del registro activo (`<carpeta>/.auditoria/registre.jsonl`; no admite un fichero: para un archivo rotado, ver el [runbook](runbooks/auditoria_revisar_y_rotar.md) y `Q-171`) | Sí: íntegra (0) y alterada (1) | `PENDING` |
 | `python portal/serveix.py [--lloc … --dades … --adreca … --port …]` | Arrancar | Sí, con las variables de §2 y con valores inválidos (`ENG-001`, salida 2) | `PENDING` |
 
 El criterio «los comandos se han probado en staging» de `T-F10-01` **no se puede dar por cumplido**: no hay staging. Lo cierra quien despliegue (`T-F09-05`) repitiendo esta tabla.
@@ -121,7 +129,7 @@ El criterio «los comandos se han probado en staging» de `T-F10-01` **no se pue
 
 ## 10. Alertas y runbooks
 
-No hay sistema de alertas continuo (`docs/specs/observabilidad.md:181-187 @ 5c089f8`): hoy solo hay la comprobación de salud de la plataforma (no verificada), la revisión manual semanal ([`operacion_continua.md`](operacion_continua.md)) y, si se construye, la vigilancia programada (`Q-024`). **Hasta entonces, solo la caída completa tiene detección automática (riesgo propuesto R-015).** El catálogo `AL-01`…`AL-14` es del diseño; el documento `docs/generada/observabilidad/alertas.md` que cita la tarea **no existe todavía** (lo escribe `T-F08-03`): este manual se apoya en `docs/specs/observabilidad.md:193-208 @ 5c089f8`.
+No hay sistema de alertas continuo (`docs/specs/observabilidad.md:181-187 @ 5c089f8`): hoy solo hay la comprobación de salud de la plataforma (no verificada), la revisión manual semanal ([`operacion_continua.md`](operacion_continua.md)) y, si se construye, la vigilancia programada (`Q-024`). **Hasta entonces, solo la caída completa tiene detección automática (riesgo propuesto R-015).** El catálogo `AL-01`…`AL-14` es del diseño (`docs/specs/observabilidad.md:193-208 @ 5c089f8`); su implementación localizada, la señal de cada alerta y cómo probarla están en [`observabilidad/alertas.md`](observabilidad/alertas.md) (`T-F08-03`), que enlaza a su vez el runbook de cada alerta.
 
 | Alerta | Gravedad | Qué | Runbook |
 |---|---|---|---|
@@ -154,4 +162,4 @@ Todo recae en `ramsestein` (resumen §13: responsable de responder a alertas, de
 - `SIGTERM` en Linux (`docs/logs/T-F04-03_20261214-2149.md`).
 - Que los umbrales de RNF-001 y RNF-003 se cumplan fuera de la máquina de desarrollo (`Q-071`).
 
-Preguntas propuestas por esta tarea (claves provisionales, en `preguntas.json`): `Q-124` (acceso al volumen), `-2` (aviso a los validadores), `-3` (versión desplegada identificable), `-4` (dónde guardar la última huella de la auditoría).
+Preguntas propuestas por esta tarea (claves provisionales, en `preguntas.json`): `Q-124` (acceso al volumen), `Q-125` (aviso a los validadores; duplicada después como `Q-131` y `Q-135`), `Q-126` (versión desplegada identificable; es la misma cuestión que `Q-047`, la más antigua) y `Q-127` (dónde guardar la última huella de la auditoría).

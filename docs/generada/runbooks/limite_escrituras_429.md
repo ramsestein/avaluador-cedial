@@ -20,7 +20,11 @@ Lo que pasa el límite recibe `429`, código `LIM-429`, cabecera `Retry-After` e
 
 ## Cómo confirmarlo
 
-- Con el log: filtrar por `LIM-429`. Si `operation` es `carpetes.desa`, `carpetes.treu` o `carpetes.buida` es el límite de escrituras; si es otra operación (`lloc.llegeix`, …) y hay `401` previos, es el de intentos fallidos ([`autenticaciones_fallidas.md`](autenticaciones_fallidas.md)).
+- Con el log: filtrar por `LIM-429`. **La operación no distingue los dos límites**: en una escritura (`PUT`, `DELETE`) la operación (`carpetes.desa`, `carpetes.treu`, `carpetes.buida`) se fija antes de comprobar la credencial (`portal/serveix.py:1114-1116 @ 5c089f8`), y el límite de intentos fallidos responde `LIM-429` desde ahí mismo (`portal/serveix.py:983-988 @ 5c089f8`): un `LIM-429` con `carpetes.desa` también puede ser de intentos fallidos. Lo que los distingue es `user_id`, que solo lleva la petición que entró con la credencial buena (`portal/serveix.py:1006-1007`, `:907 @ 5c089f8`) y es la única a la que se le aplica el límite de escrituras (`portal/serveix.py:1115-1119 @ 5c089f8`):
+  - `LIM-429` **con** `user_id`: límite de escrituras.
+  - `LIM-429` **sin** `user_id`, con contraseña configurada (`access: amb contrasenya` en la línea de arranque): límite de intentos fallidos ([`autenticaciones_fallidas.md`](autenticaciones_fallidas.md)); la petición pudo ser de lectura (`lloc.llegeix`, …) o de escritura.
+  - Sin contraseña configurada no hay intentos fallidos posibles (`portal/serveix.py:1001-1003 @ 5c089f8`): todo `LIM-429` es del límite de escrituras y no lleva `user_id`.
+  - Las métricas no los separan: ambos suben `cedial_peticions_limitades_total`, que cuenta cualquier `LIM-429` (`portal/serveix.py:431 @ 5c089f8`).
 - Contra un servicio local con `CEDIAL_ESCRIPTURES_PER_MINUT=40`, 45 escrituras seguidas dieron 35 `200` (10 se habían gastado antes) y 10 `429` con `Retry-After: 58` y `X-Error-Code: LIM-429`.
 - No existe una orden del proyecto que muestre qué límite está en vigor: ni la línea de arranque ni ninguna métrica lo dicen (`Q-086`, `portal/serveix.py:1233-1242 @ 5c089f8`); hay que mirar la variable en la configuración del servicio.
 
@@ -40,7 +44,7 @@ Lo que pasa el límite recibe `429`, código `LIM-429`, cabecera `Retry-After` e
 
 ## A quién avisar
 
-`ramsestein` (único responsable; R-010), incidencias del repositorio (público). `AL-10` es de gravedad media. Usuarios afectados: sin canal definido (`Q-125`).
+`ramsestein` (único responsable; R-010), incidencias del repositorio (público). `AL-10` es de gravedad media. Usuarios afectados: sin canal definido (`Q-125`; `Q-131` y `Q-135` son duplicadas de ella).
 
 ## Lo que no está verificado
 

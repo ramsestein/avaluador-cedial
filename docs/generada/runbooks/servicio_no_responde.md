@@ -5,7 +5,7 @@
 ## Síntomas
 
 - El navegador no carga la aplicación, o la plataforma marca el servicio como caído (qué muestra Sliplane: **no verificado**, no hay despliegue).
-- `python portal/fum.py` termina con código 1 y su primera línea es `FALLA Salut:` seguida de una causa; las demás comprobaciones salen `OMESA … el servei no respon` (`portal/fum.py:522-531 @ 5c089f8`).
+- `python portal/fum.py` termina con código 1; la primera línea es la cabecera «Prova de fum de …» (`portal/fum.py:592 @ 5c089f8`) y la comprobación que falla sale como `FALLA Salut:` seguida de una causa; las demás comprobaciones salen `OMESA … el servei no respon` (`portal/fum.py:522-531 @ 5c089f8`).
 - `AL-13`: el servicio se ha reiniciado sin que haya habido un despliegue (`cedial_engegat_segons` baja; línea `servei.engega` en el log).
 
 ## Cómo confirmarlo
@@ -49,7 +49,7 @@ Datos: con volumen y `CEDIAL_DADES`, el expediente sobrevive al reinicio; sin vo
 
 - `ramsestein`, único responsable de operación (resumen §13): **riesgo R-010**, no hay suplente.
 - Canal: incidencias del repositorio en GitHub (resumen §13). El repositorio es **público**: no escribir en ellas credenciales, el contenido del expediente ni la dirección del servicio si no se quiere publicar.
-- Validadores: no hay canal definido para avisarles (`Q-125`).
+- Validadores: no hay canal definido para avisarles (`Q-125`; `Q-131` y `Q-135` son duplicadas de ella).
 - Plazos y severidad: [`../respuesta_incidentes.md`](../respuesta_incidentes.md). `AL-01` es crítica.
 
 ## Lo que no está verificado

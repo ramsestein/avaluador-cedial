@@ -38,7 +38,7 @@ Una sola pareja usuario–contraseña compartida por todas las personas; no iden
 
 ## A quién avisar
 
-`ramsestein` (único responsable; R-010). Validadores: lo que dice el paso 5, y sin canal definido para avisos (`Q-125`).
+`ramsestein` (único responsable; R-010). Validadores: lo que dice el paso 5, y sin canal definido para avisos (`Q-125`; `Q-131` y `Q-135` son duplicadas de ella).
 
 ## Lo que no está verificado
 

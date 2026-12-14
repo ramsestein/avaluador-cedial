@@ -55,7 +55,7 @@ Códigos de salida de la orden: 0 bien; 1 copia incorrecta u operación fallida;
 
 ## A quién avisar
 
-`ramsestein` (único responsable; R-010) y los validadores (sin canal definido: `Q-125`), porque lo que escribieron después de la copia se pierde (RPO sin máximo fijado: resumen §13; `Q-032`). Una restauración después de un vaciado no explicado es un [incidente](../respuesta_incidentes.md).
+`ramsestein` (único responsable; R-010) y los validadores (sin canal definido: `Q-125`; `Q-131` y `Q-135` son duplicadas de ella), porque lo que escribieron después de la copia se pierde (RPO sin máximo fijado: resumen §13; `Q-032`). Una restauración después de un vaciado no explicado es un [incidente](../respuesta_incidentes.md).
 
 ## Lo que no está verificado
 

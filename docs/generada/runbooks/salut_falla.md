@@ -11,7 +11,7 @@
 - `GET /salut` devuelve `503` con la cabecera `X-Error-Code: SAL-503` y el texto «El servidor no pot desar l'expedient.» (`portal/serveix.py:175-196`, `:1023 @ 5c089f8`).
 - La plataforma, si usa `/salut` como comprobación (es lo que recomienda el despliegue: `portal/README.md:91 @ 5c089f8`), puede reiniciar o marcar caído el servicio; qué hace exactamente Sliplane: **no verificado**.
 - `python portal/fum.py <dirección>` muestra `FALLA Salut: el servei diu que no pot desar l'expedient` (`portal/fum.py:287-293 @ 5c089f8`).
-- En el log, una línea `ERROR` con `"operation": "salut"` y `"error_code": "SAL-503"` (el nivel lo da el catálogo: `portal/serveix.py:195`, `:880-884 @ 5c089f8`). Las respuestas correctas a `/salut` solo se escriben con `CEDIAL_NIVELL=DEBUG`.
+- En el log, una línea `ERROR` con `"operation": "salut"` y `"error_code": "SAL-503"` (el nivel lo da el catálogo: `SAL-503` está en `portal/serveix.py:187`, `:880-884 @ 5c089f8`). Las respuestas correctas a `/salut` solo se escriben con `CEDIAL_NIVELL=DEBUG`.
 
 ## Cómo confirmarlo
 
@@ -38,7 +38,7 @@ Mientras dure el fallo: ninguna escritura funciona (`DAD-500`), pero las lectura
 
 ## A quién avisar
 
-`ramsestein` (único responsable de operación; riesgo R-010) por las incidencias del repositorio en GitHub (público: sin credenciales ni datos). `AL-02` es crítica: plazos en [`../respuesta_incidentes.md`](../respuesta_incidentes.md). A los validadores: sin canal definido (`Q-125`).
+`ramsestein` (único responsable de operación; riesgo R-010) por las incidencias del repositorio en GitHub (público: sin credenciales ni datos). `AL-02` es crítica: plazos en [`../respuesta_incidentes.md`](../respuesta_incidentes.md). A los validadores: sin canal definido (`Q-125`; `Q-131` y `Q-135` son duplicadas de ella).
 
 ## Lo que no está verificado
 

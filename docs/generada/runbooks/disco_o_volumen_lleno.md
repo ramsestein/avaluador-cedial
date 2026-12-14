@@ -25,7 +25,7 @@
 
 ## Pasos
 
-1. **No dejar que los usuarios sigan intentando guardar:** cada intento fallido de escritura es ruido y, si la auditoría sí escribe, una pareja de registros (uno `ok` y otro `error`: `portal/serveix.py:1147-1149 @ 5c089f8`).
+1. **No dejar que los usuarios sigan intentando guardar:** cada intento fallido de escritura es ruido. Con el disco lleno, `desa` falla al escribir el fichero provisional `.nou` antes de anotar nada (`portal/serveix.py:637-639 @ 5c089f8`), así que lo normal es un solo registro de auditoría con `estat` 500 (`portal/serveix.py:1146-1149 @ 5c089f8`); si el propio fichero de auditoría tampoco se puede escribir, no queda ninguno y sale `AUD-500`. Una pareja `ok` + `error` solo aparece si falla un paso posterior a la anotación (p. ej. `treu` o `buida`).
 2. **Hacer sitio.**
    - Primero, ampliar el volumen o liberar espacio ajeno al proyecto (cómo: **no verificado**, `Q-124`).
    - Si el hueco lo hace la auditoría, rotarla siguiendo [`auditoria_revisar_y_rotar.md`](auditoria_revisar_y_rotar.md) (con el servicio parado; verificar antes de archivar).

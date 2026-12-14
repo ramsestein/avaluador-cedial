@@ -51,6 +51,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
 | 2026-12-15 | [`T-F10-01_20261215-0049.md`](../../docs/logs/T-F10-01_20261215-0049.md) | Manual de operación y 10 runbooks, con los comandos probados en local (no en el entorno desplegado). CT-71 PENDING. |
+| 2026-12-15 | [`T-F10-01_20261215-0117`](../../docs/logs/T-F10-01_20261215-0117.md) | Correcciones de la auditoría T-F10-04: copia obligatoria antes de cada despliegue, paso manual para verificar un archivo de auditoría rotado, regla correcta para distinguir los dos 429, referencias y preguntas duplicadas. CT-71 PENDING. Pregunta Q-178. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
