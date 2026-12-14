@@ -52,7 +52,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-14 | [`T-F09-01_20261214-2349.md`](../../docs/logs/T-F09-01_20261214-2349.md) | Flujo manual «Verifica el desplegament» (prueba de humo contra el servicio desplegado), con 5 pruebas; rojo b83313e, verde b569296. No es un CD clásico: despliega Sliplane desde main. Sin ejecutar en GitHub ni contra un despliegue. CT-63 PENDING. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
