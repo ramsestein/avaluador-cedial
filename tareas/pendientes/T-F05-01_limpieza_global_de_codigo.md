@@ -4,7 +4,7 @@ fase: 5
 tipo: limpieza
 titulo: "Limpieza global de código"
 controles: [CT-28]
-depende_de: [T-F04-07, T-Inn-10]   # T-Inn-10 es un marcador: la revisión del último incremento lo sustituye por su ID real (p. ej. T-I03-10) al decidir pasar al cierre
+depende_de: [T-F04-07, T-I01-10]   # el marcador de la plantilla (revisión del último incremento) se sustituyó al abrir I01, único incremento del mapa (docs/specs/mapa_incrementos.md)
 requisitos: []
 origen: base
 peticion: base             # viene con la plantilla; no nace de una petición

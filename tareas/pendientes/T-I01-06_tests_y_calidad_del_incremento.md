@@ -1,0 +1,59 @@
+---
+id: T-I01-06
+fase: incremento
+tipo: documentacion
+titulo: "Tests y calidad del incremento"
+controles: [CT-26]
+depende_de: [T-I01-05]
+requisitos: []
+origen: incremento
+peticion: P-001            # petición que abrió el incremento (docs/peticiones/)
+---
+
+# T-I01-06 — Tests y calidad del incremento
+
+**Incremento:** `01` · **Etapa:** Comprobar · **Tipo:** documentación · **Cierra:** CT-26 (`docs/CHECKLIST_TECNICO.md`, en cada incremento)
+
+## Objetivo
+Generar la trazabilidad de los RF y CA del incremento a sus tests y el resultado de la regresión completa, cobertura y análisis estático sobre el commit del incremento.
+
+## Cuándo se ejecuta
+Tras la limpieza del incremento.
+
+## Antes de empezar
+- Plantilla de incremento: al abrir el incremento, el agente copia esta tarea a `tareas/pendientes/` sustituyendo `nn` por su número (`T-I01-01`, `T-I02-01`…) en el ID, el nombre del fichero y las rutas.
+- La puerta 1 de `docs/RESUMEN_PROYECTO.md` (§17) está superada.
+- Tareas de las que depende, en `tareas/terminadas/`: T-I01-05.
+
+## Fuentes que debe leer
+- `docs/specs/incrementos/I01/alcance.md`
+- `tests/`
+- Artefactos de CI
+- `docs/specs/estrategia_testing.md`
+
+## Salida esperada
+- `docs/generada/incrementos/I01/informe_tests.md`
+
+## Criterios de aceptación
+- [ ] Cada CA del incremento tiene al menos un test identificado por ruta y nombre, del tipo previsto; los RF críticos tienen E2E.
+- [ ] La regresión completa (todos los incrementos) pasa en el commit del incremento.
+- [ ] Cobertura global y de lógica crítica frente a los umbrales.
+- [ ] Los defectos detectados se registran con su tarea de corrección.
+
+## Reglas de esta tarea
+- Usa solo las fuentes indicadas. Cada afirmación cita su fuente (`ruta:líneas` o ID del resumen).
+- Lo que no aparece en las fuentes se escribe como "No encontrado en el código ni en specs".
+- No describas comportamientos que no estén implementados.
+
+## Al terminar
+Sigue `AGENTS.md` §4, "Al terminar".
+
+## Registro de ejecuciones
+| Fecha | Log | Resultado propuesto |
+|---|---|---|
+| | | |
+
+## Revisión del responsable técnico
+| Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
+|---|---|---|
+| | | |

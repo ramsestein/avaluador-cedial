@@ -1,0 +1,61 @@
+---
+id: T-I01-03
+fase: incremento
+tipo: documentacion
+titulo: "Tareas de implementación del incremento"
+controles: [CT-25]
+depende_de: [T-I01-02]
+requisitos: []
+origen: incremento
+peticion: P-001            # petición que abrió el incremento (docs/peticiones/)
+---
+
+# T-I01-03 — Tareas de implementación del incremento
+
+**Incremento:** `01` · **Etapa:** Planificar · **Tipo:** documentación · **Cierra:** CT-25 (`docs/CHECKLIST_TECNICO.md`, en cada incremento)
+
+## Objetivo
+Crear en `tareas/pendientes/` las tareas de implementación `T-xxx` del incremento a partir del alcance y el diseño aprobados, pequeñas e independientes, con dependencias y orden, y actualizar el plan de implementación.
+
+## Cuándo se ejecuta
+Tras el diseño del incremento. Las peticiones nuevas dentro del incremento añaden tareas y vuelven a pasar por `T-I01-04`.
+
+## Antes de empezar
+- Plantilla de incremento: al abrir el incremento, el agente copia esta tarea a `tareas/pendientes/` sustituyendo `nn` por su número (`T-I01-01`, `T-I02-01`…) en el ID, el nombre del fichero y las rutas.
+- La puerta 1 de `docs/RESUMEN_PROYECTO.md` (§17) está superada.
+- Tareas de las que depende, en `tareas/terminadas/`: T-I01-02.
+
+## Fuentes que debe leer
+- `docs/specs/incrementos/I01/`
+- `docs/RESUMEN_PROYECTO.md`
+- `docs/prompts/TAREA.md`
+
+## Salida esperada
+- `tareas/pendientes/T-0xx_<slug>.md`
+- `docs/generada/plan_implementacion.md` (acumulado: incrementos, tareas, matriz requisito → tarea)
+- `depende_de` de la limpieza del incremento (`tareas/pendientes/T-I01-05_…`): el marcador `T-xxx` sustituido por los ID de todas las tareas creadas
+
+## Criterios de aceptación
+- [ ] Cada tarea usa la plantilla y cita los RF/RNF/CA que cubre y el incremento.
+- [ ] Cada tarea indica ficheros o componentes que puede modificar, tests requeridos y validaciones.
+- [ ] Ningún RF ni CA del alcance queda sin tarea.
+- [ ] Las dependencias entre tareas no tienen ciclos y el orden minimiza riesgos.
+- [ ] `T-I01-05` depende de todas las tareas `T-xxx` del incremento y ya no tiene el marcador `T-xxx`.
+
+## Reglas de esta tarea
+- Usa solo las fuentes indicadas. Cada afirmación cita su fuente (`ruta:líneas` o ID del resumen).
+- Lo que no aparece en las fuentes se escribe como "No encontrado en el código ni en specs".
+- No describas comportamientos que no estén implementados.
+
+## Al terminar
+Sigue `AGENTS.md` §4, "Al terminar".
+
+## Registro de ejecuciones
+| Fecha | Log | Resultado propuesto |
+|---|---|---|
+| 2026-12-14 | [`T-I01-03_20261214-2229.md`](../../docs/logs/T-I01-03_20261214-2229.md) | Creadas `T-001` … `T-008` en `tareas/pendientes/` y `docs/generada/plan_implementacion.md`; marcador de `T-I01-05` sustituido. Dependencias sin ciclos (comprobado con un guion). `T-001`, `T-002` y el límite de `T-003` ya tenían código antes de esta tarea: pregunta propuesta `Q-027`. CT-25: propuesto PASS tras la auditoría `T-I01-04`. Pendiente de aprobación |
+
+## Revisión del responsable técnico
+| Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
+|---|---|---|
+| | | |
