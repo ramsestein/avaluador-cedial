@@ -61,7 +61,7 @@ El servicio es exigible de lunes a viernes de 8:00 a 18:00 (hora de Barcelona); 
 | Rotación de la auditoría | Parada del servicio ([runbook](runbooks/auditoria_revisar_y_rotar.md)) | Fuera de horario |
 | Restauración de una copia | El expediente cambia por completo; no escribir durante la operación (`docs/logs/T-004_20261214-2333.md` §8) | Avisar |
 
-**Comunicación (propuesta).** Aviso a los validadores con al menos un día laborable de antelación para todo lo que reinicie o cambie el expediente, y aviso inmediato en una urgencia, con: qué, cuándo (desde–hasta), qué se pierde o qué hay que volver a hacer (por ejemplo, volver a pulsar «Avalua tots els mòduls…» y que KPI-01 se vuelva a medir) y a quién escribir. **Canal: no definido** (`Q-135`). Las incidencias del repositorio son públicas y no deben llevar la dirección ni la credencial.
+**Comunicación (propuesta).** Aviso a los validadores con al menos un día laborable de antelación para todo lo que reinicie o cambie el expediente, y aviso inmediato en una urgencia, con: qué, cuándo (desde–hasta), qué se pierde o qué hay que volver a hacer (por ejemplo, volver a pulsar «Avalua tots els mòduls…» y que KPI-01 se vuelva a medir) y a quién escribir. **Canal: no definido** (`Q-125`; `Q-135` es la misma pregunta). Las incidencias del repositorio son públicas y no deben llevar la dirección ni la credencial.
 
 ## 5. Dependencias, vulnerabilidades, licencias y SBOM
 
@@ -84,7 +84,7 @@ Cada comprobación termina en «bé» o «MALAMENT»; una que no pudo ejecutarse
 
 **Qué no cubre el SBOM** (lo dice él mismo): el intérprete de Python y Node de la plataforma, las acciones del CI, la imagen del análisis dinámico y el sistema operativo (`scripts/sbom.py:34-38 @ 5c089f8`). Cada una tiene su revisión en este documento (§5.3, §5.4).
 
-Criterio de RNF-004: ningún hallazgo crítico o alto sin excepción vigente. El registro de excepciones no existe (lo escribe `T-F07-03`; su ruta está pendiente: `Q-025`).
+Criterio de RNF-004: ningún hallazgo crítico o alto sin excepción vigente. El registro de excepciones es `docs/generada/seguridad/excepciones.md` (`T-F07-03`, en revisión; ninguna excepción está aprobada).
 
 ### 5.2. Pyodide
 

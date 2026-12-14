@@ -51,6 +51,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
 | 2026-12-15 | [`T-F10-03_20261215-0049.md`](../../docs/logs/T-F10-03_20261215-0049.md) | Operación continua: calendario de revisiones con responsable, costes y KPI con meta y fuente; nada medido aún. CT-73…CT-75 PENDING. |
+| 2026-12-15 | [`T-F10-03_20261215-0119`](../../docs/logs/T-F10-03_20261215-0119.md) | Referencias corregidas según la auditoría T-F10-04 (H-03, H-09, H-10): sección correcta, una sola pregunta por cuestión, afirmaciones desfasadas. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
