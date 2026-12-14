@@ -50,7 +50,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-15 | [`T-F07-06_20261215-0050.md`](../../docs/logs/T-F07-06_20261215-0050.md) | Revisión de código y proceso: 21 hallazgos propuestos (0 altos, 3 medios: el flujo de verificación envía la contraseña a la dirección que se le da, arranque abierto sin credencial, credencial por http en copia.py), test primero en 14 de 14 tareas con código; sin segunda revisión ni protección de la rama principal. CT-51 PENDING. Preguntas Q-148…Q-152. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
