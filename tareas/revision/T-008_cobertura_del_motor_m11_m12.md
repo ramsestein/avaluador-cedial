@@ -72,7 +72,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-14 | [`T-008_20261214-2258.md`](../../docs/logs/T-008_20261214-2258.md) | Quince pruebas nuevas de M11 y M12 (2b15109), sin tocar el motor: cobertura del 88 % al 100 % en los dos; la comprobación de cobertura pasa (global 94,9 %). Preguntas Q-050 y Q-051. Propuesto, pendiente de aprobación. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
