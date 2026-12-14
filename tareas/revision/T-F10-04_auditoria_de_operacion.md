@@ -53,7 +53,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-15 | [`T-F10-04_20261215-0110.md`](../../docs/logs/T-F10-04_20261215-0110.md) | Auditoría de operación: CONDITIONAL propuesto (2 PASS, 1 FAIL: sin simulacro ni restauración en el entorno; 1 PENDING: riesgos residuales sin aceptar). Correcciones de documentación H-01…H-07, H-09. CT-76 PENDING. Preguntas Q-170, Q-171. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
