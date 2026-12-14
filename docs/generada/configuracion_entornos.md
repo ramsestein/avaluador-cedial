@@ -4,6 +4,7 @@
 > **Código descrito:** commit `5c089f8` (último cambio de código: `44207d0`). Toda cita es `ruta:líneas @ 5c089f8`.
 > Sustituye al documento del 2026-12-06 (commit `0e73312`), que describía el repositorio anterior.
 > **Vocabulario:** el único entorno desplegado es el «entorno de validación con datos ficticios» (ADR-009, resumen §12). No hay producción. Las reglas del motor están pendientes de aprobación.
+> **Actualización de `T-021` (`P-002`, 2026-12-15):** el entorno de validación ya existe en Sliplane (`docs/generada/despliegue.md`, nota de cabecera) y va **sin contraseña y sin volumen**, por decisión del responsable: «No pondremos contraseña ni disco persistente.» (`ramsestein`, 2026-12-15; `docs/peticiones/P-002_20261215-0501.md` §6). Lo que este documento propone para él (credencial definida y volumen para `CEDIAL_DADES`, §1 y §2) queda como configuración posible, no como la vigente.
 
 ## 1. Entornos
 
@@ -51,8 +52,8 @@ Propuesta, no verificada (ADR-009; `.env.example`; `portal/README.md:88-95`):
 | Variable | Valor propuesto |
 |---|---|
 | `PORT` | `8080` |
-| `CEDIAL_USUARI` / `CEDIAL_CONTRASENYA` | Definidas las dos (secretos del servicio). El sitio abierto es la excepción: lo avisa `portal/fum.py` y es una alerta propuesta (AL-14 de `docs/specs/observabilidad.md`) |
-| `CEDIAL_DADES` | Ruta de montaje del volumen (por ejemplo `/dades`) |
+| `CEDIAL_USUARI` / `CEDIAL_CONTRASENYA` | Ninguna, por decisión del 2026-12-15: el sitio es abierto. Lo avisa `portal/fum.py` y es una alerta propuesta (AL-14 de `docs/specs/observabilidad.md`). Si se ponen, las dos (secretos del servicio) |
+| `CEDIAL_DADES` | Sin fijar, por decisión del 2026-12-15: no hay volumen y cada despliegue vacía el expediente. Con volumen, su ruta de montaje (por ejemplo `/dades`) |
 | `CEDIAL_ENTORN` | `validacio` |
 | `CEDIAL_VERSIO` | El commit desplegado, si la persona administradora lo puede fijar; si no, el valor automático |
 | `CEDIAL_NIVELL` | `INFO` (por defecto) |

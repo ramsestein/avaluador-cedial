@@ -5,6 +5,14 @@
 > **Describe:** el código del commit `5c089f8` (último cambio de código: `44207d0`). Las citas `ruta:líneas` son de ese commit.
 > **Sustituye** al borrador del 2026-12-06, que describía el repositorio anterior (portal estático en GitHub Pages) y no es válido.
 > **Vocabulario:** el despliegue es el «entorno de validación con datos ficticios». No hay producción (ADR-009).
+> **Actualización de `T-021` (`P-002`, 2026-12-15).** Dos hechos nuevos cambian lo que sigue:
+>
+> - **El servicio ya existe** y servía `main` @ `12c2ff5` el 2026-12-15: se compararon byte a byte los 202 ficheros del sitio (`docs/peticiones/P-002_20261215-0501.md` §3). El §0 describe el estado anterior.
+> - **Va sin contraseña y sin volumen**, por decisión del responsable: «No pondremos contraseña ni disco persistente.» (`ramsestein`, 2026-12-15; `docs/peticiones/P-002_20261215-0501.md` §6). En este entorno no se aplican los pasos 1, 5 y 6 de §5.1. Consecuencias:
+>   - el sitio está abierto a quien tenga la dirección (`portal/README.md:101-107 @ 5c089f8`);
+>   - el expediente se vacía en cada despliegue (`portal/README.md:120 @ 5c089f8`). Antes de desplegar hay que copiarlo (§5.2, paso 2) y después restaurarlo ([runbook](runbooks/restaurar_expediente.md)).
+>
+> El resto del documento, con contraseña y volumen, describe una configuración que sigue siendo posible.
 
 ## 0. Lo primero: nunca se ha desplegado
 
@@ -52,8 +60,8 @@ Se fijan en Sliplane, en el servicio (`.env.example` lo dice: «los valores real
 | Variable | Qué hace | Valor propuesto | Secreto | Fuente (@ 5c089f8) |
 |---|---|---|---|---|
 | `PORT` | Puerto donde escucha | `8080` | No | `portal/README.md:92`; `portal/serveix.py:708-714` |
-| `CEDIAL_USUARI` y `CEDIAL_CONTRASENYA` | Credencial única compartida. Calen las dos o ninguna; si falta una, el servidor no arranca; el usuario no puede llevar dos puntos | Las fija el responsable; la contraseña la genera él y no pasa por el repositorio | **Sí** | `portal/serveix.py:690-700` |
-| `CEDIAL_DADES` | Carpeta del expediente; debe ser la ruta donde se monta el volumen | `/dades` (ejemplo del README) | No | `portal/serveix.py:703-705`; `portal/README.md:94`, `portal/README.md:120` |
+| `CEDIAL_USUARI` y `CEDIAL_CONTRASENYA` | Credencial única compartida. Calen las dos o ninguna; si falta una, el servidor no arranca; el usuario no puede llevar dos puntos | En el entorno de validación, ninguna (decisión del 2026-12-15). Si se ponen, las fija el responsable; la contraseña la genera él y no pasa por el repositorio | **Sí** | `portal/serveix.py:690-700` |
+| `CEDIAL_DADES` | Carpeta del expediente; con volumen, la ruta donde se monta | En el entorno de validación, sin fijar: no hay volumen (decisión del 2026-12-15). Con volumen, `/dades` (ejemplo del README) | No | `portal/serveix.py:703-705`; `portal/README.md:94`, `portal/README.md:120` |
 | `CEDIAL_ESCRIPTURES_PER_MINUT` | Escrituras por minuto y dirección antes de un `429`; de 1 a 100 000; por defecto 300. Una evaluación completa son unas 76 | Subirla si varias personas comparten dirección detrás del proxy (`Q-022`, `Q-070`, `Q-086`) | No | `portal/serveix.py:717-724`; `portal/README.md:95` |
 | `CEDIAL_ENTORN` | Nombre del entorno en el log y en `/metriques`; por defecto `local` | `validacio` | No | `portal/serveix.py:534-543`; `ADR-009:33` |
 | `CEDIAL_VERSIO` | Nombre de la versión en el log y en `/metriques`; por defecto `lloc-<huella de 12 caracteres>` del sitio construido | Ver §8 (riesgo 3) | No | `portal/serveix.py:267-272`, `portal/serveix.py:534-543` |
@@ -67,12 +75,12 @@ Quien lo hace necesita: ser administradora del repositorio en GitHub, tener la c
 
 ### 5.1. La primera vez: crear el servicio
 
-1. **Decide la contraseña** de acceso y guárdala en tu gestor de contraseñas. No la escribas en ningún fichero del repositorio.
+1. **Decide la contraseña** de acceso, si se va a poner, y guárdala en tu gestor de contraseñas. En el entorno de validación no se pone (decisión del 2026-12-15). No la escribas en ningún fichero del repositorio.
 2. En GitHub, comprueba que `main` contiene `railpack.json` y que el repositorio **no** tiene ningún fichero `Dockerfile`: si lo hubiera, Sliplane lo usaría y no pasaría las pruebas (`portal/README.md:99`).
 3. En Sliplane, da acceso al repositorio a la aplicación de GitHub de Sliplane («Repository Access») (`portal/README.md:84`).
 4. Crea el servicio a partir del repositorio con estos valores (`portal/README.md:86-95`): rama `main`; *Dockerfile Path* **vacío**; *Expose Service* activado, HTTP; *Health check route* `/salut`; variable `PORT` = `8080`.
-5. **Añade un volumen** al servicio y anota la ruta donde se monta (por ejemplo `/dades`). Fija `CEDIAL_DADES` con esa ruta. Sin volumen, cada despliegue vacía el expediente (`portal/README.md:120`).
-6. Fija `CEDIAL_USUARI` y `CEDIAL_CONTRASENYA`, `CEDIAL_ENTORN=validacio` y, si hace falta, `CEDIAL_ESCRIPTURES_PER_MINUT` (tabla de §4).
+5. **Volumen (opcional; el entorno de validación no lo tiene).** Si se añade, anota la ruta donde se monta (por ejemplo `/dades`) y fija `CEDIAL_DADES` con esa ruta. Sin volumen, cada despliegue vacía el expediente (`portal/README.md:120`).
+6. Fija `CEDIAL_USUARI` y `CEDIAL_CONTRASENYA` si se pone contraseña (el entorno de validación no la tiene), `CEDIAL_ENTORN=validacio` y, si hace falta, `CEDIAL_ESCRIPTURES_PER_MINUT` (tabla de §4).
 7. Lanza la construcción. Mira el registro de Sliplane: debe terminar las pruebas y arrancar. Si falla una prueba, el servicio no se publica: no insistas, avisa al responsable técnico.
 8. Cuando el servicio esté en marcha, **anota la dirección** (`https://NOMBRE-DEL-SERVICIO.sliplane.app`, `portal/README.md:97`) y pasa a §6.
 
@@ -132,7 +140,7 @@ Además, a mano y en un navegador (`portal/README.md:97`): abre la dirección, e
 | 7 | Health checks | `GET /salut` (la plataforma lo consulta) y la comprobación 1 de la prueba de humo | §6 |
 | 8 | Smoke tests | `portal/fum.py` o el flujo «Verifica el desplegament» | §6 |
 | 9 | Logs y métricas | Log JSON en la salida del servicio (visible en Sliplane) y `GET /metriques` (la prueba de humo comprueba que dice versión y entorno) | `docs/generada/evidencia_staging.md` §4 |
-| 10 | Confirmar disponibilidad | Navegador: «Motor a punt» y expediente persistente | §6 |
+| 10 | Confirmar disponibilidad | Navegador: «Motor a punt» y, con volumen, expediente persistente | §6 |
 | 11 | Comunicar resultado | A las personas validadoras y al responsable: «No encontrado en el código ni en specs» (no hay canal definido; `Q-125`) | — |
 
 `GET /salut` responde `200 ok` si el proceso atiende y puede escribir en las carpetas del expediente, y `503` si no puede (`portal/serveix.py:1019-1024`); responde también sin credencial (`portal/serveix.py:30-32`).
@@ -145,7 +153,8 @@ Además, a mano y en un navegador (`portal/README.md:97`): abre la dirección, e
 4. **La imagen la produce un tercero.** Usuario que ejecuta el proceso, imagen mínima y recursos no se pueden verificar desde el repositorio (ADR-003, `Consecuencias`; `R-014`); se anotan al desplegar (`docs/generada/evidencia_staging.md`).
 5. **La construcción necesita internet.** `portal/obte_pyodide.py` descarga el intérprete en cada construcción (INT-004, `docs/RESUMEN_PROYECTO.md:317`): si la descarga falla, la construcción falla.
 6. **Un servicio con volumen se interrumpe al desplegar** (§2), y una sola contraseña compartida no identifica a las personas (ADR-006, `Consecuencias`).
-7. **Primer despliegue sin versión anterior:** si el primero falla, no hay a qué volver (`docs/generada/rollback.md` §3).
+7. **Entorno abierto y sin volumen (decisión del 2026-12-15).** Cualquiera con la dirección lee, cambia y vacía el expediente, y cada despliegue lo vacía. Solo admite datos ficticios; lo que haya que conservar se copia antes de desplegar (§5.2, paso 2).
+8. **Primer despliegue sin versión anterior:** si el primero falla, no hay a qué volver (`docs/generada/rollback.md` §3).
 
 ## 9. Estado de los criterios de `T-F09-02` (propuesto)
 

@@ -36,7 +36,7 @@ Después de `T-019` y `T-020`.
 ## Alcance
 - **Puede modificar:**
   - guías del producto: `README.md`, `portal/README.md`, `MANUAL-CEDIAL.md`, `GUIA-VALIDACIO.md`, `revisor/README.md`, `motor/README.md`, `disseny/connexions-formulari-revisor-motor.md`;
-  - documentación generada: `docs/generada/diseno_funcional.md`, `docs/generada/modelo_datos.md`, `docs/generada/despliegue.md`;
+  - documentación generada: `docs/generada/diseno_funcional.md`, `docs/generada/modelo_datos.md`, `docs/generada/despliegue.md`, `docs/generada/manual_operacion.md`, `docs/generada/configuracion_entornos.md`;
   - registros: `docs/PREGUNTAS.md` (la respuesta literal de `Q-103`) y `docs/CHECKLIST_TECNICO.md` (solo la evidencia de los controles de la tarea).
 - **No debe modificar:** el código, las pruebas, `docs/RESUMEN_PROYECTO.md`, `docs/basic_specs/`, `docs/specs/` (las decisiones base se cambian con una tarea de diseño), y cualquier fichero que no esté en la lista anterior.
 
@@ -67,6 +67,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
+| 2026-12-15 | [`T-021_20261215-0550.md`](../../docs/logs/T-021_20261215-0550.md) | Propuesta: cumple en las guías y documentos del alcance. Recoge «Desa supervisió», el pipeline y el despliegue sin contraseña ni volumen; Q-103 con la respuesta literal (sigue ABIERTA por la parte sin responder); .env.example queda pendiente. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |

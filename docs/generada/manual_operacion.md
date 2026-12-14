@@ -2,6 +2,13 @@
 
 > **Estado:** propuesto, pendiente de aprobación del responsable técnico (`T-F10-01`, control `CT-71`). Describe el código del commit `5c089f8`. Cada cita de código es `ruta:líneas @ 5c089f8`.
 > **Alcance:** el entorno de validación con datos ficticios (ADR-009). No hay producción. **Nada de lo que depende de Sliplane o de GitHub Actions se ha verificado**: no hay despliegue y la rama no se ha subido. Lo que sí se ha ejecutado, en local el 2026-12-15, está en el log de `T-F10-01`.
+> **Actualización de `T-021` (`P-002`, 2026-12-15):** el servicio de validación ya existe en Sliplane y va **sin contraseña y sin volumen**, por decisión del responsable: «No pondremos contraseña ni disco persistente.» (`ramsestein`, 2026-12-15; `docs/peticiones/P-002_20261215-0501.md` §6). En este entorno, por tanto:
+>
+> - el sitio está abierto a quien tenga la dirección;
+> - cada despliegue vacía el expediente, como describen §5 (paso 6) y §6 (paso 4) para el caso «sin volumen»;
+> - la copia previa de §5 (paso 1) es la única forma de conservarlo;
+> - lo que este manual dice del volumen (alertas `AL-06`, escalado, acceso) solo aplica si se añade uno.
+>
 > Documentos hermanos: [despliegue](despliegue.md), [rollback](rollback.md), [copias y restauración](backups_y_restauracion.md), [respuesta a incidentes](respuesta_incidentes.md), [operación continua](operacion_continua.md), [runbooks](runbooks/).
 
 ## 1. Qué se opera

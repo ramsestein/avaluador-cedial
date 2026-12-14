@@ -15,7 +15,7 @@ Obre al navegador l’enllaç que t’han donat. Serveix qualsevol navegador act
 
 - Si demana un usuari i una contrasenya, són els que t’han donat amb l’enllaç.
 - La primera vegada que s’avalua un mòdul, el navegador carrega el motor: pot trigar uns segons. Quan està preparat, la pàgina diu «Motor a punt».
-- La feina es desa sola. Cada part del circuit desa el que produeix a l’expedient de l’aplicació i hi recull el que li cal: per passar d’una pàgina a la següent no s’ha de descarregar ni carregar cap fitxer, i en tornar-hi un altre dia, o des d’un altre ordinador, hi ha el que s’hi havia deixat. L’única excepció és el formulari mentre s’omple: és un esborrany del teu navegador fins que prems «Continua al revisor →».
+- La feina es desa sola. Cada part del circuit desa el que produeix a l’expedient de l’aplicació i hi recull el que li cal: per passar d’una pàgina a la següent no s’ha de descarregar ni carregar cap fitxer, i en tornar-hi un altre dia, o des d’un altre ordinador, hi ha el que s’hi havia deixat. Mentre es valida, l’aplicació no conserva l’expedient quan s’actualitza: cada versió nova comença amb les carpetes buides. L’única excepció és el formulari mentre s’omple: és un esborrany del teu navegador fins que prems «Continua al revisor →».
 - L’expedient és compartit. Si dues persones hi treballen alhora, el que desa l’última substitueix el que ha fet l’altra. «Buida les carpetes», a la pàgina de l’expedient, ho esborra tot per a tothom.
 
 ## Què s’hi pot comprovar
@@ -56,7 +56,7 @@ Per veure què fa una regla amb uns altres fets, tria el mòdul i fes servir «*
 ### 3. Tramitar un cas de principi a fi
 
 1. «**Obre el formulari**» i respon les preguntes. Per no escriure-ho tot, prem «**Carrega el formulari sintètic**»: l’omple amb un cas fictici.
-2. «**Continua al revisor →**» desa el formulari a l’expedient i obre el revisor, que el carrega tot sol. El revisor mostra cada declaració: s’hi indica el valor, si està verificat, amb quina evidència i per què. La revisió es desa a mesura que es fa.
+2. «**Continua al revisor →**» desa el formulari a l’expedient i obre el revisor, que el carrega tot sol. El revisor mostra cada declaració: s’hi indica el valor, si està verificat, amb quina evidència i per què. La revisió es desa a mesura que es fa, i «**Desa supervisió**» la desa en aquell moment.
 3. «**Avalua M05**» qualifica el software. «**Munta l’entrada M06 amb aquest M05**» i «**Avalua M06**» el classifiquen. Cada avaluació queda a la carpeta del seu mòdul.
 4. «**Continua a l’expedient: mòduls següents →**» per a la resta de mòduls: hi trobaràs ja avaluats els del revisor.
 

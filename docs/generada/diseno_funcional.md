@@ -5,6 +5,7 @@
 > **Cambios de esta ejecución (nueva ejecución de `T-F08-04`, TP-1 de `docs/auditorias/T-F08-05.md`):** solo el §4 y el §5, rehechos contra el resumen, las specs y el código de `1e9e8da`, y esta nota y la última frase del §6. El resto no se ha tocado y sigue siendo `@ 5c089f8`; el §2 tiene un defecto conocido (F-D3, §5.1) que no se corrige aquí. **Ejecución siguiente:** corrige ese defecto del §2 y nada más.
 > **No hay usuarios con cuentas ni permisos por usuario:** una credencial compartida (ADR-006). Las reglas del motor están pendientes de aprobación y cada resultado lo dice (`mode: prototip_no_aprovat`).
 > Nombres de botones y mensajes, tal como están en las páginas (catalán).
+> **Cambio de `T-021` (`P-002`):** la fila del pipeline del §1, el §2.2 y el §2.4 describen las correcciones `T-019` y `T-020`. Sus citas son `@ 346b4bf`.
 
 ## 1. Mapa de pantallas
 
@@ -29,7 +30,7 @@ La barra del circuito la añade `motor/pont.js` a las páginas del recorrido.
 | Portal | `index.html` | Explica el circuito y lista los módulos con enlaces | RF-024, RF-028 |
 | Formulari | `formulari/index.html` | Preparar las declaraciones del solicitante | RF-021, RN-012 |
 | Revisor | `revisor/index.html` | Revisar hechos y evidencias, y avanzar a la evaluación | RF-022 |
-| Pipeline | `pipeline/index.html` | Muestra la orden del motor por línea de órdenes; no ejecuta Python | RF-023 |
+| Pipeline | `pipeline/index.html` | En el sitio con el motor, el recorrido del expediente y el enlace para evaluar los módulos siguientes; con un fichero del motor, los módulos que siguen y la orden de terminal. No ejecuta Python | RF-023, RF-026 |
 | Motor y expediente | `motor/index.html` | Evaluar los módulos y ver el estado del expediente | RF-026, RF-027 |
 | Expedient d’exemple | `demo/index.html` | Resultados del motor sobre un expediente sintético, generados al construir | RF-024 |
 
@@ -39,7 +40,7 @@ Botones: «Desa en aquest navegador», «Descarrega l’expedient», «Importa u
 
 ### 2.2. Revisor
 
-Botones: «Carrega JSON», «Desa supervisió», cuatro de exportación y el panel «M06 desde M05». El puente añade «Avalua M05», «Munta l’entrada M06 amb aquest M05», «Avalua M06», «Avalua M04» y «Torna a carregar el motor». Guarda `revisio/revisio.json` en el expediente a los 1,5 s de cada cambio (`motor/pont.js:405-413`). El registro de supervisión que descarga lleva `tipus: registre-supervisio-cedial-1.0` (`revisor/index.html:409`).
+Botones: «Carrega JSON», «Desa supervisió», cuatro de exportación y el panel «M06 desde M05». El puente añade «Avalua M05», «Munta l’entrada M06 amb aquest M05», «Avalua M06», «Avalua M04» y «Torna a carregar el motor». Guarda `revisio/revisio.json` en el expediente a los 1,5 s de cada cambio (`motor/pont.js:405-413`). El registro de supervisión que descarga lleva `tipus: registre-supervisio-cedial-1.0` (`revisor/index.html:409`). Con las carpetas del servidor, «Desa supervisió» guarda la revisión en `revisio/revisio.json`, espera a que el servidor la tenga y lo dice. La descarga del registro pasa a «Exporta el registre de supervisió», que el puente añade al lado (`motor/pont.js:237-254 @ 346b4bf`). En la pestaña, el botón sigue descargando.
 
 ### 2.3. Motor y expediente
 
@@ -47,7 +48,13 @@ Tabla de los 19 módulos con su estado (`avaluat`, `desfasat`, `a_punt`, `falten
 
 ### 2.4. Pipeline, demo y portal
 
-El pipeline imprime las órdenes para ejecutar el motor por línea de órdenes y no ejecuta nada. La demo es el resultado de `expedient_demo.executa()` fijado al construir (`portal/construeix.py:166-192`). El portal enlaza todo y dice que las reglas están pendientes de aprobación.
+El pipeline no ejecuta nada. Con un fichero del motor, dice qué módulos siguen e imprime las órdenes para ejecutarlos por línea de órdenes. En el sitio con el motor recibe además el puente (`portal/construeix.py:91 @ 346b4bf`). Al abrirse muestra:
+
+- los módulos evaluados en el expediente, con su estado o el motivo por el que están desfasados;
+- los siguientes que declaran los resultados vigentes (`pipeline/index.html:129-150 @ 346b4bf`);
+- un enlace para evaluarlos en la página del expediente.
+
+La orden de terminal queda plegada (`motor/pont.js:440-495 @ 346b4bf`). La demo es el resultado de `expedient_demo.executa()` fijado al construir (`portal/construeix.py:166-192`). El portal enlaza todo y dice que las reglas están pendientes de aprobación.
 
 ## 3. Flujos implementados
 

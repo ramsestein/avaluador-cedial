@@ -32,7 +32,7 @@ Les variables d’entorn són a [.env.example](.env.example), amb el valor per d
 
 - `PORT`: el port del servidor.
 - `CEDIAL_USUARI` i `CEDIAL_CONTRASENYA`: l’usuari i la contrasenya que demana el lloc. Calen les dues o cap; sense cap, el lloc és obert a qui en tingui l’adreça. L’usuari no pot contenir dos punts («:»).
-- `CEDIAL_DADES`: la carpeta on es desa l’expedient. En un desplegament ha de ser un volum persistent.
+- `CEDIAL_DADES`: la carpeta on es desa l’expedient. En un desplegament sense un volum persistent al darrere, l’expedient es buida a cada desplegament.
 - `CEDIAL_ESCRIPTURES_PER_MINUT`: el límit d’escriptures per minut de cada adreça.
 - `CEDIAL_ENTORN`, `CEDIAL_VERSIO` i `CEDIAL_NIVELL`: el que surt a cada línia del registre.
 - `CEDIAL_EXIGEIX_PYODIDE`: només per a les proves. Amb `1`, la bateria falla si falten Node o l’intèrpret del navegador, en lloc de saltar-se les proves del motor al navegador.
@@ -47,7 +47,7 @@ python scripts/qualitat.py                                        # linter, tipu
 
 ## Desplegar i operar
 
-- [Desplegament a Sliplane](portal/README.md#desplegar-la-a-sliplane): crear el servei, la credencial, el volum de l’expedient i com comprovar cada desplegament.
+- [Desplegament a Sliplane](portal/README.md#desplegar-la-a-sliplane): crear el servei, la credencial i el volum de l’expedient, que són opcionals, i com comprovar cada desplegament.
 - [Desplegament i retorn a una versió anterior](docs/generada/despliegue.md) i [rollback](docs/generada/rollback.md).
 - [Manual d’operació](docs/generada/manual_operacion.md), [procediments per a cada alerta](docs/generada/runbooks/) i [resposta a incidents](docs/generada/respuesta_incidentes.md).
 - [Còpies i restauració de l’expedient](docs/generada/backups_y_restauracion.md) i [observabilitat](docs/generada/observabilidad/catalogo_metricas.md): registre, mètriques, alertes i auditoria.
@@ -131,6 +131,9 @@ Els exemples són sintètics.
 
 - **Les regles estan pendents d’aprovació.** El motor marca cada resultat com a prototip no aprovat i no emet dictàmens. Les comprovacions tècniques no substitueixen l’aprovació jurídica i institucional de les regles. No s’hi han d’introduir expedients reals.
 - **Un sol entorn, de validació, amb dades fictícies.** No hi ha comptes per persona: qui hi entra (amb la credencial compartida, si se n’ha posat) pot llegir, canviar i buidar tot l’expedient.
+- **L’entorn desplegat és obert i no conserva l’expedient.** Per decisió del responsable del 2026-12-15, el servei de Sliplane funciona sense contrasenya ni volum persistent:
+  - qualsevol persona que en tingui l’adreça pot llegir, canviar i buidar l’expedient;
+  - l’expedient es buida a cada desplegament, perquè cada versió s’engega en un contenidor nou, i es pot perdre també si la plataforma torna a crear el contenidor. Per conservar-lo, cal [fer-ne una còpia](portal/README.md#fer-una-còpia-de-lexpedient) abans.
 - **Proves pendents de persones:** la prova d’acceptació amb usuaris, la prova de penetració i la verificació del desplegament real encara no s’han fet.
 - **Riscos de seguretat alts oberts** ([revisió de seguretat](docs/generada/revision_seguridad.md)):
   - la credencial viatja sense xifrar si l’adreça és `http://` i no és local;

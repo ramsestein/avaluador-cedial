@@ -113,7 +113,7 @@ Bloque `reproduccio`: `entrada_sha256` (SHA-256 del JSON canónico de la entrada
 | Dónde se guarda | `servidor` (carpetas), `pestanya` (`sessionStorage`, clave `cedial-expedient-sessio`) o `memoria` | Con `servidor` se envía fichero a fichero, en orden y solo lo que cambia | `motor/expedient.js:24`, `:207-282` |
 | Expediente en un fichero | `cedial-expedient-desat-1.0` | `format`, `avis`, `moduls`: módulo → `{entrada, resultat}`. Al cargarlo el motor vuelve a evaluar cada entrada y los resultados guardados solo sirven para comparar; máximo 20 MiB | `motor/expedient.js:23`, `:26`, `:373-402` |
 | Formulario exportado | `cedial-formulari-preparacio-1.0` | Ver §3 | `formulari/index.html:440` |
-| Registro de supervisión | `tipus: registre-supervisio-cedial-1.0`, con `font` y `entrada_revisada` | Lo descarga «Desa supervisió» del revisor | `revisor/index.html:409` |
+| Registro de supervisión | `tipus: registre-supervisio-cedial-1.0`, con `font` y `entrada_revisada` | Lo descarga «Desa supervisió» del revisor; en el sitio con las carpetas del servidor, «Exporta el registre de supervisió», y «Desa supervisió» guarda entonces la revisión en `revisio/revisio.json` (`T-019`) | `revisor/index.html:409`; `motor/pont.js:237-254 @ 346b4bf` |
 
 ## 7. Entidades de operación
 

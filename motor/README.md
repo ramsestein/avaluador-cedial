@@ -21,7 +21,7 @@ El motor CEDIAL executat dins del navegador, i el circuit que l’enllaça amb e
 | 2. Revisió | `revisor/` | Carrega el formulari enviat. «Avalua M05», «Avalua M06» i «Avalua M04» avaluen aquí mateix l’entrada que el revisor exportaria. «Munta l’entrada M06 amb aquest M05» fa servir l’entrada i el resultat acabats d’avaluar, en lloc de dos fitxers. Si després d’avaluar M05 canvia algun dels seus fets a la revisió, M06 no es munta ni s’avalua fins que M05 es torna a avaluar. La revisió en curs es recupera en tornar a la pàgina. |
 | 3. Expedient | `motor/` | Mostra què s’ha avaluat i què es pot avaluar ara. L’entrada de cada mòdul es puja com a fitxer JSON, o es posa la de l’expedient sintètic, i queda desada; en avaluar-la, la pàgina hi incorpora els antecedents (l’entrada avaluada i l’empremta del resultat dels mòduls anteriors). «Avalua tots els mòduls que tenen entrada» els avalua en ordre. |
 
-La portada del repositori ja és la de l’aplicació completa. El formulari i el revisor reben el pont en construir el lloc: `construeix.py` hi insereix tres scripts (`AFEGITS`: les carpetes de l’expedient, `expedient.js` i `pont.js`), i res més; al repositori no el porten, perquè es puguin obrir sols. Les exportacions a fitxer del revisor i del formulari continuen funcionant igual.
+La portada del repositori ja és la de l’aplicació completa. El formulari, el revisor i el pipeline reben el pont en construir el lloc: `construeix.py` hi insereix tres scripts (`AFEGITS`: les carpetes de l’expedient, `expedient.js` i `pont.js`), i res més; al pipeline, a més, les empremtes (`revisor/antecedents.js`). Al repositori no el porten, perquè es puguin obrir sols. Les exportacions a fitxer del revisor i del formulari continuen funcionant igual.
 
 ### L’expedient
 
@@ -55,12 +55,12 @@ i obre `http://localhost:8765/`. Cal servir el lloc: aquestes pàgines no funcio
 |---|---|
 | `index.html` | La pàgina de l’expedient: taula de mòduls amb la carpeta de cadascun, pujar una entrada, avaluar un mòdul o tots amb els antecedents de l’expedient, desar i carregar. Tot el que mostra s’escriu com a text. |
 | `expedient.js` | L’expedient (a les carpetes del servidor o a la pestanya), els antecedents, la vigència i el client del motor. Només dades: no dibuixa res. Fa servir `revisor/antecedents.js` per a les empremtes. |
-| `pont.js` | El que s’afegeix al formulari i al revisor: la barra del circuit, «Continua al revisor», «Carrega el formulari sintètic» i el tauler d’avaluació. Només fa servir el que les pàgines exposen (`window.CEDIAL_REVISOR_CONTRACT`, `window.CEDIAL_FORMULARI_CONTRACT`). |
+| `pont.js` | El que s’afegeix al formulari, al revisor i al pipeline: la barra del circuit, «Continua al revisor», «Carrega el formulari sintètic», el tauler d’avaluació, «Desa supervisió» a les carpetes i el recorregut de l’expedient al pipeline. Només fa servir el que les pàgines exposen (`window.CEDIAL_REVISOR_CONTRACT`, `window.CEDIAL_FORMULARI_CONTRACT`, `window.CEDIAL_PIPELINE`). |
 | `../portal/serveix.py` | El servidor de l’aplicació: serveix el lloc i desa les carpetes de l’expedient (`/dades/`). A `/dades/expedient.js` respon amb el contingut de totes. |
 | `treballador.mjs` | Fil de treball: carrega Pyodide i els fitxers del motor des del mateix lloc, perquè la pàgina no es quedi blocada. Si falla, es descarta i se’n crea un de nou. |
 | `executor.mjs` | Munta els fitxers al disc virtual de l’intèrpret, en verifica l’empremta i crida la línia d’ordres. El fan servir el fil de treball i els tests. |
 | `../portal/obte_pyodide.py` | Descarrega Pyodide de l’adreça fixada a `../portal/pyodide.lock.json` i comprova la mida i l’empremta de l’arxiu i de cada fitxer. No executa res. |
-| `../portal/construeix.py` | Posa al lloc aquesta carpeta, `paquet/` (el codi del motor i tot el que els seus paquets verifiquen), `paquet.json` (la llista, amb empremtes) i `pyodide/`, afegeix el pont al formulari i al revisor, i hi deixa un `dades/expedient.js` que no defineix res, per a quan el lloc no el serveix `serveix.py`. |
+| `../portal/construeix.py` | Posa al lloc aquesta carpeta, `paquet/` (el codi del motor i tot el que els seus paquets verifiquen), `paquet.json` (la llista, amb empremtes) i `pyodide/`, afegeix el pont al formulari, al revisor i al pipeline, i hi deixa un `dades/expedient.js` que no defineix res, per a quan el lloc no el serveix `serveix.py`. |
 
 ## Què es comprova
 
@@ -75,7 +75,7 @@ i obre `http://localhost:8765/`. Cal servir el lloc: aquestes pàgines no funcio
 
 `tests/test_expedient_navegador.py`, sense l’intèrpret:
 
-- Sense el motor, les eines publicades són les del repositori; amb el motor, el formulari i el revisor reben una sola addició, i totes les pàgines porten el logotip amb l’estat de les regles.
+- Sense el motor, les eines publicades són les del repositori; amb el motor, el formulari, el revisor i el pipeline reben una sola addició, i totes les pàgines porten el logotip amb l’estat de les regles.
 - La sessió només accepta el resultat de l’entrada avaluada, conserva només el que té la forma esperada i marca el que queda desfasat.
 - Amb les carpetes del servidor: l’estat és el que hi ha a les carpetes, un resultat que no és el de la seva entrada no compta, i cada canvi s’hi envia fitxer a fitxer, només el que canvia.
 - Les entrades de M04, M05 i M06 que s’avaluen des del revisor són, byte a byte, les que el revisor exportaria, i el que no exportaria no s’avalua. La revisió desada a la sessió es recupera igual.
@@ -103,6 +103,5 @@ El circuit sencer, amb les carpetes del servidor, s’ha provat a mà en un nave
 
 - **Mòduls sense eina de revisió.** El revisor només prepara les entrades de M04, M05 i M06. Les dels altres mòduls s’han d’escriure segons el seu contracte i carregar com a fitxer; la pàgina hi incorpora els antecedents, no els fets.
 - **Un sol expedient.** No hi ha llista d’expedients ni usuaris: a les carpetes del servidor n’hi ha un, el mateix per a tothom, i a la pestanya, un per pestanya.
-- **El pipeline** (`pipeline/`) continua sent una eina a part: no llegeix la sessió.
 - **Aspecte.** Totes les pàgines comparteixen `marca/clinic.css` (paleta, tipografia, barra amb el logotip), però cada eina conserva els seus estils propis a sota; no s’han unificat.
 - **Aprovació de les regles.** Que el motor deixi de marcar els resultats com a «prototip no aprovat» no és un canvi d’aspecte: forma part dels paquets de regles i depèn de l’aprovació jurídica i institucional.

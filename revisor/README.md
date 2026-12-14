@@ -17,7 +17,7 @@ A l’aplicació construïda (`python portal/construeix.py`), la pàgina rep a m
 1. Carrega el JSON exportat per `formulari/index.html`.
 2. Revisa les declaracions davant dels documents de l'expedient.
 3. Registra les evidències, l'estat de cada fet i la justificació.
-4. Desa el `registre-supervisio.json` per conservar la traça.
+4. Desa el `registre-supervisio.json` per conservar la traça amb «Desa supervisió». A l’aplicació servida amb les carpetes de l’expedient, «Desa supervisió» desa la revisió a la carpeta `revisio/` del servidor, i el fitxer es baixa amb «Exporta el registre de supervisió».
 5. Exporta tots els fets revisats a `*-entrada-revisada.json`. L’exportació conserva les declaracions originals i comprova tipus, estats, referències d’evidència i metadades dels fets verificats, incloses les files del cribratge.
 6. Per a M05, utilitza el botó separat «Exporta entrada del motor M05» i executa-la amb el motor.
 7. Per a M06, a «Entrada M06 a partir de M05» tria l’entrada M05 que has executat i el `resultat.json` que el motor n’ha escrit, indica l’expedient i prem «Munta l’entrada M06». Revisa els fets de M06 —i, si escau, omple els camps del dispositiu controlat (M06-Q03) i de la classificació anterior (M06-Q37)— i utilitza «Exporta entrada del motor M06».

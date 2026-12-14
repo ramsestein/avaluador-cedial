@@ -11,7 +11,7 @@ L’Avaluador CEDIAL es construeix com un lloc estàtic: tot el circuit (formula
 | `revisor/` | Supervisió humana: contrasta cada declaració amb les evidències i avalua M04, M05 i M06. |
 | `motor/` | L’expedient: executa el motor al navegador i encadena la resta de mòduls ([motor/README.md](../motor/README.md)). |
 | `demo/` | Un expedient **sintètic** recorregut pels 19 mòduls, amb l’entrada, el resultat i l’informe de cada pas. |
-| `pipeline/` | Eina de suport per a qui treballa amb la línia d’ordres: indica quins mòduls segueixen. |
+| `pipeline/` | El recorregut de l’expedient: què s’ha avaluat, què ha quedat desfasat i quins mòduls segueixen, amb l’enllaç per avaluar-los a la pàgina de l’expedient. També reconeix un fitxer del motor que s’hi carregui, i per a qui treballa amb la línia d’ordres en dona l’ordre. |
 | `marca/` | El logotip i el full d’estils comú (`clinic.css`). |
 
 Tot s’executa al navegador de qui visita el lloc, i cap pàgina carrega res d’internet ni envia res fora del seu propi lloc: l’únic que hi envien és l’expedient, quan el lloc el serveix `serveix.py`. El motor és el mateix codi Python que la línia d’ordres, executat amb Pyodide, i dona els mateixos resultats, byte a byte. La demostració es calcula amb el motor en el moment de construir el lloc, de manera que sempre correspon al codi publicat.
@@ -40,7 +40,7 @@ El lloc conté:
 
 **No** es publiquen els tests, els exemples, les sortides ni les eines de suport. `tests/test_motor_navegador.py` falla si el lloc conté cap altre fitxer.
 
-Les pàgines publicades són les del repositori, amb una sola diferència: al final del formulari i del revisor s’hi afegeixen tres scripts (`AFEGITS`): les carpetes de l’expedient i el pont cap al motor. Al repositori no el porten perquè es puguin obrir sols, amb doble clic.
+Les pàgines publicades són les del repositori, amb una sola diferència: al final del formulari, del revisor i del pipeline s’hi afegeixen tres scripts (`AFEGITS`): les carpetes de l’expedient i el pont cap al motor; al pipeline, a més, les empremtes que calculen quins mòduls avaluats són vigents. Al repositori no el porten perquè es puguin obrir sols, amb doble clic.
 
 Abans d’activar la publicació cal tenir present que:
 
@@ -95,6 +95,8 @@ Cal que una persona administradora del repositori doni accés a l’aplicació d
 | Variable `CEDIAL_ESCRIPTURES_PER_MINUT` | Opcional. Quantes escriptures per minut pot fer cada adreça abans de rebre un `429`; per defecte, `300`. Avaluar un expedient sencer en són unes 76: si la plataforma presenta totes les persones amb la mateixa adreça i n’hi ha d’haver diverses alhora, convé apujar-la. |
 | Variables `CEDIAL_ENTORN`, `CEDIAL_VERSIO` i `CEDIAL_NIVELL` | Opcionals: el nom de l’entorn i de la versió que surten a cada línia del registre (per defecte, `local` i una empremta del lloc servit) i el nivell mínim del registre (`DEBUG`, `INFO`, `WARN` o `ERROR`; per defecte, `INFO`). Vegeu [.env.example](../.env.example). |
 
+**El servei de validació va sense contrasenya ni volum**, per decisió del responsable del 2026-12-15. Hi pot entrar qualsevol persona que en tingui l’adreça, i l’expedient es buida a cada desplegament: per conservar-lo, [feu-ne una còpia](#fer-una-còpia-de-lexpedient) abans de desplegar i restaureu-la després.
+
 L’aplicació queda a l’adreça `https://NOM-DEL-SERVEI.sliplane.app`, amb HTTPS, i es torna a construir i a desplegar a cada *push* a la branca (es pot desactivar a la configuració del servei). Després de cada desplegament, vegeu [Comprovar un desplegament](#comprovar-un-desplegament).
 
 El repositori no ha de tenir cap Dockerfile: Sliplane el faria servir en lloc de Railpack i no passaria les proves ni construiria el lloc amb el motor. Tampoc no s’ha de crear el servei a partir d’una branca sense `railpack.json`: Railpack hi veuria només l’`index.html` de l’arrel i publicaria el repositori sencer, tal com és i sense motor.
@@ -118,7 +120,7 @@ Cada part del circuit desa el que produeix en una carpeta del servidor i hi recu
 | Carpeta | Fitxers | Qui hi desa |
 |---|---|---|
 | `formulari/` | `formulari.json`; `pendent-de-revisio.txt` mentre el revisor encara no l’ha carregat | El formulari, amb «Continua al revisor →». |
-| `revisio/` | `revisio.json` | El revisor, a mesura que es revisa. |
+| `revisio/` | `revisio.json` | El revisor, a mesura que es revisa i en prémer «Desa supervisió». |
 | `M00/` … `M18/` | `entrada.json`, `resultat.json`, `informe.md`, `resum.txt` | El revisor (M04, M05 i M06) i la pàgina de l’expedient: l’entrada, en pujar-la o en posar-hi la de l’expedient sintètic; la resta, en avaluar-la. |
 
 - **On són.** A `_dades/`, al costat de `_site/`, o a la carpeta que digui la variable d’entorn `CEDIAL_DADES` (o l’opció `--dades`). Si el servidor no hi pot escriure, no s’engega i ho diu.

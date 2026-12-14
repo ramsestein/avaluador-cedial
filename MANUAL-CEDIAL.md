@@ -76,7 +76,7 @@ Les carpetes tenen funcions diferents:
 | `formulari/` | Formulari HTML per preparar declaracions i evidències. |
 | `revisor/` | Revisor de fets i evidències, que avalua M04, M05 i M06. |
 | `motor/` | Pàgina de l’expedient: executa el motor al navegador amb Pyodide. |
-| `pipeline/` | Orientació del pas següent a partir d’un fitxer del motor. |
+| `pipeline/` | Orientació del pas següent: a l’aplicació, el recorregut de l’expedient i l’enllaç per avaluar els mòduls següents; amb un fitxer del motor, els mòduls que segueixen i l’ordre per executar-los. |
 | `demo/` | Pàgina de l’expedient d’exemple, generada en construir el lloc. |
 | `marca/`, `index.html` | Identitat del Clínic i pàgina d’entrada. |
 | `portal/` | Construcció del lloc, servidor que desa l’expedient, còpia, comprovació del desplegament i obtenció de Pyodide. |
