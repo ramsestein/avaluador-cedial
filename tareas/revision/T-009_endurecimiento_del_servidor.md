@@ -76,7 +76,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-14 | [`T-009_20261214-2257.md`](../../docs/logs/T-009_20261214-2257.md) | Corrección de H-04, H-14, H-15, H-16 y H-21 de la auditoría T-F04-07 con test primero (rojo 334b08e, verde 037db92): 9 pruebas. Propuesto, pendiente de aprobación; cambio sensible, falta segunda revisión. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
