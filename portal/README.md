@@ -107,6 +107,8 @@ Qui hi entra també pot llegir, canviar i buidar l’expedient: les carpetes no 
 
 Amb les variables `CEDIAL_USUARI` i `CEDIAL_CONTRASENYA`, l’aplicació demana aquest usuari i aquesta contrasenya abans de servir res o de desar res (tret de `/salut`, que només diu si el servei està bé: «ok», o un `503` quan no pot escriure a les carpetes de l’expedient). També la demanen les mètriques (`/metriques`). És una sola contrasenya compartida per totes les persones a qui es dona: evita que hi entri qui només té l’adreça, però no distingeix una persona d’una altra. El registre d’auditoria anota què s’ha desat, tret o buidat amb l’usuari compartit, no amb el nom de cada persona, i cada intent d’entrar amb una credencial que no és l’esperada com a `anonim` (vegeu [Què en queda constància](#què-en-queda-constància)). Amb només una de les dues variables, el servidor no s’engega.
 
+L’usuari no pot contenir dos punts («:»): si en té, el servidor no s’engega.
+
 Amb una adreça `http://` la contrasenya viatja sense xifrar: fora del mateix ordinador, feu servir sempre l’adreça `https://` del servei.
 
 ### Les carpetes de l’expedient

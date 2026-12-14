@@ -58,7 +58,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-15 | [`T-018_20261215-0316.md`](../../docs/logs/T-018_20261215-0316.md) | RF-13 a RF-17 de la revisión final resueltas (manual §4, §7 y §9, peso de Pyodide, M00–M18, usuario sin «:»); solo guías; batería 547 OK y puerta en verde en clon limpio. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |

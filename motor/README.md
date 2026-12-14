@@ -95,7 +95,7 @@ El circuit sencer, amb les carpetes del servidor, s’ha provat a mà en un nave
 ## Abans de publicar-lo
 
 - **Publicar aquestes pàgines és publicar el motor.** El lloc ha de servir el codi de `motor_cedial/`, les taules de decisió de `disseny/` i els documents de `referencies/` que els paquets verifiquen (entre ells, vuit PDF de la Unió Europea). Un lloc de GitHub Pages és públic encara que el repositori sigui privat. És una decisió de qui respon del projecte: `portal.yml` construeix l’aplicació completa, de manera que activar GitHub Pages la fa pública amb tot això.
-- **Pes.** El lloc pesa uns 22 MB: 13,2 MB de Pyodide i 7,3 MB del paquet. El navegador els desa a la memòria cau després de la primera visita.
+- **Pes.** El lloc pesa uns 22 MB: 13,5 MB de Pyodide i 7,3 MB del paquet. El navegador els desa a la memòria cau després de la primera visita.
 - **Pyodide és la primera dependència externa del projecte.** No és al repositori: s’obté amb `obte_pyodide.py` i se serveix des del mateix lloc, de manera que qui el visita no fa cap petició a tercers. Llicència: MPL-2.0 (Pyodide) i PSF (CPython). Per canviar de versió cal actualitzar `pyodide.lock.json` amb la mida i les empremtes de la publicació nova i tornar a passar els tests.
 - **El que no canvia.** Les revisions continuen sense autenticació ni signatura, i les dades es desen sense xifrar: l’esborrany del formulari, al navegador, i l’expedient (revisió en curs, entrades i resultats), a les carpetes del servidor o a la pestanya. Les carpetes no tenen usuaris ni historial: estan pensades per a casos ficticis. Amb l’expedient a la pestanya, en un ordinador compartit cal buidar-lo en acabar.
 

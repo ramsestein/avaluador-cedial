@@ -73,10 +73,18 @@ Les carpetes tenen funcions diferents:
 | `disseny/` | Mapa del motor, formularis, taules de decisió, casos i decisions. |
 | `disseny/decisions/` | ADR i decisions de política, implementació i governança. |
 | `motor_cedial/` | Codi executable, contractes d’entrada i locks de paquets. |
-| `formulari/` | Formulari HTML local per preparar declaracions i evidències. |
+| `formulari/` | Formulari HTML per preparar declaracions i evidències. |
+| `revisor/` | Revisor de fets i evidències, que avalua M04, M05 i M06. |
+| `motor/` | Pàgina de l’expedient: executa el motor al navegador amb Pyodide. |
+| `pipeline/` | Orientació del pas següent a partir d’un fitxer del motor. |
+| `demo/` | Pàgina de l’expedient d’exemple, generada en construir el lloc. |
+| `marca/`, `index.html` | Identitat del Clínic i pàgina d’entrada. |
+| `portal/` | Construcció del lloc, servidor que desa l’expedient, còpia, comprovació del desplegament i obtenció de Pyodide. |
+| `scripts/` | Comprovacions de qualitat i llista de components. |
 | `exemples/` | Entrades sintètiques per provar cada mòdul. |
 | `tests/` | Proves unitàries i de regressió. |
 | `sortides/` | Resultats locals: entrada conservada, JSON de resultat i informe Markdown. |
+| `docs/`, `tareas/` | La capa de l’estàndard Kodex: especificacions, documentació, auditories, registres i tauler de tasques (en castellà). |
 
 Els documents de `referencies/02_eines/` són material pendent d’auditoria. No són criteris aprovats pel simple fet d’estar al repositori.
 
@@ -331,7 +339,7 @@ El [revisor](revisor/index.html) i el [pipeline](pipeline/index.html) són tamb�
 python3 -m unittest discover -s tests -v
 ```
 
-La suite cobreix els 19 mòduls, els exemples publicats, les tres eines HTML (executades amb `node`) i la construcció del portal. Abans d’acceptar una modificació s’han d’executar totes les proves, no només les del mòdul modificat.
+La suite cobreix els 19 mòduls, els exemples publicats, les pàgines de l’aplicació (el formulari, el revisor, l’expedient i el pipeline, executades amb `node`), el servidor i la construcció del portal. Abans d’acceptar una modificació s’han d’executar totes les proves, no només les del mòdul modificat.
 
 ## 8. Punts de control obligatoris
 
@@ -370,6 +378,8 @@ M16 només prepara una proposta. Només M17 pot registrar que el CEDIAL ha delib
 Canvis de versió, incidents, canvi d’ús, canvi d’actor o canvi normatiu han d’obrir una tasca M18. No s’ha de modificar silenciosament un resultat anterior.
 
 ## 9. Com es podria desplegar
+
+El desplegament actual és un únic entorn de validació amb dades fictícies a Sliplane, que construeix el servei des del repositori amb Railpack: vegeu [Desplegar-la a Sliplane](portal/README.md#desplegar-la-a-sliplane). El que segueix és la recomanació original per a una implantació institucional.
 
 ### 9.1. Fase inicial recomanada: ús local controlat
 
