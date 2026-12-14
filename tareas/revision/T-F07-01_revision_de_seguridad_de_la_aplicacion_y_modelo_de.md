@@ -54,7 +54,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-15 | [`T-F07-01_20261215-0051.md`](../../docs/logs/T-F07-01_20261215-0051.md) | Revisión de seguridad: 14 hallazgos (0 críticos; 2 altos de gobierno: repositorio público y rama principal sin proteger, sin segunda revisión; 4 medios). Modelo de amenazas actualizado (A-33…A-35). Correcciones propuestas que reabren código: CP-01 credencial por http, CP-02 expedient.js. CT-42…CT-45 PENDING. Preguntas Q-141, Q-142. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |

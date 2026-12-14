@@ -1,221 +1,226 @@
 # Revisión de seguridad — Avaluador CEDIAL
 
-> **Estado:** BORRADOR generado desde el código, fuera del flujo de tareas de Kodex (sin tarea, log ni aprobación del responsable técnico). No cierra ningún control de `docs/CHECKLIST_TECNICO.md`.
-> **Describe:** `ailabclinic/avaluador-cedial` @ `4de2ff5` (rama `feat/portal-web`).
-> **Documento(s) de la matriz documental:** n.º 12, 24, 66 y 67
-> **Fuentes:** solo el código y la documentación del repositorio; cada afirmación cita `ruta:líneas`. Lo que no existe se indica como «No encontrado en el código ni en specs».
-> **Nota del 2026-12-09:** este borrador describe el commit `4de2ff5`. Después, el alcance pasó a ser una aplicación web completa, con el motor ejecutándose en el navegador ([README de docs](../README.md), «Actualización del 2026-12-09»), y las Pull Requests #3 a #7 se integraron en la rama principal. Lo que aquí se afirma sobre el portal sin motor y sobre la línea de órdenes como único modo de evaluar está superado; el resto no se ha revisado contra el código actual.
+> **Tarea:** `T-F07-01` · **Controles:** CT-42, CT-43, CT-44, CT-45 · **Documentos de la matriz:** n.º 12, 24, 66 y 67 (`docs/MATRIZ_DOCUMENTAL.md`).
+> **Estado:** propuesto, pendiente de aprobación del responsable. Todos los controles quedan en `PENDING`: ninguno está aprobado.
+> **Describe:** `ramsestein/avaluador-cedial`, rama `kodex/arranque-y-cierre`, código congelado en `5c089f8` (el último cambio de código es `44207d0`). Sustituye entero al documento del 2026-12-06, que describía otro repositorio (`4de2ff5`).
+> **Método:** lectura del código y de las especificaciones, con `git show 5c089f8:<ruta>`. **No se ha enviado ninguna petición a ningún servicio, no se ha arrancado el servidor y no se ha ejecutado ningún escáner.** Lo que dice «medido» viene del agente que coordina (batería y `scripts/qualitat.py` en `44207d0`) y no lo ha repetido esta tarea.
+> **Citas:** todas son `ruta:líneas @ 5c089f8` (la columna de evidencia lo repite en su cabecera). Un guion las comprobó contra el commit antes de cerrar; el recuento está en el log de la tarea.
+> **Supuesto de partida (S-001, S-002):** el servicio es un entorno de validación con datos ficticios y sin producción (ADR-009). Varias valoraciones dependen de ello: **con datos reales, este documento no vale** y habría que repetirlo.
+> **Modelo de amenazas:** `docs/generada/seguridad/modelo_amenazas_actualizado.md` (identificadores `A-nn`, `RS-nn`). **Excepciones y riesgos aceptados o pendientes:** `docs/generada/seguridad/excepciones.md` (`EX-nn`).
+> **Lo que no he leído:** `docs/generada/informe_escaneos.md` (lo escribe `T-F07-02`, otra tarea de esta tanda). Nada de aquí depende de él.
 
-## 1. Alcance y método
+## 0. Resumen
 
-- Revisión documental del árbol versionado (342 ficheros) y del historial de git, por lectura y búsqueda de patrones. No se ha corregido nada ni se ha ejecutado ningún escáner.
-- Sigue los apartados del Estándar de Kodex §7.2 a §7.5 (más secretos y dependencias). En cada uno se separa **qué hay**, **qué podría proponerse como N/A** y **qué falta**. Un «N/A propuesto» es solo eso: la decisión corresponde a una persona responsable.
-- El sistema no tiene servidor, base de datos ni autenticación: es un motor Python local y tres páginas HTML que se abren en el navegador (`motor_cedial/README.md:5`, `portal/README.md:13`, `formulari/README.md:9`). Eso condiciona qué controles de la norma tienen objeto.
-- Las amenazas a las que responde cada control están en `docs/generada/seguridad/modelo_amenazas_actualizado.md` (identificadores AM-nn).
+**Qué hay.** Un servidor de un solo proceso, solo con la biblioteca estándar (`portal/serveix.py`), con autenticación básica compartida y opcional, lista cerrada de carpetas, tamaño, número y tiempo de petición acotados, auditoría encadenada, registro sin datos sensibles y cabeceras de seguridad en todas las respuestas. El motor se ejecuta en el navegador y el servidor nunca interpreta lo guardado (RN-015). Una sola persona ocupa todos los roles (resumen §1).
 
-## 2. Autenticación y autorización (§7.2)
+**Qué no hay.** Cuentas individuales, MFA, sesiones, recuperación de credenciales, roles (ADR-006): se proponen como `N/A` en §2 con su justificación. Tampoco hay TLS en el proceso (lo termina la plataforma, sin verificar), cifrado en reposo, política de retención ni ninguna ejecución de CI en GitHub: la rama no se ha subido y el responsable dijo «No toques el repo».
 
-**Qué hay**
+**Resultado.** 14 hallazgos abiertos (§7), ninguno crítico con datos ficticios: 0 críticos, 2 altos (gobierno, no de código: HS-05 y HS-06), 4 medios, 6 baja y 2 informativos. Dos se pueden corregir con una tarea pequeña si el responsable quiere reabrir el código: HS-01 y HS-02.
 
-- Ninguna autenticación, sesión ni rol en el código. El proyecto lo declara: el programa no autentica personas ni documentos (`disseny/decisions/P-M05-001-prototip.md:12`), y poner el estado «verificat» en el JSON no autentica al revisor (`motor_cedial/contracte-entrada.md:32`).
-- El revisor y la fecha son campos de texto obligatorios en un hecho verificado, sin comprobación de identidad (`motor_cedial/m05.py:85-86`). En la decisión institucional, responsable y firma son textos no vacíos (`motor_cedial/m17.py:25`).
-- Controles de integridad que no dependen de la identidad: cada resultado se marca como no habilitado para dictámenes (`motor_cedial/m05.py:296`); los antecedentes se recalculan y su huella se compara (`motor_cedial/m06.py:157-158`); la «aprobación» de paquetes, políticas y plantillas solo se toma de tablas fijadas por el lock, nunca de la entrada (`motor_cedial/m14.py:17-19`, `motor_cedial/m16.py:44-45`).
-- Autorización en la plataforma de CI: permisos declarados por flujo y por trabajo (§5).
-
-**Qué podría proponerse como N/A**
-
-- MFA, almacenamiento de contraseñas, recuperación de credenciales, cookies y sesiones, caducidad de tokens, cuentas de servicio de la aplicación: no hay servidor ni cuentas (`formulari/README.md:3`, `formulari/README.md:9`).
-
-**Qué falta**
-
-- Identidad verificable de quien revisa y de quien decide. El manual lo deja para un despliegue institucional: autenticación y autorización por rol, separación entre solicitante, revisor, responsable jurídico y órgano decisor (`MANUAL-CEDIAL.md:538-539`), y advierte de que una huella no autentica quién aprobó (`MANUAL-CEDIAL.md:549`).
-- Encadenamiento de la decisión con la propuesta: M17 identifica la propuesta con un texto libre (`motor_cedial/m17.py:21`) y M18 recibe la decisión como un objeto de la entrada (`motor_cedial/m18.py:30`); M14 acepta `resultats_parcials` y `rols_revisats` con una comprobación solo de tipo (`motor_cedial/m14.py:27`).
-- Autorización sobre el repositorio (quién puede cambiar reglas y fusionar): reglas de rama, revisores obligatorios, `CODEOWNERS` → «No encontrado en el código ni en specs».
-- Revisión periódica de permisos y registro de accesos → «No encontrado en el código ni en specs».
-
-## 3. Validación de entradas e inyecciones (§7.3)
-
-### 3.1. Inserción de HTML en las páginas
-
-Búsqueda de `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `eval(` y `new Function` en los 12 ficheros `.html` y `.js` versionados. Resultado: 0 apariciones de `outerHTML`, `document.write`, `eval(` y `new Function`; `innerHTML` e `insertAdjacentHTML` aparecen como sigue.
-
-| Fichero | Inserciones | Origen de lo insertado | ¿Escapado? |
-|---|---|---|---|
-| `index.html` | 0 | La página no tiene código | — |
-| `demo/index.html` | 3 (`demo/index.html:151`, `demo/index.html:160-162`, `demo/index.html:165-168`) | `window.CEDIAL_DEMO`, generado al construir el portal (`portal/construeix.py:63-67`, `demo/index.html:144`) | Sí: `html`, `text` e `inline` (`demo/index.html:86-91`). El código de módulo solo se usa sin escapar en enlaces y botones si cumple `^M\d\d$` (`demo/index.html:129`, `demo/index.html:132-135`). Test: `tests/test_portal.py:123-135` |
-| `formulari/index.html` | 3 (`formulari/index.html:305`, `formulari/index.html:399`, `formulari/index.html:453`) | Tablas fijas del propio fichero y catálogo del revisor (`formulari/index.html:179-185`, `formulari/index.html:378`); contadores (`formulari/index.html:449-452`) | Parcial, sobre datos fijos: `escape` cubre `&`, `<`, `>` y `"`, no `'` (`formulari/index.html:301`); identificador y campo van sin escapar (`formulari/index.html:399`). Los valores de un JSON importado **no** pasan por `innerHTML`: se asignan como valor de los controles (`formulari/index.html:443-445`) |
-| `revisor/index.html` | 9, en 5 líneas (`revisor/index.html:279`, `revisor/index.html:281`, `revisor/index.html:284`, `revisor/index.html:343`, `revisor/index.html:396`) | JSON cargado (unidad, evidencias, hechos, declaraciones) y tablas fijas | Sí para lo cargado: `html` (`revisor/index.html:237`) en evidencias (`revisor/index.html:279`), hechos y declaraciones (`revisor/index.html:284`), matriz de cribado (`revisor/index.html:259-271`), identidad (`revisor/index.html:274`), guía (`revisor/index.html:253`), lista de carencias (`revisor/index.html:343`) y referencias declaradas (`revisor/index.html:396`). Sin escapar van solo textos de tablas fijas: opciones de desplegable (`revisor/index.html:275`) y ayuda (`revisor/index.html:284`). La función de `revisor/index.html:281` está definida pero no se invoca |
-| `revisor/actors-rols.js` | 4, en 3 líneas (`revisor/actors-rols.js:23`, `revisor/actors-rols.js:24`, `revisor/actors-rols.js:26`) | Actores y roles del JSON cargado o escritos en pantalla | Sí: `escape` (`revisor/actors-rols.js:4`) en opciones, campos y áreas de texto (`revisor/actors-rols.js:6-8`, `revisor/actors-rols.js:13-14`) |
-| `pipeline/index.html` | 11, en 8 líneas (`pipeline/index.html:70`, `pipeline/index.html:76-77`, `pipeline/index.html:79`, `pipeline/index.html:81`, `pipeline/index.html:86-89`, `pipeline/index.html:91`) | JSON cargado (módulo, estado, expediente, módulos siguientes) y nombre del fichero | Sí: `html` (`pipeline/index.html:34-35`) en todos los valores del fichero. Las pistas de entrada salen de una tabla fija (`pipeline/index.html:40`, `pipeline/index.html:66`) |
-| Otros cinco `.js` de `revisor/` | 0 | Solo datos y funciones de carga | — |
-| `referencies/02_eines/classificador/index_ca.html` | 14 | No se publica (`portal/construeix.py:29-43`) y está pendiente de auditoría (`AGENTS.md:9`) | No revisado en detalle |
-
-El test que el encargo señala carga en el revisor una unidad, una evidencia y un hecho con valores hostiles, y en el pipeline un resultado con módulo, estado, expediente y módulo siguiente hostiles (`tests/test_escapament_html.py:29-33`, `tests/test_escapament_html.py:40`), y exige que el marcado no contenga `<img` (`tests/test_escapament_html.py:52-60`). No cubre el formulario, ni el editor de actores, ni la matriz de cribado.
-
-### 3.2. Peticiones de red y recursos externos
-
-- En los 11 ficheros `.html` y `.js` que se publican (`portal/construeix.py:30-41`): 0 apariciones de `fetch(`, `XMLHttpRequest`, `WebSocket`, `EventSource`, `sendBeacon`, `import(` dinámico o *service worker*; 0 URL `http://` o `https://`; 0 etiquetas `link`, `img`, `iframe`; 0 `@import` y 0 `url(`.
-- Los únicos `script` externos son ficheros locales con ruta relativa (`formulari/index.html:175-176`, `revisor/index.html:53-57`, `revisor/index.html:404`, `demo/index.html:82`). Las páginas usan fuentes del sistema (`pipeline/index.html:8`, `index.html:11`): no hay CDN ni fuentes remotas.
-- Un test lo fija para las páginas del sitio construido: sin `src`, `href` o `action` hacia otra máquina y sin `fetch(`, `XMLHttpRequest`, `import(`, `@import` ni `url(` (`tests/test_portal.py:77-81`). Ese test recorre solo los `.html` (`tests/test_portal.py:78`); los seis `.js` publicados no entran en su comprobación, aunque la búsqueda de esta revisión tampoco encuentra nada en ellos.
-- Conclusión: **no hay ninguna petición de red** desde las páginas, coherente con lo que declara el proyecto (`portal/README.md:13`, `index.html:57`).
-
-### 3.3. Validación de la entrada JSON del motor
-
-| Comprobación | Dónde | Prueba |
+| Control | Estado propuesto | Qué lo mantiene en `PENDING` |
 |---|---|---|
-| Claves duplicadas | La CLI lee con un gancho que rechaza la clave repetida, a cualquier profundidad (`motor_cedial/__main__.py:10-16`, `motor_cedial/__main__.py:80`) | `tests/test_cli.py:45-50`, `tests/test_m05.py:155-156` |
-| Claves desconocidas | Conjunto de claves raíz cerrado en cada módulo (`motor_cedial/m05.py:56`, `motor_cedial/m01.py:30-31`, `motor_cedial/m06.py:71-74`, `motor_cedial/m17.py:19-20`); también en hechos y observaciones (`motor_cedial/m05.py:71-74`) | `tests/test_m14.py:51` |
-| Tipos | Booleano estricto o valor de una lista cerrada (`motor_cedial/m05.py:79`); textos no vacíos (`motor_cedial/m05.py:62`, `motor_cedial/m05.py:67-68`); estados de una lista cerrada (`motor_cedial/m05.py:76`) | — |
-| Fechas | Formato ISO exacto (`motor_cedial/m05.py:48-52`, `motor_cedial/m05.py:58`); revisión no posterior a la evaluación (`motor_cedial/m05.py:86`); un módulo no puede preceder a su antecedente (`motor_cedial/m06.py:78`) | — |
-| Referencias | Cada evidencia citada debe existir en la entrada (`motor_cedial/m05.py:82`) | — |
-| Sin efectos antes de validar | La carpeta de salida se crea después de evaluar (`motor_cedial/__main__.py:81-82`) | `tests/test_cli.py:50` |
+| CT-42 Identidad y autorización | `PENDING` | `N/A` propuesto para MFA, sesiones, recuperación, tokens y roles; abiertos HS-07 (contraseña compartida sin comprobar su longitud) y Q-022, Q-023 |
+| CT-43 Entradas y ataques web | `PENDING` | HS-02 (`expedient.js` desde otro origen, Q-094), HS-03 (cuerpo antes de autenticar, Q-056), HS-04 (conexiones sin tope) |
+| CT-44 Protección de datos | `PENDING` | HS-01 (credencial por `http`, Q-065, Q-073), HS-09, TLS sin verificar (`T-F09-05`), sin cifrado en reposo ni retención (Q-009) |
+| CT-45 Permisos, configuración e infraestructura | `PENDING` | HS-05 (repositorio público, `main` sin proteger), HS-06 (sin segunda revisión), HS-12 (cadena de suministro); usuario no root sin verificar |
 
-El contrato lo resume: las claves desconocidas, duplicadas o los tipos erróneos se rechazan (`motor_cedial/contracte-entrada.md:15`). Límite: la detección de duplicados vive en la CLI; las herramientas HTML leen con `JSON.parse` (`pipeline/index.html:94`, `revisor/index.html:334`, `formulari/index.html:461`), que no las detecta.
+Una persona distinta de quien escribió el código no ha revisado nada de esto (R-010): esta revisión la hace el agente que escribió una parte del código y no sustituye a la segunda revisión del Estándar §7.6.
 
-### 3.4. Python: ejecución dinámica, deserialización, órdenes y rutas
+## 1. Alcance
 
-- **`eval`, `exec`, `compile`, `pickle`, `marshal`, `subprocess`, `os.system`, `os.popen`:** 0 apariciones en `motor_cedial/`, `portal/` y `revisor/genera-guia.py`. `subprocess` aparece solo en 11 ficheros de test, con lista de argumentos y sin `shell=True` (por ejemplo `tests/test_cli.py:16`, `tests/test_escapament_html.py:49`).
-- **Importación dinámica:** una, con el nombre del módulo limitado a una lista cerrada por el analizador de argumentos (`motor_cedial/__main__.py:8`, `motor_cedial/__main__.py:20`, `motor_cedial/__main__.py:76`).
-- **Deserialización:** solo `json` (`motor_cedial/__main__.py:80`).
-- **Rutas tomadas de la entrada:** ninguna. Las únicas rutas externas son los dos argumentos de la CLI, que elige quien la ejecuta (`motor_cedial/__main__.py:75-77`). Ningún campo del JSON se abre como fichero: las evidencias son textos (`motor_cedial/m05.py:67-68`). Las rutas de los locks proceden del repositorio y se comprueba que queden dentro de él y que su huella coincida (`motor_cedial/m05.py:119-123`).
-- **Escritura de la salida:** la CLI crea la carpeta con `exist_ok=False` y escribe tres ficheros (`motor_cedial/__main__.py:82-85`); si la carpeta existe, termina con código 2 sin tocarla (`tests/test_cli.py:39-44`). **No puede sobrescribir** una salida anterior (`MANUAL-CEDIAL.md:247`).
-- **Constructor del portal:** se niega a escribir sobre el repositorio o una carpeta que lo contenga (`portal/construeix.py:91-93`) y solo vacía una carpeta que lleve su marca (`portal/construeix.py:71-80`); calcula la demostración antes de tocar la salida (`portal/construeix.py:94`). Test: `tests/test_portal.py:111-121`.
-- **Programas que sí sobrescriben, a propósito o sin aviso:** `tests/actualitza_exemples.py` reescribe ejemplos y salidas versionados (`tests/actualitza_exemples.py:104-109`) y pide revisar el diff (`tests/actualitza_exemples.py:9`); los dos generadores de dictamen guardan en una ruta absoluta fuera del repositorio sin comprobar si existe (`build_patient_discovery_dictamen.py:779-780`, `build_veuclin_cat_dictamen.py:366-367`).
+- **Dentro:** `portal/serveix.py`, `portal/auditoria.py`, `portal/copia.py`, `portal/fum.py`, `portal/construeix.py`, `portal/obte_pyodide.py`; las páginas y el motor en el navegador (`formulari/`, `revisor/`, `pipeline/`, `demo/`, `motor/`); `.github/workflows/` (cinco flujos), `railpack.json`, `pyproject.toml`, `requirements-dev.txt`, `.env.example`, `.gitignore`.
+- **Fuera:** la seguridad interna de GitHub y de Sliplane (proveedores); el contenido jurídico de las reglas; la prueba de penetración (`T-F07-05`, `PENDING`: nadie la ha hecho).
+- **Infraestructura:** no hay carpeta de infraestructura ni `Dockerfile` (ADR-003). La imagen la produce Railpack en Sliplane y no se puede inspeccionar desde el repositorio: lo que depende de ella queda «No verificable desde el repositorio» y pasa a `T-F09-05`.
 
-### 3.5. Qué podría proponerse como N/A
+## 2. Identidad, autenticación y autorización (Estándar §7.2) — CT-42
 
-- Inyección SQL y NoSQL: no hay base de datos. CSRF, CORS, cabeceras de sesión y *rate limiting*: no hay servidor ni estado de sesión (`formulari/README.md:3`). SSRF: ni el motor ni las páginas hacen peticiones (§3.2; `motor_cedial/m05.py:127-128`). XXE: no se analiza XML. Subida de ficheros: los ficheros se leen en el navegador y no se envían (`pipeline/index.html:94`).
-
-### 3.6. Qué falta
-
-- **Comando propuesto por el pipeline.** El pipeline genera un comando para pegar en una terminal (`pipeline/index.html:27`). Los módulos siguientes que declara el fichero cargado se aceptan con solo ser cadenas (`pipeline/index.html:61`) y entran sin comillas en el comando (`pipeline/index.html:69`, `pipeline/index.html:91`); el nombre del fichero se entrecomilla con comillas dobles (`pipeline/index.html:68`), que no impiden la sustitución de órdenes en un intérprete POSIX. El escapado para HTML es correcto; lo que falta es validar contra la lista de módulos, que el mismo fichero ya tiene (`pipeline/index.html:37`) y que sí aplica a `derivacions` (`pipeline/index.html:63`).
-- **Importación en el formulario.** Las claves de `identitat` se usan para localizar cualquier control por su `name`, sin lista permitida ni escapado del selector (`formulari/index.html:443`); lo mismo con los identificadores de respuesta (`formulari/index.html:444`), aunque estos sí se avisan cuando no corresponden (`formulari/index.html:461`).
-- **Informes Markdown.** Solo M05 a M09 neutralizan el texto de la entrada (`motor_cedial/m05.py:315-316`, `motor_cedial/m09.py:196`); otros insertan `expedient` tal cual (`motor_cedial/m00.py:57`, `motor_cedial/m14.py:46`, `motor_cedial/m17.py:33`).
-- **Política de seguridad de contenido (CSP)** u otra defensa en profundidad frente a una inserción sin escapar → «No encontrado en el código ni en specs».
-- **Límites de tamaño, profundidad o tiempo** de la entrada → «No encontrado en el código ni en specs». Un valor no finito en un objeto libre provoca un error de canonicalización (`motor_cedial/m05.py:35-36`) que la CLI no captura (`motor_cedial/__main__.py:90`).
-- **Consulta de tablas con claves del fichero** sin comprobar que sean propias, en el revisor (`revisor/index.html:293`); el pipeline sí lo comprueba (`pipeline/index.html:45-46`).
-
-## 4. Protección de datos (§7.4)
-
-### 4.1. Qué datos maneja (borrador de inventario)
-
-| Dato | Dónde aparece | ¿Personal? | Evidencia |
+| Control del Estándar | Qué hay | Evidencia (`ruta:líneas @ 5c089f8`) | Valoración |
 |---|---|---|---|
-| Identificador del revisor y fecha de revisión de cada hecho | Entradas, resultados, registro de supervisión | Sí, de profesionales | `motor_cedial/m05.py:85-86`, `revisor/index.html:33` |
-| Solicitante, organización y responsables | Formulario; entrada de M01 | Sí, si se escribe un nombre | `formulari/index.html:184`, `motor_cedial/m01.py:35-36` |
-| Actores: nombre, entidad jurídica, país, actividades | Revisor; entrada de M04 | Normalmente organizaciones | `revisor/actors-rols.js:13` |
-| Participantes, abstenciones, responsable y firma de la decisión | Entrada de M17 | Sí | `motor_cedial/m17.py:19-25` |
-| Texto libre: finalidad, contexto, declaraciones, notas, justificaciones | Todas las herramientas | Puede contener cualquier dato | `formulari/index.html:162`, `motor_cedial/m05.py:96-97` |
-| Marca de tiempo de creación | JSON del formulario | No por sí sola | `formulari/index.html:435` |
-| Datos de pacientes | No previstos | Solo los excluye un aviso | `formulari/index.html:88`, `MANUAL-CEDIAL.md:291` |
-| Nombres de dos personas, como promotoras de un proyecto, en el texto de un borrador de dictamen | Un programa auxiliar de la raíz del repositorio | Sí | `build_veuclin_cat_dictamen.py:211` |
+| Autenticación estándar, en el servidor | HTTP Basic con un usuario y una contraseña únicos, de variables de entorno. Se comprueba en cada ruta salvo `/salut`; la ruta que no existe también da `401` sin credencial | `portal/serveix.py:690-700`, `portal/serveix.py:1000-1011`, `portal/serveix.py:1036-1037`, `portal/serveix.py:1115-1116`; prueba `tests/test_desplegament.py:247-270` | Propuesto `PASS` para lo que hay (el esquema es opcional, ver HS-08 y EX-04) |
+| Comparación de la credencial | `hmac.compare_digest` sobre los octetos de la credencial codificada; el esquema se compara sin mayúsculas; no hay comparación con `==` | `portal/serveix.py:1006` | Propuesto `PASS` |
+| La configuración no deja el sitio abierto por error | Con solo una de las dos variables, o con `:` en el usuario, el servidor no arranca | `portal/serveix.py:693-699`; prueba `tests/test_desplegament.py:589-599` | Propuesto `PASS` |
+| Abierto si no hay variables | Es una opción del diseño (A-01). La línea de arranque dice «obert» o «amb contrasenya» | `portal/serveix.py:693-694`, `portal/serveix.py:1232-1239`; `.env.example:11-14` | Riesgo aceptable solo bajo S-001: `EX-04` |
+| Fuerza bruta / bloqueo | 10 intentos con una credencial que no es la esperada cada 5 minutos por dirección; el siguiente recibe `429` con `Retry-After`, no se mira ni se audita. **La credencial correcta pasa también durante el bloqueo** (A-10; Q-023). Una petición sin cabecera `Authorization` no cuenta como intento | `portal/serveix.py:208-209`, `portal/serveix.py:983-998`, `portal/serveix.py:1010`; prueba `tests/test_limits.py:100-118` | Parcial: lo frena, no lo impide. HS-07 |
+| Dirección del cliente | El límite y la auditoría usan `client_address[0]`; no se lee `X-Forwarded-For`. Detrás del proxy de Sliplane todas las personas podrían compartir dirección (Q-022) | `portal/serveix.py:985`, `portal/serveix.py:1117`, `portal/serveix.py:960`; `portal/serveix.py:360-362` | `PENDING` (HS-07). No se ha verificado qué dirección ve el proceso: `T-F09-05` |
+| Fortaleza de la credencial (RS-03: 20 caracteres) | **El código no la comprueba**: acepta cualquier contraseña no vacía | `portal/serveix.py:690-700` | HS-07 |
+| Almacenamiento de contraseñas con función adaptativa | La contraseña no se guarda: está en una variable de entorno y el proceso conserva en memoria la credencial codificada (reversible) para compararla | `portal/serveix.py:700`, `portal/serveix.py:1172` | `N/A` propuesto: es un secreto de configuración, no una base de cuentas. Aprueba el responsable del proyecto |
+| MFA, sesiones, cookies, tokens, recuperación de credenciales | No hay cuentas, cookies ni tokens; la plataforma guarda la credencial en sus variables | No encontrado en el código ni en specs (ADR-006) | `N/A` propuesto: no hay objeto. La rotación al salir un validador es un procedimiento (RS-03), no una función |
+| Autorización por recurso y roles | Hay un solo nivel: quien entra lee, cambia y vacía todo el expediente. La lista cerrada impide llegar a nada más | `portal/serveix.py:111-115`, `portal/serveix.py:592-597` | `N/A` propuesto para RBAC por usuario (ADR-006); riesgo A-04, A-11 aceptado en validación (`EX-03`) |
+| Cuentas de servicio | Las herramientas de operación toman la misma credencial del entorno, nunca de la línea de órdenes; rechazan una dirección con `usuario@` | `portal/copia.py:325-329`, `portal/copia.py:333`; `portal/fum.py:145-149`; pruebas `tests/test_copia.py:726`, `tests/test_fum.py:619` | Propuesto `PASS`. Una cuenta técnica con identidad propia no existe: la auditoría las anota con el actor de la credencial compartida |
+| Revisión periódica de permisos y accesos privilegiados | No encontrado en el código ni en specs | — | `PENDING`. Es un procedimiento, no código: `T-F10-02` |
+| Registro de autenticaciones | Cada intento fallido queda en la auditoría (hasta el límite) y en las métricas; no se registran los correctos (las lecturas no se auditan) | `portal/serveix.py:990-991`, `portal/serveix.py:489-494`, `portal/auditoria.py:4-5`; pruebas `tests/test_metriques.py:194-221`, `tests/test_auditoria.py:67-115` | Propuesto `PASS` para los fallos; los correctos no se registran por diseño |
 
-Propietario de cada dato, base jurídica y política de retención → «No encontrado en el código ni en specs».
+**Resultado CT-42:** `PENDING`. Lo que hay está bien construido para una credencial compartida; lo que falta (identidad individual, MFA, roles) se propone `N/A` porque el diseño lo excluye (ADR-006) y el responsable lo decide. El manual lo exige antes de un uso institucional (`MANUAL-CEDIAL.md:538-539`, `MANUAL-CEDIAL.md:549`).
 
-### 4.2. Qué se guarda en `localStorage`
+## 3. Entradas, APIs y ataques web (Estándar §7.3) — CT-43
 
-- **Solo lo usa el formulario**, en tres puntos: guardar, borrar y recuperar (`formulari/index.html:456`, `formulari/index.html:462`, `formulari/index.html:464`). En el revisor, el pipeline, la demostración y la portada hay 0 apariciones de `localStorage`, `sessionStorage`, `indexedDB` y `document.cookie`; el revisor conserva su trabajo descargando un fichero (`revisor/index.html:336`, `revisor/index.html:385`). La documentación del portal lo dice en plural, «Les eines desen l’esborrany només al navegador» (`portal/README.md:23`); el código solo lo hace en el formulario.
-- **Clave:** una sola, `cedial-formulari-preparacio` (`formulari/index.html:455`).
-- **Contenido:** el expediente completo en JSON (`formulari/index.html:456`): formato, marca de tiempo, los diez campos de identificación (`formulari/index.html:179-185`), todas las respuestas —incluidas las de preguntas ocultas, que no se exportan (`formulari/index.html:427-430`)—, notas, revisor y fecha (`formulari/index.html:434-435`).
-- **Cuándo:** 250 ms después de cada cambio (`formulari/index.html:457-458`), al pulsar «Desa» (`formulari/index.html:459`) y tras importar (`formulari/index.html:461`).
-- **Borrado:** solo con el botón de vaciar, previa confirmación (`formulari/index.html:462`). Sin caducidad y sin cifrado.
-- **Lectura:** al abrir la página se aplica con la misma función que una importación (`formulari/index.html:464`).
+### 3.1. Validación de lo que entra por HTTP
 
-### 4.3. Cifrado y transporte
+| Control | Qué hay | Evidencia (`ruta:líneas @ 5c089f8`) | Valoración |
+|---|---|---|---|
+| Lista cerrada de rutas | Una ruta de datos solo vale con exactamente dos tramos y los dos en `CARPETES`; el resto da `404`. El sitio se sirve desde memoria: nunca se abre un fichero por la ruta pedida | `portal/serveix.py:111-115`, `portal/serveix.py:592-597`, `portal/serveix.py:246-264`, `portal/serveix.py:1040-1048`; pruebas `tests/test_desplegament.py:156-172`, `tests/test_desplegament.py:402-448` | Propuesto `PASS` (recorrido de directorios cerrado por construcción) |
+| Tamaño, formato, codificación | 1 MiB por fichero; la longitud solo con 1 a 10 cifras ASCII; `411` sin longitud, `413` por encima, `400` si llega menos o si no es UTF-8 | `portal/serveix.py:108`, `portal/serveix.py:221`, `portal/serveix.py:834-843`, `portal/serveix.py:1082-1095`; pruebas `tests/test_desplegament.py:449-486`, `tests/test_observabilitat.py:482-496` | Propuesto `PASS` |
+| Mal formadas | Longitud no numérica, dirección ilegible, cabeceras o dirección demasiado largas: `400`, `414`, `431`, `505`, nunca `500` | `portal/serveix.py:814-843`, `portal/serveix.py:862-874`; pruebas `tests/test_observabilitat.py:477-538` | Propuesto `PASS` |
+| Métodos | Solo `GET`, `HEAD`, `PUT`, `DELETE`; el resto (`POST`, `PATCH`, `OPTIONS`) da `501` | `portal/serveix.py:772-782`, `portal/serveix.py:868-869`; prueba `tests/test_limits.py:417-438` | Propuesto `PASS` |
+| Escritura atómica | Se escribe a un fichero provisional y se reemplaza; si no se puede anotar en la auditoría, no se escribe | `portal/serveix.py:632-644`, `portal/serveix.py:1097-1145`; prueba `tests/test_auditoria.py:213-236` | Propuesto `PASS` |
+| Inyección de comandos y SQL | El servidor no ejecuta nada ni lanza procesos ni consulta una base de datos (docstring del módulo); la biblioteca estándar solo | `portal/serveix.py:25`, `portal/serveix.py:55-77` | `N/A` propuesto para SQL/NoSQL (no hay base de datos, ADR-006); sin objeto para comandos |
+| SSRF | `serveix.py` no importa ningún cliente HTTP ni abre conexiones salientes. `copia.py` y `fum.py` son herramientas del operador que se conectan a la dirección que él da | `portal/serveix.py:55-77`; `portal/copia.py:222-233`; `portal/fum.py:226-231` | `N/A` propuesto para el servidor; las herramientas rechazan direcciones con ruta, consulta, fragmento o `usuario@` (`portal/copia.py:317-331`, `portal/fum.py:136-153`) |
+| Redirección | Solo un `301` a la misma ruta con barra final, y solo si existe esa carpeta en el sitio; la ruta se vuelve a codificar | `portal/serveix.py:1044-1047`; prueba `tests/test_desplegament.py:227-241` | Propuesto `PASS` (no hay redirección abierta) |
+| Inyección en el registro | Una línea JSON en ASCII; la ruta se corta a 200 caracteres y el método a 16; el identificador de correlación solo se acepta si cumple el patrón | `portal/serveix.py:170`, `portal/serveix.py:305-321`, `portal/serveix.py:826-831`, `portal/serveix.py:897-899`; pruebas `tests/test_observabilitat.py:137-153`, `tests/test_observabilitat.py:369-377`, `tests/test_observabilitat.py:591-600` | Propuesto `PASS` |
+| Entradas de la copia | El zip se lee a memoria, con tope de 1 MiB por entrada; sin nombres repetidos; el manifiesto debe describir exactamente cada fichero, de la lista cerrada; todo se valida antes de escribir | `portal/copia.py:382-440`; pruebas `tests/test_copia.py:306-332`, `tests/test_copia.py:362-381`, `tests/test_copia.py:382-452` | Propuesto `PASS` |
+| Entradas del motor en el navegador | Claves repetidas, números no finitos y más de 100 niveles se rechazan; 5 MiB como máximo; 120 s de tiempo máximo; el motor corre en un hilo aparte | `motor_cedial/__main__.py:10-14`, `motor_cedial/__main__.py:58-70`; `motor/executor.mjs:10`, `motor/executor.mjs:103-108`; `motor/expedient.js:25`; prueba `tests/test_motor_navegador.py:585` | Propuesto `PASS` |
 
-- El código no cifra nada. SHA-256 se usa como huella de integridad, no como protección de confidencialidad (`motor_cedial/m05.py:38-39`, `motor_cedial/README.md:62`). Las salidas son ficheros de texto UTF-8 (`motor_cedial/__main__.py:69-71`).
-- Las páginas no transmiten datos (§3.2). La configuración de TLS del sitio publicado corresponde a la plataforma → «No encontrado en el código ni en specs».
-- El manual lista el cifrado en tránsito y en reposo entre lo pendiente para un despliegue institucional (`MANUAL-CEDIAL.md:540`). Si se acepta que hoy solo se manejan datos sintéticos, el cifrado en reposo podría proponerse como N/A para el prototipo.
+### 3.2. XSS, CSRF, CORS, cabeceras
 
-### 4.4. Minimización y datos de prueba
+| Control | Qué hay | Evidencia (`ruta:líneas @ 5c089f8`) | Valoración |
+|---|---|---|---|
+| Cabeceras de seguridad (`CAPCALERES`) | En todas las respuestas, también error, `301` y `304`: `Cache-Control: no-cache`, `Content-Security-Policy`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `X-Robots-Tag: noindex, nofollow`. Se añaden en `end_headers`. La cabecera `Server` no dice versión | `portal/serveix.py:155-162`, `portal/serveix.py:849-853`, `portal/serveix.py:769-770`; pruebas `tests/test_desplegament.py:173-197`, `tests/test_fum.py:355-376` | Propuesto `PASS` para las seis; ausencias y debilidades en HS-08 |
+| CSP | `default-src 'self'`, `connect-src 'self'`, `object-src 'none'`, `base-uri 'self'`, `form-action 'none'`, `frame-ancestors 'none'`. **Los scripts y estilos admiten `'unsafe-inline'`** (las páginas los llevan dentro) y el motor `'wasm-unsafe-eval'` | `portal/serveix.py:140-153` | Parcial: impide enviar datos fuera, no impide la ejecución de un script inyectado. HS-08 |
+| Tipos de contenido | Tipo exacto por extensión; los ficheros del expediente son `application/json` o `text/plain`, nunca HTML; `nosniff` | `portal/serveix.py:120-134`, `portal/serveix.py:1075`, `portal/serveix.py:159`; prueba `tests/test_desplegament.py:82-95` | Propuesto `PASS` |
+| XSS almacenado por el estado | El estado viaja como JSON en ASCII dentro de un script: el texto no puede cerrar el script | `portal/serveix.py:683-687`; prueba `tests/test_desplegament.py:487-510` | Propuesto `PASS` |
+| XSS en las páginas | Búsqueda por patrón en las páginas y el motor: 0 apariciones de `eval(`, `new Function`, `document.write`. `innerHTML`/`insertAdjacentHTML`: demo 3, formulario 3, pipeline 8, revisor 4 y `actors-rols.js` 3 líneas. El revisor, el pipeline y el editor de actores escapan `& < > " '` (`html` o `escape`); el formulario inserta tablas fijas y asigna los valores cargados como valor de los controles. Pruebas con un valor hostil en el revisor y el pipeline | `revisor/index.html:269`; `pipeline/index.html:42`; `revisor/actors-rols.js:4`; `formulari/index.html:305`; pruebas `tests/test_escapament_html.py:104-133` | Propuesto `PASS` con reserva: **no he revisado una a una las 21 líneas de inserción** y el formulario y la demo no tienen una prueba de valor hostil propia. Con `'unsafe-inline'`, un fallo de escapado se ejecutaría (A-06) |
+| Dependencias del navegador | Ninguna petición a otros orígenes: las páginas solo piden ficheros del sitio y `/dades/…` con `credentials: 'same-origin'` | `motor/treballador.mjs:9-17`; `motor/expedient.js:181-182`; `motor/pont.js:149` | Propuesto `PASS` |
+| Comandos propuestos en el pipeline | El nombre del fichero cargado solo entra en la orden de terminal si es de caracteres seguros; si no, se usa una ruta de ejemplo | `pipeline/index.html:82-88`, `pipeline/index.html:91-94`; pruebas `tests/test_pipeline.py:205-215` | Propuesto `PASS`: **cierra el hallazgo H-01 del documento anterior** |
+| CSRF | El estado solo cambia con `PUT` y `DELETE`; desde otro origen exigen una comprobación previa que el servidor no autoriza (`OPTIONS` → `501`, ninguna cabecera `Access-Control-*`) | `portal/serveix.py:155-162`, `portal/serveix.py:868-869`; prueba `tests/test_limits.py:417-438` | Propuesto `PASS` |
+| CORS | No hay CORS: ninguna respuesta lleva `Access-Control-Allow-Origin` | prueba `tests/test_limits.py:417-438` | Propuesto `PASS` (restrictivo por ausencia) |
+| Lectura de `GET /dades/expedient.js` desde otro origen | El script devuelve todo el expediente; **ninguna cabecera limita qué origen puede incluirlo con una etiqueta `script`**. Depende de si el navegador envía la credencial recordada en esa petición. Leído en el código, no probado | `portal/serveix.py:105`, `portal/serveix.py:683-687`, `portal/serveix.py:1068-1069`, `portal/serveix.py:155-162` | Hallazgo HS-02 (Q-094, PP-14 de `docs/generada/informe_pentest.md`) |
+| Enmarcado | `frame-ancestors 'none'` y `X-Frame-Options: DENY` | `portal/serveix.py:151`, `portal/serveix.py:160` | Propuesto `PASS` |
 
-- El formulario no exporta preguntas sin respuesta ni respuestas de preguntas ocultas (`formulari/index.html:430-432`, `MANUAL-CEDIAL.md:293`). La exportación para M05 incluye solo los hechos de su contrato (`revisor/index.html:300`).
-- Los datos de prueba se declaran sintéticos (`README.md:38`, `portal/expedient_demo.py:1-3`), el manual exige que ejemplos y pruebas no lleven datos identificativos de pacientes (`MANUAL-CEDIAL.md:352`) y la demostración lo avisa (`demo/index.html:66`). Excepción ya señalada por el proyecto: el formulario de ejemplo que se publica sitúa su caso ficticio en un hospital real (`portal/README.md:22`, `exemples/formulari-peticionari-complet-sintetic.json:13`); el nombre de ese hospital aparece en 6 líneas de 3 ficheros versionados.
-- **Búsqueda de datos personales en el árbol versionado** (ficheros de texto): correos electrónicos, 0; patrón de DNI o NIE, 0; teléfonos, 0; IBAN, 0. **Nombres de persona precedidos de tratamiento profesional: 1 línea, en 1 fichero**, con dos nombres presentados como promotores de un proyecto y, en la línea siguiente, un centro real (`build_veuclin_cat_dictamen.py:211-212`). Rutas absolutas con un nombre de cuenta local: 5, en 3 ficheros (`MANUAL-CEDIAL.md:232`, `build_patient_discovery_dictamen.py:13-19`, `build_veuclin_cat_dictamen.py:13-16`). Los valores de «revisor» de ejemplos y salidas son etiquetas ficticias (`portal/expedient_demo.py:73`).
-- Dos programas contienen el texto de borradores de dictamen sobre proyectos con nombre, sin indicación de que sean sintéticos: en ellos hay 0 apariciones de «sintètic», «fictici» o «exemple» (`build_patient_discovery_dictamen.py:366-371`, `build_veuclin_cat_dictamen.py:214-215`). Uno de los dos es el que contiene los nombres de persona. Su clasificación y la base para conservarlos en el repositorio → «No encontrado en el código ni en specs».
+### 3.3. Límites de tamaño, de peticiones y de tiempo
 
-### 4.5. Qué falta
+| Control | Qué hay | Evidencia (`ruta:líneas @ 5c089f8`) | Valoración |
+|---|---|---|---|
+| Tamaño | 1 MiB por fichero; un cuerpo mayor no se lee; 79 ficheros como máximo en el expediente (lista cerrada) | `portal/serveix.py:108`, `portal/serveix.py:1106-1108`, `portal/serveix.py:111-115` | Propuesto `PASS` |
+| Peticiones | 300 escrituras por minuto y dirección (configurable de 1 a 100 000 con `CEDIAL_ESCRIPTURES_PER_MINUT`); 10 credenciales no válidas cada 5 minutos; lecturas sin límite; tabla de 10 000 direcciones como máximo. El límite de escrituras se aplica **después** de autenticar: quien no tiene credencial no lo agota | `portal/serveix.py:98-99`, `portal/serveix.py:208-211`, `portal/serveix.py:357-399`, `portal/serveix.py:717-724`, `portal/serveix.py:1115-1119`; pruebas `tests/test_limits.py:60-69`, `tests/test_limits.py:167-187`, `tests/test_limits.py:357-410` | Propuesto `PASS`. La dirección es la del proxy (Q-022): el límite cuenta a todos juntos |
+| Tiempo | 30 s para recibir una petición entera (cabeceras y cuerpo), por despacio que lleguen los octetos; `408` y cierre. Una respuesta se envía en trozos de 64 KiB, cada uno con sus 30 s | `portal/serveix.py:214`, `portal/serveix.py:218`, `portal/serveix.py:737-764`, `portal/serveix.py:784-790`, `portal/serveix.py:927-929`; pruebas `tests/test_limits.py:219-294` | Propuesto `PASS` para la recepción. **La descarga no tiene tope total** (HS-04) |
+| Concurrencia | Un hilo por conexión (`ThreadingHTTPServer`, `daemon_threads`), cola de escucha de 128. **No hay tope de conexiones simultáneas** | `portal/serveix.py:1161-1165`; prueba `tests/test_limits.py:341-352` | HS-04 |
+| Cuerpo antes de autenticar | `canvia` lee hasta 1 MiB de cuerpo antes de comprobar la credencial, a propósito (para que quien envía vea la respuesta y no un corte) | `portal/serveix.py:1104-1116` | HS-03 (Q-056) |
+| Errores sin información interna | Todo error lleva un código del catálogo; el texto es fijo; el motivo interno va solo al registro (`DAD-500` no dice la ruta de la carpeta) | `portal/serveix.py:175-196`, `portal/serveix.py:934-951`, `portal/serveix.py:1150-1156`; pruebas `tests/test_observabilitat.py:186-255` | Propuesto `PASS`: **cierra el defecto A-13 de la base**. Una fallada del arranque sí imprime la ruta, por la salida de errores (`portal/serveix.py:564-567`, `portal/serveix.py:1226`), no por HTTP |
 
-- Decidir sobre los nombres de persona y los borradores de dictamen que ya están en el árbol versionado (y, por tanto, en el historial): no hay clasificación ni un control que los detecte → «No encontrado en el código ni en specs».
-- Clasificación de la información, inventario con propietario y retención, procedimientos de acceso, rectificación y eliminación, y revisión de transferencias a terceros → «No encontrado en el código ni en specs». El manual enumera parte como pendiente (`MANUAL-CEDIAL.md:541-546`).
-- Un control técnico frente a la introducción de datos de pacientes: hoy solo hay avisos (`formulari/index.html:88`, `index.html:54`).
+**Resultado CT-43:** `PENDING`. Propuesto `PASS` en validación de entradas, inyecciones, CSRF y CORS, errores y límites de petición. Lo mantienen abierto HS-02, HS-03 y HS-04 y la reserva sobre las inserciones de HTML.
 
-## 5. Configuración, permisos e infraestructura (§7.5)
+## 4. Protección de datos y privacidad (Estándar §7.4) — CT-44
 
-No hay servidores, contenedores ni infraestructura como código. La única infraestructura es el CI y, si se activa, el sitio estático.
+| Control | Qué hay | Evidencia (`ruta:líneas @ 5c089f8`) | Valoración |
+|---|---|---|---|
+| Clasificación e inventario | Solo datos ficticios en validación (decisión del 2026-12-14); el repositorio es público. Datos personales posibles: quien revisa y los actores (con datos reales); la dirección de red en la auditoría | `docs/RESUMEN_PROYECTO.md` §10; Q-009 | `PENDING`: la clasificación del resumen es una propuesta sin confirmar |
+| Minimización | El servidor guarda solo los ficheros de la lista; la auditoría guarda huellas, nunca contenido; el origen guarda la dirección que ve el proceso (puede ser un dato personal; Q-022) | `portal/auditoria.py:11-14`, `portal/auditoria.py:44-59`, `portal/serveix.py:202` | Propuesto `PASS` salvo el origen: `PENDING` (Q-022) |
+| TLS en tránsito | El proceso habla solo HTTP: el HTTPS lo termina la plataforma. La documentación lo afirma; no se ha verificado, ni que `http://` no sirva el sitio. La aplicación no añade `Strict-Transport-Security` | `portal/serveix.py:1231`; `railpack.json:19`; `portal/README.md:97` | `PENDING`: `T-F09-05`. HS-01 |
+| Credencial en tránsito desde las herramientas | `copia.py` envía la credencial a cualquier dirección `http` sin avisar; `fum.py` avisa y la envía igual. Ambas la envían solo después de que el servicio la haya pedido (`fum.py`) o siempre (`copia.py`) | `portal/copia.py:215-229`; `portal/fum.py:233-242`, `portal/fum.py:296-322` | HS-01 (Q-065, Q-073) |
+| Cifrado en reposo | El expediente, las copias (zip sin cifrar) y la auditoría están en claro | `portal/serveix.py:632-644`; `portal/copia.py:345-358` | `N/A` propuesto mientras haya datos ficticios (S-001); `EX-08`. Con datos reales, incumple |
+| Claves y secretos por entorno | La credencial viene de variables de la plataforma; `.env` y `.env.*` están en `.gitignore` salvo el ejemplo; el ejemplo no lleva valores | `portal/serveix.py:91`, `portal/serveix.py:690-700`; `.gitignore:25-28`; `.env.example:1-40` | Propuesto `PASS` |
+| Secretos fuera del repositorio | Una búsqueda de claves privadas, testigos de GitHub, de AWS, de Slack y de Google, y de asignaciones de contraseñas, en el árbol de `5c089f8` fuera de `docs/`, `tests/` y `referencies/`: sin resultados. La única coincidencia es el nombre de la variable `CEDIAL_CONTRASENYA`. Sin correos en el código. El flujo `Qualitat` busca secretos en todo el historial | `portal/serveix.py:91`; `.github/workflows/qualitat.yml:54-65` | Propuesto `PASS` por patrones; **no es una garantía** y el flujo no se ha ejecutado. El historial público conserva nombres de personas en dos scripts antiguos (R-013) |
+| Enmascarado en logs | Ni cuerpo, ni consulta, ni credencial, ni dirección del cliente llegan al log; la copia de la auditoría al log omite el origen | `portal/serveix.py:290-291`, `portal/serveix.py:202`, `portal/serveix.py:876-915`; pruebas `tests/test_observabilitat.py:279-299`, `tests/test_auditoria.py:169-186` | Propuesto `PASS` |
+| Datos de prueba | Sintéticos; el formulario de ejemplo sitúa un caso ficticio en un hospital real (R-008, Q-012) | `docs/RESUMEN_PROYECTO.md` §10 | `PENDING` (Q-012) |
+| Borrador local | El formulario guarda el borrador en `localStorage`, sin cifrar ni caducidad, y la caché del navegador guarda las respuestas (`no-cache` revalida, no impide guardar) | `formulari/index.html:460-469`; `portal/serveix.py:156` | HS-09 |
+| Retención y eliminación | No hay política. «Vaciar» borra para todos; sin volumen, cada despliegue vacía el expediente | `portal/serveix.py:652-658`; `portal/README.md:120`; `MANUAL-CEDIAL.md:569` | `PENDING` (Q-009) |
+| Copias de seguridad | Copia y restauración construidas; sin cifrar, la integridad depende de la custodia (A-19); no se ha probado una restauración en el servicio desplegado | `portal/copia.py:345-358`, `portal/copia.py:382-440`; pruebas `tests/test_copia.py:276-305` | Propuesto `PASS` para el código; la prueba de restauración real, `T-F09-04` |
+| Terceros | GitHub (público) y Sliplane (el sitio y el expediente ficticio); las páginas no envían nada a otros orígenes. La región de alojamiento no consta | `portal/serveix.py:146`; `docs/RESUMEN_PROYECTO.md` §10 | `PENDING` (región) |
 
-| Aspecto | Pruebas | Portal |
+**Resultado CT-44:** `PENDING`. Cumple lo que es código; falta la verificación del TLS y de la plataforma (`T-F09-05`), la decisión sobre HS-01 y la definición de retención (Q-009).
+
+## 5. Permisos, configuración, infraestructura y cadena de suministro (Estándar §7.1, §7.5) — CT-45
+
+| Control | Qué hay | Evidencia (`ruta:líneas @ 5c089f8`) | Valoración |
+|---|---|---|---|
+| CI de solo lectura | Cada flujo declara `permissions: contents: read` en la cabecera; solo escriben los trabajos que lo necesitan, y solo `attestations`, `id-token`, `pages` y `security-events` | `.github/workflows/tests.yml:8-9`, `.github/workflows/qualitat.yml:13-14`, `.github/workflows/codeql.yml:13-14`, `.github/workflows/codeql.yml:21-23`, `.github/workflows/portal.yml:9-10`, `.github/workflows/portal.yml:91-93`, `.github/workflows/portal.yml:114-117`, `.github/workflows/desplegament.yml:26-27`; prueba `tests/test_workflows.py:238-244` | Propuesto `PASS` |
+| Acciones fijadas por huella | Las 20 apariciones de `uses:` llevan un commit de 40 caracteres y la versión en un comentario; la imagen de ZAP se fija por su resumen. **Cierra R-018 y la amenaza A-08 en esa parte** | `.github/workflows/tests.yml:29-35`, `.github/workflows/qualitat.yml:26-30`, `.github/workflows/qualitat.yml:98-101`, `.github/workflows/portal.yml:119-125`; prueba `tests/test_workflows.py:246-266` | Propuesto `PASS` |
+| Entradas del usuario en el CI | `desplegament.yml` pasa la dirección y las opciones por variables de entorno, no dentro de la orden; los secretos de la credencial se leen de `secrets.*`; ningún flujo usa `pull_request_target` ni `workflow_run` ni un ejecutor propio | `.github/workflows/desplegament.yml:39-52`; prueba `tests/test_workflows.py:151-165` | Propuesto `PASS` |
+| Tiempos máximos | Todo trabajo tiene `timeout-minutes` | `.github/workflows/tests.yml:15`, `.github/workflows/qualitat.yml:24`, `.github/workflows/portal.yml:20`; prueba `tests/test_workflows.py:267-275` | Propuesto `PASS` |
+| La batería manda antes de publicar | La construcción de Sliplane ejecuta toda la batería antes de construir el sitio; el flujo del portal también, salvo en Pull Requests, donde no publica | `railpack.json:9-16`; `.github/workflows/portal.yml:44-48`; pruebas `tests/test_desplegament.py:43-56`, `tests/test_workflows.py:53-95` | Propuesto `PASS` |
+| SAST, secretos, DAST | Reglas `S` de `ruff` (bandit) en `lint`; CodeQL `security-extended` en Python y JavaScript; gitleaks en todo el historial; ZAP en exploración pasiva, **que no bloquea** (`fail_action: false`) | `pyproject.toml:19-27`; `scripts/qualitat.py:115`; `.github/workflows/codeql.yml:27-36`; `.github/workflows/qualitat.yml:54-65`, `.github/workflows/qualitat.yml:93-104` | `PENDING`: ningún flujo se ha ejecutado en GitHub. Solo `ruff` se ha medido (verde en `44207d0`, dato del agente que coordina). `EX-T05` |
+| Dependencias | El servidor no tiene dependencias en ejecución (ADR-007). Las herramientas se instalan con `--require-hashes` desde `requirements-dev.txt` (42 paquetes fijados con huellas). `pip-audit` sin vulnerabilidades conocidas y 43 componentes con licencia admitida, SBOM vigente (medidos por el agente que coordina en `44207d0`) | `.github/workflows/qualitat.yml:33-34`; `scripts/qualitat.py:289-290`; `requirements-dev.in:4-9`; `docs/generada/sbom.json` | Propuesto `PASS`. **`pip-audit` solo cubre las herramientas de desarrollo**: ni Pyodide, ni el Python y el Node de la plataforma, ni la imagen se escanean (HS-12) |
+| Procedencia del intérprete | Pyodide solo se descarga de las publicaciones de su repositorio, con tamaño y SHA-256 del archivo y de cada fichero; los nombres del `lock` son planos | `portal/obte_pyodide.py:30`, `portal/obte_pyodide.py:45-47`, `portal/obte_pyodide.py:77-111`; `portal/pyodide.lock.json:1-12` | Propuesto `PASS` |
+| Lo que se publica | Lista cerrada de ficheros; los del motor se enumeran desde los paquetes y se comprueba que cada ruta cae dentro del repositorio | `portal/construeix.py:43-61`, `portal/construeix.py:102-118`; pruebas `tests/test_portal.py:81`, `tests/test_motor_navegador.py:248` | Propuesto `PASS` |
+| Integridad del motor en el navegador | El navegador verifica la huella de cada fichero contra el manifiesto antes de montarlo y rechaza rutas con `..` o `\`; solo pide ficheros de su origen. **No protege frente a un servidor comprometido**, que serviría manifiesto y ficheros coherentes (A-07) | `motor/executor.mjs:63-67`, `motor/executor.mjs:77-99`; `motor/treballador.mjs:9-18`; prueba `tests/test_motor_navegador.py:578` | Propuesto `PASS` frente a corrupción; `EX-14` |
+| Usuario sin privilegios, imagen mínima, sistema de ficheros de solo lectura | Sin `Dockerfile` (ADR-003): lo decide la plataforma | No encontrado en el código ni en specs | `PENDING`: no verificable desde el repositorio; `T-F09-05` (R-014) |
+| Versiones fijadas | `railpack.json` fija `3.12` y `24`, no versiones exactas; la versión de Railpack no se fija; `pip-tools` (que genera `requirements-dev.txt`) no se fija | `railpack.json:4-7`; `requirements-dev.in:1-3` | HS-12 (Q-079) |
+| Valores por defecto seguros | Por defecto escucha solo en `127.0.0.1`; el despliegue lo cambia a `0.0.0.0` en su orden de arranque. Sin variables arranca abierto (ver §2) | `portal/serveix.py:1205-1209`; `railpack.json:19` | Propuesto `PASS` |
+| Parada y salud | `SIGTERM` para el proceso; `/salut` responde `503` si no se puede escribir; la prueba escribe un fichero vacío en la carpeta de datos, como mucho cada 5 s | `portal/serveix.py:1229-1230`, `portal/serveix.py:224-228`, `portal/serveix.py:569-590`, `portal/serveix.py:1019-1024`; prueba `tests/test_observabilitat.py:539-590` | Propuesto `PASS` (A-29) |
+| Protección del repositorio y revisión por otra persona | **`main` sin protección, repositorio público, sin Pull Request obligatorio, sin segunda persona**, alertas de dependencias desactivadas. Medido en `45703f0` (`docs/generada/repositorio.md` §5, §6), no vuelto a consultar. El responsable dijo «No toques el repo» | `docs/generada/repositorio.md` §5 y §6; `.github/pull_request_template.md:19-26` | `FAIL` en CT-01 y CT-21 (no son de esta tarea); HS-05, HS-06 |
+| Separación de entornos | Un solo entorno desplegado, de validación (ADR-009) | `docs/specs/adr/ADR-009_un_unico_entorno_desplegado_validacion.md` | `N/A` propuesto: no hay entornos que separar |
+
+**Resultado CT-45:** `PENDING`. Los permisos del CI están al mínimo y las acciones fijadas; lo que no depende del código (repositorio, segunda revisión, imagen) está en HS-05, HS-06 y HS-12 y en el registro de excepciones.
+
+## 6. Registro, detección y auditoría (Estándar §7.7)
+
+No es parte de los cuatro controles de esta tarea pero la revisión de seguridad lo pide.
+
+| Control | Qué hay | Evidencia (`ruta:líneas @ 5c089f8`) | Valoración |
+|---|---|---|---|
+| Campos del registro | Una línea JSON por petición con `timestamp` (UTC), `level`, `service`, `environment`, `version`, `message`, `correlation_id`, `trace_id`, `operation`, y `user_id`, `method`, `path`, `status`, `duration_ms`, `bytes`, `error_code`, `detail` | `portal/serveix.py:305-321`, `portal/serveix.py:901-915`; prueba `tests/test_observabilitat.py:97-119` | Propuesto `PASS` |
+| Auditoría | Desa, treu, vacía y autenticación fallida dejan un registro encadenado por SHA-256 con actor, origen, momento, estado antes y después, mida y correlación; sin contenido. Lo que no se puede anotar no se hace. La verificación termina con código 1 si se altera, quita o reordena un registro | `portal/auditoria.py:16-27`, `portal/auditoria.py:114-130`, `portal/auditoria.py:173-198`, `portal/auditoria.py:218-232`; `portal/serveix.py:953-972`, `portal/serveix.py:1097-1145`; pruebas `tests/test_auditoria.py:116-168`, `tests/test_auditoria.py:213-236` | Propuesto `PASS` (A-12 residual en §7: HS-11) |
+| Protección del log y de la auditoría | La auditoría no se sirve por HTTP ni la toca «vaciar»; el log va a la salida estándar de la plataforma, cuya retención y acceso no se han verificado | `portal/auditoria.py:7-9`, `portal/serveix.py:111-115`; prueba `tests/test_auditoria.py:280-289` | `PENDING` para el log (`T-F09-05`) |
+| Alertas | Definidas en `docs/specs/observabilidad.md`; ningún sistema las evalúa (ADR-008, Q-024) | No encontrado en el código ni en specs | `PENDING` (R-015) |
+
+## 7. Hallazgos, criticidad y correcciones propuestas
+
+Criticidad **con datos ficticios** (S-001): Crítica, Alta, Media, Baja, Informativa. «Con datos reales» indica cómo cambiaría. El código está congelado: cada corrección es una tarea nueva que invalida las tareas del cierre que leen ese código (`AGENTS.md` §4). Los números `CP-nn` son de este documento; los `T-nnn` los asigna quien abra la tarea.
+
+| ID | Hallazgo | Evidencia (`ruta:líneas @ 5c089f8`) | Criticidad (con datos reales) | Corrección propuesta |
+|---|---|---|---|---|
+| HS-05 | Repositorio público y `main` sin protección: un cambio puede llegar a la rama que despliega Sliplane sin Pull Request ni CI en verde. El responsable dijo «No toques el repo» (CT-01, CT-21; R-003; Q-019) | `docs/generada/repositorio.md` §5; `railpack.json:9-16` | **Alta** (Alta) | Decisión del responsable: proteger `main` con las comprobaciones `Proves`, `Qualitat`, `CodeQL` y `Portal` obligatorias, o aceptarlo en `EX-01`. El agente no cambia el repositorio |
+| HS-06 | Una sola persona ocupa todos los roles: nadie revisa los cambios sensibles (autenticación, límites, auditoría, copia, CI) como pide el Estándar §7.6 (CT-51; R-010; Q-018). La revisión de esta tarea la hace quien escribió parte del código | `docs/RESUMEN_PROYECTO.md` §1 | **Alta** (Alta) | Nombrar una segunda persona revisora antes de integrar los cambios sensibles de `I01`, o aceptar `EX-02` con fecha |
+| HS-01 | La credencial viaja sin cifrar si la dirección es `http://` y no es local: `copia.py` la envía sin avisar y `fum.py` avisa y la envía igual (Q-065, Q-073) | `portal/copia.py:225-229`, `portal/copia.py:321-339`; `portal/fum.py:296-322`, `portal/fum.py:241-242` | **Media** (Alta) | CP-01: que ambas órdenes se nieguen a enviar la credencial por `http` a una dirección no local salvo opción expresa, con su prueba en rojo primero |
+| HS-02 | `GET /dades/expedient.js` devuelve todo el expediente como script y ninguna cabecera limita quién lo incluye desde otro origen. Si el navegador envía la credencial recordada, una página ajena podría leer `window.CEDIAL_DADES`. Leído, no probado (Q-094, PP-14) | `portal/serveix.py:683-687`, `portal/serveix.py:1068-1069`, `portal/serveix.py:155-162` | **Media** (Alta) | CP-02: añadir `Cross-Origin-Resource-Policy: same-origin` a `CAPCALERES` y, si se quiere, rechazar `Sec-Fetch-Site: cross-site` en `/dades/`; prueba en rojo primero. El efecto en los navegadores no está probado. Con el sitio abierto, el riesgo es el mismo que acceder directamente |
+| HS-03 | El cuerpo (hasta 1 MiB) se lee antes de autenticar, y un cliente sin cabecera `Authorization` no cuenta contra ningún límite; no hay tope de hilos. 1 000 conexiones lentas de 1 MiB, durante 30 s, ocuparían hasta 1 GiB (cálculo, no medido) (Q-056) | `portal/serveix.py:1104-1116`, `portal/serveix.py:1010`, `portal/serveix.py:1161-1165` | **Media** (Media) | Aceptar con `EX-07`, o CP-03: autenticar antes de leer (el cliente vería un corte en lugar de `401`) |
+| HS-07 | La contraseña compartida no se valida: RS-03 pide 20 caracteres aleatorios y el código acepta una de un carácter. El bloqueo no impide acertar, y todas las personas pueden contar como una sola dirección (Q-022, Q-023). Sin rotación automática | `portal/serveix.py:690-700`, `portal/serveix.py:983-998` | **Media** (Alta) | CP-04: un aviso en la línea de arranque si la contraseña tiene menos de 20 caracteres (no impedir arrancar); procedimiento de rotación en `T-F10-02` |
+| HS-04 | No hay tope de conexiones simultáneas ni de duración de una descarga lenta (cada trozo de 64 KiB tiene sus 30 s) | `portal/serveix.py:217-218`, `portal/serveix.py:927-929`, `portal/serveix.py:1161-1165`; `docs/specs/incrementos/I01/diseno_tecnico.md` §5.11 | **Baja** (Media) | Aceptar con `EX-07`; la plataforma puede limitar conexiones: comprobar en `T-F09-05` |
+| HS-08 | Cabeceras: CSP con `'unsafe-inline'` en scripts y estilos; sin `Strict-Transport-Security` ni `Permissions-Policy`; `no-cache` en lugar de `no-store` en respuestas que llevan el expediente (PP-21); la autenticación básica no se puede cerrar | `portal/serveix.py:140-153`, `portal/serveix.py:155-162` | **Baja** (Media) | Aceptar con `EX-09`. HSTS corresponde a la plataforma (`T-F09-05`). Sacar los scripts de las páginas es un cambio grande sin beneficio mientras no haya datos reales |
+| HS-09 | El borrador del formulario queda en `localStorage` sin cifrar ni caducidad | `formulari/index.html:460-469` | **Baja** (Media) | Aceptar con `EX-10`; el aviso de uso ya lo dice (`formulari/index.html:93`) |
+| HS-10 | La verificación de huellas del motor protege contra corrupción, no contra un servidor comprometido (manifiesto del mismo origen) | `motor/executor.mjs:77-99` | **Baja** (Media) | Aceptar con `EX-14`; el contraste es la línea de órdenes desde el repositorio |
+| HS-11 | La auditoría puede perder todo el fichero sin rastro si la última huella no se guarda fuera (A-12; R-017), y el origen que anota es el del proxy (Q-022) | `portal/auditoria.py:16-19`, `portal/auditoria.py:229-231`, `portal/serveix.py:960` | **Baja** (Media) | Procedimiento: guardar la última huella tras cada verificación (`T-F09-04`); `EX-13` |
+| HS-12 | Cadena de suministro: versiones de Python y Node no exactas y Railpack sin fijar; `pip-tools` sin fijar (Q-079); Pyodide, el Python y el Node de la plataforma y la imagen no se escanean; alertas de dependencias del repositorio desactivadas (medido en `45703f0`) | `railpack.json:4-7`; `requirements-dev.in:1-3`; `scripts/qualitat.py:289-290`; `docs/generada/repositorio.md` §6 | **Baja** (Media) | Fijar las versiones exactas es un cambio de `railpack.json` (no lo toco); o `EX-T06`. Escáner de Pyodide: propuesta para `T-F07-02` |
+| HS-13 | Ningún flujo se ha ejecutado en GitHub: CodeQL, gitleaks y ZAP no tienen resultados; el flujo `Qualitat` puede nacer en rojo por motivos que aquí se desconocen | `.github/workflows/qualitat.yml:54-65`, `.github/workflows/codeql.yml:27-36` | **Informativa** (Media) | Subir la rama y abrir la Pull Request es decisión del responsable (`T-F04-07` H-01) |
+| HS-14 | El comentario del flujo dice que el registro de excepciones «encara no existeix» y que su ruta espera a Q-025; el registro ya existe en `docs/generada/seguridad/excepciones.md` (matriz, fila 70) | `.github/workflows/qualitat.yml:93-96` | **Informativa** | Cuando el responsable resuelva Q-025, corregir el comentario (cambio de un comentario: no invalida pruebas) |
+
+Resumen por criticidad: 0 críticas · 2 altas (HS-05, HS-06) · 4 medias (HS-01, HS-02, HS-03, HS-07) · 6 bajas (HS-04, HS-08, HS-09, HS-10, HS-11, HS-12) · 2 informativas (HS-13, HS-14).
+
+**Tareas de corrección propuestas** (todas con prueba en rojo primero; ninguna es de esta tarea): CP-01 (HS-01), CP-02 (HS-02), CP-03 (HS-03, opcional), CP-04 (HS-07, aviso). CP-01 y CP-02 son las que recomiendo: cierran el riesgo de mayor impacto con un cambio pequeño. Cada una invalida las tareas del cierre que leen `portal/serveix.py`, `portal/copia.py` o `portal/fum.py`.
+
+## 8. Riesgos conocidos y abiertos
+
+| Riesgo | Hallazgo | Preguntas | Estado | Propuesta |
+|---|---|---|---|---|
+| Credencial por `http` sin TLS fuera de local | HS-01 | Q-065, Q-073 | Abierto; sin decisión | CP-01 o `EX-05` |
+| `GET /dades/expedient.js` incluible desde otro origen | HS-02 | Q-094 | Abierto; leído, no probado; es PP-14 de la prueba de penetración | CP-02 o `EX-06` |
+| El cuerpo se lee antes de autenticar | HS-03 | Q-056 | Abierto; declarado a propósito en el código | `EX-07` o CP-03 |
+| Repositorio público y rama sin proteger | HS-05 | Q-019 | Abierto; el responsable dijo «No toques el repo» | `EX-01` |
+| Un solo responsable, sin segunda revisión | HS-06 | Q-018 | Abierto | `EX-02` |
+| La dirección que ve el proceso es la del proxy | HS-07, HS-11 | Q-022, Q-023 | Abierto; no verificado en la plataforma | `EX-15`; `T-F09-05` |
+| Sitio abierto si no se configuran las variables | A-01 | — | Aceptable solo en validación | `EX-04` |
+| Datos reales introducidos por error | A-14, R-005 | Q-009 | Sin control técnico | Avisos de uso; `EX-08` |
+
+## 9. Hallazgos del documento anterior: qué ha pasado
+
+El documento del 2026-12-06 describía un repositorio sin servidor. Casi todo está superado. Lo que sigue importando:
+
+| Hallazgo anterior | Estado en `5c089f8` |
+|---|---|
+| H-01: el pipeline propone una orden de terminal con el nombre del fichero cargado sin validar | **Cerrado**: `pipeline/index.html:82-88`; pruebas `tests/test_pipeline.py:205-215` |
+| Borrador del formulario sin cifrar ni caducidad | **Abierto**: HS-09 |
+| Un script de la raíz contiene los nombres de dos personas y dos borradores de dictamen | Eliminados del árbol; **siguen en el historial público** (R-013, Q-013; `docs/generada/repositorio.md` §8). `build_veuclin_cat_dictamen.py` no existe en `5c089f8` |
+| Sin autenticación ni autorización | Superado: hay autenticación básica opcional (§2) |
+| El pipeline y el formulario no tenían prueba de escapado | El pipeline y el revisor la tienen (`tests/test_escapament_html.py:104-133`); el formulario y la demo, no (reserva de §3.2) |
+
+## 10. Lo que no se ha verificado y de quién depende
+
+| Qué | Por qué | Quién lo cierra |
 |---|---|---|
-| Disparadores | *Push* a `main` y *pull request* (`.github/workflows/tests.yml:3-6`) | *Push* a `main`, *pull request* y manual (`.github/workflows/portal.yml:3-7`) |
-| Permisos | `contents: read` (`.github/workflows/tests.yml:8-9`) | Por defecto `contents: read` (`.github/workflows/portal.yml:9-10`); construcción, además `pages: read` (`.github/workflows/portal.yml:20-22`); publicación, `pages: write` e `id-token: write` (`.github/workflows/portal.yml:59-61`) |
-| Acciones de terceros | `actions/checkout@v7`, `actions/setup-python@v7`, `actions/setup-node@v7` (`.github/workflows/tests.yml:28-33`) | `actions/checkout@v7`, `actions/setup-python@v7` (`.github/workflows/portal.yml:26-27`), `actions/upload-pages-artifact@v5` (`.github/workflows/portal.yml:50`), `actions/deploy-pages@v5` (`.github/workflows/portal.yml:68`) |
-| Cómo están fijadas | Por etiqueta de versión mayor, no por SHA | Igual |
-| Secretos | Ninguno | Solo el token de la ejecución, para leer si Pages está activado (`.github/workflows/portal.yml:38-41`) |
-| Ejecutores | Dos etiquetas flotantes y una versión fija (`.github/workflows/tests.yml:23-26`) | Etiqueta flotante (`.github/workflows/portal.yml:19`, `.github/workflows/portal.yml:58`) |
-| Órdenes | La batería de pruebas (`.github/workflows/tests.yml:36-37`) | El constructor del portal (`.github/workflows/portal.yml:31-32`) y una consulta a la API (`.github/workflows/portal.yml:40-47`) |
-| Datos no confiables en órdenes | Ninguno | Ninguno: el repositorio se toma de una variable de entorno (`.github/workflows/portal.yml:41`) |
-| Condición para publicar | — | No ser *pull request*, ser `main` (`.github/workflows/portal.yml:37`) y que Pages tenga origen «GitHub Actions» (`.github/workflows/portal.yml:41-43`, `.github/workflows/portal.yml:57`) |
+| Que la plataforma termina HTTPS y no sirve `http://`; qué dirección de cliente ve el proceso; el tiempo máximo del proxy; el usuario con el que corre el proceso; la retención y el acceso a los logs; la región | El entorno no está desplegado | Responsable de operación: `T-F09-05` |
+| Cualquier ejecución de CodeQL, gitleaks y ZAP en GitHub | La rama no se ha subido; «No toques el repo» | Responsable del proyecto: subir la rama y abrir la Pull Request |
+| Prueba de penetración o revisión especializada independiente | La hace una persona o un equipo ajeno; hoy nadie | Responsable del proyecto (`Q-091`, `Q-092`); `T-F07-05`, CT-50 |
+| HS-02 en un navegador real (si la credencial recordada se envía a un `script` de otro origen) | No se ha probado nada | La prueba del punto anterior (PP-14) |
+| Segunda revisión de esta revisión y de los cambios sensibles | No hay segunda persona | Responsable del proyecto: Q-018 |
+| Qué muestra cada una de las 21 líneas de inserción de HTML con un valor hostil | He revisado el patrón, el escapado y las pruebas existentes, no cada línea | Auditoría `T-F07-07` o la prueba de penetración |
+| Rendimiento y límites en el entorno desplegado | Medido solo en local (`T-007`) | `T-F09-05` |
+| Alertas: que alguien las evalúe | No hay sistema (Q-024) | Responsable de operación |
 
-**Valoración del mínimo privilegio.** Los permisos están acotados: lectura por defecto y escritura en Pages solo en el trabajo que publica. El disparador es `pull_request`, no `pull_request_target` (`.github/workflows/portal.yml:6`), y la publicación exige una acción previa de una persona administradora (`portal/README.md:42`). Otros ajustes de configuración segura: finales de línea fijados para que las huellas no dependan del sistema (`.gitattributes:1-3`) y carpetas locales de salida y de credenciales ignoradas (`.gitignore:11-12`, `.gitignore:20`).
+## 11. Estado propuesto de los controles
 
-**Qué podría proponerse como N/A.** Contenedores, redes, cortafuegos, límites de recursos y parcheo de servidores: no existen.
-
-**Qué falta**
-
-- Fijar las acciones por SHA y actualizar sus versiones de forma automatizada → «No encontrado en el código ni en specs».
-- Condicionar la publicación a las pruebas: el flujo del portal no las ejecuta ni depende del otro flujo (`.github/workflows/portal.yml:25-52`).
-- Protección de la rama principal, revisores obligatorios, `CODEOWNERS`, reglas del entorno `github-pages` (`.github/workflows/portal.yml:62-64`) → «No encontrado en el código ni en specs» (son configuración de la plataforma; ver §10).
-
-## 6. Secretos
-
-- **Patrones de credenciales** (claves de AWS, tokens de GitHub, de Slack, de Google y de proveedores de IA, claves privadas PEM, JWT) en el árbol versionado: 1 línea coincidente, en 1 fichero, que es un falso positivo (un fragmento de una URL pública, `disseny/M11-alt-risc-producte/README.md:12`).
-- **Palabras clave** (contraseña, secreto, token, clave de API, credencial): coincidencias en 2 ficheros. En el flujo del portal son el token de la ejecución y el permiso `id-token` (`.github/workflows/portal.yml:39`, `.github/workflows/portal.yml:61`); en el clasificador de `referencies/02_eines/` es texto jurídico sobre secretos comerciales.
-- **Historial:** 0 líneas añadidas con esos patrones en todas las ramas (excluidos los PDF normativos) y 0 ficheros con nombre típico de secretos (`.env`, `.pem`, claves) en todo el historial.
-- **Uso en el código:** no hay lectura de credenciales. La única variable de entorno que lee el código es el identificador del commit (`portal/construeix.py:110`).
-- **Qué falta:** escaneo de secretos automatizado en el CI → «No encontrado en el código ni en specs». El estado del escaneo de la plataforma no es verificable desde el repositorio.
-
-## 7. Dependencias
-
-- **Motor, portal y generador de la guía:** solo biblioteca estándar de Python (`motor_cedial/README.md:5`; por ejemplo `motor_cedial/m05.py:2-5`, `portal/construeix.py:15-20`). Versión mínima documentada 3.9 (`MANUAL-CEDIAL.md:229`) y probada en CI junto con 3.12 (`.github/workflows/tests.yml:23-26`).
-- **Páginas:** sin bibliotecas, empaquetador ni CDN (§3.2).
-- **Pruebas:** `node`, con sus módulos integrados `fs` y `vm` (`tests/test_escapament_html.py:11`), instalado en el CI por versión mayor (`.github/workflows/tests.yml:33-35`).
-- **Excepción:** los dos generadores de dictamen importan una biblioteca externa (`build_patient_discovery_dictamen.py:4`) y un módulo auxiliar desde una caché de plugins de una herramienta de agente, fuera del repositorio (`build_patient_discovery_dictamen.py:17-22`, `build_veuclin_cat_dictamen.py:12-14`). No los ejecuta el CI (`.github/workflows/tests.yml:36-37`).
-- **Qué podría proponerse como N/A:** análisis de dependencias vulnerables (SCA) del motor y de las páginas, por no tener dependencias de terceros en ejecución.
-- **Qué falta:** manifiesto de dependencias, SBOM, fichero de licencia y revisión de licencias de los documentos de terceros de `referencies/` → «No encontrado en el código ni en specs».
-
-## 8. Otros apartados de la norma (resumen)
-
-- **Controles automatizados (§7.6).** Hay pruebas con valor de seguridad: escapado (`tests/test_escapament_html.py:52-60`), integridad de locks (`tests/test_m05.py:142-153`), lista cerrada del portal (`tests/test_portal.py:62-70`), ausencia de red (`tests/test_m05.py:71-73`). SAST, DAST, SCA y escaneo de secretos en el CI → «No encontrado en el código ni en specs».
-- **Registro y auditoría (§7.7).** No hay registro de eventos. La traza es el propio resultado, con las huellas de entrada, paquete y motor (`motor_cedial/m05.py:307-309`). El registro de accesos y exportaciones figura como pendiente (`MANUAL-CEDIAL.md:541`).
-- **Incidentes, copias y recuperación (§7.8)** → «No encontrado en el código ni en specs»; el manual los lista como pendientes (`MANUAL-CEDIAL.md:544`, `MANUAL-CEDIAL.md:547`).
-
-## 9. Hallazgos
-
-Severidad razonada para el sistema **tal como es hoy** (prototipo local, sin servidor, con datos sintéticos). No se han identificado hallazgos críticos ni altos en ese estado. H-02 y H-04 subirían a alta si se tramitaran expedientes reales; H-05 depende de una comprobación que solo puede hacer una persona (si los nombres y los borradores son reales).
-
-| ID | Severidad | Hallazgo | Evidencia | Por qué esa severidad | Tratamiento propuesto |
-|---|---|---|---|---|---|
-| H-01 | Media | El pipeline propone un comando de terminal con valores del fichero cargado sin validar ni entrecomillar de forma segura (AM-03) | `pipeline/index.html:61`, `pipeline/index.html:68-69`, `pipeline/index.html:91` | Efecto potencial alto (órdenes en el equipo de quien revisa), pero exige cargar un fichero hostil y pegar un comando que está a la vista | Aceptar solo módulos de la lista cerrada; no interpolar el nombre del fichero |
-| H-02 | Media | Sin autenticación ni firma de revisiones y decisiones; antecedentes sin encadenar en M14, M17 y M18 (AM-05, AM-07) | `motor_cedial/contracte-entrada.md:32`, `motor_cedial/m17.py:21-25`, `motor_cedial/m18.py:30`, `motor_cedial/m14.py:27` | Límite conocido y documentado; hoy lo acota que todo resultado va marcado como no habilitado (`motor_cedial/m05.py:296`) | Decidir el mecanismo de identidad y firma antes de cualquier uso institucional |
-| H-03 | Media | Cambios en `main` sin control de revisión demostrable; el lock no está firmado y quien escribe puede cambiar regla y huella (AM-04, AM-12) | `MANUAL-CEDIAL.md:526`, `MANUAL-CEDIAL.md:563`, `.github/workflows/portal.yml:4-5` | La integridad de las reglas es la propiedad central del proyecto y hoy descansa en una norma de proceso | Protección de rama con revisión obligatoria y pruebas requeridas; propietarios del código |
-| H-04 | Media | Borrador en `localStorage` sin cifrar ni caducidad, con nombres y texto libre; frente a datos de pacientes solo hay un aviso; sin clasificación ni retención (AM-11) | `formulari/index.html:455-456`, `formulari/index.html:434-435`, `formulari/index.html:88` | Los datos no salen del equipo, pero persisten en navegadores que pueden ser compartidos y en un origen que puede compartirse con otros sitios | Clasificar los datos; decidir caducidad o guardado solo explícito |
-| H-05 | Media | El árbol versionado contiene los nombres de dos personas y el texto de dos borradores de dictamen sobre proyectos con nombre, sin clasificación ni indicación de que sean sintéticos (AM-13) | `build_veuclin_cat_dictamen.py:211-212`, `build_veuclin_cat_dictamen.py:214-215`, `build_patient_discovery_dictamen.py:366-371` | Identifica a personas y recoge una valoración en borrador; no se publica (`portal/construeix.py:29-43`) y el repositorio es privado según el encargo, pero queda en el historial y retirarlo exige reescribirlo | Que una persona confirme si son reales; clasificar, y decidir si se retiran también del historial |
-| H-06 | Baja | La publicación no depende de las pruebas (AM-08) | `.github/workflows/portal.yml:25-52` | La lista cerrada se aplica por construcción; el riesgo es publicar una regresión que las pruebas habrían detectado | Hacer que publicar requiera las pruebas |
-| H-07 | Baja | Acciones fijadas por etiqueta y ejecutores flotantes; sin actualización automatizada (AM-10) | `.github/workflows/portal.yml:26-27`, `.github/workflows/tests.yml:28-33`, `.github/workflows/tests.yml:23-24` | Son acciones del proveedor de la plataforma y los permisos son mínimos | Fijar por SHA y automatizar la actualización |
-| H-08 | Baja | El formulario usa claves del fichero importado como selectores, sin lista permitida (AM-02) | `formulari/index.html:443-444` | No hay ejecución de código; el efecto es alterar valores de controles | Limitar a los campos de identificación |
-| H-09 | Baja | Informes Markdown que insertan `expedient` sin neutralizar en parte de los módulos (AM-15) | `motor_cedial/m00.py:57`, `motor_cedial/m14.py:46`, `motor_cedial/m17.py:33` | Solo afecta si un visor externo interpreta el HTML; el visor del portal lo escapa (`demo/index.html:86-91`) | Usar la misma neutralización en todos los informes |
-| H-10 | Baja | Dos programas auxiliares cargan código de fuera del repositorio, usan una dependencia no declarada y contienen rutas con un nombre de cuenta local (AM-13, AM-14) | `build_patient_discovery_dictamen.py:13-22`, `build_veuclin_cat_dictamen.py:12-16`, `build_patient_discovery_dictamen.py:4` | Fuera del motor, del CI y de lo publicado | Decidir si deben estar versionados; si se quedan, declarar la dependencia y quitar las rutas |
-| H-11 | Informativa | Escapado manual en cada inserción, test con cobertura parcial y ninguna defensa en profundidad (AM-01) | `tests/test_escapament_html.py:29-33`, `revisor/index.html:237` | El control actual funciona; es una fragilidad de mantenimiento | Ampliar el test; valorar una política de contenido |
-| H-12 | Informativa | Robustez: sin límites de entrada, un error no capturado por la CLI y consulta de tablas con claves heredadas en el revisor (AM-16) | `motor_cedial/__main__.py:90`, `motor_cedial/m05.py:35-36`, `revisor/index.html:293` | Herramienta local; el efecto es un fallo o una fila con nombre incorrecto | Capturar el error; comprobar clave propia |
-| H-13 | Informativa | El ejemplo que se publicaría nombra un hospital real y el sitio muestra el identificador del commit (AM-08) | `portal/README.md:22`, `portal/construeix.py:110` | Ya advertido por el proyecto; sin datos personales | Decidir antes de activar la publicación |
-| H-14 | Informativa | Faltan los documentos de gobierno de seguridad: clasificación, registro de riesgos, respuesta a incidentes, canal de vulnerabilidades, licencia | `MANUAL-CEDIAL.md:536-547` | Carencia documental, no un defecto del código | Elaborarlos con sus responsables |
-| H-15 | Informativa | La documentación del portal atribuye el borrador en `localStorage` a todas las herramientas; solo lo hace el formulario | `portal/README.md:23`, `formulari/index.html:455` | Imprecisión documental | Corregir el texto |
-
-## 10. Lo que no se ha podido verificar
-
-- **Configuración de la plataforma:** protección de ramas, revisiones de *pull request*, colaboradores, reglas del entorno de publicación, estado de Pages y del escaneo de secretos. No está en el árbol versionado; que el repositorio es privado y que `main` no está protegida son datos del encargo.
-- **Ficheros binarios** (10 PDF, 4 PNG, 1 XLSX): las búsquedas de secretos y de datos personales cubren solo ficheros de texto.
-- **Ejecución:** no se ha ejecutado la batería de pruebas, ni un escáner, ni un navegador real. H-01 y H-12 se han comprobado ejecutando en solo lectura el código de las páginas y del motor con el método de `tests/test_escapament_html.py:10-43`; con ese mismo método, una carga hostil en el editor de actores y en la matriz de cribado no produjo marcado sin escapar. Esas comprobaciones no quedan en el repositorio. H-08 procede solo de la lectura del código.
-- **El clasificador de `referencies/02_eines/`** no se ha revisado en detalle.
-- **Búsquedas por patrones:** reducen el riesgo de secretos o datos personales no detectados, no lo eliminan. Un nombre de persona sin tratamiento delante no lo encuentra ningún patrón; los dos de H-05 aparecieron por ir precedidos de uno.
-- **Si las personas, el centro y los proyectos de H-05 son reales** y si los borradores proceden de documentación real: no es verificable desde el repositorio.
+| Control | Estado | Evidencia que se propone para `docs/CHECKLIST_TECNICO.md` |
+|---|---|---|
+| CT-42 | `PENDING` | §2 de este documento; `N/A` propuesto para MFA, sesiones, recuperación, tokens y roles (ADR-006); abiertos HS-07, Q-022, Q-023 |
+| CT-43 | `PENDING` | §3; abiertos HS-02, HS-03, HS-04 y la reserva de §3.2 |
+| CT-44 | `PENDING` | §4; abiertos HS-01, HS-09, TLS sin verificar, retención sin definir |
+| CT-45 | `PENDING` | §5; abiertos HS-05, HS-06, HS-12; modelo de amenazas actualizado en `docs/generada/seguridad/modelo_amenazas_actualizado.md` |
