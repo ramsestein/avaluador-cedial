@@ -62,6 +62,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 |---|---|---|
 | 2026-12-15 | [`T-F05-03_20261215-0200.md`](../../docs/logs/T-F05-03_20261215-0200.md) | CONDITIONAL propuesto sobre b202ad6 (no cubre T-016, C-7). Rojo antes que verde, peticiones, RF y limpieza: PASS propuesto con reparos. FAIL propuesto en el criterio 4: T-005 tocó qualitat.yml y test_workflows.py, y T-010 docs/generada/sbom.json, fuera de su alcance (Q-087). Bloquean: aprobaciones y Q-027/Q-055/Q-177, Q-087, Definition of Done, T-I01-10, cubrir T-016. CT-02, CT-30 PENDING. Pregunta Q-198. |
 | 2026-12-15 | [`T-F05-03_20261215-0245`](../../docs/logs/T-F05-03_20261215-0245.md) | Segunda auditoría, acotada a T-016 y T-017: CONDITIONAL propuesto. Las dos tocan solo sus ficheros, con rojo padre directo del verde; C-7 cumplida. Sigue el FAIL del criterio 4 (T-005, T-010, Q-087). Nuevas: C-8 (log y puerta de T-017), C-9 (T-017 en mapa, diseño y plan, y cubierta por T-I01-04/T-I01-09), C-10 (Q-206 también para la guía y la ayuda). CT-02, CT-30 PENDING. |
+| 2026-12-15 | [`T-F05-03_20261215-0310`](../../docs/logs/T-F05-03_20261215-0310.md) | Tercera auditoría: CONDITIONAL propuesto. C-8 y C-9 cumplidas; sigue el FAIL del criterio 4 (T-005, T-010, Q-087). H-11: dos logs ya versionados se corrigieron con un commit propio (8cd559e, 4d85708), Q-217. CT-02, CT-30 PENDING. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
