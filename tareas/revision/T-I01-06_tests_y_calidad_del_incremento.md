@@ -54,6 +54,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 | 2026-12-15 | [`T-I01-06_20261215-0051.md`](../../docs/logs/T-I01-06_20261215-0051.md) | Informe de pruebas del incremento: los 31 CA con pruebas nombradas, 545 pruebas; test primero con rojo y verde separados en 13 de 14 tareas, con comportamientos sin rojo propio en varias (Q-055). Sin E2E en navegador real ni CI ejecutado. CT-26 PENDING. Preguntas Q-153…Q-155. |
 | 2026-12-15 | [`T-I01-06_20261215-0143`](../../docs/logs/T-I01-06_20261215-0143.md) | Corrección de H-06 de la auditoría T-I01-09: 46 ficheros de pruebas, no 47; la cola de T-013 tiene su rojo (fc1e5fa). Controles sin cambios. |
 | 2026-12-15 | [`T-I01-06_20261215-0200`](../../docs/logs/T-I01-06_20261215-0200.md) | Recoge T-016 (rojo 908cf97, verde a077c62) y T-015 (sin rojo, declarado) en §5.1, la regresión de a077c62 (546 OK, 0 omitidas) en §1 y el defecto corregido en §7. |
+| 2026-12-15 | [`T-I01-06_20261215-0239`](../../docs/logs/T-I01-06_20261215-0239.md) | Recoge T-017 (rojo 3a86318, verde ad6c3bd) en §5.1, la regresión de ad6c3bd (547 OK, 0 omitidas) en §1 y el defecto corregido en §7. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
