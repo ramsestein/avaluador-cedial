@@ -51,7 +51,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-14 | [`T-F04-04_20261214-2154.md`](../../docs/logs/T-F04-04_20261214-2154.md) | CT-18: PENDING. Flujos de calidad, seguridad, SBOM y procedencia configurados y con pruebas de guarda; sin ejecutar en GitHub y main sin proteger. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |

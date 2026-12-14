@@ -49,6 +49,16 @@ jobs:
       # visita. Publica el codi del motor i les fonts que els seus paquets verifiquen (portal/README.md).
       - name: Construeix el lloc
         run: python portal/construeix.py --sortida _site
+      # El lloc construït de cada versió es desa amb el nom del commit: és el mateix que es desplega i es pot
+      # baixar per comparar-lo o per tornar a una versió anterior.
+      - name: Desa el lloc d’aquesta versió
+        uses: actions/upload-artifact@v7
+        with:
+          name: lloc-${{ github.sha }}
+          path: _site
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 90
       # El lloc només es publica des de main i si una persona administradora ha activat GitHub Pages
       # amb l’origen «GitHub Actions». Si no, el workflow acaba bé i deixa un avís.
       - name: Comprova si GitHub Pages està activat
@@ -85,3 +95,27 @@ jobs:
       - name: Publica
         id: deployment
         uses: actions/deploy-pages@v5
+
+  # Procedència del lloc construït: una atestació signada (Sigstore, a través de GitHub) que lliga l’empremta de
+  # cada fitxer del lloc amb el commit i l’execució que l’han construït. Es verifica amb
+  # «gh attestation verify <fitxer> --repo <repositori>». No es fa per a les pull requests que venen d’un altre
+  # repositori, que no poden signar.
+  procedencia:
+    name: Certifica la procedència del lloc
+    needs: construeix
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: lloc-${{ github.sha }}
+          path: _site
+      - name: Calcula l’empremta de cada fitxer del lloc
+        run: cd _site && find . -type f -printf '%P\0' | sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/lloc.sha256"
+      - uses: actions/attest-build-provenance@v4
+        with:
+          subject-checksums: ${{ runner.temp }}/lloc.sha256

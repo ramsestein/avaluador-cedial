@@ -13,6 +13,7 @@ Cada comprovació acaba en «bé» o «MALAMENT»; el programa surt amb 1 si alg
     js            tot el JavaScript, també el que va dins de les pàgines, és sintàcticament vàlid
     cobertura     la bateria sencera amb mesura de cobertura: global ≥ 80 %, lògica crítica ≥ 90 %
     dependencies  les eines de requirements-dev.txt no tenen vulnerabilitats conegudes (cal xarxa)
+    llicencies    cada component declara una llicència admesa: el que es distribueix i les eines
     sbom          l’inventari de components (scripts/sbom.py) és el que hi ha desat a docs/generada/sbom.json
 
 L’aplicació no depèn de cap d’aquestes eines: la bateria (python -m unittest discover -s tests) continua
@@ -27,6 +28,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from importlib import metadata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -204,6 +206,60 @@ def sbom():
     return passa([sys.executable, 'scripts/sbom.py', '--comprova'])
 
 
+# Llicències amb què es pot distribuir un component dins l’aplicació, i les que a més s’admeten en una eina de
+# desenvolupament, que no es distribueix. Qualsevol altra, o cap, fa fallar la comprovació fins que algú la miri.
+DISTRIBUIBLES = {'Apache-2.0', 'BSD', 'BSD-2-Clause', 'BSD-3-Clause', 'ISC', 'MIT', 'MPL-2.0', 'PSF-2.0'}
+NOMES_EINES = {'GPL-2.0-or-later', 'LGPL-2.1-or-later'}
+# Com escriuen la mateixa llicència els paquets que no la declaren amb el seu identificador SPDX.
+SINONIMS = {
+    'Apache 2.0': 'Apache-2.0',
+    'Apache License': 'Apache-2.0',
+    'Apache Software License': 'Apache-2.0',
+    'BSD License': 'BSD',
+    'Expat license': 'MIT',
+    'MIT License': 'MIT',
+    'Mozilla Public License 2.0 (MPL 2.0)': 'MPL-2.0',
+    'PSFL': 'PSF-2.0',
+    'Python Software Foundation License': 'PSF-2.0',
+}
+
+
+def llicencia_declarada(dades):
+    """La llicència que declara un paquet instal·lat: l’expressió SPDX, el camp antic o els classificadors."""
+    classificadors = [
+        text.split(' :: ')[-1] for text in dades.get_all('Classifier') or [] if text.startswith('License ::')
+    ]
+    antiga = (dades.get('License') or '').strip().splitlines()[:1]
+    return dades.get('License-Expression') or (antiga[0] if antiga else '') or ' OR '.join(classificadors)
+
+
+def llicencies():
+    """Cada component declara una llicència admesa: el que es distribueix (Pyodide) i les eines fixades."""
+    lock = json.loads((ROOT / 'portal/pyodide.lock.json').read_text(encoding='utf-8'))
+    taula = [{'component': 'pyodide', 'versio': lock['versio'], 'llicencia': lock['llicencia'], 'es_distribueix': True}]
+    fixades = re.findall(
+        r'^([A-Za-z0-9_.-]+)==(\S+)', (ROOT / 'requirements-dev.txt').read_text(encoding='utf-8'), re.M
+    )
+    for nom, versio in fixades:
+        try:
+            declarada = llicencia_declarada(metadata.metadata(nom))
+        except metadata.PackageNotFoundError:
+            declarada = ''
+        taula.append({'component': nom, 'versio': versio, 'llicencia': declarada, 'es_distribueix': False})
+    for fila in taula:
+        opcions = {SINONIMS.get(opcio.strip(), opcio.strip()) for opcio in fila['llicencia'].split(' OR ')}
+        admeses = DISTRIBUIBLES if fila['es_distribueix'] else DISTRIBUIBLES | NOMES_EINES
+        fila['admesa'] = bool(opcions & admeses)
+    desa('llicencies.json', taula)
+    rebutjades = [fila for fila in taula if not fila['admesa']]
+    for fila in rebutjades:
+        print(
+            f'  {fila["component"]} {fila["versio"]}: llicència no admesa o no declarada ({fila["llicencia"] or "cap"})'
+        )
+    print(f'  components: {len(taula)}; amb llicència admesa: {len(taula) - len(rebutjades)}')
+    return not rebutjades
+
+
 def desa(nom, dades):
     SORTIDA.mkdir(exist_ok=True)
     (SORTIDA / nom).write_text(json.dumps(dades, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
@@ -217,6 +273,7 @@ COMPROVACIONS = {
     'js': js,
     'cobertura': cobertura,
     'dependencies': dependencies,
+    'llicencies': llicencies,
     'sbom': sbom,
 }
 

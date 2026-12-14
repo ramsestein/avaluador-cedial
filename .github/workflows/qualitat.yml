@@ -1,0 +1,101 @@
+name: Qualitat
+
+# Les comprovacions que no són la bateria: linter, format, tipus, complexitat, duplicació, cobertura, anàlisi de
+# seguretat del codi, dependències, llicències, secrets, inventari de components i anàlisi dinàmica del servei.
+# Les eines no formen part de l’aplicació: s’instal·len aquí, amb les versions i les empremtes de
+# requirements-dev.txt.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qualitat-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  qualitat:
+    name: Linter, tipus, cobertura i dependències
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Instal·la les eines, verificades contra requirements-dev.txt
+        run: python -m pip install --disable-pip-version-check --require-hashes -r requirements-dev.txt
+      # Sense l’intèrpret del navegador, les proves que executen el motor amb Pyodide se saltarien i la
+      # cobertura es mesuraria sobre una bateria incompleta.
+      - name: Obté Pyodide, verificat contra portal/pyodide.lock.json
+        run: python portal/obte_pyodide.py
+      - name: Passa totes les comprovacions de qualitat
+        env:
+          CEDIAL_EXIGEIX_PYODIDE: '1'
+        run: python scripts/qualitat.py
+      - name: Desa els informes d’aquesta versió
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: qualitat-${{ github.sha }}
+          path: |
+            _qualitat/
+            docs/generada/sbom.json
+          if-no-files-found: error
+          retention-days: 90
+
+  secrets:
+    name: Cerca de secrets a tot l’historial
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITLEAKS_ENABLE_COMMENTS: 'false'
+
+  servei:
+    name: El servei construït respon i passa l’anàlisi dinàmica
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Obté Pyodide, verificat contra portal/pyodide.lock.json
+        run: python portal/obte_pyodide.py
+      - name: Construeix el lloc
+        run: python portal/construeix.py --sortida _site
+      - name: Engega el servei
+        run: |
+          python portal/serveix.py --dades "$RUNNER_TEMP/dades" > "$RUNNER_TEMP/servei.log" 2>&1 &
+          for intent in $(seq 1 30); do
+            curl --silent --fail http://127.0.0.1:8080/salut > /dev/null && exit 0
+            sleep 1
+          done
+          cat "$RUNNER_TEMP/servei.log"
+          exit 1
+      - name: Comprova que serveix el lloc i les carpetes de l’expedient
+        run: |
+          curl --silent --show-error --fail --output /dev/null http://127.0.0.1:8080/
+          curl --silent --show-error --fail --output /dev/null http://127.0.0.1:8080/dades/expedient.js
+      # Anàlisi dinàmica (OWASP ZAP, exploració passiva). De moment informa i no bloqueja: els avisos que es
+      # coneixen i s’accepten són a docs/generada/seguridad/registro_excepciones.md.
+      - name: Anàlisi dinàmica amb ZAP
+        uses: zaproxy/action-baseline@v0.15.0
+        with:
+          target: http://127.0.0.1:8080
+          allow_issue_writing: false
+          fail_action: false
+          artifact_name: zap-${{ github.sha }}
+      - name: Mostra el registre del servei
+        if: always()
+        run: cat "$RUNNER_TEMP/servei.log"
