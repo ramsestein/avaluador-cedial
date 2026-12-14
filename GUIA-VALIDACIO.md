@@ -43,9 +43,9 @@ La taula «Expedient» mostra la carpeta de cada mòdul, i cada fitxer s’obre 
 
 | Carpeta | Què hi ha |
 |---|---|
-| `formulari` | `formulari.json`: les respostes que el formulari ha enviat al revisor. |
+| `formulari` | `formulari.json`: les respostes que el formulari ha enviat al revisor; `pendent-de-revisio.txt`, mentre el revisor encara no les ha carregat. |
 | `revisio` | `revisio.json`: la revisió en curs. |
-| `M00` … `M18` | `entrada.json`, el que rep el motor; `resultat.json` i `informe.md`, el que n’escriu. |
+| `M00` … `M18` | `entrada.json`, el que rep el motor; `resultat.json` i `informe.md`, el que n’escriu; `resum.txt`, la línia de resum que en mostra la pàgina. |
 
 Cada pàgina hi desa el que produeix i hi recull el que li cal: el revisor troba el formulari, l’expedient troba el que s’ha avaluat al revisor, i cada mòdul rep el resultat dels anteriors.
 
