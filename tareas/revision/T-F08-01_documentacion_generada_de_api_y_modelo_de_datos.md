@@ -52,7 +52,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-15 | [`T-F08-01_20261215-0049.md`](../../docs/logs/T-F08-01_20261215-0049.md) | API y modelo de datos documentados desde el código (20 códigos de error, 21 carpetas del expediente), con 11 y 8 discordancias frente al contrato y las specs. Sonda real en local. CT-59 PENDING, propuesto PASS. Preguntas Q-113…Q-116. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
