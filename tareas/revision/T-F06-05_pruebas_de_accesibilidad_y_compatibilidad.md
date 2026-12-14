@@ -49,7 +49,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-15 | [`T-F06-05_20261215-0046.md`](../../docs/logs/T-F06-05_20261215-0046.md) | Pruebas automáticas de accesibilidad, 23 de 23; plan de revisión manual M-01…M-09 en PENDING; compatibilidad vista solo en Chromium. CT-39 PENDING. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
