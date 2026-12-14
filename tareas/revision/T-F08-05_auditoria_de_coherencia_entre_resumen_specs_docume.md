@@ -54,7 +54,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-15 | [`T-F08-05_20261215-0240.md`](../../docs/logs/T-F08-05_20261215-0240.md) | Coherencia sobre 6f70582: CONDITIONAL propuesto. Lo concreto coincide (0 discordancias en 24 documentos). FAIL en: funcionalidad sin requisito (publicación en GitHub Pages, Q-207; límites, Q-026/Q-042), secciones de diferencias escritas contra las specs anteriores (api.md §9, arquitectura.md §10-11, modelo_datos.md §10, diseno_funcional.md §4) y documentos de la matriz que faltan (fase 11, revisión del incremento; Q-208). CT-62 PENDING (propuesto FAIL). |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
