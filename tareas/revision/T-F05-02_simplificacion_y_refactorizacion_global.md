@@ -59,7 +59,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-15 | [`T-F05-02_20261215-0030.md`](../../docs/logs/T-F05-02_20261215-0030.md) | Generador de la guía del revisor refactorizado (3c26960), complejidad 15 → 7, guía idéntica. Todo bajo los umbrales salvo una excepción justificada. qualitat.py completo en verde en 44207d0. CT-29 PENDING, propuesto PASS. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
