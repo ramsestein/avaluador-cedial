@@ -1,0 +1,65 @@
+---
+id: T-F02-02
+fase: 2
+tipo: auditoria
+titulo: "Auditoría del diseño base"
+controles: [CT-13]
+depende_de: [T-F02-01]
+requisitos: []
+origen: base
+peticion: base             # viene con la plantilla; no nace de una petición
+---
+
+# T-F02-02 — Auditoría del diseño base
+
+**Fase:** 2 · Diseño · **Tipo:** auditoría · **Cierra:** CT-13 (`docs/CHECKLIST_TECNICO.md`)
+
+## Objetivo
+Comprobar que el diseño base cubre lo que comparten todos los módulos sin contradecir el resumen y que todos sus entregables existen.
+
+## Cuándo se ejecuta
+Al terminar el diseño base y antes de planificar los incrementos o preparar el repositorio.
+
+## Antes de empezar
+- La puerta 1 de `docs/RESUMEN_PROYECTO.md` (§17) está superada.
+- Tareas de las que depende, en `tareas/terminadas/`: T-F02-01.
+
+## Fuentes que debe leer
+- `docs/RESUMEN_PROYECTO.md`
+- `docs/specs/arquitectura.md`
+- `docs/specs/modelo_datos.md`
+- `docs/specs/api/`
+- `docs/specs/adr/`
+- `docs/specs/seguridad/modelo_amenazas.md`
+- `docs/specs/observabilidad.md`
+- `docs/specs/estrategia_testing.md`
+
+## Salida esperada
+- `docs/auditorias/T-F02-02.md`
+
+## Criterios de aceptación
+- [ ] Existen las siete partes de T-F02-01 (A–G), cada una en su fichero.
+- [ ] Las siete partes son coherentes entre sí (catálogo de errores, campos de log, operaciones y ADR coinciden en todas).
+- [ ] Cada RNF, INT y restricción transversal del resumen tiene respuesta en la base; lo propio de un módulo queda para su incremento.
+- [ ] No hay elementos de diseño sin requisito que los justifique.
+- [ ] Las discordancias se proponen como `Q-xxx`.
+
+## Reglas de esta tarea
+- No ejecutes código ni modifiques nada salvo el dictamen y el estado propuesto en `docs/CHECKLIST_TECNICO.md`.
+- Cada criterio lleva estado `PASS` / `FAIL` / `N/A` (justificado) / `PENDING` y evidencia `ruta:líneas @ commit` con el fragmento literal.
+- Sin evidencia verificable, el criterio es `PENDING`, nunca `PASS`.
+- Lo "funcional" se demuestra con un resultado de ejecución ya existente (CI, informe) del mismo commit.
+- Dictamen final: `APPROVED` / `REJECTED` / `CONDITIONAL`. La decisión final es del responsable técnico.
+
+## Al terminar
+Sigue `AGENTS.md` §4, "Al terminar".
+
+## Registro de ejecuciones
+| Fecha | Log | Resultado propuesto |
+|---|---|---|
+| | | |
+
+## Revisión del responsable técnico
+| Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
+|---|---|---|
+| | | |

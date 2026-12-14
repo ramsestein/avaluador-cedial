@@ -1,0 +1,64 @@
+---
+id: T-F08-03
+fase: 8
+tipo: documentacion
+titulo: "Documentación generada de observabilidad"
+controles: [CT-53, CT-54, CT-55, CT-56, CT-57, CT-58]
+depende_de: [T-F07-07]
+requisitos: []
+origen: base
+peticion: base             # viene con la plantilla; no nace de una petición
+---
+
+# T-F08-03 — Documentación generada de observabilidad
+
+**Fase:** 8 · Documentación · **Tipo:** documentación · **Cierra:** CT-53, CT-54, CT-55, CT-56, CT-57, CT-58 (`docs/CHECKLIST_TECNICO.md`)
+
+## Objetivo
+Generar desde el código y la configuración la documentación real de cada entregable de observabilidad del Estándar §6, con sus evidencias, y compararla con el diseño.
+
+## Cuándo se ejecuta
+Con el código congelado tras `T-F07-07`.
+
+## Antes de empezar
+- La puerta 1 de `docs/RESUMEN_PROYECTO.md` (§17) está superada.
+- Tareas de las que depende, en `tareas/terminadas/`: T-F07-07.
+
+## Fuentes que debe leer
+- Código
+- Configuración de monitorización
+- `docs/specs/observabilidad.md`
+- `docs/specs/incrementos/`
+- `docs/basic_specs/CHECKLIST_PREPARACION_PRODUCCION.md` §7
+
+## Salida esperada
+- `docs/generada/observabilidad/estandar_logging.md`
+- `docs/generada/observabilidad/instrumentacion_trazas.md`
+- `docs/generada/observabilidad/catalogo_metricas.md`
+- `docs/generada/observabilidad/dashboards.md`
+- `docs/generada/observabilidad/alertas.md`
+- `docs/generada/observabilidad/politica_auditoria.md`
+
+## Criterios de aceptación
+- [ ] Cada métrica, SLI, alerta y dashboard del diseño tiene su implementación localizada o se marca como no encontrada.
+- [ ] Evidencias del Checklist §7: log de prueba, captura de dashboard, traza de ejemplo, configuración y prueba de alertas, prueba de auditoría.
+- [ ] Se documentan retención y acceso de logs y de auditoría.
+- [ ] Ningún ejemplo de log contiene secretos ni datos sensibles.
+
+## Reglas de esta tarea
+- Usa solo las fuentes indicadas. Cada afirmación cita su fuente (`ruta:líneas` o ID del resumen).
+- Lo que no aparece en las fuentes se escribe como "No encontrado en el código ni en specs".
+- No describas comportamientos que no estén implementados.
+
+## Al terminar
+Sigue `AGENTS.md` §4, "Al terminar".
+
+## Registro de ejecuciones
+| Fecha | Log | Resultado propuesto |
+|---|---|---|
+| | | |
+
+## Revisión del responsable técnico
+| Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
+|---|---|---|
+| | | |

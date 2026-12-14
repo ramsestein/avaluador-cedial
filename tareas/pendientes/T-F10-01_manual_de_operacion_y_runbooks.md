@@ -1,0 +1,58 @@
+---
+id: T-F10-01
+fase: 10
+tipo: documentacion
+titulo: "Manual de operación y runbooks"
+controles: [CT-71]
+depende_de: [T-F09-05]
+requisitos: []
+origen: base
+peticion: base             # viene con la plantilla; no nace de una petición
+---
+
+# T-F10-01 — Manual de operación y runbooks
+
+**Fase:** 10 · Operación · **Tipo:** documentación · **Cierra:** CT-71 (`docs/CHECKLIST_TECNICO.md`)
+
+## Objetivo
+Documentar arranque, parada, actualización, diagnóstico y recuperación del servicio (incluida la recuperación de un contenedor caído), la política de escalado y capacidad, y un runbook por alerta crítica.
+
+## Cuándo se ejecuta
+Tras el despliegue en staging y antes de producción.
+
+## Antes de empezar
+- La puerta 1 de `docs/RESUMEN_PROYECTO.md` (§17) está superada.
+- Tareas de las que depende, en `tareas/terminadas/`: T-F09-05.
+
+## Fuentes que debe leer
+- `infra/`
+- `docs/generada/observabilidad/alertas.md`
+- `docs/generada/despliegue.md`
+- `docs/basic_specs/ESTANDAR_DESARROLLO_FORMAL.md` §15.2
+
+## Salida esperada
+- `docs/generada/manual_operacion.md`
+- `docs/generada/runbooks/`
+
+## Criterios de aceptación
+- [ ] Cada alerta crítica tiene runbook con diagnóstico y actuación.
+- [ ] Política de escalado y capacidad documentada.
+- [ ] Los comandos documentados existen y se han probado en staging.
+
+## Reglas de esta tarea
+- Usa solo las fuentes indicadas. Cada afirmación cita su fuente (`ruta:líneas` o ID del resumen).
+- Lo que no aparece en las fuentes se escribe como "No encontrado en el código ni en specs".
+- No describas comportamientos que no estén implementados.
+
+## Al terminar
+Sigue `AGENTS.md` §4, "Al terminar".
+
+## Registro de ejecuciones
+| Fecha | Log | Resultado propuesto |
+|---|---|---|
+| | | |
+
+## Revisión del responsable técnico
+| Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
+|---|---|---|
+| | | |

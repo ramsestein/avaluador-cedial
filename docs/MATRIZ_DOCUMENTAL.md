@@ -1,7 +1,5 @@
 # MATRIZ DOCUMENTAL DEL PROYECTO
 
-> **Copia literal de Kodex** (`ailabclinic/kodex` @ `6b201fb`, `docs/MATRIZ_DOCUMENTAL.md`); la tabla no se ha modificado. Qué documentos existen ya en este repositorio, y en qué estado, está en `docs/auditorias/DIAGNOSTICO_KODEX_20261206.md` §5. Los enlaces de la columna «Ejemplo» apuntan a `docs/basic_specs/` de Kodex, que no se ha copiado aquí, y las tareas `T-…` todavía no existen en este repositorio.
-
 > **Qué es:** la lista completa de documentos y evidencias que exigen `docs/basic_specs/`, con la ruta exacta donde debe quedar cada uno en `docs/generada/` o `docs/auditorias/` y la tarea que lo produce. `Inn` es el número de cada incremento: esos documentos existen una vez por incremento.
 > **Para qué sirve:** si todas las tareas terminan correctamente, existirá cada fichero de esta tabla. `T-F11-03` lo comprueba antes del cierre.
 > **Origen** indica dónde está la información de partida (decisión humana en el resumen, diseño aprobado en `specs/`, código o CI). Las rutas son relativas a la raíz del repositorio.

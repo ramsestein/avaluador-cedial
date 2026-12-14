@@ -1,0 +1,59 @@
+---
+id: T-F09-02
+fase: 9
+tipo: documentacion
+titulo: "Plan y procedimiento de despliegue"
+controles: [CT-64]
+depende_de: [T-F09-01]
+requisitos: []
+origen: base
+peticion: base             # viene con la plantilla; no nace de una petición
+---
+
+# T-F09-02 — Plan y procedimiento de despliegue
+
+**Fase:** 9 · Despliegue · **Tipo:** documentación · **Cierra:** CT-64 (`docs/CHECKLIST_TECNICO.md`)
+
+## Objetivo
+Documentar la secuencia de despliegue del Checklist §13, la estrategia elegida, el pipeline de CD, las aprobaciones y la operación de contenedores (requisitos previos, variables, build, arranque, actualización, parada, puertos, volúmenes, limpieza).
+
+## Cuándo se ejecuta
+Tras el pipeline de CD.
+
+## Antes de empezar
+- La puerta 1 de `docs/RESUMEN_PROYECTO.md` (§17) está superada.
+- Tareas de las que depende, en `tareas/terminadas/`: T-F09-01.
+
+## Fuentes que debe leer
+- `infra/`
+- Configuración de CD
+- `docs/basic_specs/CHECKLIST_PREPARACION_PRODUCCION.md` §13
+- `docs/basic_specs/ESTANDAR_DE_DESARROLLO_DE_APLICACIONES.md` §9.2–§9.5
+- `docs/basic_specs/documentos_docker_produccion/04_documentacion_despliegue.md`
+
+## Salida esperada
+- `docs/generada/despliegue.md`
+
+## Criterios de aceptación
+- [ ] La secuencia sigue el Checklist §13.
+- [ ] La estrategia (rolling, blue-green, canary) está justificada.
+- [ ] Se indica quién aprueba el despliegue a producción.
+- [ ] Los comandos documentados existen y se han probado en staging.
+
+## Reglas de esta tarea
+- Usa solo las fuentes indicadas. Cada afirmación cita su fuente (`ruta:líneas` o ID del resumen).
+- Lo que no aparece en las fuentes se escribe como "No encontrado en el código ni en specs".
+- No describas comportamientos que no estén implementados.
+
+## Al terminar
+Sigue `AGENTS.md` §4, "Al terminar".
+
+## Registro de ejecuciones
+| Fecha | Log | Resultado propuesto |
+|---|---|---|
+| | | |
+
+## Revisión del responsable técnico
+| Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
+|---|---|---|
+| | | |

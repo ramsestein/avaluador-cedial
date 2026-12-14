@@ -21,3 +21,10 @@ presentation-output/
 .codex/
 .agents/
 .aws/
+
+# Kodex: entorno local y secretos
+.env
+.env.*
+!.env.example
+.venv/
+node_modules/
