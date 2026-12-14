@@ -74,7 +74,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-14 | [`T-013_20261214-2345.md`](../../docs/logs/T-013_20261214-2345.md) | Cola de escucha de 128 y límite de escrituras configurable con CEDIAL_ESCRIPTURES_PER_MINUT (por defecto sigue en 300). Rojo fc1e5fa (1 fallo, 12 errores), verde f75e6c3 (27 de 27); batería completa 537 en verde. Sin verificar: Python 3.9, Linux, CI. Q-070 sigue abierta. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
