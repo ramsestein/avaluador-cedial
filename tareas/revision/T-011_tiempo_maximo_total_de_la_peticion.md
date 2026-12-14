@@ -72,7 +72,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-14 | [`T-011_20261214-2318.md`](../../docs/logs/T-011_20261214-2318.md) | Tope total de 30 s para recibir una petición (H-04 de T-I01-04) y envío de la respuesta por trozos. Rojo e42b1b0 (3 fallos), verde 9efc532 (21 de 21). Suite en copia limpia: 426 sin fallos. Sin verificar: Python 3.9, Linux, CI. Q-052 sigue abierta. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
