@@ -60,7 +60,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-15 | [`T-F11-03_20261215-0341.md`](../../docs/logs/T-F11-03_20261215-0341.md) | Auditoría de cierre sobre 66eecad: REJECTED propuesto. 0 de 76 tareas terminadas (nada aprobado por el ritmo elegido), 4 FAIL y 78 PENDING, 199 preguntas abiertas; existen los documentos de la matriz (59 de 59 con este) y la evidencia de entrega enlaza cada afirmación; ninguna meta de OKR/KPI medida en el entorno. Condiciones C-1…C-12 por responsable. Preguntas Q-219, Q-220. CT-79 y CT-82 propuesto FAIL; CT-80 y CT-81 propuesto PASS. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
