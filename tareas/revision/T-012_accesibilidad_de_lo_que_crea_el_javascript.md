@@ -74,7 +74,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-15 | [`T-012_20261214-2359.md`](../../docs/logs/T-012_20261214-2359.md) | Pruebas de accesibilidad sobre lo que escribe el JavaScript (DOM mínimo con Node). Rojo 916ce60 (51 campos y 64 grupos sin nombre), verde 7f20de0 (23 de 23). Revisor sin incumplimientos. No cubre lo que se escribe cuando el motor responde. Preguntas Q-080…Q-083. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
