@@ -51,7 +51,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-15 | [`T-F10-02_20261215-0049.md`](../../docs/logs/T-F10-02_20261215-0049.md) | Respuesta a incidentes: severidades y plazos propuestos, plantilla y post-mortem; simulacro y RTO/RPO verificados pendientes; una sola persona responde (riesgo). CT-72 PENDING. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
