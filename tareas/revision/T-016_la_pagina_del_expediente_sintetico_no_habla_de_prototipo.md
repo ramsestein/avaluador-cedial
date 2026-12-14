@@ -65,6 +65,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
+| 2026-12-15 | [`T-016_20261215-0158.md`](../../docs/logs/T-016_20261215-0158.md) | La página del expediente sintético ya no llama prototipo a la aplicación (Q-101, DEF-131): rojo 908cf97 (3 fallos), verde a077c62; motor sin cambios; puerta completa con el intérprete exigido: 546 pruebas OK, 95,0 %, código 0. CT-30 PENDING. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
