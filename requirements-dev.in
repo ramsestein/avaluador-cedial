@@ -1,0 +1,8 @@
+# Eines de desenvolupament i de CI. L’aplicació no en depèn: només fa servir la biblioteca estàndard de Python.
+# requirements-dev.txt es genera d’aquí, amb les empremtes de cada paquet:
+#   python -m piptools compile --generate-hashes --strip-extras --output-file requirements-dev.txt requirements-dev.in
+ruff==0.17.7        # linter, regles de seguretat i formatter
+mypy==2.4.1         # comprovació de tipus
+coverage==7.18.0    # cobertura de la bateria
+pylint==4.2.0       # només per detectar blocs repetits
+pip-audit==2.10.1   # vulnerabilitats conegudes de les eines mateixes

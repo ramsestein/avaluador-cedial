@@ -53,7 +53,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-14 | [`T-F04-01_20261214-2134.md`](../../docs/logs/T-F04-01_20261214-2134.md) | CT-15: propuesto PASS si se aprueba ADR-002 (se conserva la estructura). Herramientas fijadas con huellas; .env.example completo. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |

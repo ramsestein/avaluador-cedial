@@ -28,3 +28,12 @@ presentation-output/
 !.env.example
 .venv/
 node_modules/
+
+# Mesura de cobertura
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+_qualitat/
+.mypy_cache/
+.ruff_cache/
