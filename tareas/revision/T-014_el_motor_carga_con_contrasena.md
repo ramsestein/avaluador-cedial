@@ -6,8 +6,8 @@ tipo: correccion
 titulo: "El motor se carga en el navegador cuando el servicio pide contraseña"
 controles: [CT-69]
 depende_de: [T-I01-04]
-requisitos: [RF-029, RF-031, KPI-01]
-origen: auditoria
+requisitos: [RF-026, RF-028, CA-026, CA-028]
+origen: proyecto
 peticion: P-001
 ---
 
@@ -64,7 +64,7 @@ python -m unittest discover -s tests
 python scripts/qualitat.py
 ```
 
-**Cambio sensible** (registros y datos del expediente): necesita además la revisión de otra persona (Estándar §7.6; `AGENTS.md` §4). Hoy no hay una segunda persona (riesgo R-010, Q-018).
+**Cambio sensible** (autenticación: cómo pide sus ficheros el motor cuando el servicio pide contraseña): necesita además la revisión de otra persona (Estándar §7.6; `AGENTS.md` §4). Hoy no hay una segunda persona (riesgo R-010, Q-018).
 
 ## Al terminar
 Sigue `AGENTS.md` §4, "Al terminar".
