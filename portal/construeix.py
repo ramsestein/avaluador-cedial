@@ -69,9 +69,10 @@ MOTOR_PAGINA = [
     'motor/expedient.js',
     'motor/pont.js',
 ]
-# El que el lloc amb motor afegeix a dues pàgines publicades: pàgina → (text davant del qual s’afegeix, afegit).
-# El formulari i el revisor carreguen el pont cap al motor. Al repositori no el porten: així es poden obrir
-# sols, amb doble clic, on el motor no es pot carregar.
+# El que el lloc amb motor afegeix a tres pàgines publicades: pàgina → (text davant del qual s’afegeix, afegit).
+# El formulari, el revisor i el pipeline carreguen el pont cap al motor; el pipeline, a més, les empremtes
+# (el revisor ja les carrega), per saber quins mòduls avaluats són vigents. Al repositori no el porten: així es
+# poden obrir sols, amb doble clic, on el motor no es pot carregar.
 PONT = (
     '<script src="../dades/expedient.js"></script>\n<script src="../motor/expedient.js"></script>\n'
     '<script src="../motor/pont.js"></script>\n'
@@ -87,6 +88,7 @@ SENSE_CARPETES = (
 AFEGITS = {
     'formulari/index.html': ('</body>', PONT),
     'revisor/index.html': ('</body>', PONT),
+    'pipeline/index.html': ('</body>', '<script src="../revisor/antecedents.js"></script>\n' + PONT),
 }
 # La portada del repositori és la de l’aplicació completa. Sense motor, el que hi ha entre aquestes dues marques
 # (el circuit al navegador) se substitueix pel circuit amb el motor a la línia d’ordres.

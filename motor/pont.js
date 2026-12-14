@@ -437,6 +437,63 @@
     pinta();
   }
 
+  // --- Pipeline: el recorregut de l’expedient, i on s’avaluen els mòduls següents --------------------------------
+  // En obrir-se mostra el que hi ha avaluat a l’expedient (window.CEDIAL_PIPELINE.expedient) i porta a avaluar els
+  // mòduls següents a la pàgina de l’expedient. L’ordre de la línia d’ordres queda plegada, per a qui la vulgui.
+  function recorregut(pipeline) {
+    const ordres = $('ordres');
+    const continua = crea('p', { class: 'pont-continua', id: 'pontContinua' });
+    if (ordres) {
+      ordres.open = false;
+      ordres.parentNode.insertBefore(continua, ordres);
+    }
+    const text = valor => crea('span', { text: valor });
+    const ves = (valor, adreca) => {
+      const enllac = crea('a', { href: adreca, text: valor });
+      enllac.onclick = event => surt(event, adreca);
+      return enllac;
+    };
+    const expedient = () => ves('pàgina de l’expedient', '../motor/index.html');
+    const llista = noms => noms.length < 2 ? noms.join('') : noms.slice(0, -1).join(', ') + ' i ' + noms[noms.length - 1];
+    function mostra() {
+      let estat, vigents;
+      try {
+        estat = sessio.estat();
+        vigents = E.vigencia(estat);
+      } catch (error) {
+        $('status').textContent = 'No s’ha pogut llegir ' + LLOC.expedient + ': ' + error.message;
+        return;
+      }
+      const moduls = {};
+      for (const modul of E.MODULS) {
+        moduls[modul] = { ...vigents[modul] };
+        try {
+          if (estat.moduls[modul]) moduls[modul].resultat = JSON.parse(estat.moduls[modul].resultat);
+        } catch (error) {
+          // La sessió només dona per avaluat un resultat que ha pogut llegir.
+        }
+      }
+      const seguents = pipeline.expedient(moduls);
+      const avaluats = E.MODULS.filter(modul => estat.moduls[modul]).length;
+      const desfasats = E.MODULS.filter(modul => vigents[modul].estat === 'desfasat').length;
+      $('status').textContent = !avaluats ? 'Cap mòdul avaluat ' + LLOC.en + '.'
+        : 'Recorregut de ' + LLOC.expedient + ': ' + (avaluats === 1 ? 'un mòdul avaluat' : avaluats + ' mòduls avaluats')
+          + (desfasats === 1 ? ', un desfasat' : desfasats ? ', ' + desfasats + ' desfasats' : '') + '.';
+      continua.replaceChildren(...(!avaluats
+        ? [text('Comença pel '), ves('formulari', '../formulari/index.html'), text(', o posa l’expedient sintètic a la '), expedient(),
+          text(' i avalua’l, aquí al navegador.')]
+        : seguents.length ? [text('Avalua ' + llista(seguents) + ' a la '), expedient(), text(', aquí al navegador, sense línia d’ordres.')]
+          : [text('No hi ha cap mòdul següent per avaluar. Els resultats i els informes són a la '), expedient(), text('.')]));
+    }
+    mostra();
+    // «Neteja» treu el fitxer carregat i torna al recorregut de l’expedient.
+    const neteja = $('clear').onclick;
+    $('clear').onclick = () => {
+      neteja();
+      mostra();
+    };
+  }
+
   window.CEDIAL_PONT = { barra, actualitza, sessio, surt };
   if (window.CEDIAL_REVISOR_CONTRACT) {
     barra('revisor');
@@ -444,5 +501,8 @@
   } else if (window.CEDIAL_FORMULARI_CONTRACT) {
     barra('formulari');
     formulari(window.CEDIAL_FORMULARI_CONTRACT);
+  } else if (window.CEDIAL_PIPELINE) {
+    barra('pipeline');
+    recorregut(window.CEDIAL_PIPELINE);
   }
 })();
