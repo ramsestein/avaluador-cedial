@@ -590,5 +590,36 @@ class MotorAlNavegadorTests(unittest.TestCase):
         self.assertTrue(resultat['stderr'].startswith(REBUIG + 'l’entrada fa més de 5 MB'), resultat['stderr'])
 
 
+class CredencialTests(unittest.TestCase):
+    """Amb usuari i contrasenya, el servidor respon 401 al que no porta la credencial (RF-029). Les pàgines i el fil
+    del motor han de demanar els fitxers del lloc amb la credencial que ja té la pàgina: si no, el motor no es carrega.
+    """
+
+    PAGINES = ('index.html', 'formulari', 'revisor', 'motor', 'pipeline', 'demo', 'marca')
+
+    def fitxers(self):
+        for nom in self.PAGINES:
+            cami = ROOT / nom
+            for fitxer in [cami] if cami.is_file() else sorted(cami.rglob('*')):
+                if fitxer.suffix in ('.html', '.js', '.mjs') and 'pyodide' not in fitxer.parts:
+                    yield fitxer
+
+    def test_no_request_to_the_site_leaves_the_password_behind(self):
+        trobats = {}
+        for fitxer in self.fitxers():
+            valors = re.findall(r"credentials\s*:\s*['\"]([\w-]+)['\"]", fitxer.read_text(encoding='utf-8'))
+            if valors:
+                trobats[fitxer.relative_to(ROOT).as_posix()] = sorted(set(valors))
+        self.assertTrue(trobats)
+        self.assertEqual({fitxer: valors for fitxer, valors in trobats.items() if valors != ['same-origin']}, {})
+
+    def test_the_engine_thread_asks_for_its_files_with_the_password_of_the_page(self):
+        treballador = (ROOT / 'motor/treballador.mjs').read_text(encoding='utf-8')
+        (opcions,) = re.findall(r'fetch\(adreca, (\{[^}]*\})\)', treballador)
+        self.assertIn("credentials: 'same-origin'", opcions)
+        # I continua demanant només el que és sota la seva carpeta, en aquest mateix lloc.
+        self.assertIn('adreca.origin !== BASE.origin', treballador)
+
+
 if __name__ == '__main__':
     unittest.main()
