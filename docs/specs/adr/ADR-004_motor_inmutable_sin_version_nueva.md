@@ -3,13 +3,14 @@
 | Campo | Valor |
 |---|---|
 | Estado | **Propuesto, pendiente de aprobación del responsable técnico** |
-| Fecha | 2026-12-14 |
+| Fecha | 2026-12-14; revisado el 2026-12-15 (`T-F02-01`, segunda ejecución) |
 | Tarea | `T-F02-01` (petición `P-001`) |
+| Commit de referencia | `5c089f8`: las citas `ruta:líneas` se refieren a ese commit |
 | Requisitos y restricciones | RN-001 y RNF-012 (determinismo); RN-013 (antecedentes por huella); RNF-008 (mantenibilidad); OKR-02.1; controles CT-16, CT-32, CT-35 |
 
 ## Contexto
 
-Cada resultado del motor lleva `motor_sha256`, la huella SHA-256 del fichero fuente del módulo que lo calculó (`motor_cedial/m00.py:50`; el mismo campo aparece en los diecinueve módulos, comprobado con `grep -n motor_sha256 motor_cedial/*.py`). Esa huella forma parte del resultado, y la huella del resultado es lo que un módulo posterior declara como antecedente (RN-013). Cambiar un espacio en un módulo cambia su `motor_sha256`, la huella de sus resultados y la de todos los que dependen de ellos.
+Cada resultado del motor lleva `motor_sha256`, la huella SHA-256 del fichero fuente del módulo que lo calculó (`motor_cedial/m00.py:49-50` (`motor_sha256`); el mismo campo está en los diecinueve módulos). Esa huella forma parte del resultado, y la huella del resultado es lo que un módulo posterior declara como antecedente (RN-013). Cambiar un espacio en un módulo cambia su `motor_sha256`, la huella de sus resultados y la de todos los que dependen de ellos.
 
 ## Problema
 
@@ -27,11 +28,11 @@ Kodex pide formatter, linter, tipos y límites de complejidad, tamaño y duplica
 
 Se propone la opción C:
 
-1. El formatter excluye `motor_cedial/*.py` (`pyproject.toml:9-15`).
-2. En el motor, el linter no aplica las reglas de complejidad, tamaño y estilo de línea (`pyproject.toml:34-41`); sí aplica las de errores y seguridad. Tres hallazgos quedan anotados para la versión siguiente (`pyproject.toml:39-41`).
-3. Los tipos del motor se comprueban solo en lo que no exige anotaciones (`pyproject.toml:55-66`).
-4. Complejidad, tamaño y duplicación del motor se comparan con la línea base medida el 2026-12-14 con `ruff` y `pylint` (`scripts/qualitat.py:51-57`): complejidad ciclomática máxima 57; 13 funciones por encima de 15; 163 sentencias la función mayor; 12 funciones por encima de 50; 4 bloques repetidos de 8 líneas o más. Ninguna cifra puede aumentar.
-5. Fuera del motor rigen los umbrales: complejidad ≤ 15, ≤ 50 sentencias por función y 0 bloques repetidos de 8 líneas o más (`pyproject.toml:27-32`, `scripts/qualitat.py:58`).
+1. El formatter excluye `motor_cedial/*.py` (`pyproject.toml:11-17` (`exclude = ["motor_cedial/*.py"]`)).
+2. En el motor, el linter no aplica las reglas de complejidad, tamaño y estilo de línea; sí las de errores y seguridad. Tres hallazgos quedan anotados para la versión siguiente (`pyproject.toml:36-43` (`"motor_cedial/*.py" = ["C901"`)).
+3. Los tipos del motor se comprueban solo en lo que no exige anotaciones (`pyproject.toml:60-65` (`module = "motor_cedial.*"`)).
+4. Complejidad, tamaño y duplicación del motor se comparan con la línea base medida el 2026-12-14 (`scripts/qualitat.py:63-69` (`LINIA_BASE = {`)): complejidad ciclomática máxima 57; 13 funciones por encima de 15; 163 sentencias la función mayor; 12 funciones por encima de 50; 4 bloques repetidos de 8 líneas o más. Ninguna cifra puede aumentar. En `44207d0` la medida coincide con la línea base (dato de quien coordina).
+5. Fuera del motor rigen los umbrales: complejidad ≤ 15, ≤ 50 sentencias por función y 0 bloques repetidos de 8 líneas o más (`pyproject.toml:29-34` (`max-complexity = 15`), `scripts/qualitat.py:70` (`LLINDAR_COMPLEXITAT, LLINDAR_SENTENCIES, LINIES_REPETIDES = 15, 50, 8`)).
 6. Un cambio en el texto de un módulo solo se hace como **versión nueva del motor**: con su petición, sus tareas, la regeneración de ejemplos y del expediente sintético, y una nota para quien tenga resultados anteriores. Corregir un defecto de una regla es un cambio de ese tipo.
 
 ## Justificación
@@ -40,7 +41,7 @@ La reproducibilidad es el resultado clave OKR-02.1 y la base de la validación: 
 
 ## Consecuencias
 
-- RNF-008 se cumple en el motor por «no empeorar», no por umbral absoluto. La línea base es la que mide `ruff` (complejidad máxima 57), la misma que recoge el resumen en RNF-008.
-- La cobertura de pruebas del motor sí se puede mejorar sin tocarlo: `T-008` añade tests, no cambia módulos.
+- RNF-008 se cumple en el motor por «no empeorar», no por umbral absoluto.
+- La cobertura del motor sí se puede mejorar sin tocarlo: `T-008` añadió tests de M11 y M12, sin cambiar módulos.
 - Las tareas de limpieza (`T-I01-05`, `T-F05-01`, `T-F05-02`) no pueden reescribir `motor_cedial/`; lo que encuentren se anota para la versión siguiente.
-- La huella es del fichero, no del comportamiento: dos textos equivalentes dan huellas distintas. Es una limitación conocida del diseño heredado; cambiarla sería, también, una versión nueva del motor.
+- La huella es del fichero, no del comportamiento: dos textos equivalentes dan huellas distintas. Cambiarlo sería, también, una versión nueva del motor.
