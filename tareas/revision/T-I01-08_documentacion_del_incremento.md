@@ -49,7 +49,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-15 | [`T-I01-08_20261215-0051.md`](../../docs/logs/T-I01-08_20261215-0051.md) | Documentación del incremento: endpoints, entidades, variables, órdenes, métricas y alertas. portal/README.md y GUIA-VALIDACIO.md no están al día con I01: FAIL propuesto. Preguntas Q-158, Q-159. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
