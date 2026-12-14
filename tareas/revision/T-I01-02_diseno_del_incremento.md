@@ -63,6 +63,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
 | 2026-12-14 | [`T-I01-02_20261214-2222.md`](../../docs/logs/T-I01-02_20261214-2222.md) | Diseño funcional y técnico de I01 en `docs/specs/incrementos/I01/` (flujos, estados, mensajes, entidades, rutas con fragmento OpenAPI, amenazas A-24 … A-28, observabilidad y el diseño de `T-001` … `T-008`). Sin ADR nuevos. CT-24: propuesto PASS tras la auditoría `T-I01-04`. Pendiente: validar el fragmento OpenAPI con un linter estándar. Pendiente de aprobación |
+| 2026-12-15 | [`T-I01-02_20261215-0005`](../../docs/logs/T-I01-02_20261215-0005.md) | Segunda ejecución: diseño corregido según el dictamen T-I01-04 (H-02…H-13). Un apartado por tarea de corrección; ninguna cambia una decisión base (propuesta; Q-054, Q-085). Falta repetir la auditoría. Preguntas Q-084…Q-086. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |

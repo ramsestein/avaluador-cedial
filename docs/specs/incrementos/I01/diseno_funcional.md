@@ -1,8 +1,8 @@
 # Incremento I01 — Diseño funcional
 
-> **Estado:** propuesto, pendiente de aprobación del responsable técnico (`T-I01-02`, petición `P-001`).
+> **Estado:** propuesto, pendiente de aprobación del responsable técnico (`T-I01-02`, petición `P-001`). Actualizado en la segunda ejecución de la tarea, cerrada el 2026-12-15, tras el dictamen `docs/auditorias/T-I01-04.md`: §4, §5.3, §5.5, §6 y las citas.
 > **Alcance:** `docs/specs/incrementos/I01/alcance.md`. **Diseño técnico:** `docs/specs/incrementos/I01/diseno_tecnico.md`.
-> **Citas:** comprobadas el 2026-12-14 contra el commit `77d3cf3`, que ya incluye la base de `T-F04-03` y las métricas de `T-001`.
+> **Citas:** toda cita `ruta:líneas` es del commit `aa306fe`. Comprobadas con un guion el 2026-12-15.
 
 ## 1. Qué diseña este documento
 
@@ -58,7 +58,7 @@ flowchart LR
 | — | Línea de órdenes | Ejecuta un módulo sobre una entrada | Carpeta de salida nueva | RF-020; HU-006 |
 | — | Portal | Abre las herramientas y el expediente de ejemplo | Nada | RF-024, RF-028; HU-007 |
 
-**Estados de una carpeta de módulo** (los que la aplicación distingue; `portal/serveix.py:89-93`):
+**Estados de una carpeta de módulo** (los que la aplicación distingue; `portal/serveix.py:106-110`):
 
 ```mermaid
 stateDiagram-v2
@@ -72,7 +72,7 @@ stateDiagram-v2
   ConEntrada --> Vacia: «Buida les carpetes»
 ```
 
-El estado de cada resultado (resuelto o no, qué falta) lo define el motor en cada módulo y no cambia en este incremento (ADR-004). «Módulo evaluado», para KPI-01 y para la métrica `cedial_moduls_avaluats`, significa que su carpeta tiene `resultat.json` (`portal/serveix.py:453-461`).
+El estado de cada resultado (resuelto o no, qué falta) lo define el motor en cada módulo y no cambia en este incremento (ADR-004). «Módulo evaluado», para KPI-01 y para la métrica `cedial_moduls_avaluats`, significa que su carpeta tiene `resultat.json` (`portal/serveix.py:666-674`).
 
 **Cómo verifica I01 este flujo.** Sin cambiarlo: cada criterio CA-001 … CA-028 se enlaza con sus tests y su resultado en el informe de `T-I01-06`; `T-006` comprueba la accesibilidad de las pantallas; `T-007`, que el circuito aguanta la carga prevista (resumen §3.2: 5 personas a la vez, 20 evaluaciones completas al día).
 
@@ -82,8 +82,8 @@ El estado de cada resultado (resuelto o no, qué falta) lo define el motor en ca
 
 | Cambio | Dónde se ve | Tarea |
 |---|---|---|
-| Un mensaje nuevo cuando el servidor limita o no puede auditar (§6): las páginas ya muestran el texto que devuelve el servidor cuando una escritura falla (`motor/expedient.js:186-194`) | Formulario, revisor y expediente, en su zona de avisos | `T-002`, `T-003` |
-| Correcciones de accesibilidad: atributos (`lang`, `title`, `alt`, nombre accesible de los controles). Sin cambios de disposición ni de identidad | Todas las páginas del sitio | `T-006` |
+| Un mensaje nuevo cuando el servidor limita, no puede auditar o corta una petición que tarda demasiado (§6): las páginas ya muestran el texto que devuelve el servidor cuando una escritura falla (`motor/expedient.js:186-194`) | Formulario, revisor y expediente, en su zona de avisos | `T-002`, `T-003`, `T-011` |
+| Correcciones de accesibilidad: atributos (`lang`, `title`, `alt`, nombre accesible de los controles) y nombre de los grupos de opciones. Sin cambios de disposición ni de identidad | Todas las páginas del sitio: el HTML publicado (`T-006` corrigió dos controles) y lo que el JavaScript del formulario y del revisor crea al usarlas (`T-012`) | `T-006`, `T-012` |
 
 Lo demás nuevo se usa desde una terminal o desde la plataforma (§5).
 
@@ -108,13 +108,13 @@ Los valores se reinician con el proceso. No hay historial: el historial es el lo
 
 **Si no se puede dejar el registro, la acción no se hace:** quien intentaba guardar ve «No s’ha pogut registrar l’acció i no s’ha fet.» y puede reintentarlo.
 
-### 5.3. Que nadie sature el servicio: límites (`T-003`)
+### 5.3. Que nadie sature el servicio: límites (`T-003`, `T-011`, `T-013`)
 
 1. Una dirección hace más de 300 escrituras en un minuto, o envía credenciales no válidas más de 10 veces en 5 minutos.
 2. El servidor responde `429` con el tiempo que falta (`Retry-After`) y el mensaje «Massa peticions seguides. Torna-ho a provar d’aquí a una estona.».
 3. Al acabar la ventana, vuelve a atender con normalidad.
 
-Las lecturas no se limitan: una página pide todo el expediente al abrirse. Evaluar el expediente sintético completo son como mucho unas 80 escrituras (hasta cuatro ficheros por cada uno de los 19 módulos, `portal/serveix.py:89-93`), muy por debajo del límite.
+Las lecturas no se limitan: una página pide todo el expediente al abrirse. Evaluar el expediente sintético completo son 76 escrituras (cuatro ficheros por cada uno de los 19 módulos, `portal/serveix.py:109`): una persona queda muy por debajo del límite. El límite es por dirección: si todas las personas comparten una detrás del proxy del despliegue, cuatro evaluaciones completas en un minuto lo superan (`Q-022`); desde `T-013` el administrador puede subir el límite al desplegar, con la variable `CEDIAL_ESCRIPTURES_PER_MINUT` (`Q-070`). Además, cada petición tiene 30 s para llegar entera; si no llega, recibe `408` con el mensaje «La petició ha trigat massa a arribar.» y la conexión se cierra (`diseno_tecnico.md` §5.11; `Q-052`).
 
 ### 5.4. No perder el trabajo: copia y restauración (RF-030, `T-004`)
 
@@ -143,6 +143,10 @@ Restaurar **sustituye** el expediente compartido: lo que hubiera se pierde. Por 
 
 **Cómo no destruye el expediente compartido** (lo dejaba al diseño RF-031): sin `--escriu` no escribe nada. Con `--escriu` usa un único fichero, `formulari/pendent-de-revisio.txt`, y solo si no existe: si existe, la comprobación se omite, lo dice y no cuenta como fallo. Nunca vacía las carpetas.
 
+**Límite de esa garantía.** Ese fichero no es propio de la prueba: es el aviso con el que el producto dice que hay un formulario nuevo sin recoger (`motor/expedient.js:32-33`, `:155`). Mientras dura el ciclo, una página que se abra puede tomar por nuevo un formulario que no lo es; si el revisor carga el formulario en ese momento, quita el fichero y la prueba puede fallar sin que el servicio falle; y si el aviso ya existía, que es lo normal entre enviar un formulario y revisarlo, la prueba termina con 0 sin haber probado la escritura. El análisis está en `diseno_tecnico.md` §5.5. Aceptarlo como limitación o reservar un fichero que el producto no use (cambia la lista cerrada, RN-014) lo decide el responsable: `Q-057`, `Q-066`.
+
+**Lo que la ejecución de `T-005` hizo distinto de esta tabla,** pendiente de decisión: con `http` a una dirección que no es local avisa, como dice la fila 2, pero envía la credencial sin cifrar (`Q-065`); y «Acceso» falla, en vez de avisar, cuando el servicio pide credencial y las variables faltan o no valen (`Q-067`). Además añade la comprobación de `/metriques` de `diseno_tecnico.md` §5.5.
+
 ## 6. Validaciones y mensajes nuevos
 
 Mensajes en catalán, como el resto del producto. El formato de los errores HTTP es el de la base (`docs/specs/api/README.md` §4).
@@ -153,6 +157,9 @@ Mensajes en catalán, como el resto del producto. El formato de los errores HTTP
 | Credencial no válida tras 10 fallos en 5 minutos | `429`, `LIM-429`, `Retry-After` | El mismo | Nada |
 | No se puede dejar el registro de auditoría de una escritura | `500`, `AUD-500` | «No s’ha pogut registrar l’acció i no s’ha fet.» | Nada |
 | `PUT` o `DELETE` sobre `/metriques` | `405`, `MTR-405`, `Allow: GET, HEAD` | «Aquesta ruta només es pot llegir.» | Nada |
+| La petición no llega entera en 30 s (`T-003`, `T-011`) | `408`, `PET-408`, y se cierra la conexión | «La petició ha trigat massa a arribar.» (`portal/serveix.py:855`; el catálogo base propone otro texto: `Q-084`) | Nada |
+| La longitud declarada no son de 1 a 10 cifras, o la dirección no se puede descomponer (`T-009`) | `400`, `PET-400`, y se cierra la conexión | «El servidor no ha pogut llegir la petició.» (`portal/serveix.py:857`) | Nada |
+| `/salut` cuando no se puede escribir en la carpeta de datos, aunque las carpetas existan (`T-009`) | `503`, `SAL-503` | «El servidor no pot desar l’expedient.» (`portal/serveix.py:1006`) | Nada |
 | `copia.py`: la copia no coincide con su manifiesto, trae una ruta de fuera de la lista, un fichero de más de 1 MiB o que no es texto UTF-8 | Código de salida 1 | Qué fichero y por qué | Nada |
 | `copia.py`: falla una escritura a mitad de la restauración | Código de salida 1 | Qué fichero; y que se ha vuelto a dejar lo que había | Lo que había antes |
 | `copia.py restaura`: el destino no está vacío y no se ha pasado `--substitueix` | Código de salida 1 | Cuántos ficheros hay en el destino | Lo que había |
@@ -185,7 +192,7 @@ stateDiagram-v2
   }
 ```
 
-Durante `LimitadaAcceso`, una petición con la credencial correcta se atiende: el bloqueo solo afecta a los intentos con credencial no válida (pregunta propuesta `Q-023`).
+Durante `LimitadaAcceso`, una petición con la credencial correcta se atiende: el bloqueo solo afecta a los intentos con credencial no válida (`Q-023`). La escritura 301 es la del límite por defecto, que desde `T-013` se puede cambiar al desplegar.
 
 ## 8. Cobertura del alcance
 

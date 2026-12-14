@@ -1,44 +1,134 @@
 # Incremento I01 — Diseño técnico
 
-> **Estado:** propuesto, pendiente de aprobación del responsable técnico (`T-I01-02`, petición `P-001`).
+> **Estado:** propuesto, pendiente de aprobación del responsable técnico (`T-I01-02`, petición `P-001`). Segunda versión, cerrada el 2026-12-15: responde al dictamen `docs/auditorias/T-I01-04.md` (propuesto `CONDITIONAL`) y tiene que volver a pasar esa auditoría.
 > **Alcance:** `docs/specs/incrementos/I01/alcance.md`. **Diseño funcional:** `docs/specs/incrementos/I01/diseno_funcional.md`.
-> **Base que sigue:** `docs/specs/arquitectura.md`, `modelo_datos.md`, `api/`, `seguridad/modelo_amenazas.md`, `observabilidad.md`, `estrategia_testing.md` y ADR-001 … ADR-010.
-> **Citas:** comprobadas el 2026-12-14 contra el commit `77d3cf3`.
+> **Base que sigue:** `docs/specs/arquitectura.md`, `modelo_datos.md`, `api/`, `seguridad/modelo_amenazas.md`, `observabilidad.md`, `estrategia_testing.md` y ADR-001 … ADR-010. La auditoría de la base (`docs/auditorias/T-F02-02.md`, en el árbol desde `7b760b7`) propone `REJECTED`: si la base cambia al corregirse, este diseño se revisa (§1.4).
+> **Citas:** toda cita `ruta:líneas` es del commit `aa306fe`, salvo que diga otro. Comprobadas con un guion el 2026-12-15.
+> **Estado de las tareas:** el del commit `75224f2`. Mientras se escribía esta versión se ejecutaron cinco tareas más y se creó y ejecutó una decimotercera, `T-013` (§1.2).
 
 ## 1. Punto de partida
 
-En `77d3cf3` el servidor ya tiene la base que construyó `T-F04-03` y las métricas de `T-001`:
+### 1.1. Lo que hay en el servidor
+
+En `aa306fe` el servidor tiene la base que construyó `T-F04-03` y lo que han añadido cinco tareas de este incremento (`T-001`, `T-002`, `T-003`, `T-009` y `T-011`):
 
 | Pieza | Dónde | Tarea |
 |---|---|---|
-| Catálogo de errores: código → estado y nivel | `portal/serveix.py:153-171` | `T-F04-03` (`MTR-405`: `T-001`) |
-| Log: una línea JSON por hecho | `Registre`, `portal/serveix.py:227-262` | `T-F04-03` |
-| Identificadores de la petición | `portal/serveix.py:543-553` | `T-F04-03` |
-| Anotación de cada respuesta, ya enviada | `Peticio.anota`, `portal/serveix.py:583-608` | `T-F04-03`, `T-001` |
-| Salud que mira las carpetas | `portal/serveix.py:405-407`, `:672-677` | `T-F04-03` |
-| Contadores y su publicación | `Metriques`, `portal/serveix.py:265-371`; `:666-670` | `T-001` |
-| Qué es una autenticación fallida: una credencial enviada que no es la esperada; pedir sin credencial no lo es | `portal/serveix.py:653-664` | `T-F04-03` |
+| Catálogo de errores: código → estado y nivel | `ERRORS`, `portal/serveix.py:170-191` | `T-F04-03`. `MTR-405`: `T-001`. `AUD-500`: `T-002`. `LIM-429` y `PET-408`: `T-003` |
+| Códigos que no viajan en ninguna respuesta | `ENG-001` (`portal/serveix.py:193`) y `REG-001` (`portal/serveix.py:195`) | `T-F04-03`. `REG-001`: `T-002` |
+| Log: una línea JSON por hecho; lo que no se puede escribir en él sale por la salida de errores | `Registre`, `portal/serveix.py:280-347` | `T-F04-03`, `T-002` |
+| Identificadores de la petición | `portal/serveix.py:783`, `:808-814` | `T-F04-03` |
+| Anotación de cada respuesta, ya enviada | `Peticio.anota`, `portal/serveix.py:859-898` | `T-F04-03`, `T-001`, `T-002`, `T-009` |
+| Salud: mira las carpetas y prueba a escribir en ellas | `Magatzem.disponible`, `portal/serveix.py:562-583`; `Peticio.salut`, `:1002-1007` | `T-F04-03`, `T-009` |
+| Contadores y su publicación | `Metriques`, `portal/serveix.py:395-524`; `Peticio.publica_metriques`, `:996-1000` | `T-001`, `T-002`, `T-003` |
+| Qué es una autenticación fallida: una credencial enviada que no es la esperada; pedir sin credencial no lo es | `Peticio.autoritzada`, `portal/serveix.py:983-994` | `T-F04-03` |
+| Auditoría encadenada de las acciones sensibles | `portal/auditoria.py`; `Peticio.audita`, `portal/serveix.py:936-955` | `T-002` |
+| Límite por dirección de cliente | `Limit`, `portal/serveix.py:350-392` | `T-003` |
+| Tiempo máximo para recibir una petición | `Entrada`, `portal/serveix.py:720-747`; `Peticio.setup`, `:767-773` | `T-003`, `T-011` |
 
-**El log, la correlación, los códigos de error y la salud no son tareas de este incremento:** son de la base (`T-F04-03`). I01 construye sobre ellos.
+**El log, la correlación, los códigos de error y la salud no son tareas de este incremento:** son de la base (`T-F04-03`). I01 construye sobre ellos y, con `T-009`, corrige tres defectos que la auditoría de la fase 4 encontró en ellos (§5.9).
 
-**Tres tareas se implementaron, una de ellas en parte, mientras se escribía este diseño:** `T-001` (commits `c5676e1`, test en rojo, y `77d3cf3`, código), `T-002` (`b1fc5e9` y `9bdff5a`) y el límite de `T-003` (`32c80e5` y `552385d`). Sus apartados (§5.1, §5.2 y §5.3) describen lo implementado, comprobado leyendo el código y los nombres de sus pruebas, no ejecutándolo. Las citas de líneas son de `77d3cf3`: `T-002` cambia después `portal/serveix.py` y las desplaza.
+Después de `aa306fe`, `T-013` cambió dos cosas más del servidor: la cola de escucha y que el límite de escrituras se pueda fijar al desplegar (§5.13, citado en `f75e6c3`). Las líneas de `portal/serveix.py` que se citan en el resto del documento son las de `aa306fe`: en el árbol actual están desplazadas.
 
-**Decisiones base que cambian:** ninguna. El incremento añade códigos al catálogo (`MTR-405`, `AUD-500`, `LIM-429`, `PET-408`), ya recogidos en `docs/specs/api/README.md` §5, y no necesita ningún ADR nuevo: sus decisiones caben en ADR-006 (carpetas), ADR-007 (solo biblioteca estándar) y ADR-008 (observabilidad en un proceso).
+### 1.2. Estado de las trece tareas
+
+El incremento tiene trece tareas de implementación: las ocho del primer plan (`T-001` … `T-008`) y cinco de corrección creadas después (`T-009` … `T-013`), cada una con su apartado en §5.
+
+| Tarea | Estado en `75224f2` | Commits (pruebas → código) | Log |
+|---|---|---|---|
+| `T-001` | Ejecutada, en `tareas/revision/` | `c5676e1` → `77d3cf3` | `docs/logs/T-001_20261214-2257.md` |
+| `T-002` | Ejecutada, en `tareas/revision/` | `b1fc5e9` → `9bdff5a` | `docs/logs/T-002_20261214-2257.md` |
+| `T-003` | Ejecutada, en `tareas/revision/` | `32c80e5` → `552385d`, y `18c153e` → `645d45e` | `docs/logs/T-003_20261214-2257.md` |
+| `T-008` | Ejecutada, en `tareas/revision/` | `2b15109` (solo pruebas) | `docs/logs/T-008_20261214-2258.md` |
+| `T-009` | Ejecutada, en `tareas/revision/` | `334b08e` → `037db92` | `docs/logs/T-009_20261214-2257.md` |
+| `T-011` | Ejecutada, en `tareas/revision/` | `e42b1b0` → `9efc532` | `docs/logs/T-011_20261214-2318.md` |
+| `T-006` | Ejecutada, en `tareas/revision/` | `a1461b6` → `c67b045` | `docs/logs/T-006_20261214-2315.md` |
+| `T-005` | Ejecutada después de `aa306fe`, dos veces; en `tareas/revision/` | `68103c6` → `dc402cd`; el paso del CI, `b3c48fa` → `39e4636` | `docs/logs/T-005_20261214-2326.md`, `docs/logs/T-005_20261214-2346.md` |
+| `T-007` | Ejecutada después de `aa306fe`; en `tareas/revision/` | `22e91a9` → `b70896c` | `docs/logs/T-007_20261214-2332.md` |
+| `T-004` | Ejecutada después de `aa306fe`; en `tareas/revision/` | `b49fd32` → `7b63a07` | `docs/logs/T-004_20261214-2333.md` |
+| `T-010` | Ejecutada después de `aa306fe`; en `tareas/revision/` | `e560ac7` → `a415f0d` | `docs/logs/T-010_20261214-2337.md` |
+| `T-013` | Creada (`f98c7c1`) y ejecutada después de `aa306fe`; en `tareas/revision/` | `fc1e5fa` → `f75e6c3` | `docs/logs/T-013_20261214-2345.md` |
+| `T-012` | En curso al escribir este documento; ejecutada después (ver la nota de integración al final de §1) | `916ce60` → `7f20de0` | `docs/logs/T-012_20261214-2359.md` |
+| `T-014` | Creada y ejecutada después de escribir este documento (ver la nota de integración al final de §1) | `8ee2b73` → `5d5d973` | `docs/logs/T-014_20261215-0023.md` |
+
+Cómo describe este documento cada grupo:
+
+- **Las siete que ya estaban ejecutadas en `aa306fe`** (`T-001`, `T-002`, `T-003`, `T-006`, `T-008`, `T-009`, `T-011`): lo construido, leído en ese commit.
+- **Las cinco que se ejecutaron mientras se escribía** (`T-004`, `T-005`, `T-007`, `T-010`, `T-013`): el diseño, tomado de su fichero de tarea, y, al final de su apartado, lo que la ejecución decidió o hizo distinto, tomado de su log. Su código se cita solo donde hace falta, con su commit. No se ha comparado línea a línea con este diseño: eso es de `T-I01-06` y de la auditoría del incremento.
+- **`T-012`:** solo el diseño, de `tareas/pendientes/T-012_accesibilidad_de_lo_que_crea_el_javascript.md`.
+
+**Nota de integración (2026-12-15, añadida por quien integró esta segunda ejecución).** Después de cerrar este documento entraron dos tareas más, que su texto no describe:
+
+- **`T-012`** se ejecutó tal como está diseñada en §5.12 (pruebas `916ce60`, código `7f20de0`). Además de lo previsto, cambió el ancla de la primera sección del formulario de `#expedient` a `#identificacio`, porque repetía el identificador de un campo y lo dejaba sin nombre accesible (`Q-080`).
+- **`T-014`** — *El motor se carga en el navegador cuando el servicio pide contraseña* (corrección; `tareas/revision/T-014_el_motor_carga_con_contrasena.md`). Con usuario y contraseña, el hilo del motor y la página del expediente pedían ficheros del sitio con `credentials: 'omit'` y recibían `401`: el motor no se cargaba. Pasan a `same-origin` (pruebas `8ee2b73`, código `5d5d973`; comprobado en un navegador real antes y después). No cambia ninguna decisión base, ruta ni respuesta: solo cómo piden las páginas lo que ya pedían.
+
+Con estas dos, el incremento tiene **catorce** tareas de implementación (`T-001` … `T-014`). El resto del documento habla de trece: la repetición de la auditoría `T-I01-04` tiene que contarlas todas.
+
+No se ha ejecutado nada para escribir este documento: los resultados de pruebas y las medidas que se citan son los que declara el log de cada tarea.
+
+Las doce ejecutadas se hicieron sin que la auditoría `T-I01-04` pudiera actuar como puerta (su hallazgo H-01): cinco (`T-001`, `T-002`, `T-003`, `T-008` y `T-009`), antes de su dictamen o mientras se escribía; las otras siete, después del dictamen y antes de su repetición. La decisión es del responsable: `Q-027`.
+
+### 1.3. ¿Cambia alguna decisión base?
+
+**Propuesta de este diseño: ninguna de las trece tareas cambia una decisión base, y no hace falta ningún ADR nuevo.** Las decisiones del incremento caben en ADR-006 (carpetas), ADR-007 (solo biblioteca estándar) y ADR-008 (observabilidad en un proceso). La decisión es del responsable técnico y está preguntada en `Q-054`; mientras esté `ABIERTA`, esto es una propuesta. `Q-054` nombra solo `T-009` y `T-010`, las dos que existían cuando se registró: que la respuesta alcance también a `T-011`, `T-012` y `T-013` es la pregunta propuesta `Q-085`.
+
+Las ocho primeras tareas añaden piezas que la base ya preveía: cuatro códigos del catálogo (`MTR-405`, `AUD-500`, `LIM-429`, `PET-408`; `docs/specs/api/README.md:79`, `:82-83`) y lo que describen `docs/specs/observabilidad.md` §4 y §7. Las cinco de corrección tocan cosas que la base describe, y por eso se razona una a una:
+
+| Tarea | Qué toca de lo que la base describe | Por qué se propone que no es un cambio de decisión |
+|---|---|---|
+| `T-009` | Cómo comprueba `/salut` que se puede escribir (ahora escribe y borra un fichero en la carpeta de datos); el tamaño de dos campos del log (`method`, `detail`); y qué recibe una longitud o una dirección ilegibles (`PET-400` en vez de `INT-500`) | La decisión base es que `/salut` responde `503` «cuando no se puede escribir en las carpetas del expediente» (`docs/specs/api/README.md:76`) y que responde «por el proceso y por las carpetas» (`docs/specs/adr/ADR-008_observabilidad_en_un_solo_proceso.md:33`): no cambia; cambia la forma de comprobarlo, que antes no veía un disco lleno. Los campos del log son los de `docs/specs/observabilidad.md:41` y `:48`, ahora con tope. `PET-400` ya estaba en el catálogo. Ningún código nuevo |
+| `T-010` | La configuración del CI y de la puerta de calidad (`.github/workflows/`, `pyproject.toml`, `scripts/qualitat.py`) y una prueba de guarda (`tests/test_workflows.py:163-170`, que hoy exige que cada acción se nombre por etiqueta de versión) | Corrige la configuración para que haga lo que las reglas ya dicen: que una comprobación falle si su herramienta no se ejecuta, y que las acciones se fijen por huella, que es el tratamiento que el propio modelo de amenazas propone para R-018 (`docs/specs/seguridad/modelo_amenazas.md:145`). No retira ningún ADR. **Matiz:** `AGENTS.md` §4 cuenta «la configuración base del repositorio» entre las decisiones base; leído al pie de la letra, `T-010` la cambia. Hoy no invalida nada (ninguna tarea base está en `tareas/terminadas/`), pero obliga a repetir `T-F04-07` sobre el commit corregido. Sus filas 5 y 6 esperan además `Q-049` y `Q-047` |
+| `T-011` | El tiempo máximo: de un tiempo por lectura a un tope para la petición entera | Es lo que la base ya decía: «La petición no llega entera en 30 s» (`docs/specs/api/README.md:79`) y el criterio de RS-12 (`docs/specs/seguridad/modelo_amenazas.md:131`). Hace que el código cumpla la spec. Qué lectura quiere el responsable sigue en `Q-052` |
+| `T-012` | Las pruebas de accesibilidad y las páginas | RNF-006 no cambia. No añade herramientas: usa Node, como otras pruebas del proyecto, de modo que ADR-007 y ADR-010 siguen igual |
+| `T-013` | La configuración del servicio: una variable de entorno nueva, `CEDIAL_ESCRIPTURES_PER_MINUT`, y el tamaño de la cola de escucha | El valor por defecto del límite sigue siendo el de la base, 300 escrituras por minuto y dirección (`docs/specs/api/README.md:95`), y la variable se configura como las otras siete (`docs/specs/arquitectura.md:165`). La cola de escucha no está descrita en la base. Lo que queda por decidir es **el valor** en el entorno de validación (`Q-070`): es configuración del despliegue, no diseño. La variable falta en la lista de la base (§1.4) |
+
+Si el responsable responde a `Q-054` que alguna sí es un cambio de decisión, lo que sigue es un ADR o una enmienda de la spec base afectada, propuestos en una nueva versión de este diseño, y la regla de invalidación de `AGENTS.md` §4.
+
+### 1.4. Lo que la base no recoge todavía de lo construido
+
+Este diseño describe lo construido. En estos puntos la base dice otra cosa o no dice nada. Este documento no puede corregir la base (la corrige la repetición de `T-F02-01`), así que aquí queda escrito qué dice cada parte y dónde se decide:
+
+| Punto | La base dice | Lo construido | Dónde se decide |
+|---|---|---|---|
+| `REG-001` | No está en el catálogo ni en `openapi.yaml`; los ámbitos de `docs/specs/api/README.md:60` no incluyen `MTR` ni `REG` | Existe: `portal/serveix.py:195`, y lo fija `tests/test_auditoria.py:338` (§5.2) | Hallazgo H-06 de `docs/auditorias/T-F02-02.md`, que propone catalogarlo junto a `ENG-001`. La regla del catálogo (`docs/specs/api/README.md:87`) pide que entre en la misma tarea que lo crea |
+| Texto de `PET-408` | «Propuesto: «La petició no ha arribat sencera.»» (`docs/specs/api/README.md:79`) | «La petició ha trigat massa a arribar.» (`portal/serveix.py:855`), fijado por `tests/test_limits.py:224` | Pregunta propuesta `Q-084`. El hallazgo H-06 de `docs/auditorias/T-F02-02.md` propone copiar a la base los textos del código |
+| Línea de arranque | Campos `files`, `access`, `address` y `data_folder` (`docs/specs/observabilidad.md:50`) | Lleva además `audit_records`, el número del último registro de auditoría (`portal/serveix.py:1220`) | Hallazgo H-07 de `docs/auditorias/T-F02-02.md`: añadirlo a la base |
+| Tabla de direcciones del límite | «se descartan las más antiguas» (`docs/specs/api/README.md:104`) | Primero las que ya han salido de su ventana y después las que hace más que no se ven (`Limit.fa_lloc`, `portal/serveix.py:381-392`; §5.3) | Corrección de la base; el comportamiento construido es el más estricto de los dos y tiene prueba |
+| `/salut` | `503` cuando no se puede escribir (`docs/specs/api/README.md:76`), sin decir cómo se comprueba | Escribe y borra `<carpeta de datos>/.prova`, como mucho una vez cada 5 s (§5.9) | `Q-054` |
+| Contrato OpenAPI | No recoge `429` en las lecturas protegidas ni `408` en las operaciones (§4) | El servidor los da | Hallazgo H-04 de `docs/auditorias/T-F02-02.md` |
+| Variables de entorno y límite de escrituras | Siete variables (`docs/specs/arquitectura.md:165`); el límite, 300 por minuto, sin decir que se pueda cambiar (`docs/specs/api/README.md:95`) | Una variable más desde `T-013`, `CEDIAL_ESCRIPTURES_PER_MINUT`, que fija el límite al desplegar; 300 si no se pone (`portal/serveix.py:98`, `:717-725` @ `f75e6c3`) | Corrección de la base. El valor en el entorno de validación: `Q-070` |
+| Requisito del límite | El mapa lo pone bajo RF-029 (`docs/specs/mapa_incrementos.md:49`); las tareas, bajo RNF-004; el resumen no lo tiene | — | `Q-026`, `Q-042` |
+
+Qué commit tiene que describir la base, y si lo posterior a él lo describe solo este diseño, está preguntado en `Q-062`. Si la respuesta es que solo lo describe este diseño, las filas anteriores dejan de ser pendientes de la base y este documento pasa a ser la referencia de esos puntos.
+
+### 1.5. Dónde están las preguntas y los riesgos
+
+- **Preguntas.** Todas las `Q-xxx` que cita este documento están registradas en `docs/PREGUNTAS.md` (de `Q-020` en adelante; las anteriores, en `docs/RESUMEN_PROYECTO.md` §16). Ninguna vive ya solo en un log. Solo bloquea una tarea una pregunta `ABIERTA` de ese registro (`AGENTS.md` §4). Las tres que este documento propone por primera vez se escriben `Q-084`, `Q-085` y `Q-086` hasta que quien lanzó la tarea las registre con su número; están en el log de esta ejecución, §7.
+- **Riesgos.** El registro de riesgos es `docs/RESUMEN_PROYECTO.md` §15 (R-001 … R-013). R-014 … R-019 **no están en él**: son una propuesta del modelo de amenazas (`docs/specs/seguridad/modelo_amenazas.md:135-146`, que dice «No están aprobados»). Siguen siendo propuesta hasta la revisión de riesgos, `T-F07-03`, o hasta una versión nueva del resumen. Cuando este documento cita uno, lo cita como «riesgo propuesto».
 
 ## 2. Ficheros que toca cada tarea
+
+Según el apartado «Alcance» de cada tarea (lo que puede modificar). En las ejecutadas, «crea» y «modifica» son lo que hicieron sus commits (§1.2).
 
 | Tarea | Crea | Modifica |
 |---|---|---|
 | `T-001` | `tests/test_metriques.py`, `tests/servidor_de_prova.py` | `portal/serveix.py` |
-| `T-002` | `portal/auditoria.py`, `tests/test_auditoria.py` | `portal/serveix.py` |
-| `T-003` | `tests/test_limits.py` | `portal/serveix.py` |
-| `T-004` | `portal/copia.py`, `tests/test_copia.py` | — |
-| `T-005` | `portal/fum.py`, `tests/test_fum.py` | — |
-| `T-006` | `tests/test_accessibilitat.py` | Las páginas que incumplan: `index.html`, `demo/`, `formulari/`, `revisor/`, `pipeline/`, `motor/` |
-| `T-007` | `tests/performance/carrega.py` | — |
+| `T-002` | `portal/auditoria.py`, `tests/test_auditoria.py` | `portal/serveix.py`, `tests/test_metriques.py` |
+| `T-003` | `tests/test_limits.py` | `portal/serveix.py`, `tests/servidor_de_prova.py`, `tests/test_metriques.py`, `tests/test_desplegament.py` |
+| `T-004` | `portal/copia.py`, `tests/test_copia.py` | Nada. Podía, y no hizo falta: `tests/servidor_de_prova.py` |
+| `T-005` | `portal/fum.py`, `tests/test_fum.py` | Primera ejecución: nada (podía `tests/servidor_de_prova.py`). Segunda ejecución: `.github/workflows/qualitat.yml` y `tests/test_workflows.py`, **que no están en la lista de lo que su fichero le deja modificar** y son ficheros de `T-010` (§5.5) |
+| `T-006` | `tests/test_accessibilitat.py` | `motor/index.html`, `revisor/index.html`. Podía, y no hizo falta: `index.html`, `demo/`, `formulari/`, `pipeline/`, `portal/circuit-sense-motor.html` y, solo para cambiar qué variable usa un texto, `marca/clinic.css` |
+| `T-007` | `tests/performance/carrega.py` | Nada. Podía, y no hizo falta: `tests/servidor_de_prova.py` |
 | `T-008` | — | `tests/test_m11.py`, `tests/test_m12.py` |
+| `T-009` | — | `portal/serveix.py`, `tests/test_observabilitat.py`, `portal/README.md`. Podía, y no hizo falta: `tests/test_desplegament.py`, `tests/test_metriques.py`, `tests/servidor_de_prova.py` |
+| `T-010` | `tests/test_qualitat.py`, `tests/test_sbom.py` | `scripts/qualitat.py`, `scripts/sbom.py`, `tests/test_workflows.py`, `tests/test_desplegament.py` (solo la rama sin probar de `portal/obte_pyodide.py`), cuatro flujos de `.github/workflows/` (`codeql.yml`, `portal.yml`, `qualitat.yml`, `tests.yml`), `pyproject.toml`, `docs/generada/reglas_desarrollo.md`, `.env.example`. Su commit lleva además `docs/generada/sbom.json`, regenerado, que no estaba en la lista de la tarea (lo dice su log) |
+| `T-011` | — | `portal/serveix.py`, `tests/test_limits.py` |
+| `T-012` | Puede: un fichero de apoyo en `tests/` | Puede: `tests/test_accessibilitat.py`, `formulari/index.html`, `revisor/index.html`, `motor/index.html`, `motor/pont.js`, `pipeline/index.html`, `demo/index.html` |
+| `T-013` | — | `portal/serveix.py`, `tests/test_limits.py`, `.env.example`, `portal/README.md` |
 
-Reglas comunes: solo biblioteca estándar (ADR-007); nombres, mensajes y comentarios del producto en catalán (`AGENTS.md` §17); ninguna tarea toca `motor_cedial/` (ADR-004); las órdenes nuevas toman la lista cerrada, el límite de tamaño y el formato de `portal/serveix.py` (`CARPETES`, `LIMIT`, `FORMAT_CARPETES`, `portal/serveix.py:84-93`) y no los repiten.
+Qué ficheros comparten varias tareas, y en qué orden los han tocado, está en `docs/generada/plan_implementacion.md` §4.
+
+Reglas comunes: solo biblioteca estándar (ADR-007); nombres, mensajes y comentarios del producto en catalán (`AGENTS.md` §17); ninguna tarea toca `motor_cedial/` (ADR-004); las órdenes nuevas toman la lista cerrada, el límite de tamaño y el formato de `portal/serveix.py` (`FORMAT_CARPETES`, `LIMIT` y `CARPETES`, `portal/serveix.py:101-110`) y no los repiten.
 
 ## 3. Entidades
 
@@ -46,14 +136,15 @@ Las definiciones están en `docs/specs/modelo_datos.md` §3. Aquí, lo que el in
 
 | Entidad | Dónde vive | Campos | RF |
 |---|---|---|---|
-| Registro de auditoría | `<carpeta de datos>/.auditoria/registre.jsonl`, una línea por registro, solo se añade | `n`, `timestamp`, `actor`, `origen`, `accio`, `recurs`, `resultat`, `estat`, `abans_sha256`, `despres_sha256`, `mida`, `correlation_id`, `anterior`, `empremta` (`modelo_datos.md` §3.2) | RF-029 |
+| Registro de auditoría | `<carpeta de datos>/.auditoria/registre.jsonl`, una línea por registro, solo se añade | `n`, `timestamp`, `actor`, `origen`, `accio`, `recurs`, `resultat`, `estat`, `abans_sha256`, `despres_sha256`, `mida`, `correlation_id`, `anterior`, `empremta` (`portal/auditoria.py:44-59`) | RF-029 |
 | Copia del expediente | Un fichero zip que elige quien la hace | `manifest.json` (`format: cedial-copia-1.0`, `creada`, `origen`, `fitxers: [{ruta, mida, sha256}]`) y `dades/<carpeta>/<fichero>` (`modelo_datos.md` §3.3) | RF-030 |
 | Contadores | Memoria del proceso; se reinician con él | §5.1 | RF-029 |
-| Ventanas del límite | Memoria del proceso | Por dirección de cliente: instantes de las escrituras del último minuto y de los fallos de credencial de los últimos 5 minutos. Como máximo 10 000 direcciones | — (`Q-026`) |
+| Ventanas del límite | Memoria del proceso | Por dirección de cliente: instantes de las escrituras del último minuto y de los fallos de credencial de los últimos 5 minutos. Como máximo 10 000 direcciones en cada una de las dos tablas (`portal/serveix.py:206`, `:357-361`) | — (`Q-026`) |
+| Fichero de comprobación de la salud | `<carpeta de datos>/.prova`; existe solo mientras dura la comprobación | Vacío (`portal/serveix.py:221`, `:562-566`) | RF-028 (`T-009`) |
 
-Integridad del registro de auditoría: `n` correlativo desde 1; `anterior` es la `empremta` del registro anterior (64 ceros en el primero); `empremta` es el SHA-256 del JSON canónico del registro sin ese campo (claves ordenadas, separadores `,` y `:`, UTF-8).
+Integridad del registro de auditoría: `n` correlativo desde 1; `anterior` es la `empremta` del registro anterior (64 ceros en el primero, `portal/auditoria.py:41`); `empremta` es el SHA-256 del JSON canónico del registro sin ese campo (claves ordenadas, separadores `,` y `:`, UTF-8; `portal/auditoria.py:68-76`).
 
-Ninguna de las cuatro entra en la lista cerrada del expediente ni se sirve por HTTP, salvo los contadores, que se publican en `/metriques`.
+Ninguna de las cinco entra en la lista cerrada del expediente ni se sirve por HTTP, salvo los contadores, que se publican en `/metriques`.
 
 ## 4. Endpoints
 
@@ -63,13 +154,17 @@ Ninguna de las cuatro entra en la lista cerrada del expediente ni se sirve por H
 | `/dades/{carpeta}/{fitxer}` | `PUT`, `DELETE` | Respuestas nuevas: `429` (`LIM-429`) y `500` por `AUD-500`; cada petición deja un registro de auditoría | `T-002`, `T-003` | RF-029 |
 | `/dades/` | `DELETE` | Ídem | `T-002`, `T-003` | RF-029 |
 | Cualquiera, con una credencial no válida | Todos | `429` (`LIM-429`) tras 10 fallos en 5 minutos; cada `401` por credencial no válida deja un registro de auditoría | `T-002`, `T-003` | RF-029 |
-| Cualquiera | Todos | `408` (`PET-408`) si la petición no llega entera en 30 s | `T-003` | — |
+| Cualquiera | Todos | `408` (`PET-408`) y cierre si la petición, cabeceras y cuerpo, no ha llegado entera en 30 s | `T-003`, `T-011` | — (`Q-026`) |
+| Cualquiera | Todos | `400` (`PET-400`) si la longitud declarada no son de 1 a 10 cifras, o si la dirección no se puede descomponer. Antes podía acabar en `INT-500` | `T-009` | — |
+| `/salut` | `GET`, `HEAD` | `503` (`SAL-503`) también cuando las carpetas existen y no se puede escribir en ellas | `T-009` | RF-028 |
 
-No hay más rutas nuevas: la auditoría no se sirve, y la copia, la restauración y la prueba de humo usan las rutas existentes.
+No hay más rutas nuevas: la auditoría no se sirve, y la copia, la restauración y la prueba de humo usan las rutas existentes. `T-010`, `T-012` y `T-013` no cambian ninguna ruta ni ninguna respuesta: `T-013` cambia cuántas conexiones pueden esperar a ser aceptadas y permite fijar al desplegar el número de escrituras a partir del cual se responde `429` (§5.13).
 
 ### Fragmento OpenAPI
 
-Extraído de `docs/specs/api/openapi.yaml` con un guion, de modo que no puede diferir del contrato base: la ruta de métricas, y las respuestas nuevas de la escritura de un fichero con los componentes que necesitan.
+Extraído de `docs/specs/api/openapi.yaml` con un guion: la ruta de métricas, y las respuestas nuevas de la escritura de un fichero con los componentes que necesitan. Vuelto a comparar con el contrato base de `aa306fe` en esta versión: lo que incluye es idéntico. Validado como OpenAPI 3.0.3 con `openapi-spec-validator` 0.9.0, instalado en un entorno temporal fuera del repositorio; no es una herramienta del proyecto, y con cuál se valida de forma estable está preguntado en `Q-064`.
+
+Dos advertencias de lectura. Los campos `x-estado` son los del contrato base, escritos antes de construir: siguen diciendo «a construir»; el estado real es el de §1.2. Y el fragmento hereda lo que al contrato base le falta (hallazgo H-04 de `docs/auditorias/T-F02-02.md`): el `429` de una credencial no válida en las lecturas y el `408` no aparecen como respuestas de ninguna operación, aunque el servidor los da (tabla anterior).
 
 ```yaml
 openapi: "3.0.3"
@@ -331,29 +426,29 @@ security:
 
 ### 5.1. `T-001` — Métricas (RF-029, RNF-002, RNF-009; CA-029)
 
-Implementada en `77d3cf3`.
+Ejecutada: `c5676e1` (pruebas) → `77d3cf3` (código).
 
 | Decisión | Dónde |
 |---|---|
-| Cada respuesta se cuenta al terminar de enviarse, en el mismo punto en que se escribe su línea de log: método, estado, duración y, si los hay, código de error, tipo de escritura y fallo de credencial | `portal/serveix.py:583-608`, `:281-293` |
-| Formato de texto de Prometheus 0.0.4, con `HELP` y `TYPE` | `portal/serveix.py:178`, `:295-371` |
-| Métricas: `cedial_info{versio,entorn}`, `cedial_engegat_segons`, `cedial_peticions_total{metode,estat}`, `cedial_durada_segons` (cubos 0,05, 0,1, 0,25, 0,5, 1, 2,5 y +Inf), `cedial_errors_total{codi}`, `cedial_escriptures_total{operacio}`, `cedial_autenticacions_fallides_total`, `cedial_fitxers_expedient`, `cedial_moduls_avaluats` | `portal/serveix.py:309-370` |
-| Ninguna etiqueta lleva algo escrito por quien hace la petición: un método desconocido es `altres`; versión y entorno se limpian | `portal/serveix.py:180`, `:283`, `:308` |
-| Misma credencial que el sitio; solo lectura (`MTR-405`); las lecturas correctas van al log con nivel `DEBUG` | `portal/serveix.py:666-670`, `:175`, `:590-591` |
-| Las dos medidas del expediente miran qué ficheros existen, no su contenido, y no existen si el servidor no guarda expediente | `portal/serveix.py:453-461`, `:357` |
+| Cada respuesta se cuenta al terminar de enviarse, en el mismo punto en que se escribe su línea de log: método, estado, duración y, si los hay, código de error, tipo de escritura y fallo de credencial | `portal/serveix.py:859-862`, `:411-424` |
+| Formato de texto de Prometheus 0.0.4, con `HELP` y `TYPE` | `portal/serveix.py:226`, `:426-524` |
+| Métricas: `cedial_info{versio,entorn}`, `cedial_engegat_segons`, `cedial_peticions_total{metode,estat}`, `cedial_durada_segons` (cubos 0,05, 0,1, 0,25, 0,5, 1, 2,5 y +Inf), `cedial_errors_total{codi}`, `cedial_escriptures_total{operacio}`, `cedial_autenticacions_fallides_total`, `cedial_fitxers_expedient`, `cedial_moduls_avaluats` | `portal/serveix.py:440-487`, `:510-523`; `:230` |
+| Ninguna etiqueta lleva algo escrito por quien hace la petición: un método desconocido es `altres`; versión y entorno se limpian | `portal/serveix.py:228`, `:413`, `:438-439` |
+| Misma credencial que el sitio; solo lectura (`MTR-405`, que se responde sin mirar la credencial); las lecturas correctas van al log con nivel `DEBUG` | `portal/serveix.py:996-1000`, `:199`, `:1094-1096`, `:866-867` |
+| Las dos medidas del expediente miran qué ficheros existen, no su contenido, y no existen si el servidor no guarda expediente | `portal/serveix.py:666-674`, `:510-511` |
 
-Quedan para tareas posteriores, porque miden lo que ellas construyen: `cedial_errors_registre_total{desti}` y `cedial_auditoria_registres` (`T-002`); `cedial_peticions_limitades_total` (`T-003`).
+Las tres métricas que faltan hasta las doce de `docs/specs/observabilidad.md` §4 miden lo que construyen otras tareas y las añadieron ellas: `cedial_errors_registre_total{desti}` y `cedial_auditoria_registres`, `T-002` (`portal/serveix.py:494-509`); `cedial_peticions_limitades_total`, `T-003` (`portal/serveix.py:488-493`).
 
 Tests: `tests/test_metriques.py`, diez pruebas con peticiones HTTP reales.
 
 ### 5.2. `T-002` — Auditoría de las acciones sensibles (RF-029, RNF-005, RNF-009; CA-029)
 
-Implementada en `9bdff5a`, después de `77d3cf3`.
+Ejecutada: `b1fc5e9` (pruebas) → `9bdff5a` (código).
 
 **Módulo nuevo `portal/auditoria.py`**, con dos usos:
 
-- Como biblioteca, para el servidor: una clase que abre o crea `<carpeta de datos>/.auditoria/registre.jsonl`, lee el último registro para continuar la cadena y añade registros.
-- Como orden: `python portal/auditoria.py verifica <carpeta de datos>`. Recorre el fichero entero; imprime el número de registros y la última `empremta`; código 0 si la cadena es íntegra; 1 si no lo es o no se puede leer (dice qué registro no encaja y por qué); 2 si los argumentos no valen.
+- Como biblioteca, para el servidor: la clase `Auditoria` (`portal/auditoria.py:163-215`) abre o crea `<carpeta de datos>/.auditoria/registre.jsonl`, lee el último registro para continuar la cadena (`portal/auditoria.py:133-155`) y añade registros.
+- Como orden: `python portal/auditoria.py verifica <carpeta de datos>` (`portal/auditoria.py:218-232`). Recorre el fichero entero (`portal/auditoria.py:114-130`); imprime el número de registros y la última `empremta`; código 0 si la cadena es íntegra; 1 si no lo es o no se puede leer (dice qué línea no encaja y por qué); 2 si los argumentos no valen.
 
 **Qué se audita** (`docs/specs/observabilidad.md` §7.1):
 
@@ -366,55 +461,70 @@ Implementada en `9bdff5a`, después de `77d3cf3`.
 
 No se auditan: las lecturas; las escrituras a rutas de fuera de la lista (`DAD-404`: no hay recurso; quedan en el log); las peticiones que el límite rechaza con `429` (quedan en el log y en su métrica: así una ráfaga no puede llenar la auditoría).
 
-**Orden de las operaciones en una escritura** (`Peticio.canvia`, `portal/serveix.py:735-783`), todo bajo el cerrojo de las carpetas (`portal/serveix.py:392`), para que el orden de los registros sea el de los cambios:
+**El rechazo `411` no tiene prueba propia en la auditoría.** Los tres rechazos (`411`, `413`, `400`) pasan por la misma rama del código (`portal/serveix.py:1110-1115`), pero la prueba `test_a_write_that_is_rejected_is_recorded_as_an_error` solo ejerce `400` y `413` (`tests/test_auditoria.py:187-199`). La respuesta `411` sí está probada (`tests/test_desplegament.py:468`, `tests/test_observabilitat.py:203`); lo que nadie comprueba es que deje su registro. Queda para la tarea de tests del incremento, `T-I01-06`: añadir el caso o declarar la excepción.
 
-1. Calcular `abans_sha256` del fichero (en `buida`, del conjunto).
-2. Preparar el cambio sin hacerlo efectivo: el contenido nuevo se escribe en el fichero provisional que ya usa `Magatzem.desa` (`portal/serveix.py:423-428`).
-3. **Añadir el registro de auditoría** y forzar su escritura a disco.
-4. Hacer efectivo el cambio (sustituir, quitar o vaciar).
-5. Si el paso 4 falla, añadir un segundo registro con `resultat: error` y el mismo `correlation_id`, y responder `DAD-500`.
+**Orden de las operaciones en una escritura** (`Peticio.canvia`, `portal/serveix.py:1080-1141`), bajo el cerrojo de las carpetas (`portal/serveix.py:622-651`), para que el orden de los registros sea el de los cambios:
 
-Si falla el paso 3, **la acción no se hace**: se descarta el provisional y se responde `500` con `AUD-500` («No s’ha pogut registrar l’acció i no s’ha fet.»), nivel `ERROR`. Es la decisión que RF-029 dejaba al diseño.
+1. Preparar el cambio sin hacerlo efectivo: el contenido nuevo se escribe en un fichero provisional (`portal/serveix.py:627-630`).
+2. Calcular `abans_sha256` del fichero (en `buida`, del conjunto) y **añadir el registro de auditoría**, forzando su escritura a disco (`portal/serveix.py:631-632`; `portal/auditoria.py:200-215`).
+3. Hacer efectivo el cambio: sustituir, quitar o vaciar (`portal/serveix.py:633`, `:643`, `:649-651`).
+4. Si el paso 3 falla, añadir un segundo registro con `resultat: error` y el mismo `correlation_id`, y responder `DAD-500` (`portal/serveix.py:1129-1139`).
 
-Una petición rechazada antes de escribir (`411`, `413`, `400`) o una autenticación fallida se responde igual aunque no pueda auditarse: no había nada que impedir. El fallo no se calla: sale por la salida de errores y suma en `cedial_errors_registre_total{desti="auditoria"}`.
+Si falla el paso 2, **la acción no se hace**: se descarta el provisional (`portal/serveix.py:634-637`) y se responde `500` con `AUD-500` («No s’ha pogut registrar l’acció i no s’ha fet.», `portal/serveix.py:1127-1128`), nivel `ERROR`. Es la decisión que RF-029 dejaba al diseño.
+
+Una petición rechazada antes de escribir (`411`, `413`, `400`) o una autenticación fallida se responde igual aunque no pueda auditarse (`portal/serveix.py:1113-1115`, `:973-974`): no había nada que impedir. El fallo no se calla: sale por la salida de errores (`portal/serveix.py:946-955`) y suma en `cedial_errors_registre_total{desti="auditoria"}`.
 
 **Otros puntos:**
 
 | Punto | Decisión | Motivo |
 |---|---|---|
-| `actor` | El usuario configurado, si la petición entró con la credencial; si no, `anonim`. Nunca lo que envió quien falló | No guardar una contraseña mal tecleada como usuario (RNF-005) |
-| `origen` | La dirección del otro extremo de la conexión. No se lee `X-Forwarded-For`. **Solo en el fichero de auditoría, nunca en el log** | `AGENTS.md` §17; pregunta propuesta `Q-022` |
-| Copia en el log | Cada registro deja además una línea con `"audit": true` y operación `auditoria`: la acción, el recurso, el resultado, `n` y la `empremta`; sin `origen` y sin contenido | Que quede algo fuera del volumen (amenaza A-12) |
-| Arranque | Se lee el último registro y se comprueba su huella. Si no se puede, el servidor no arranca (`ENG-001`, código 2) | No continuar una cadena rota sin que nadie lo sepa |
-| Fallo al escribir el **log** | `Registre.escriu` (`portal/serveix.py:241-262`) no puede dejar caer la petición: el fallo sale por la salida de errores y suma en `cedial_errors_registre_total{desti="log"}` | RF-029: «no se ignora en silencio: queda en la salida de errores y en una métrica» |
+| `actor` | El usuario configurado, si la petición entró con la credencial; si no, `anonim` (`portal/auditoria.py:42`, `:179`). Nunca lo que envió quien falló | No guardar una contraseña mal tecleada como usuario (RNF-005). Que el actor sea el usuario compartido y no una persona: `Q-046` |
+| `origen` | La dirección del otro extremo de la conexión (`portal/serveix.py:943`). No se lee `X-Forwarded-For`. **Solo en el fichero de auditoría, nunca en el log** | `AGENTS.md` §17; `Q-022` |
+| Copia en el log | Cada registro deja además una línea de nivel `INFO` con `"audit": true` y operación `auditoria` (`portal/serveix.py:868-879`). Lleva nueve campos del registre: `n`, `accio`, `recurs`, `resultat`, `abans_sha256`, `despres_sha256`, `mida`, `anterior` y `empremta` (`COPIA_AUDITORIA`, `portal/serveix.py:197`); y, como campos de la propia línea, `status` (el `estat` del registro), `user_id` (solo si la petición entró con la credencial), `correlation_id` y `timestamp`. **No lleva `origen`** ni contenido alguno. Un campo sin valor no sale en la línea (`portal/serveix.py:312`). Lo comprueba `tests/test_auditoria.py:290-312` | Que quede algo fuera del volumen (amenaza A-12). Es todo el registro menos la dirección, como pide `docs/specs/observabilidad.md:229` |
+| Arranque | Se lee el último registro y se comprueba su huella. Si no se puede, el servidor no arranca (`ENG-001`, código 2; `portal/serveix.py:1197-1207`). La línea de arranque dice además cuántos registros hay: campo `audit_records` (`portal/serveix.py:1220`) | No continuar una cadena rota sin que nadie lo sepa. Al arrancar se comprueba solo el último registro; la cadena entera la comprueba `verifica` |
+| Fallo al escribir el **log** | `Registre.escriu` (`portal/serveix.py:316-334`) no puede dejar caer la petición: el fallo sale por la salida de errores, en una línea con el código **`REG-001`** (`portal/serveix.py:195`, `:332`), y suma en `cedial_errors_registre_total{desti="log"}`. Si tampoco se puede escribir por la salida de errores, queda el contador (`portal/serveix.py:345-347`) | RF-029: «no se ignora en silencio: queda en la salida de errores y en una métrica» |
+| `REG-001` | Código propio de ese fallo. **No es una respuesta HTTP**, como `ENG-001`: no va en `X-Error-Code` ni en `ERRORS`, solo en la línea que sale por la salida de errores. Lo fija `tests/test_auditoria.py:322-340` | Poder buscar el fallo por su código. Falta en el catálogo base (§1.4) |
 | Métrica | `cedial_auditoria_registres`: número del último registro | RNF-009 |
-| Sin carpetas | Si el servidor se arranca sin expediente (solo en pruebas), no hay fichero de auditoría | — |
+| Sin carpetas | Si el servidor se arranca sin expediente (solo en pruebas), no hay fichero de auditoría (`portal/serveix.py:938-939`) | — |
+| Sin rotación | El fichero crece sin límite; la retención es la de `docs/specs/observabilidad.md` §7.5 | Va a la revisión de seguridad y a la operación (`T-F07-01`, `T-F10-01`) |
 
-Tests (`tests/test_auditoria.py`, quince pruebas en `9bdff5a`): un registro por cada acción con sus campos; la cadena; alterar, quitar y reordenar un registro; ninguna credencial, cuerpo ni consulta en el fichero; `AUD-500` con la auditoría sin poder escribirse (y el fichero del expediente intacto); el `401` que no puede auditarse; el arranque con el último registro ilegible; `vaciar` no toca la auditoría y la auditoría no se sirve.
+Tests (`tests/test_auditoria.py`, quince pruebas): un registro por cada acción con sus campos; la cadena; alterar, quitar y reordenar un registro; ninguna credencial, cuerpo ni consulta en el fichero; `AUD-500` con la auditoría sin poder escribirse (y el fichero del expediente intacto); el segundo registro cuando la escritura falla; el arranque con el último registro ilegible; la auditoría no se sirve; la copia en el log; la métrica; y el log que no se puede escribir (`REG-001`).
 
 ### 5.3. `T-003` — Límite de peticiones, tiempo máximo y origen (RNF-004; RS-07, RS-08, RS-12)
 
+Ejecutada entera: el límite, `32c80e5` (pruebas) → `552385d` (código); el tiempo máximo, la regla de olvido y la comprobación del origen, `18c153e` (pruebas) → `645d45e` (código). El tiempo máximo que dejó `T-003` era por lectura; `T-011` lo convirtió en un tope para la petición entera (§5.11). Lo que sigue describe el resultado de las dos.
+
 | Regla | Valor | Respuesta |
 |---|---|---|
-| Escrituras (`PUT`, `DELETE` bajo `/dades/`) que han pasado la credencial, por dirección | 300 por minuto, ventana deslizante | `429`, `LIM-429`, `Retry-After` con los segundos que faltan (mínimo 1) |
-| Credenciales no válidas, por dirección | Las 10 primeras en 5 minutos reciben `401`; las siguientes, `429` hasta que pasa la ventana | `429`, `LIM-429`, `Retry-After` |
-| Petición que no llega entera | 30 s por conexión | `408`, `PET-408` y cierre, si ya se conoce la versión de HTTP; si no ha llegado ni la primera línea, cierre sin respuesta. Siempre, una línea `WARN` con operación `peticio` |
-| `/salut`, `/metriques` y las lecturas | Sin límite | — |
+| Escrituras (`PUT`, `DELETE` bajo `/dades/`) que han pasado la credencial, por dirección | 300 por minuto, ventana deslizante (`portal/serveix.py:203`) | `429`, `LIM-429`, `Retry-After` con los segundos que faltan (mínimo 1; `portal/serveix.py:379`) |
+| Credenciales no válidas, por dirección | Las 10 primeras en 5 minutos reciben `401`; las siguientes, `429` hasta que pasa la ventana (`portal/serveix.py:204`, `:966-971`) | `429`, `LIM-429`, `Retry-After` |
+| Petición que no llega entera | 30 s para recibirla entera, cabeceras y cuerpo (`portal/serveix.py:209`; §5.11) | `408`, `PET-408`, «La petició ha trigat massa a arribar.» y cierre, si ya ha llegado la primera línea; si no ha llegado ni eso, cierre sin respuesta. Siempre, una línea `WARN` con operación `peticio` |
+| `/salut`, `/metriques` y las lecturas | Sin límite de peticiones | — |
 
-- **Orden de las comprobaciones en una escritura:** ruta de solo lectura → credencial → **límite** → lista cerrada → auditoría y cambio. El límite va antes que la auditoría (§5.2).
+- **Orden de las comprobaciones en una escritura** (`portal/serveix.py:1085-1115`): lectura del cuerpo → ruta de solo lectura → credencial → **límite** → lista cerrada → rechazo por contenido → auditoría y cambio. El límite va antes que la auditoría (§5.2). El cuerpo se lee antes de mirar la credencial (`portal/serveix.py:1087-1093`), a propósito: `Q-056` (§8.2).
 - **Una petición sin credencial** no cuenta como fallo (es lo que hace un navegador antes de preguntarla); una con la credencial correcta se atiende también durante el bloqueo (`Q-023`).
-- **Qué cuenta:** una escritura que se rechaza por su contenido (`400`, `411`, `413`) cuenta como escritura, porque también se audita. Una petición rechazada con `429` no cuenta: insistir no alarga la espera. Un `429` no lleva `WWW-Authenticate`, para que el navegador no vuelva a preguntar la contraseña.
-- **Tabla de direcciones:** como máximo 10 000; al llenarse se descartan primero las ventanas vencidas y después la dirección que lleva más tiempo sin actividad.
-- **Valores:** constantes del módulo. El servidor los recibe como parámetro al construirse (igual que el registro, `portal/serveix.py:788`), para que las pruebas usen ventanas cortas y `T-007` pueda desactivar el límite de escrituras.
-- **Tiempo máximo:** en Python 3.9 el error de tiempo agotado de un `socket` no es `TimeoutError`; hay que capturar `socket.timeout`, que vale en todas las versiones de la matriz (`.github/workflows/tests.yml:22-26`). Hoy una conexión que se queda a medias acabaría como `INT-500` (`portal/serveix.py:536-539`): debe ser `PET-408`, nivel `WARN`.
-- **Origen:** ninguna respuesta lleva `Access-Control-Allow-Origin`, tampoco a una petición con cabecera `Origin`; `OPTIONS` sigue respondiendo `501`.
-- **Métrica:** `cedial_peticions_limitades_total`. Un intento rechazado con `429` suma también en `cedial_autenticacions_fallides_total` y en `cedial_errors_total{codi="LIM-429"}`.
+- **Qué cuenta:** una escritura que se rechaza por su contenido (`400`, `411`, `413`) cuenta como escritura, porque también se audita. Una petición rechazada con `429` no cuenta: insistir no alarga la espera (`portal/serveix.py:363-379`). Un `429` no lleva `WWW-Authenticate`, para que el navegador no vuelva a preguntar la contraseña (`portal/serveix.py:957-964`).
+- **Tabla de direcciones:** como máximo 10 000 (`portal/serveix.py:206`). Cuando no cabe una más, `Limit.fa_lloc` (`portal/serveix.py:381-392`) olvida primero las direcciones cuyo último hecho ya ha salido de la ventana, y después, si aún no cabe, las que hace más tiempo que no se ven. La dirección que se está mirando no se olvida. Así una dirección que sigue limitada no se olvida antes que una que ya no lo está (`tests/test_limits.py:173-184`; que la tabla no crece, `:165-171`).
+- **Valores:** constantes del módulo. Los dos límites entran como parámetro al construir el servidor (`limits`, `portal/serveix.py:1147`, `:1161-1163`), para que las pruebas usen ventanas cortas y `T-007` pueda desactivar el límite de escrituras. **El tiempo máximo no es un parámetro del constructor:** es un atributo del servidor, `temps_connexio` (`portal/serveix.py:1164`), que las pruebas cambian después de construirlo (`tests/test_limits.py:212`). La versión anterior de este diseño decía que todos entraban como parámetro. Desde `T-013`, el número de escrituras por minuto se puede fijar además al desplegar, con una variable de entorno; el valor por defecto no cambia (§5.13).
+- **Tiempo agotado:** en Python 3.9 el error de un `socket` no es `TimeoutError`; se captura también `socket.timeout`, que vale en toda la matriz (`portal/serveix.py:211`; `.github/workflows/tests.yml:22-26`). Sin verificar en 3.9: no se ha ejecutado allí (`Q-044`).
+- **Origen:** ninguna respuesta lleva una cabecera `Access-Control-*`, tampoco a una petición con cabecera `Origin`; `OPTIONS` sigue respondiendo `501` (`tests/test_limits.py:336-356`). No hubo que escribir código: es una prueba de guarda de lo que el servidor ya hacía (§5.14).
+- **Métrica:** `cedial_peticions_limitades_total`. Un intento rechazado con `429` suma también en `cedial_autenticacions_fallides_total` y en `cedial_errors_total{codi="LIM-429"}` (`portal/serveix.py:419-424`).
+- **Evaluar el expediente completo y el límite.** Una evaluación completa guarda 76 ficheros (19 módulos × 4; `portal/serveix.py:109`): una persona no llega al límite. Pero el límite es por dirección, y detrás del proxy del despliegue todas las personas pueden compartirla: cuatro evaluaciones completas en el mismo minuto son 304 escrituras, y la cuarta se queda a medias con `429`. **No hay ninguna prueba de esto en la batería**, y el criterio de la tarea que lo afirma (`tareas/revision/T-003_limite_de_peticiones.md:71`) no tiene comportamiento ni test. `T-007` contó después las 76 escrituras y midió el freno (su log, §6.1), y `T-013` permite subir el límite en el despliegue sin tocar el código (§5.13). Subirlo o no es `Q-070`; y si se decide leer la dirección que da el proxy (`Q-022`), el límite vuelve a ser por persona.
 
-Estado a las 22:29 del 2026-12-14: el límite está implementado en los commits `32c80e5` (once pruebas en `tests/test_limits.py`, en rojo) y `552385d` (código); el tiempo máximo y la comprobación del origen no están en esos commits.
+Tests (`tests/test_limits.py`, veintiuna pruebas en `aa306fe`: once del commit `32c80e5` y seis de `18c153e`, las diecisiete de `T-003`; y cuatro de `e42b1b0`, de `T-011`. `T-013` añadió después otras seis, §5.13):
 
-Tests (`tests/test_limits.py`): la escritura que supera el límite y la que llega al pasar la ventana; el intento que supera los fallos, la credencial correcta durante el bloqueo y la petición sin credencial; `Retry-After`; lecturas y salud sin límite; la conexión a medias; ninguna cabecera de otro origen; la métrica.
+| Clase | Qué comprueba | Líneas |
+|---|---|---|
+| `LimitsTests` (6) | Por HTTP: la escritura que supera el límite no se hace; la ventana desliza y `Retry-After` dice cuánto falta; la escritura rechazada también cuenta; las lecturas no se limitan; la credencial no válida tras diez fallos, la correcta durante el bloqueo y la petición sin credencial; lo rechazado se cuenta y se anota | `tests/test_limits.py:27-134` |
+| `LimitTests` (6) | La clase `Limit` sola, con un reloj de prueba: cada dirección tiene su cuenta; la espera son segundos enteros; lo rechazado no alarga la espera; la tabla no crece sin límite; la regla de olvido; y los valores por defecto del servicio (300 en 60 s, 10 en 300 s, 30 s) | `tests/test_limits.py:136-194` |
+| `TempsMaximTests` (8) | El fichero y las cabeceras que no llegan enteros; la conexión que no dice nada; la petición que llega a tiempo; y las cuatro de `T-011` (§5.11) | `tests/test_limits.py:197-333` |
+| `OrigenTests` (1) | Ninguna respuesta abre el servicio a páginas de otro origen | `tests/test_limits.py:336-356` |
+
+La tabla de comportamientos del fichero de la tarea (`tareas/revision/T-003_limite_de_peticiones.md`) se quedó en trece filas, dos de ellas «por escribir» con nombres de prueba que no existen. No se edita aquí: es el fichero de una tarea ejecutada. La relación real de pruebas es la de arriba y la evidencia de rojo y verde, la del log de la tarea.
 
 ### 5.4. `T-004` — Copia y restauración (RF-030, RNF-011, RN-014; CA-030)
+
+En curso en `aa306fe`; ejecutada después (`b49fd32` → `7b63a07`; log `docs/logs/T-004_20261214-2333.md`). Lo que sigue es el diseño; al final, lo que la ejecución decidió donde el diseño callaba.
 
 `portal/copia.py`, con tres órdenes (`diseno_funcional.md` §5.4):
 
@@ -427,50 +537,82 @@ Tests (`tests/test_limits.py`): la escritura que supera el límite y la que lleg
 - **«Sin escribir nada» ante una copia mala** (CA-030, RS-11): la comprobación entera va antes de la primera escritura.
 - **«No deja las carpetas a medias»** (RF-030): pasos 2 y 6. Si tampoco se puede volver atrás, la orden dice qué ficheros faltan; es el único caso en que el destino queda distinto de como estaba y de la copia.
 - **El zip no se extrae nunca a disco:** cada entrada se lee en memoria, con tope de 1 MiB, y se escribe solo en una ruta de la lista cerrada. Así una ruta con `..` o un tamaño falso no pueden escribir fuera ni agotar la memoria.
-- **Por HTTP** la restauración pasa por la misma API que las páginas: se le aplican la lista cerrada, la auditoría (queda constancia de quién restauró) y el límite (80 peticiones de escritura como mucho: un vaciado y hasta 79 ficheros; 160 si hay que volver atrás: por debajo de 300).
+- **Por HTTP** la restauración pasa por la misma API que las páginas: se le aplican la lista cerrada, la auditoría (queda constancia de quién restauró) y el límite (80 peticiones de escritura como mucho: un vaciado y hasta 79 ficheros, que son los de la lista cerrada, `portal/serveix.py:106-110`; 160 si hay que volver atrás: por debajo de 300). También el tiempo máximo: cada petición tiene 30 s para llegar entera (§5.11).
 - **Contra una carpeta**, con el servidor parado: la orden no comparte el cerrojo del servidor.
 - **Credencial:** `CEDIAL_USUARI` y `CEDIAL_CONTRASENYA`, las dos o ninguna; nunca en la línea de órdenes ni en la salida. Una dirección con usuario y contraseña dentro se rechaza.
 - **La copia no incluye la auditoría y no va cifrada:** contiene el expediente entero, que es ficticio. Excepción a registrar en `T-F07-03`.
 - Códigos de salida: 0 correcto; 1 la copia o la restauración no son correctas; 2 argumentos o entorno.
 
-Tests (`tests/test_copia.py`): copia y restauración contra una carpeta y contra un servidor local, idénticas byte a byte; copia con un fichero alterado, con una ruta de fuera, con una entrada de más, con un tamaño falso; destino no vacío sin `--substitueix`; fallo a mitad y vuelta atrás; la credencial no aparece en la salida.
+Tests (`tests/test_copia.py`): copia y restauración contra una carpeta y contra un servidor local, idénticas byte a byte; copia con un fichero alterado, con una ruta de fuera, con una entrada de más, con un tamaño falso; destino no vacío sin `--substitueix`; fallo a mitad y vuelta atrás; la credencial no aparece en la salida. En `7b63a07` el fichero tiene veinticinco pruebas.
+
+**Lo que la ejecución decidió donde este diseño callaba** (log de la tarea; cada punto espera decisión):
+
+| Punto | Qué se hizo | Pregunta |
+|---|---|---|
+| El servidor responde `429` durante una restauración | Espera lo que dice `Retry-After` (de 1 a 60 s) y repite la misma escritura, hasta 5 veces; si no basta, vuelve atrás. La cuenta de arriba (160 < 300) solo vale si nadie más escribe desde la misma dirección en ese minuto | `Q-072` |
+| La credencial y una dirección `http` que no es local | La envía sin cifrar | `Q-073` (la misma decisión que `Q-065`) |
+| Códigos de salida de los casos que el diseño no nombra | 2 solo para lo que se sabe sin intentar nada; un `401`, un servicio que no responde y un destino no vacío son 1 | `Q-074` |
+| Quien ejecuta la restauración la corta | Se trata como un fallo: vuelve a dejar lo que había y termina con 1. No cubre que el proceso muera | `Q-075` |
+
+Además rechaza más de lo que pide este diseño (entradas cifradas o comprimidas con otro método; direcciones con ruta, consulta o puerto no válido) y declara un límite: no hay transacción en el servidor, de modo que otra persona escribiendo a la vez, o un proceso que muere, pueden dejar el destino a medias.
 
 ### 5.5. `T-005` — Prueba de humo (RF-031, RN-014, RN-015; CA-031)
+
+En curso en `aa306fe`; ejecutada después, dos veces: la orden y sus pruebas (`68103c6` → `dc402cd`; log `docs/logs/T-005_20261214-2326.md`) y el paso del CI (`b3c48fa` → `39e4636`; log `docs/logs/T-005_20261214-2346.md`). Lo que sigue es el diseño; lo que la ejecución añadió o hizo distinto está en esos logs y en `Q-065`, `Q-066` y `Q-067`.
 
 `python portal/fum.py <dirección> [--escriu] [--exigeix-moduls N]`. Las ocho comprobaciones de `diseno_funcional.md` §5.5 y una novena: **métricas**, `/metriques` responde `200` y trae `cedial_info`; la línea dice la versión y el entorno que responden.
 
 - Una línea por comprobación: `BÉ`, `AVÍS`, `OMESA` o `FALLA`, y el motivo. Código 0 si ninguna falla; 1 si alguna falla; 2 por argumentos o entorno.
 - Cada petición lleva un `X-Correlation-ID` propio (`fum-…`), para encontrar la prueba en el log del servidor.
 - Los módulos evaluados se cuentan en `/dades/expedient.js`, que la prueba ya ha pedido.
-- **No destruye el expediente** (`diseno_funcional.md` §5.5): sin `--escriu` no escribe; con `--escriu`, solo `formulari/pendent-de-revisio.txt` y solo si no existe.
 - Misma regla de credencial que `T-004`. Tiempo máximo de 30 s por petición.
 - La prueba no evalúa módulos: el motor se ejecuta en el navegador (RN-015). «19 de 19» exige haber pulsado antes «Avalua tots els mòduls que tenen entrada».
 
+**Cómo no destruye el expediente, y el límite de esa garantía.** Sin `--escriu` no escribe. Con `--escriu` guarda, lee y quita un único fichero, `formulari/pendent-de-revisio.txt`, y solo si no existe.
+
+Ese fichero **no es un fichero propio de la prueba**, como decía la versión anterior de este diseño. Es uno de los 79 de la lista cerrada (`portal/serveix.py:107`), y para el producto significa «hay un formulario nuevo que el revisor aún no ha recogido» (`motor/expedient.js:32-33`, `:136`, `:155`). Se eligió porque la lista es cerrada (RN-014) y no hay en ella ningún fichero reservado para pruebas. Consecuencias, leídas en el código y no ejecutadas:
+
+| Situación | Qué pasa | Efecto |
+|---|---|---|
+| Hay un formulario guardado y su aviso ya se había recogido; alguien abre el revisor durante los instantes que dura el ciclo | La página ve el aviso y toma el formulario por nuevo (`motor/expedient.js:155`; `motor/pont.js:393`) | Un aviso falso de «formulario nuevo», que desaparece al recargar |
+| El revisor carga el formulario mientras dura el ciclo | Marca el formulario como recogido (`motor/expedient.js:110`; `motor/pont.js:356`, `:397`) y con ello quita el fichero | La prueba no encuentra lo que guardó y puede dar `FALLA` sin que el servicio falle |
+| El aviso ya existe: el estado normal entre enviar un formulario y revisarlo | La comprobación se omite (`OMESA`) | La prueba termina con 0 **sin haber probado la escritura** que pide CA-031 |
+| Entre mirar que no existe y guardarlo, alguien envía un formulario | La API no tiene escritura condicional: la prueba puede pisar el aviso verdadero y quitarlo | Un formulario nuevo sin su aviso (`Q-066`) |
+
+La alternativa es reservar un fichero que el producto no use; cambia la lista cerrada (RN-014) y el contrato base, y por tanto es un cambio de decisión base. Este diseño no la elige: está preguntado en `Q-057`. Mientras tanto vale la limitación escrita aquí, y la recomendación de operación es lanzar `--escriu` justo después de desplegar, antes de avisar a los validadores.
+
 Tests (`tests/test_fum.py`): contra un servidor local sano, con y sin `--escriu`, con y sin credencial; contra servidores de prueba que fallan en una sola cosa (sin una cabecera, formato de carpetas distinto, salud caída); el fichero de la prueba ya existe; `--exigeix-moduls`.
 
-### 5.6. `T-006` — Accesibilidad (RNF-006)
+**El paso del CI.** La segunda ejecución sustituyó las dos peticiones con `curl` del trabajo `servei` de `.github/workflows/qualitat.yml` por `python portal/fum.py http://127.0.0.1:8080 --escriu`, con una prueba que lo vigila (`test_the_running_service_is_checked_with_the_smoke_test`, en `tests/test_workflows.py`). La versión anterior de este diseño no lo recogía, y el fichero de la tarea excluye `.github/workflows/` de lo que puede modificar: son ficheros de `T-010` (`docs/generada/plan_implementacion.md` §4.1). En el CI el servicio arranca sin credencial y con el expediente vacío: «Acceso» avisa y los módulos evaluados son 0 de 19. No se ha ejecutado en GitHub (`Q-044`).
+
+### 5.6. `T-006` — Accesibilidad del HTML publicado (RNF-006)
+
+Ejecutada: `a1461b6` (pruebas) → `c67b045` (correcciones).
 
 `tests/test_accessibilitat.py`, con el analizador de HTML de la biblioteca estándar, sobre las páginas que publica el constructor (`portal/construeix.py:44-61`, `:65-71`), de modo que una página nueva queda cubierta sin tocar el test:
 
-| Comprobación | Criterio WCAG 2.1 |
-|---|---|
-| `<html lang>` declarado | 3.1.1 |
-| `<title>` no vacío | 2.4.2 |
-| Cada `<img>` tiene `alt` | 1.1.1 |
-| Cada `input`, `select` y `textarea` tiene nombre accesible: `label` asociado, `aria-label`, `aria-labelledby` o `title` | 1.3.1, 4.1.2 |
-| Cada `button` y cada enlace tienen texto o `aria-label` | 4.1.2, 2.4.4 |
-| Contraste ≥ 4,5:1 de cada color de texto de la paleta sobre cada fondo claro con el que se usa | 1.4.3 |
-| Ningún color que no llega a 4,5:1 se usa como color de texto | 1.4.3 |
+| Comprobación | Criterio WCAG 2.1 | Prueba |
+|---|---|---|
+| `<html lang>` declarado | 3.1.1 | `tests/test_accessibilitat.py:853` |
+| `<title>` no vacío | 2.4.2 | `:856` |
+| Cada `<img>` tiene `alt` | 1.1.1 | `:859` |
+| Cada `input`, `select` y `textarea` tiene nombre accesible: `label` asociado, `aria-label`, `aria-labelledby` o `title` | 1.3.1, 4.1.2 | `:862` |
+| Cada `button` y cada enlace tienen texto o `aria-label` | 4.1.2, 2.4.4 | `:865` |
+| Contraste ≥ 4,5:1 de cada color de texto de la paleta sobre cada fondo claro con el que se usa | 1.4.3 | `:868` |
+| Ningún color que no llega a 4,5:1 se usa como color de texto | 1.4.3 | `:879` |
+| Las páginas comprobadas son las que el sitio publica | — | `:884` |
 
 Dato de partida, calculado en `T-I01-01` con la fórmula de WCAG sobre `marca/clinic.css:10-37`: sobre blanco, los colores de texto dan entre 5,02 (`--green-dark`, `--ok`) y 16,83 (`--ink`); `--green` (1,96) e `--indigo-soft` (1,75) no sirven como color de texto.
 
-Corrección de lo que el test encuentre: atributos en las páginas, sin cambiar la disposición ni los colores de la identidad. **No medido todavía:** cuántos incumplimientos hay.
+**Resultado de la ejecución** (log de la tarea): de las ocho comprobaciones, una encontró incumplimientos, dos controles sin nombre accesible, corregidos con un atributo `aria-label` cada uno (`motor/index.html:96`, `revisor/index.html:73`). Ningún color, disposición ni script cambia. El test es más estricto que este diseño en tres puntos, que se dan por buenos: el idioma tiene que ser `ca`; `progress`, `meter`, los roles ARIA y `contenteditable` cuentan como campos, y `summary` como botón; y exige 4,5:1 también al texto grande.
 
-Límite: el test lee el HTML tal como se publica. Los controles que el JavaScript crea al usar la página no los ve; quedan para la revisión manual de `T-F06-05`.
+**Límite:** el test lee el HTML tal como se publica. Los controles que el JavaScript crea al usar la página no los ve. La versión anterior de este diseño los dejaba para la revisión manual de `T-F06-05`; el log de `T-006` encontró, leyendo, un incumplimiento ahí (`Q-059`), y de eso nace `T-012` (§5.12). El contorno del foco (`Q-061`) y lo que solo se ve en un navegador siguen siendo de `T-F06-05`.
 
 ### 5.7. `T-007` — Rendimiento, carga, estrés y concurrencia (RNF-001, RNF-003; KPI-04)
 
-`tests/performance/carrega.py`, fuera de la batería (no se llama `test_*.py` y su carpeta no es un paquete) y fuera del despliegue. Arranca un servidor local con el sitio construido y el límite de escrituras desactivado: mide capacidad, no el límite.
+En curso en `aa306fe`; ejecutada después (`22e91a9` → `b70896c`; log `docs/logs/T-007_20261214-2332.md`). Lo que sigue es el diseño; al final, lo que la ejecución añadió y encontró.
+
+`tests/performance/carrega.py`, fuera de la batería (no se llama `test_*.py` y su carpeta no es un paquete) y fuera del despliegue. Arranca un servidor local con el sitio construido y el límite de escrituras desactivado (parámetro `limits`, §5.3): mide capacidad, no el límite.
 
 | Escenario | Qué hace | Umbral |
 |---|---|---|
@@ -480,14 +622,153 @@ Límite: el test lee el HTML tal como se publica. Los controles que el JavaScrip
 | Motor por línea de órdenes | Cada módulo del expediente sintético | ≤ 5 s por módulo (RNF-001) |
 | Expediente completo | Las 19 entradas con el intérprete real bajo `node`, con el motor ya cargado | ≤ 120 s (KPI-04). Es una aproximación: no es un navegador |
 
-Salida: una tabla y un informe JSON; código 1 si se incumple un umbral. Los tiempos dependen de la máquina: el informe dice en cuál se midió.
+Salida: una tabla y un informe JSON en `_qualitat/`; código 1 si se incumple un umbral. Los tiempos dependen de la máquina: el informe dice en cuál se midió. Un umbral incumplido no se oculta: se registra como defecto. Qué evidencia de test primero puede tener un guion de medida está en §5.14.
+
+**Lo que la ejecución añadió y encontró** (log de la tarea; nada de esto se ha repetido para escribir este documento):
+
+- Un sexto escenario, `limit`, que mide el freno con el límite por defecto, y un código de salida 2 para «no se ha podido medir». Contra una dirección que no es local el guion solo lee.
+- **Primera medida, en la máquina de desarrollo y no en el entorno de validación:** todos los umbrales que se pueden medir se cumplen (tabla del log, §6.1). KPI-04 y la parte «navegador» de RNF-001 no son verificables como están escritos: se miden bajo `node` (`Q-069`). Quién mide el entorno desplegado, y si allí se miden escrituras: `Q-071`.
+- **Dos hallazgos**, de los que nace `T-013` (§5.13): la cola de escucha del servidor era de 5 conexiones (`Q-068`); y con el límite por defecto la carga con escrituras no puede dar 0 errores, ni caben cuatro evaluaciones completas en un minuto desde una misma dirección (`Q-070`).
+- La tarea se ejecutó con `Q-040` `ABIERTA`, que la bloquea (los umbrales de RNF-001 no dicen entorno ni equipo): lo declara su log.
 
 ### 5.8. `T-008` — Cobertura de M11 y M12 (RNF-008)
 
-- Hoy: `motor_cedial/m11.py` 88,0 % y `motor_cedial/m12.py` 88,1 % (líneas y ramas; medido en `T-F04-02`), con tres pruebas cada uno (`tests/test_m11.py:88-107`, `tests/test_m12.py:35-52`). Por eso `python scripts/qualitat.py cobertura` no pasa.
-- Se añaden pruebas en esos dos ficheros para las ramas sin cubrir, hasta ≥ 90 % en cada módulo. Cada prueba comprueba un comportamiento (regla aplicada, estado, motivo), no solo que la línea se ejecuta.
-- **No se toca `motor_cedial/`** (ADR-004). Si una rama no se puede alcanzar, o una prueba descubre un defecto del motor, no se corrige aquí: se registra y se pregunta.
-- Test primero: no hay comportamiento nuevo, así que las pruebas nuevas pasan al escribirse. La evidencia en rojo es la comprobación de cobertura antes de añadirlas, y en verde, después.
+Ejecutada: `2b15109` (solo pruebas).
+
+- **Antes:** `motor_cedial/m11.py` 88,0 % y `motor_cedial/m12.py` 88,1 % (líneas y ramas; medido en `T-F04-02`), con tres pruebas cada uno. Por eso `python scripts/qualitat.py cobertura` no pasaba.
+- **Después** (log de la tarea, no repetido aquí): 100 % y 100 %, con diez pruebas en `tests/test_m11.py` (clase `M11Tests`, `tests/test_m11.py:135`) y once en `tests/test_m12.py` (clase `M12Tests`, `tests/test_m12.py:81`). Cada prueba comprueba un comportamiento (regla aplicada, estado, motivo), no solo que la línea se ejecuta.
+- **No se toca `motor_cedial/`** (ADR-004). Dos pruebas fijan un comportamiento que puede ser un defecto del motor, y otro no tiene prueba que lo fije: no se corrigen aquí; están preguntados en `Q-050` y `Q-051`.
+- Test primero: no hay comportamiento nuevo, así que las pruebas pasan al escribirse. La evidencia es la cobertura antes y después (§5.14).
+
+### 5.9. `T-009` — Endurecimiento del servidor (corrección; hallazgos H-04, H-14, H-15, H-16 y H-21 de `docs/auditorias/T-F04-07.md`)
+
+Ejecutada: `334b08e` (pruebas) → `037db92` (código). Tarea de corrección creada después del primer diseño, a partir de la auditoría de la fase 4. Todo el cambio está en `portal/serveix.py`, más una frase de `portal/README.md`.
+
+| # | Qué cambia | Dónde | Por qué | Prueba |
+|---|---|---|---|---|
+| 1 | Una longitud declarada (`Content-Length`) que no son de 1 a 10 cifras planas recibe `400` con `PET-400` y cierre, con cualquier método | `MIDA`, `portal/serveix.py:214-216`; `Peticio.llegible`, `:817-826`; `Peticio.parse_request`, `:804-807` | Las cifras de otros alfabetos pasaban la comprobación y hacían fallar la conversión; miles de cifras, también: la petición acababa en `INT-500` (H-04) | `tests/test_observabilitat.py:493` |
+| 2 | Una dirección que no se puede descomponer (corchetes mal formados) recibe `400` con `PET-400` | `portal/serveix.py:822-825` | Acababa en `INT-500` (H-04) | `tests/test_observabilitat.py:508` |
+| 3 | `/salut` comprueba que se puede escribir **escribiendo**: crea y borra `<carpeta de datos>/.prova`. Si no puede, `503` con `SAL-503` y el texto «El servidor no pot desar l’expedient.» | `PROVA`, `portal/serveix.py:221`; `Magatzem.prova_d_escriure`, `:562-566`; `Magatzem.disponible`, `:581-583`; `Peticio.salut`, `:1002-1007` | Antes miraba que las carpetas existieran y sus permisos: no veía un disco lleno ni un volumen de solo lectura (H-14) | `tests/test_observabilitat.py:562` |
+| 4 | Lo visto vale 5 s: la plataforma consulta `/salut` cada pocos segundos y no se escribe en cada consulta | `MEMORIA_SALUT`, `portal/serveix.py:219`; `Magatzem.s_hi_pot_escriure`, `:568-579` | No convertir la comprobación de salud en una carga de escrituras | `tests/test_observabilitat.py:575` |
+| 5 | El fichero de comprobación está en la raíz de la carpeta de datos, fuera de las carpetas del expediente: no sale en el estado, no cuenta como fichero del expediente y no se audita | `portal/serveix.py:220-221`, `:564` | Que la comprobación no ensucie el expediente ni la auditoría | `tests/test_observabilitat.py:586` |
+| 6 | En el log, el método se recorta a 16 caracteres y lo que dice una excepción a 400, conservando el tipo de la excepción y el fichero y la línea donde ocurrió | `MAXIM_METODE` y `MAXIM_DETALL`, `portal/serveix.py:223`; `retalla`, `:268-270`; `detall_de`, `:273-277`; `:882` | Lo que envía el cliente no puede hacer crecer una línea de log sin límite (H-15). `path` ya estaba acotado a 200 (`portal/serveix.py:880`) | `tests/test_observabilitat.py:603` |
+| 7 | `PET-400`, `PET-414` y `PET-431` tienen su prueba: estado, código y línea `WARN` | Sin cambio de código: `Peticio.send_error`, `portal/serveix.py:845-857` | No tenían prueba (H-16) | `tests/test_observabilitat.py:520`, `:530`, `:538` |
+| 8 | `portal/README.md` dice que `/salut` puede responder `503` | `portal/README.md` | Decía otra cosa (H-21) | Sin prueba: es documentación |
+
+Precisiones:
+
+- **La respuesta `503` es texto plano**, como todas las de error. El fichero de la tarea habla de un campo `storage: error` (`tareas/revision/T-009_endurecimiento_del_servidor.md:45`): no existe en el código ni en las specs. Vale el código.
+- **Una longitud de 11 cifras o más recibe `PET-400`, no `DAD-413`:** el límite real, 1 MiB, tiene 7 cifras.
+- **Efecto en el despliegue, sin verificar:** si la plataforma usa `/salut` como comprobación de salud y la escritura falla, reiniciará el servicio. Es lo que se quiere con un volumen que no se puede escribir, pero no se ha probado en Sliplane (`T-F09-05`). El fallo de escritura se simula en la prueba; no se ha probado con un disco lleno.
+- **Pruebas de guarda:** las tres de la fila 7 y la de la fila 5 pasaron a la primera: describen lo que el código ya hacía (§5.14).
+- **Lo que `T-009` no cubre:** la segunda mitad de H-05, leer el cuerpo antes de autenticar (§8.2; `Q-056`).
+- **Citas del fichero de la tarea que no valen:** «§4» del dictamen, cuyos hallazgos están en su §6, y `Peticio.cos`, un método que no existe (la lectura del cuerpo está en `Peticio.canvia`).
+
+### 5.10. `T-010` — Puerta de calidad y cadena de suministro del CI (corrección; hallazgos H-06, H-07, H-11, H-12, H-18, H-19, H-23 y H-24 de `docs/auditorias/T-F04-07.md`)
+
+En curso en `aa306fe`; ejecutada después (`e560ac7` → `a415f0d`; log `docs/logs/T-010_20261214-2337.md`). Lo que sigue es el diseño, tomado del fichero de la tarea; después de la tabla, lo que la ejecución decidió. No cambia el producto: ni `portal/`, ni las páginas, ni el motor.
+
+| # | Qué cambia | Dónde | Por qué | Prueba prevista |
+|---|---|---|---|---|
+| 1 | Las comprobaciones `motor` y `duplicacio` fallan si la herramienta no se ejecuta, termina con un error propio o su salida no es la esperada | `scripts/qualitat.py` | Hoy pasan: una puerta que no mide da verde (H-06) | `tests/test_qualitat.py`: `test_a_check_whose_tool_does_not_run_fails`, `test_a_check_whose_tool_answers_nonsense_fails` |
+| 2 | `scripts/qualitat.py` tiene pruebas de lo que decide: código de salida, comprobación desconocida y la línea base del motor (peor falla; igual o mejor pasa) | `tests/test_qualitat.py` (nuevo) | Código sin pruebas (H-07) | Las del fichero; sus nombres no están fijados en la tarea |
+| 3 | `scripts/sbom.py` tiene pruebas: componentes del fichero de dependencias, del intérprete del navegador y formato del documento | `tests/test_sbom.py` (nuevo) | Ídem (H-07) | Las del fichero; ídem |
+| 4 | La rama de `portal/obte_pyodide.py` que no tenía prueba la tiene | `tests/test_desplegament.py` | Ídem (H-07) | Sin nombre fijado en la tarea |
+| 5 | Toda acción de terceros de los flujos se fija por huella de commit de 40 cifras hexadecimales, con la versión en un comentario; la imagen del análisis dinámico, por resumen. La prueba de guarda actual, que exige etiquetas de versión (`tests/test_workflows.py:163-170`), se cambia | `.github/workflows/*.yml`, `tests/test_workflows.py` | Estándar §7.5; riesgo propuesto R-018 (H-11). **Espera `Q-049`** | `test_every_action_is_pinned_to_a_commit` |
+| 6 | La procedencia se firma solo al integrar en la rama principal, no en las Pull Requests; el comentario dice qué artefacto firma de verdad | `.github/workflows/portal.yml` | Se firmaba un commit de fusión efímero, y el comentario decía que el artefacto era el desplegado (H-12). **Espera `Q-047`** | `test_provenance_is_signed_only_on_the_main_branch` |
+| 7 | Cada trabajo de cada flujo tiene `timeout-minutes` | `.github/workflows/*.yml` | Un trabajo colgado consume hasta seis horas (H-24) | `test_every_job_has_a_time_limit` |
+| 8 | La longitud de línea (≤ 120) se comprueba, o la regla se reescribe para decir lo que se comprueba; lo mismo con las anotaciones de tipos | `pyproject.toml`, `docs/generada/reglas_desarrollo.md` | Tres reglas no coinciden con lo configurado (H-18) | En `tests/test_qualitat.py` o en `tests/test_workflows.py`, según lo que se decida |
+| 9 | Las referencias a ficheros que no existen se corrigen o se marcan como pendientes de su tarea | `.env.example`, `.github/workflows/qualitat.yml` | H-19 | Sin prueba: es documentación y configuración |
+
+**Lo que la tarea no fijaba lo decidió su ejecución,** y está en su log: los minutos de `timeout-minutes` de cada trabajo; de qué etiqueta sale cada huella (once acciones fijadas por huella de commit y la imagen del análisis dinámico por resumen, leídas del repositorio de cada acción); y, en la fila 8, **reescribir las reglas en vez de endurecerlas**: la longitud de línea deja de figurar como umbral y las anotaciones de tipos se exigen solo en `scripts/` (`Q-077`). Para las filas 5 y 6 cambió dos pruebas que ya existían en `tests/test_workflows.py`: la que exigía etiquetas de versión y otra que exigía firmar en las Pull Requests del propio repositorio. Las cinco pruebas con nombre de la tabla existen en `a415f0d` (`tests/test_qualitat.py:249`, `:273` @ `a415f0d`; `tests/test_workflows.py:114`, `:192`, `:213` @ `a415f0d`).
+
+Límites, que la tarea ya declara o que señaló el dictamen:
+
+- **H-23 (alcance del SBOM, `pip-tools` sin fijar, versiones de `railpack.json`) no tiene fila.** El criterio de la tarea dice «corregido o registrado como excepción propuesta». Dos de sus tres partes quedan fuera de lo que la tarea puede modificar (`requirements-dev.in` no está en su lista; `railpack.json` está prohibido). Este diseño no crea otra tarea: lo que `T-010` no pueda corregir va como excepción propuesta a `T-F07-03` (§8.2). La ejecución lo dejó así: el inventario declara ahora su alcance; `pip-tools` sin fijar y las versiones no exactas de `railpack.json` quedan como excepción propuesta, sin fecha (`Q-079`).
+- **Las filas 2 a 4 son pruebas de código que ya existe:** no pueden tener un rojo real (§5.14). La ejecución lo confirma: en las filas 2 y 3 hay rojo solo de lo que es nuevo, y en la 4 no lo hay. `scripts/` sigue además fuera de la medida de cobertura (`Q-076`).
+- **Nada de esto se puede verificar en GitHub** mientras la rama no se suba (`Q-044`): los flujos no se han ejecutado. Con las huellas fijadas, nadie avisa de versiones nuevas ni de correcciones de seguridad (`Q-078`).
+- Es un cambio sensible (infraestructura: el CI): necesita además la revisión de otra persona, y hoy no la hay (Q-018 del resumen).
+
+### 5.11. `T-011` — Tiempo máximo total para recibir una petición (corrección; hallazgo H-04 de `docs/auditorias/T-I01-04.md`)
+
+Ejecutada: `e42b1b0` (pruebas) → `9efc532` (código). Creada a partir del dictamen de este diseño.
+
+**El problema.** `T-003` puso el tiempo máximo en el `socket`: 30 s para cada lectura. Quien envía un octeto cada pocos segundos no lo agota nunca y retiene un hilo sin límite, que es justo la amenaza que el control quería cerrar (A-09).
+
+**Lo construido.**
+
+| # | Qué cambia | Dónde | Prueba |
+|---|---|---|---|
+| 1 | Una petición tiene 30 s **para llegar entera**, cabeceras y cuerpo, por despacio o seguido que lleguen sus octetos. La clase `Entrada` envuelve la conexión: guarda el instante límite y, antes de cada lectura, da al `socket` solo el tiempo que queda; si no queda, se comporta como un tiempo agotado | `Entrada`, `portal/serveix.py:720-747`; `Peticio.setup`, `:767-773` | `tests/test_limits.py:270` (cabeceras gota a gota), `:279` (cuerpo gota a gota) |
+| 2 | El tiempo vuelve a contar al empezar cada petición de una misma conexión, incluida la espera hasta que llega. Una conexión abierta que no pide nada se cierra a los 30 s, sin respuesta | `Entrada.comenca`, `portal/serveix.py:734-736`; `:784` | La conexión que no dice nada: `tests/test_limits.py:239`. Que el tiempo vuelve a contar entre dos peticiones de una misma conexión no tiene prueba propia |
+| 3 | El tope es para lo que llega, no para lo que se envía. Una respuesta se envía en trozos de 64 KiB, y cada trozo tiene sus 30 s | `TROS`, `portal/serveix.py:213`; `Peticio.envia`, `:908-911`; `:745-747` | `tests/test_limits.py:293`, `:312` |
+| 4 | Lo que no llega a tiempo recibe `408` con `PET-408` y cierre, tanto en las cabeceras como en el cuerpo | `portal/serveix.py:800-803`, `:1090-1093`, `:853-855` | `tests/test_limits.py:217`, `:232` |
+
+**Por qué la fila 3**, que el dictamen no pedía: con un tiempo máximo en el `socket`, enviar de una vez un fichero grande (el intérprete del navegador pesa varios MiB) tenía que acabar en 30 s; a quien descarga despacio se le cortaba. Con trozos, cada uno tiene su plazo.
+
+**Consecuencias que hay que conocer:**
+
+- Subir un fichero de 1 MiB, el tamaño máximo, a menos de unos 35 KiB por segundo recibe `408`. El resumen no fija una velocidad mínima de conexión.
+- Una descarga no tiene tope total: quien lee muy despacio, pero sin parar más de 30 s por trozo, mantiene su hilo. Es la mitad de A-09 que este control no cierra.
+- **La decisión sigue abierta.** `T-011` construyó la lectura que dicen la spec base y el criterio de RS-12, sin esperar la respuesta a `Q-052`. Si el responsable prefiere el tiempo de inactividad, se deshace con `git revert 9efc532` y este apartado y §5.3 se corrigen.
+- El comentario de la constante sigue describiendo un tiempo de inactividad (`portal/serveix.py:207-208`). Es un resto, que `T-013` tampoco tocó: se corrige en la limpieza del incremento, `T-I01-05`.
+- **Sin verificar:** Python 3.9, Linux y el CI. La prueba de la descarga lenta (`tests/test_limits.py:293`) no puede fallar en Windows, donde el sistema acepta de una vez todo lo que se le da a enviar: allí pasó antes y después del cambio (log de la tarea). La que falla sin la corrección es la que mira el tamaño de los trozos (`tests/test_limits.py:312`).
+
+### 5.12. `T-012` — Accesibilidad de lo que crea el JavaScript (corrección; `Q-059`, `Q-060`)
+
+En curso: lo que sigue es el diseño, tomado de `tareas/pendientes/T-012_accesibilidad_de_lo_que_crea_el_javascript.md`. Nace del log de `T-006`, que encontró leyendo un incumplimiento de RNF-006 que su test no ve: el formulario crea con JavaScript, por cada pregunta de texto libre, un `textarea` sin nombre accesible, y los grupos de opciones no tienen nombre de grupo.
+
+**Enfoque.** Las mismas reglas de §5.6, aplicadas al HTML que el script de cada página escribe. El script se ejecuta con Node y un DOM mínimo, sin bibliotecas nuevas, como ya hacen otras pruebas del proyecto (`tests/test_revisor_antecedents.py`, `tests/test_expedient_navegador.py`); el HTML que produce se pasa al mismo analizador de `tests/test_accessibilitat.py`.
+
+| # | Comportamiento | Prueba prevista (`tests/test_accessibilitat.py`) |
+|---|---|---|
+| 1 | Cada campo que crea el JavaScript del formulario tiene nombre accesible (el `textarea` de las preguntas de texto libre) | `test_every_control_the_form_script_writes_has_an_accessible_name` |
+| 2 | Cada grupo de opciones que crea el formulario tiene nombre de grupo: `fieldset` con `legend`, o `role="group"` o `radiogroup` con `aria-labelledby` | `test_every_group_of_options_the_form_script_writes_has_a_name` |
+| 3 | Los controles, botones, enlaces e imágenes que crea el JavaScript del revisor cumplen las mismas reglas que el HTML publicado | `test_every_control_the_reviewer_script_writes_has_an_accessible_name` |
+| 4 | La detección funciona sobre HTML creado por un script: una página mínima cuyo script escribe un campo sin nombre da un incumplimiento | `test_a_control_written_by_a_script_without_a_name_is_detected` |
+
+- **Corrección:** atributos y elementos de nombre en lo que el script escribe (`formulari/index.html`, `revisor/index.html` y, si hace falta, `motor/index.html`, `motor/pont.js`, `pipeline/index.html`, `demo/index.html`). Sin cambiar la disposición ni la identidad.
+- **Lo que no toca:** el contorno del foco (`Q-061`), que es una decisión de identidad pendiente.
+- **Límite que la tarea obliga a declarar:** lo que el DOM mínimo no llegue a ejecutar se escribe en el log como no cubierto; no se da por bueno. Un DOM mínimo no es un navegador: la revisión manual de `T-F06-05` sigue haciendo falta.
+- **Evidencia:** las filas 1 y 2 tienen rojo real, porque el incumplimiento existe. La 3 lo tendrá solo si encuentra algo; la 4 es una prueba de detección, que se queda en la batería (§5.14).
+- El fichero de la tarea la marca como cambio sensible «(registros y datos del expediente)». No toca ni lo uno ni lo otro: parece un resto de la plantilla. No se edita aquí.
+
+### 5.13. `T-013` — Cola de escucha y límite de escrituras configurable (corrección; hallazgos 1 y 2 de las medidas de `T-007`; `Q-068`, `Q-070`)
+
+Creada (`f98c7c1`) y ejecutada (`fc1e5fa` → `f75e6c3`) después de `aa306fe`, mientras se escribía esta versión; en `tareas/revision/` desde `613b803`. Log: `docs/logs/T-013_20261214-2345.md`. No estaba en ningún diseño anterior. Todas las citas de este apartado son de `f75e6c3`.
+
+| # | Qué cambia | Dónde | Por qué | Prueba |
+|---|---|---|---|---|
+| 1 | El servidor pide al sistema una cola de escucha de 128 conexiones | `Servidor.request_queue_size`, `portal/serveix.py:1165` @ `f75e6c3` | Heredaba 5: con 20 clientes a la vez había conexiones que esperaban hasta 1 s a ser aceptadas, y con 100 se rechazaban, sin que el servidor lo registrara ni lo contara (medido por `T-007`; `Q-068`) | Sesenta conexiones que llegan a la vez no se rechazan: `tests/test_limits.py:341` @ `f75e6c3` |
+| 2 | `CEDIAL_ESCRIPTURES_PER_MINUT` fija cuántas escrituras por minuto puede hacer cada dirección. Sin la variable, las 300 de §5.3 | `ESCRIPTURES`, `portal/serveix.py:98` @ `f75e6c3`; `limits_de`, `portal/serveix.py:717-725` @ `f75e6c3`; `main`, `portal/serveix.py:1214` @ `f75e6c3` | Una evaluación completa son 76 escrituras; si la plataforma presenta a todas las personas con la misma dirección (`Q-022`), cuatro en un minuto frenan al resto. El valor por defecto **no** cambia: subirlo es decisión del responsable (`Q-070`) | `tests/test_limits.py:357`, `:366`, `:372` @ `f75e6c3` |
+| 3 | Un valor que no es un entero de 1 a 100 000 impide arrancar (`ENG-001`, código 2), con un mensaje que nombra la variable | `portal/serveix.py:722-723` @ `f75e6c3` | Como ya pasaba con `PORT`: una configuración mal escrita no puede acabar en un límite distinto del que se pidió | `tests/test_limits.py:385` @ `f75e6c3` |
+| 4 | Un puerto escrito con cifras que no son un número se rechaza con el mensaje de siempre, no con una traza | `ENTER`, `portal/serveix.py:223` @ `f75e6c3` | Visto al ejecutar la tarea; no viene de ningún hallazgo | `tests/test_limits.py:411` @ `f75e6c3` |
+| 5 | `.env.example` y `portal/README.md` describen la variable | `.env.example:20-23` @ `f75e6c3` | Documentación | Sin prueba propia |
+
+Precisiones:
+
+- **Solo el número de escrituras es configurable.** La ventana de un minuto, el límite de credenciales no válidas (10 en 5 minutos) y el tiempo máximo siguen siendo constantes del módulo.
+- **Un valor muy alto deja el límite sin efecto práctico** (el máximo admitido es 100 000 por minuto), y la línea de arranque no dice qué límite está en vigor (`portal/serveix.py:1233-1242` @ `f75e6c3`): solo se sabe mirando la configuración del despliegue. Si la línea de arranque, o una métrica, debe decirlo es la pregunta propuesta `Q-086`; no hay tarea para ello.
+- **Lo que la cola mejora con 20 y con 100 clientes lo midió `T-007` con una subclase de prueba,** no con el código final: el log de `T-013` declara que no repitió la medida. En Linux el sistema recorta la cola pedida si su máximo es menor, y detrás del proxy del despliegue las conexiones las abre el proxy. Sin verificar en ninguno de los dos.
+- **La base:** la variable no está en la lista de variables de entorno de la base (§1.4).
+- La fila 4 no viene de ningún hallazgo: la tarea se amplió al ejecutarla, y su log lo dice.
+- Es un cambio sensible (límite de peticiones y arranque): necesita la revisión de otra persona, y hoy no la hay (Q-018 del resumen).
+- Depende de `T-007`, `T-010` y `T-011`, las tres en `tareas/revision/`, no terminadas (`Q-027`).
+
+### 5.14. Qué evidencia tienen las pruebas que describen código que ya existe
+
+`AGENTS.md` §10 pide, sin excepciones, un rojo antes de cada verde. Una prueba que describe lo que el código ya hace no puede fallar por el motivo esperado: o pasa a la primera, o habría que fabricar el fallo. Varias tareas de este incremento tienen pruebas así. Este diseño no decide si se acepta ni con qué evidencia: está preguntado en `Q-055`. Lo que sí hace es dejar escrito qué evidencia hay en cada caso, para que la respuesta se dé sobre hechos:
+
+| Caso | Tareas y pruebas | Evidencia que sustituye al rojo | Estado |
+|---|---|---|---|
+| Pruebas que suben la cobertura de código que no se puede tocar | `T-008` (las de `tests/test_m11.py` y `tests/test_m12.py`) | La cobertura antes y después: 88,0 % y 88,1 % → 100 % y 100 %. Además, declarado en el log y no repetido: cambiando una a una las 21 líneas que antes no se cubrían, las pruebas nuevas fallaron en las 21 | Hecho |
+| Comprobaciones que no encontraron nada que corregir | `T-006`: siete de sus ocho comprobaciones | Pruebas de detección: once pruebas con páginas mínimas que contienen el fallo, y que se quedan en la batería (`tests/test_accessibilitat.py:969-1160`) | Hecho |
+| Pruebas de guarda de lo que ya se cumplía | `T-003`: el origen (`tests/test_limits.py:337`) y la petición que llega a tiempo (`:246`). `T-009`: `PET-400`, `PET-414`, `PET-431` y «la comprobación no deja nada» (§5.9). `T-011`: la descarga lenta en Windows (§5.11) | Ninguna, más allá de declararlo: el log de cada tarea dice que pasaron a la primera | Hecho; es el caso más débil |
+| Pruebas de herramientas que ya existen | `T-010`, filas 2 a 4 | Según su log: en las filas 2 y 3, rojo solo de lo que es nuevo, y para lo demás una detección que el log describe; en la fila 4, ninguna. La cobertura de `scripts/` no se mide en la puerta (`Q-076`) | Hecho; parcial |
+| Un guion de medida fuera de la batería | `T-007` | El rojo registrado es el esqueleto del guion sin ninguna medida (`22e91a9`) y, para la concurrencia, el escenario contra una escritura deliberadamente no atómica, que el guion conserva como opción (`--escriptura-a-trossos`): con ella ve lecturas a medias. Nada dentro de la batería prueba al guion mismo: qué pasa si un umbral se incumple, o el formato del informe | Hecho; es el caso que el dictamen discute |
+| Una prueba que solo tendrá rojo si encuentra algo | `T-012`, fila 3 | La prueba de detección de su fila 4 | En curso |
+
+Lo que el dictamen propone y este diseño recoge como recomendación, sin poder imponerlo a tareas que ya tienen su fichero: en `T-007`, pruebas rápidas dentro de la batería de lo que el guion decide (umbral incumplido → código 1; formato del informe), con medidas inyectadas. No crea una tarea nueva: si la respuesta a `Q-055` lo exige, hace falta una tarea de corrección o se recoge en `T-I01-06`.
 
 ## 6. Amenazas
 
@@ -497,62 +778,128 @@ El modelo base (`docs/specs/seguridad/modelo_amenazas.md` §5) ya recoge las ame
 |---|---|---|---|
 | A-02 Fuerza bruta contra la contraseña | Límite de credenciales no válidas; auditoría de cada fallo; métrica y alerta AL-09. Lo frena, no lo impide (`Q-023`) | `T-002`, `T-003` | RS-07 |
 | A-04, A-11 Cambios sin constancia | Auditoría encadenada | `T-002` | RS-06 |
-| A-09 Agotamiento de recursos | Límite de escrituras; tiempo máximo por conexión | `T-003` | RS-07, RS-12 |
+| A-09 Agotamiento de recursos | Límite de escrituras; tope de 30 s para recibir una petición entera; cola de escucha de 128. No cubre la descarga lenta (§5.11) ni la lectura del cuerpo antes de autenticar (`Q-056`) | `T-003`, `T-011`, `T-013` | RS-07, RS-12 |
 | A-10 El bloqueo deja fuera a usuarios legítimos | La credencial correcta pasa durante el bloqueo | `T-003` | — |
 | A-12 Alteración de la auditoría | Cadena de huellas, verificación y copia de cada registro en el log | `T-002` | RS-06 |
 | A-16 Petición desde otro sitio | Ninguna respuesta habilita otro origen | `T-003` | RS-08 |
 | A-19 Copia alterada o que escribe fuera | Comprobación completa antes de escribir; lista cerrada | `T-004` | RS-11 |
-| A-20 La prueba de humo destruye trabajo | Solo escribe con `--escriu`, un fichero propio y si no existe | `T-005` | — |
-| A-23 El volumen se pierde | Copia y restauración | `T-004` | RNF-011 |
+| A-20 La prueba de humo destruye trabajo | Solo escribe con `--escriu`, un único fichero y si no existe. **El fichero no es propio de la prueba:** es el aviso de formulario nuevo del producto, con los efectos de §5.5 (`Q-057`, `Q-066`) | `T-005` | — |
+| A-23 El volumen se pierde | Copia y restauración. Además, `/salut` detecta que el volumen no se puede escribir | `T-004`, `T-009` | RNF-011 |
+| A-08 Un artefacto de construcción se altera | Acciones del CI fijadas por huella e imagen fijada por resumen (pendiente de `Q-049`) | `T-010` | — |
 
-Amenazas nuevas, propias de lo que construye el incremento (a incorporar al modelo base en la revisión del incremento):
+Amenazas nuevas, propias de lo que construye el incremento. Están solo en este diseño: se incorporan al modelo base en la revisión del incremento. Las nueve amenazas base sin riesgo asociado son `Q-063`.
 
 | ID | STRIDE | Amenaza | Impacto | Prob. | Control propuesto | Tarea |
 |---|---|---|---|---|---|---|
 | A-24 | I | `/metriques` revela actividad, versión y entorno a quien no debe; si el servicio está abierto, a cualquiera | B | M | Misma credencial que el sitio; ninguna etiqueta con datos de quien pide; versión y entorno limpiados; la prueba de humo avisa si el servicio responde sin credencial | `T-001`, `T-005` |
 | A-25 | D, T | Un zip preparado: rutas con `..`, entradas repetidas, tamaños declarados falsos | M | B | No se extrae a disco; lectura en memoria con tope de 1 MiB por entrada; entradas iguales al manifiesto, sin repetidos; rutas solo de la lista cerrada | `T-004` |
-| A-26 | I | La credencial queda en el historial de la terminal, en la salida de una orden o en el log de un workflow | A | M | Solo por variables de entorno; se rechaza una dirección con usuario y contraseña; la salida no la imprime nunca | `T-004`, `T-005` |
+| A-26 | I | La credencial queda en el historial de la terminal, en la salida de una orden o en el log de un workflow, o viaja sin cifrar | A | M | Solo por variables de entorno; se rechaza una dirección con usuario y contraseña; la salida no la imprime nunca. Por `http` a una dirección que no es local la prueba de humo solo avisa y la copia la envía sin avisar: `Q-065`, `Q-073` | `T-004`, `T-005` |
 | A-27 | D | La tabla de direcciones del límite, o el fichero de auditoría, crecen sin fin | M | B | Tabla acotada a 10 000 direcciones; las peticiones limitadas no se auditan; como mucho 10 registros de fallo por dirección cada 5 minutos; métrica `cedial_auditoria_registres` y alerta AL-06 | `T-002`, `T-003` |
 | A-28 | T | Restaurar una copia antigua sobre el expediente en uso borra trabajo de los validadores | M | M | `--substitueix` obligatorio si el destino no está vacío; la restauración queda auditada; antes de restaurar se hace una copia de lo que hay (procedimiento de `T-F09-04`) | `T-004` |
+| A-29 | D | La comprobación de salud escribe en el volumen: si falla por un motivo pasajero, la plataforma puede reiniciar el servicio; y cada consulta podría ser una escritura | B | B | Lo visto vale 5 s; el fichero es vacío y se borra; la respuesta `503` es la que la base ya preveía. Sin verificar en la plataforma (`T-F09-05`) | `T-009` |
+| A-30 | D | Una línea de log crece sin límite con lo que envía el cliente | B | B | `method` recortado a 16 caracteres, `detail` a 400 y `path` a 200 | `T-009` |
+| A-31 | D | El límite de escrituras se configura al desplegar con un valor tan alto que deja de frenar, o tan bajo que frena el uso normal | M | B | El valor por defecto no cambia; solo vale un entero de 1 a 100 000, y cualquier otro impide arrancar; la variable está descrita en `.env.example`. La línea de arranque no dice qué límite está en vigor (§5.13) | `T-013` |
+| A-32 | D | Las conexiones que llegan a la vez esperan o se rechazan en el sistema, sin que el servidor lo registre ni lo cuente | B | M | Cola de escucha de 128. Sigue sin haber una medida de las conexiones no aceptadas: el servidor no puede verlas | `T-013` |
 
 ## 7. Observabilidad del incremento
 
-Sigue `docs/specs/observabilidad.md`; el responsable de todas las alertas es `ramsestein` (resumen §13) y el canal, las incidencias del repositorio.
+Sigue `docs/specs/observabilidad.md`; el responsable de todas las alertas es `ramsestein` (resumen §13) y el canal, las incidencias del repositorio. Hoy no hay un sistema que evalúe las alertas (`Q-024`; riesgo propuesto R-015).
 
 | Qué | Nombre | Umbral y alerta | Tarea |
 |---|---|---|---|
 | Métricas de tráfico, latencia y errores | `cedial_peticions_total`, `cedial_durada_segons`, `cedial_errors_total` | AL-03: alguna respuesta `5xx` en 15 minutos. AL-04: menos del 95 % por debajo de 0,5 s en 15 minutos | `T-001` |
 | Estado del expediente | `cedial_moduls_avaluats`, `cedial_fitxers_expedient` | AL-08: menos de 19 tras evaluar el expediente sintético en un despliegue | `T-001`, `T-005` |
-| Arranques | `cedial_engegat_segons`, `cedial_info` | AL-13: baja sin que haya habido despliegue | `T-001` |
+| Arranques | `cedial_engegat_segons`, `cedial_info`; campo `audit_records` de la línea de arranque | AL-13: baja sin que haya habido despliegue | `T-001`, `T-002` |
 | Fallos de credencial | `cedial_autenticacions_fallides_total`; registros `autenticacio_fallida` | AL-09: 10 o más en 5 minutos | `T-001`, `T-002` |
 | Peticiones limitadas | `cedial_peticions_limitades_total` | AL-10: aumenta | `T-003` |
+| Peticiones que no llegan a tiempo | `cedial_errors_total{codi="PET-408"}` | Sin alerta propia en la base. Se propone vigilarla junto a AL-10: un aumento puede ser un cliente lento o un intento de retener hilos | `T-003`, `T-011` |
 | Auditoría | `cedial_auditoria_registres`; líneas de log con `"audit": true` | AL-06: más de 100 000 registros. AL-11: un vaciado. AL-12: la verificación termina con código 1 | `T-002` |
-| Fallos al registrar | `cedial_errors_registre_total{desti}` | AL-07: mayor que 0 | `T-002` |
+| Fallos al registrar | `cedial_errors_registre_total{desti}`; línea `REG-001` por la salida de errores | AL-07: mayor que 0 | `T-002` |
+| Salud | `/salut`: `503` con `SAL-503` si no se puede escribir | AL-02, ya en la base. Ahora salta también con el disco lleno o el volumen de solo lectura | `T-009` |
+| Conexiones que el sistema no llega a entregar al servidor | Ninguna medida: el servidor no las ve (`T-007` las vio desde el cliente) | Sin alerta. `T-013` las evita con una cola mayor; no las mide | `T-013` |
 
-Eventos de log nuevos: la línea `"audit": true` de cada registro (nivel `INFO`, operación `auditoria`); las respuestas `LIM-429`, `PET-408` y `MTR-405` (`WARN`) y `AUD-500` (`ERROR`), con el formato de la base. Ninguno lleva cuerpos, credenciales, consultas ni la dirección de quien se conecta.
+Eventos de log nuevos: la línea `"audit": true` de cada registro (nivel `INFO`, operación `auditoria`); las respuestas `LIM-429`, `PET-408` y `MTR-405` (`WARN`) y `AUD-500` (`ERROR`), con el formato de la base; y la línea `REG-001`, que no va al log sino a la salida de errores. Ninguno lleva cuerpos, credenciales, consultas ni la dirección de quien se conecta. `T-009` no añade eventos: acota dos campos de los que ya había.
 
 ## 8. Trazabilidad
+
+### 8.1. Requisito → diseño → tarea → pruebas
 
 | RF / RNF | CA | Diseño | Tarea | Tests |
 |---|---|---|---|---|
 | RF-001 … RF-028 | CA-001 … CA-028 | `diseno_funcional.md` §3 | Verificación: `T-I01-06` | Los existentes (`docs/specs/estrategia_testing.md` §3) |
-| RF-029 (log, códigos) | CA-029 | `docs/specs/observabilidad.md` §2, §3 | Base: `T-F04-03` | `tests/test_observabilitat.py` |
+| RF-029 (log, códigos) | CA-029 | `docs/specs/observabilidad.md` §2, §3; correcciones en §5.9 | Base: `T-F04-03`. Corrección: `T-009` | `tests/test_observabilitat.py` |
 | RF-029 (métricas) | CA-029 | §5.1 | `T-001` | `tests/test_metriques.py` |
 | RF-029 (auditoría) | CA-029 | §5.2 | `T-002` | `tests/test_auditoria.py` |
+| RF-028 (salud) | CA-028 | §5.9 | Base: `T-F04-03`. Corrección: `T-009` | `tests/test_observabilitat.py` |
 | RF-030, RNF-011 | CA-030 | §5.4 | `T-004` | `tests/test_copia.py` |
 | RF-031 | CA-031 | §5.5 | `T-005` | `tests/test_fum.py` |
-| RNF-004 | — (`Q-026`) | §5.3 | `T-003` | `tests/test_limits.py` |
-| RNF-006 | — | §5.6 | `T-006` | `tests/test_accessibilitat.py` |
-| RNF-001, RNF-003 | — | §5.7 | `T-007` | `tests/performance/carrega.py` |
-| RNF-008 | — | §5.8 | `T-008` | `tests/test_m11.py`, `tests/test_m12.py` |
+| RNF-004 | — (`Q-026`) | §5.3, §5.11; entradas mal formadas, §5.9; límite configurable, §5.13 | `T-003`, `T-011`, `T-009`, `T-013` | `tests/test_limits.py`, `tests/test_observabilitat.py` |
+| RNF-006 | — | §5.6, §5.12 | `T-006`, `T-012` | `tests/test_accessibilitat.py` |
+| RNF-001, RNF-003 | — | §5.7; cola de escucha, §5.13 | `T-007`, `T-013` | `tests/performance/carrega.py` (fuera de la batería); `tests/test_limits.py` |
+| RNF-008 | — | §5.8, §5.10 | `T-008`, `T-010` | `tests/test_m11.py`, `tests/test_m12.py`; `tests/test_qualitat.py`, `tests/test_sbom.py`, `tests/test_workflows.py` |
+
+Las tareas de corrección citan como requisito el RNF más cercano (`T-009` y `T-011`, RNF-004; `T-010`, RNF-008; `T-012`, RNF-006; `T-013`, RNF-001, RNF-003 y RNF-004), pero lo que las origina es un hallazgo de una auditoría o de una medida, no un criterio de aceptación del resumen. RNF-004 y RNF-008 no contienen literalmente lo que `T-009` y `T-010` construyen: lo señaló el dictamen (H-07) y depende de `Q-026` y `Q-042`.
+
+### 8.2. Hallazgos de la auditoría de la fase 4 → tarea que los recoge
+
+`docs/auditorias/T-F04-07.md` §6 tiene 24 hallazgos. Quién recoge cada uno:
+
+| Hallazgo de `T-F04-07` | Lo recoge | Cómo |
+|---|---|---|
+| H-02 Cobertura de M11 y M12 por debajo del 90 % | `T-008` | §5.8 |
+| H-04 Entradas sin validar que acaban en `INT-500` | `T-009` | §5.9, filas 1 y 2 |
+| H-05, primera mitad: sin tiempo límite por conexión | `T-003` y `T-011` | §5.3, §5.11 |
+| **H-05, segunda mitad: se leen hasta 1 MiB del cuerpo antes de autenticar** | **Ninguna tarea** | El código lo hace a propósito, para que quien envía vea la respuesta y no un corte (`portal/serveix.py:1087-1093`, antes de `:1098`). Con `T-011` esa lectura dura como mucho 30 s. Decisión: `Q-056` |
+| H-06 Comprobaciones que pasan cuando la herramienta no se ejecuta | `T-010` | §5.10, fila 1 |
+| H-07 `scripts/qualitat.py` y `scripts/sbom.py` sin pruebas; rama de `portal/obte_pyodide.py` sin probar | `T-010`, en parte | §5.10, filas 2 a 4. `scripts/` sigue fuera de la medida de cobertura: `Q-076` |
+| H-11 Acciones fijadas por etiqueta e imagen sin fijar | `T-010` | §5.10, fila 5 (`Q-049`). Quién actualiza las huellas: `Q-078` |
+| H-12 Procedencia firmada en Pull Requests y sobre otro artefacto | `T-010` | §5.10, fila 6 (`Q-047`) |
+| H-14 `/salut` no comprueba la escritura | `T-009` | §5.9, filas 3 a 5 |
+| H-15 `method` y `detail` sin tope en el log | `T-009` | §5.9, fila 6 |
+| H-16 `PET-400`, `PET-414` y `PET-431` sin prueba | `T-009` | §5.9, fila 7 |
+| H-18 Reglas que no coinciden con lo configurado | `T-010` | §5.10, fila 8: reescribió las reglas, no las endureció (`Q-077`) |
+| H-19 Referencias a ficheros que no existen | `T-010` | §5.10, fila 9. Dos de ellas (`portal/copia.py`, `portal/fum.py`) han dejado de serlo: `T-004` y `T-005` crearon esos ficheros |
+| H-21 `portal/README.md` desfasado sobre `/salut` | `T-009` | §5.9, fila 8 |
+| **H-23 SBOM incompleto, `pip-tools` sin fijar, versiones de `railpack.json`** | **`T-010`, solo en parte y sin fila** | §5.10: el inventario declara su alcance; el resto, excepción propuesta (`Q-079`), que tiene que pasar por `T-F07-03` |
+| H-24 Trabajos del CI sin tiempo límite | `T-010` | §5.10, fila 7 |
+| **H-01, H-03, H-08, H-09, H-10, H-13, H-17, H-20, H-22** | **Ninguna tarea de implementación** | No son de código de este incremento: resultado del CI (`Q-044`), protección de la rama principal (Q-019 del resumen), estado del checklist, ADR sin aprobar, convención de commits, orden entre código y auditorías (`Q-027`), alcance del análisis de secretos, imprecisiones de logs y registro de preguntas. Son decisiones del responsable o correcciones de documentos de la fase 4, que se cierran al repetir `T-F04-07` |
+
+Este diseño no crea tareas nuevas para lo que queda sin recoger. Dos puntos necesitan decisión antes de poder cerrar el control CT-43: `Q-056` y `Q-052`.
+
+Fuera de esa auditoría, los dos hallazgos de las medidas de `T-007` (la cola de escucha y el límite fijo) los recoge `T-013` (§5.13); y el hallazgo H-04 del dictamen de este diseño, `T-011` (§5.11).
 
 ## 9. Puntos abiertos
 
+Todas las preguntas están en `docs/PREGUNTAS.md` (registradas hasta `Q-079` en `75224f2`), `ABIERTA` el 2026-12-14, salvo las cuatro `Q-nueva-…` que proponen esta ejecución y la del plan.
+
 | Punto | Dónde se decide |
 |---|---|
-| El límite de peticiones no tiene requisito en el resumen | Pregunta propuesta `Q-026` |
-| Guardar la dirección del cliente, y de dónde tomarla detrás del proxy | Pregunta propuesta `Q-022` |
-| Bloqueo permisivo o estricto | Pregunta propuesta `Q-023` |
+| El límite de peticiones no tiene requisito en el resumen | `Q-026`, `Q-042` |
+| Guardar la dirección del cliente, y de dónde tomarla detrás del proxy; con ella compartida, cuatro evaluaciones completas en un minuto superan el límite | `Q-022` |
+| Bloqueo permisivo o estricto | `Q-023` |
+| Subir o no el límite de escrituras en el entorno de validación, ahora que se puede configurar; y si RNF-001 se entiende con el límite desactivado | `Q-070` (§5.13) |
+| La cola de escucha: `T-013` hizo la corrección que la pregunta proponía | `Q-068` |
+| KPI-04 y el «navegador» de RNF-001 medidos bajo `node`; quién mide el entorno desplegado | `Q-069`, `Q-071`, `Q-040` (§5.7) |
+| La restauración ante un `429`, la credencial por `http`, los códigos de salida y la interrupción | `Q-072` … `Q-075` (§5.4) |
+| El tiempo máximo: tope para la petición entera (construido) o tiempo de inactividad | `Q-052` |
+| Leer el cuerpo antes de comprobar la credencial | `Q-056` |
+| Si las tareas de corrección cambian una decisión base | `Q-054` para `T-009` y `T-010`; `Q-085` para `T-011`, `T-012` y `T-013` (propuesta de este diseño en §1.3: no) |
+| Qué evidencia se acepta cuando una prueba describe código que ya existe | `Q-055` (§5.14) |
+| El fichero que usa la prueba de humo con `--escriu` | `Q-057`, `Q-066` (§5.5) |
+| La prueba de humo y la credencial por `http`; y «Acceso» que falla en vez de avisar | `Q-065`, `Q-067` |
+| Los controles que crea el JavaScript, y el contorno del foco | `Q-059`, `Q-060` (`T-012`), `Q-061` |
+| Dos comportamientos del motor que las pruebas de `T-008` fijan o dejan sin fijar | `Q-050`, `Q-051` |
+| Texto de `PET-408`: el del catálogo base o el construido | `Q-084` (§1.4) |
+| Que el servicio diga al arrancar qué límite de escrituras está en vigor | `Q-086` (§5.13) |
+| La segunda ejecución de `T-005` tocó ficheros que su tarea no le deja modificar | `Q-087` (§5.5; `docs/generada/plan_implementacion.md` §4.1) |
+| Qué commit describe la base, y quién describe lo posterior | `Q-062` |
+| Con qué herramienta se valida el OpenAPI | `Q-064` |
+| Código escrito antes de su tarea y de su auditoría | `Q-027` |
+| Fijar las acciones por huella; qué firma la procedencia | `Q-049`, `Q-047` (`T-010`) |
+| Cobertura de `scripts/`; longitud de línea y anotaciones; quién actualiza las huellas; la excepción de H-23 | `Q-076` … `Q-079` (§5.10) |
+| Resultado del CI: nada de este incremento se ha ejecutado en GitHub ni en Python 3.9 | `Q-044` |
 | Las peticiones limitadas no se auditan | Decisión de este diseño; revísala |
 | El registro de auditoría se escribe antes de hacer efectivo el cambio, con un segundo registro si el cambio falla | Decisión de este diseño; revísala |
-| El fragmento OpenAPI no se ha validado con un linter estándar | No hay ninguno disponible sin instalar; pendiente |
+| Riesgos R-014 … R-019 | Propuesta del modelo de amenazas hasta `T-F07-03` (§1.5) |
+| El caso `411` en la auditoría no tiene prueba | `T-I01-06` (§5.2) |
+| El comentario desfasado de `TEMPS_CONNEXIO` | `T-I01-05` (§5.11) |
