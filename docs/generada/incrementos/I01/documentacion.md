@@ -3,13 +3,14 @@
 > **Estado:** propuesto, pendiente de revisión del responsable técnico. Nada de lo que sigue está aprobado. Los estados son `PASS`, `FAIL`, `PENDING` o `N/A`.
 > **Lo escribe:** `T-I01-08` (petición `P-001`), control `CT-26`. **Segunda ejecución** (2026-12-15, HEAD `0e408ef`): la primera (`docs/logs/T-I01-08_20261215-0051.md`) se hizo antes de que existiera `T-015`, que puso al día las guías del producto; esta repite la comprobación de los documentos del producto (§10) y los criterios (§11) y conserva lo demás (§1 a §9).
 > **Commit descrito (código congelado):** `5c089f8`; último commit que cambió código o flujos, `44207d0`; sin cambios de código hasta `0e408ef` (`git diff 5c089f8 0e408ef -- portal/serveix.py portal/auditoria.py portal/copia.py portal/fum.py portal/construeix.py motor tests formulari revisor pipeline demo marca motor_cedial scripts .github .env.example` vacío). Toda cita `ruta:línea` de código es **@ `5c089f8`**; la de las guías del producto y de otros documentos, **@ `0e408ef`**.
+> **Tercera ejecución** (2026-12-15 02:58, HEAD `e824758`): solo el recuento y la tabla del §1 y la fila 5 del §9, para recoger `T-015`, `T-016` y `T-017`. Las dos correcciones cambian textos de la página del expediente de ejemplo y no tocan ningún endpoint, métrica, variable ni guía del producto descrita aquí; el último cambio de código es `ad6c3bd`. Lo demás se conserva tal como estaba.
 > **Fuentes:** el código, `docs/specs/incrementos/I01/` (alcance, diseño funcional y técnico), `docs/specs/observabilidad.md`, `docs/specs/api/openapi.yaml`, `docs/RESUMEN_PROYECTO.md`, los logs `docs/logs/T-0nn_*.md` y los dictámenes. Lo que no se ha encontrado en ellos se escribe «No encontrado en el código ni en specs».
 > **Qué es el despliegue:** un entorno de validación con datos ficticios (`ADR-009`). No hay producción. Las reglas del motor están pendientes de aprobación jurídica; el servicio no se usa con expedientes reales.
 > **Qué no es este documento:** no describe nada que no esté en el código. No se ha ejecutado ningún flujo de GitHub Actions ni se ha desplegado en Sliplane: lo que depende de ellos se dice como «sin verificar».
 
 ## 1. Qué cambia el incremento
 
-I01 verifica `RF-001 … RF-028` (heredados) y construye `RF-029` (log, métricas y auditoría), `RF-030` (copia y restauración) y `RF-031` (prueba de humo), con catorce tareas de implementación (`T-001` … `T-014`; `T-009` … `T-014` son de corrección). El log estructurado, la correlación, los códigos de error y la salud ampliada son de la tarea base `T-F04-03`, no de I01 (`docs/specs/incrementos/I01/alcance.md` §1 y §3).
+I01 verifica `RF-001 … RF-028` (heredados) y construye `RF-029` (log, métricas y auditoría), `RF-030` (copia y restauración) y `RF-031` (prueba de humo), con diecisiete tareas (`T-001` … `T-017`; `T-009` … `T-014`, `T-016` y `T-017` son de corrección; `T-015` es documentación del producto). El log estructurado, la correlación, los códigos de error y la salud ampliada son de la tarea base `T-F04-03`, no de I01 (`docs/specs/incrementos/I01/alcance.md` §1 y §3).
 
 | Tarea | Qué añade o cambia | Dónde (`ruta:línea`) |
 |---|---|---|
@@ -26,6 +27,9 @@ I01 verifica `RF-001 … RF-028` (heredados) y construye `RF-029` (log, métrica
 | `T-011` | Tope total de 30 s para recibir una petición; respuesta en trozos | `portal/serveix.py:214-218`, `:737-764` |
 | `T-013` | Cola de escucha de 128; límite de escrituras fijable con `CEDIAL_ESCRIPTURES_PER_MINUT` | `portal/serveix.py:717-724`, `:1165` |
 | `T-014` | Los ficheros del motor se piden con la credencial de la página | `motor/treballador.mjs:16`, `motor/index.html:381` |
+| `T-015` | Guías del producto al día con I01 (solo documentación) | `portal/README.md`, `GUIA-VALIDACIO.md`, `MANUAL-CEDIAL.md` (§10 de este documento) |
+| `T-016` | La página del expediente de ejemplo no llama prototipo a la aplicación | `portal/expedient_demo.py` @ `a077c62`; prueba `tests/test_portal.py:273` @ `ad6c3bd` |
+| `T-017` | El expediente de ejemplo no se llama «demostració» (la ruta `/demo/` y `EXP-DEMO-2026-001` no cambian: `Q-206`) | `portal/expedient_demo.py`, `demo/index.html:72-73` @ `ad6c3bd`; prueba `tests/test_portal.py:281` @ `ad6c3bd` |
 
 ## 2. Endpoints
 
@@ -175,7 +179,7 @@ Las 14 alertas (`AL-01` … `AL-14`) están diseñadas en `docs/specs/observabil
 | 2 | El comentario de `TEMPS_CONNEXIO` dice «sense enviar ni rebre» y desde `T-011` el tope es total para recibir la petición. `T-I01-05` debía corregirlo y no lo hizo | `portal/serveix.py:212-214` | Propuesta `Q-158` |
 | 3 | `ACCIONS` está definida y no la lee nadie | `portal/auditoria.py:43` | `Q-099` |
 | 4 | El texto de `PET-408` no es el del catálogo base | `portal/serveix.py:175-196` | `Q-084` |
-| 5 | El diseño habla de trece tareas; hay catorce (`T-014`) | `docs/specs/incrementos/I01/diseno_tecnico.md:65`, `docs/generada/plan_implementacion.md` | El propio diseño lo declara; falta unificar |
+| 5 | El diseño hablaba de trece tareas; había catorce (`T-014`). Hoy son diecisiete y el alcance y el plan lo recogen (sexta ejecución de `T-I01-02`/`T-I01-03`, `8055b76`, `e6c6642`) | `docs/specs/incrementos/I01/diseno_tecnico.md:65`, `docs/generada/plan_implementacion.md` | El propio diseño lo declara; falta unificar |
 | 6 | El ancla de la primera sección del formulario pasó de `#expedient` a `#identificacio` | `T-012` | `Q-080` |
 | 7 | La segunda ejecución de `T-005` modificó ficheros de `T-010` fuera de su lista | `docs/logs/T-005_20261214-2346.md` | `Q-087` |
 | 8 | El diseño solo pedía avisar de `http` sin cifrar; la prueba de humo avisa pero envía la credencial, y la copia la envía sin avisar | `portal/fum.py:296-322`, `portal/copia.py:211-229` | `Q-065`, `Q-073` |

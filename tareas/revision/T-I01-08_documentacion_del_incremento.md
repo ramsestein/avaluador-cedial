@@ -51,6 +51,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 |---|---|---|
 | 2026-12-15 | [`T-I01-08_20261215-0051.md`](../../docs/logs/T-I01-08_20261215-0051.md) | Documentación del incremento: endpoints, entidades, variables, órdenes, métricas y alertas. portal/README.md y GUIA-VALIDACIO.md no están al día con I01: FAIL propuesto. Preguntas Q-158, Q-159. |
 | 2026-12-15 | [`T-I01-08_20261215-0145`](../../docs/logs/T-I01-08_20261215-0145.md) | Segunda ejecución tras T-015 (auditoría T-I01-04, H-21): las 12 carencias de las guías del producto resueltas frente al código; propuesto PASS con reservas donde antes FAIL. Inexactitudes N-1…N-5 de lo añadido por T-015. Abierto: comentario de TEMPS_CONNEXIO en código congelado (Q-158). CT-26 PENDING. |
+| 2026-12-15 | [`T-I01-08_20261215-0258`](../../docs/logs/T-I01-08_20261215-0258.md) | Tercera ejecución: recuento de diecisiete tareas y filas de T-015, T-016 y T-017 en el §1; nada más cambia. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
