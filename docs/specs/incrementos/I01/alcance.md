@@ -1,6 +1,6 @@
 # Incremento I01 — Alcance y resultado esperado
 
-> **Estado:** propuesto, pendiente de aprobación del responsable técnico (`T-I01-01`, petición `P-001`). Actualizado en la segunda ejecución de `T-I01-02`, cerrada el 2026-12-15, para recoger las tareas de corrección que el dictamen `docs/auditorias/T-I01-04.md` (H-03) echó en falta y la que se creó después. El estado de las tareas es el del commit `75224f2`.
+> **Estado:** propuesto, pendiente de aprobación del responsable técnico (`T-I01-01`, petición `P-001`). Actualizado en la segunda ejecución de `T-I01-02` (2026-12-15), para recoger las tareas de corrección que el dictamen `docs/auditorias/T-I01-04.md` (H-03) echó en falta, y en la tercera, tras la repetición de ese dictamen (H-14 … H-19): `T-014` entra en el alcance con su criterio de éxito (§2.4, §4) y `T-012` figura como ejecutada; y, en la misma ejecución, `T-015` (creada en `30780e3`, después de `fe588de`) entra en §2.1, §2.4 y §4. El estado de las tareas es el del commit `b13a318`.
 > **Nombre:** Regularización de la base heredada y carencias frente a Kodex.
 > **Mapa:** `docs/specs/mapa_incrementos.md` §2. **Contrato:** `docs/RESUMEN_PROYECTO.md` v0.3 (borrador; la puerta 1 no está superada).
 
@@ -9,7 +9,7 @@
 El producto ya estaba construido cuando el proyecto adoptó Kodex (ADR-001). I01 hace dos cosas con él:
 
 1. **Verificar lo heredado** (RF-001 … RF-028): darle diseño de incremento, comprobar cada criterio de aceptación con su test, revisarlo y documentarlo. No se reescribe.
-2. **Construir lo que falta** (RF-029, RF-030, RF-031 y las carencias de calidad frente a los RNF), con trece tareas de implementación: las ocho del primer plan, `T-001` … `T-008`, y cinco de corrección, `T-009` … `T-013`, creadas después a partir de dos auditorías, del log de una tarea y de las primeras medidas de rendimiento (§2.4).
+2. **Construir lo que falta** (RF-029, RF-030, RF-031 y las carencias de calidad frente a los RNF), con quince tareas de implementación: las ocho del primer plan, `T-001` … `T-008`, y siete de corrección, `T-009` … `T-015`, creadas después a partir de dos auditorías, de los logs de tres tareas, de las primeras medidas de rendimiento y de la documentación del incremento (§2.4).
 
 El log estructurado, la correlación, los códigos de error y la salud ampliada **no son tareas de I01**: los construye la tarea base `T-F04-03`. I01 los verifica como parte de RF-029 y de CA-029, y corrige en ellos lo que la auditoría de la fase 4 encontró (`T-009`).
 
@@ -26,12 +26,12 @@ El log estructurado, la correlación, los códigos de error y la salud ampliada 
 | RF-023 | Pipeline | Verificar | CA-023 | `T-I01-06`, `T-006` |
 | RF-024 | Construcción del sitio | Verificar | CA-024 | `T-I01-06` |
 | RF-025 | Integridad del paquete de reglas | Verificar | CA-025 | `T-I01-06` |
-| RF-026 | Expediente completo en el navegador | Verificar | CA-026 | `T-I01-06`, `T-007` (tiempo) |
+| RF-026 | Expediente completo en el navegador | Verificar; **corregir** que, con contraseña, el motor no se cargaba | CA-026 | `T-I01-06`, `T-007` (tiempo); corrección: `T-014` |
 | RF-027 | Expediente en las carpetas del servidor | Verificar | CA-027 | `T-I01-06`, `T-007` (concurrencia) |
-| RF-028 | Servir la aplicación, salud y contraseña opcional | Verificar; **corregir** la salud, que no veía una carpeta en la que no se puede escribir | CA-028 | `T-I01-06`; corrección: `T-009` |
-| RF-029 | Log, códigos de error, métricas y auditoría | **Construir** las métricas y la auditoría; **corregir** las entradas mal formadas y los campos sin tope del log; verificar el conjunto | CA-029 | `T-001`, `T-002`; corrección: `T-009` (el log y los códigos: base, `T-F04-03`) |
-| RF-030 | Copia y restauración del expediente | **Construir** | CA-030 | `T-004` |
-| RF-031 | Prueba de humo de un despliegue | **Construir** | CA-031 | `T-005` |
+| RF-028 | Servir la aplicación, salud y contraseña opcional | Verificar; **corregir** la salud, que no veía una carpeta en la que no se puede escribir, y las páginas, que con contraseña no pedían sus ficheros con la credencial | CA-028 | `T-I01-06`; corrección: `T-009`, `T-014`; la guía, `T-015` |
+| RF-029 | Log, códigos de error, métricas y auditoría | **Construir** las métricas y la auditoría; **corregir** las entradas mal formadas y los campos sin tope del log; verificar el conjunto | CA-029 | `T-001`, `T-002`; corrección: `T-009` (el log y los códigos: base, `T-F04-03`); su guía, `T-015` |
+| RF-030 | Copia y restauración del expediente | **Construir** | CA-030 | `T-004`; corrección: `T-015` (la guía) |
+| RF-031 | Prueba de humo de un despliegue | **Construir** | CA-031 | `T-005`; corrección: `T-015` (la guía) |
 
 ### 2.2. Historias, reglas e integraciones
 
@@ -72,10 +72,12 @@ El log estructurado, la correlación, los códigos de error y la salud ampliada 
 | `T-011` | **Corrección.** Tope total de 30 s para recibir una petición | RNF-004 | Auditoría de este incremento: `docs/auditorias/T-I01-04.md` H-04 (`Q-052`) |
 | `T-012` | **Corrección.** Accesibilidad de los controles que crea el JavaScript de las páginas | RNF-006 | Log de `T-006` (`docs/logs/T-006_20261214-2315.md` §7; `Q-059`, `Q-060`) |
 | `T-013` | **Corrección.** Cola de escucha de 128 conexiones y límite de escrituras que se puede fijar al desplegar, sin cambiar su valor por defecto | RNF-001, RNF-003, RNF-004 | Medidas de `T-007` (`docs/logs/T-007_20261214-2332.md`; `Q-068`, `Q-070`) |
+| `T-014` | **Corrección.** Con usuario y contraseña activados, el hilo del motor y la página del expediente piden sus ficheros con la credencial del navegador (`credentials: 'same-origin'` en lugar de `'omit'`) y el motor se carga. **Criterio de éxito:** sus dos pruebas (estáticas) pasan, y en un navegador real con contraseña la página del expediente muestra «Motor a punt.» y evalúa los 19 módulos (comprobación manual, declarada en su log; sin prueba automática: `Q-161`) | RF-026, RF-028 (CA-026, CA-028) | Aviso del log de `T-F06-06` (`docs/logs/T-F06-06_20261214-2347.md`), confirmado en un navegador real; no nace de una auditoría |
+| `T-015` | **Corrección de documentación del producto.** `portal/README.md` y `GUIA-VALIDACIO.md` dicen lo que añadió I01 (qué se registra y se audita, `/metriques` con credencial, los límites y el `429`, los 30 s para recibir una petición, cómo comprobar un despliegue, cómo copiar y restaurar) y se corrige la frase falsa de `portal/README.md:107`. **Criterio de éxito:** cada dato nuevo tiene su fuente en el código, ninguna guía afirma algo que el código no hace y el código no cambia (criterio 12, §4); sin prueba automática | RF-028, RF-029, RF-030, RF-031 (CA-028) | `FAIL` propuesto por `T-I01-08` para las guías del producto (`docs/generada/incrementos/I01/documentacion.md`) y `Q-159` |
 
-Estado en `75224f2`: doce ejecutadas y en `tareas/revision/`; `T-012`, en curso. Ninguna está aprobada (`diseno_tecnico.md` §1.2).
+Estado en `b13a318`: las quince, ejecutadas y en `tareas/revision/`. Ninguna está aprobada (`diseno_tecnico.md` §1.2).
 
-Las cinco de corrección no nacen de un requisito nuevo del resumen: corrigen defectos de lo ya construido o cierran un incumplimiento conocido. Se propone que ninguna cambia una decisión base (`diseno_tecnico.md` §1.3); lo decide el responsable (`Q-054`, y la pregunta propuesta `Q-085` para las tres últimas). `T-009` y `T-010` corrigen cosas que construyó la fase 4 y no el incremento: están aquí porque el incremento es el único grupo de trabajo abierto. `T-013` se creó y se ejecutó mientras se escribía esta versión: no estaba en ningún diseño anterior.
+Las siete de corrección no nacen de un requisito nuevo del resumen: corrigen defectos de lo ya construido o cierran un incumplimiento conocido. Se propone que ninguna cambia una decisión base, con una reserva en `T-010`, que reescribió las reglas base en lugar de ajustar la configuración (`diseno_tecnico.md` §1.3). **Lo decide el responsable y está sin responder:** `Q-054` para `T-009` y `T-010` (con `Q-077`), `Q-085` para `T-011`, `T-012` y `T-013`, y la pregunta registrada `Q-172` para `T-014`. `T-015` no toca código y no cambia ninguna decisión base. `T-009` y `T-010` corrigen cosas que construyó la fase 4 y no el incremento: están aquí porque el incremento es el único grupo de trabajo abierto. `T-013` y `T-014` se crearon y se ejecutaron mientras se escribía la segunda versión de este alcance o después: no estaban en ningún diseño anterior. Lo mismo vale para `T-015`, creada cuando ya estaban cerradas las otras.
 
 El detalle está en `docs/specs/incrementos/I01/diseno_tecnico.md` §5 y en `docs/generada/plan_implementacion.md`.
 
@@ -92,7 +94,7 @@ El detalle está en `docs/specs/incrementos/I01/diseno_tecnico.md` §5 y en `doc
 | Desplegar el entorno de validación, HTTPS, volumen y secretos | No hay entorno todavía | `T-F09-01` … `T-F09-05` |
 | Vigilancia programada y avisos | Necesita el entorno y secretos del repositorio | Fase 9 (`Q-024`) |
 | Cifrado de la copia del expediente | Datos ficticios; se registra como excepción | `T-F07-03` |
-| Pruebas automáticas en un navegador real; cobertura del JavaScript | Sin dependencias nuevas (ADR-007, ADR-010). `T-012` ejecuta el script de las páginas con Node y un DOM mínimo, que no es un navegador | Revisión manual en `T-F06-05` y UAT |
+| Pruebas automáticas en un navegador real; cobertura del JavaScript | Sin dependencias nuevas (ADR-007, ADR-010). `T-012` ejecuta el script de las páginas con Node y un DOM mínimo (`tests/dom_minim.js`), que no es un navegador; la comprobación de `T-014` en un navegador fue manual | Revisión manual en `T-F06-05` y UAT |
 | UAT con juristas externos | Es del cierre y depende del entorno | `T-F06-06` |
 | Revisión manual de accesibilidad con teclado y lector de pantalla; el contorno del foco | Es del cierre; el contorno del foco es una decisión de identidad | `T-F06-05`; `Q-061` |
 | Informe de rendimiento del producto | I01 escribe las pruebas y da una primera medida; el informe es del cierre | `T-F06-04` |
@@ -121,6 +123,8 @@ El detalle está en `docs/specs/incrementos/I01/diseno_tecnico.md` §5 y en `doc
 | 8 | 0 incumplimientos del subconjunto automático de accesibilidad en las páginas del sitio, también en los controles que crea el JavaScript del formulario y del revisor, y contraste ≥ 4,5:1 en el texto de la paleta | `tests/test_accessibilitat.py` (`T-006`, `T-012`) | RNF-006 |
 | 9 | `python scripts/qualitat.py` termina en verde: cobertura ≥ 80 % global y ≥ 90 % en cada fichero de lógica crítica, sin tocar el texto del motor; y una comprobación cuya herramienta no se ejecuta falla | Salida de la orden; tests de `T-010` | RNF-008 |
 | 10 | Ninguna petición mal formada termina en error interno; `/salut` responde `503` cuando no se puede escribir en la carpeta de datos; una petición que no llega entera en 30 s recibe `408` y deja libre su hilo; sesenta conexiones que llegan a la vez no se rechazan | Tests de `T-009`, de `T-011` y de `T-013` | RNF-004, RNF-003, CA-028 |
+| 11 | Con usuario y contraseña activados, ninguna petición de las páginas ni del hilo del motor al propio sitio se hace sin la credencial, y la página del expediente carga el motor y evalúa los 19 módulos | `tests/test_motor_navegador.py`, clase `CredencialTests` (dos pruebas estáticas, `T-014`); y, a mano, en un navegador real con contraseña, con su resultado en `docs/logs/T-014_20261215-0023.md`. Ninguna prueba automática recorre el circuito con contraseña (`Q-161`) | RF-026, RF-028, CA-026, CA-028 |
+| 12 | `portal/README.md` y `GUIA-VALIDACIO.md` dicen lo que el servidor hace desde I01 (qué se registra y audita, métricas, límites y `429`, tope de 30 s, comprobar un despliegue, copia y restauración), y ninguna afirma algo que el código no hace; el código no cambia | Cada dato con su fuente en el código en `docs/logs/T-015_20261215-0101.md` §4; `git diff 44207d0` sin cambios en el código. **Sin prueba automática: ninguna prueba lee las guías** (log, §5) | RF-028 … RF-031, CA-028 |
 
 **Lo que I01 no puede demostrar.** La meta de OKR-01.1 y de KPI-01 es «19 de 19 en el entorno desplegado»: I01 lo demuestra contra un servidor local y deja la orden con la que se comprobará el entorno, que se despliega en `T-F09-05`. La medida de KPI-04 en un navegador real es de `T-F06-04` (`Q-069`), y nadie ha medido todavía el entorno desplegado (`Q-071`). Nada del incremento se ha ejecutado en GitHub ni en Python 3.9 (`Q-044`).
 
@@ -129,7 +133,7 @@ El detalle está en `docs/specs/incrementos/I01/diseno_tecnico.md` §5 y en `doc
 - Los 31 RF y los 31 CA del alcance están en el resumen v0.3 (§4 y §8). **Todos los del resumen son propuesta** hasta que el responsable supere la puerta 1; RF-029 … RF-031, CA-029 … CA-031, HU-009 y HU-010 son además nuevos de `P-001`.
 - RF-029 y RF-031 dejan dos decisiones «al diseño de I01»: qué se hace con una acción sensible que no puede auditarse, y cómo se garantiza que la prueba de humo no destruye el expediente compartido. La primera se resuelve en `diseno_tecnico.md` §5.2. La segunda, solo en parte: el fichero que usa la prueba es un fichero del producto, y la garantía tiene los límites de `diseno_tecnico.md` §5.5 (`Q-057`).
 - **Falta un requisito** (`Q-026`, registrada en `docs/PREGUNTAS.md`; incluida también en `Q-042`): el **límite de peticiones** de `T-003` no tiene RF, RNF ni CA en el resumen. Lo exigen el control CT-43 («rate limiting», «CORS restrictivo») y el Estándar §7.3 («protección frente a ataques de fuerza bruta»), y el diseño base lo recoge como requisito de seguridad RS-07, con RS-08 y RS-12 (`docs/specs/seguridad/modelo_amenazas.md` §6). Se propone añadirlo a RNF-004 con sus umbrales. La primera versión de este alcance proponía que la pregunta bloqueara `T-003`; no fue así: cuando se registró, `T-003` ya estaba construida. Tal como está registrada, lo que bloquea es **la aprobación** de `T-003`, no su ejecución. Lo mismo vale para `T-011` y `T-013`, que completan ese control.
-- **Las tareas de corrección no tienen criterio de aceptación en el resumen.** Citan el RNF más cercano y el hallazgo que las origina (§2.4). RNF-004 y RNF-008 no contienen literalmente lo que `T-009` y `T-010` hacen: lo señala el dictamen `docs/auditorias/T-I01-04.md` (H-07) y depende de `Q-026` y `Q-042`.
+- **Las tareas de corrección, salvo `T-014`, no tienen criterio de aceptación en el resumen.** Citan el RNF más cercano y el hallazgo que las origina (§2.4). RNF-004 y RNF-008 no contienen literalmente lo que `T-009` y `T-010` hacen: lo señala el dictamen `docs/auditorias/T-I01-04.md` (H-07) y depende de `Q-026` y `Q-042`. `T-014` sí cita requisitos del resumen, RF-026 y RF-028 con CA-026 y CA-028, pero ninguno de esos criterios exige que el circuito funcione con contraseña: CA-028 solo comprueba que con contraseña no se sirve nada sin ella (`docs/RESUMEN_PROYECTO.md:297`). Qué criterio lo recoge es `Q-161`.
 
 ## 6. Dependencias
 
@@ -139,7 +143,7 @@ El detalle está en `docs/specs/incrementos/I01/diseno_tecnico.md` §5 y en `doc
 | `T-F04-07`, auditoría de la preparación del repositorio | Ejecutada, en revisión. Dictamen propuesto `CONDITIONAL` (`docs/auditorias/T-F04-07.md` §9). De sus hallazgos salen `T-009` y `T-010`. Sin aprobar |
 | `T-F02-02`, auditoría del diseño base, en el que se apoya el diseño de este incremento | Ejecutada después de `aa306fe`, en revisión desde `7b760b7`. Dictamen propuesto `REJECTED` (`docs/auditorias/T-F02-02.md` §9). Sin aprobar |
 | `T-F04-03`, base de log, errores y salud | En revisión (commit `e697edf`). `T-001`, `T-002`, `T-003`, `T-009`, `T-011` y `T-013` se apoyan en ella |
-| `T-I01-04`, auditoría del diseño y del plan de este incremento | Ejecutada, en revisión. Dictamen propuesto `CONDITIONAL` (`docs/auditorias/T-I01-04.md` §9). Tiene que repetirse sobre el commit que recoja esta versión (su condición C-4) |
+| `T-I01-04`, auditoría del diseño y del plan de este incremento | Ejecutada dos veces, en revisión. Dictamen propuesto `CONDITIONAL` las dos (el repetido, sobre `5c089f8`: `docs/auditorias/T-I01-04.md` §9). Tiene que repetirse, de forma acotada, sobre el commit que recoja esta versión (su condición C-5) |
 | Incrementos anteriores | Ninguno: I01 es el primero |
 | Puerta 1 del resumen | **No superada.** El incremento se ejecuta seguido por decisión del responsable (`docs/peticiones/P-001_20261214-2108.md`, §6: «Todo seguido, apruebo al final») |
 
@@ -153,9 +157,9 @@ Los riesgos R-014 … R-019 que aparecen aquí son una **propuesta** del modelo 
 |---|---|
 | Un incremento que abarca todo el producto: su auditoría revisa 31 RF de una vez | 28 ya tienen tests en verde; la verificación se apoya en la matriz RF → CA → test |
 | Seis tareas (`T-001`, `T-002`, `T-003`, `T-009`, `T-011`, `T-013`) cambian el mismo fichero, `portal/serveix.py`, que es lógica crítica (≥ 90 %) | Encadenadas por `depende_de` y ejecutadas una tras otra, cada una con su regresión (`plan_implementacion.md` §4) |
-| Otros ficheros los pueden tocar varias tareas que no dependen entre sí (`tests/servidor_de_prova.py`, `tests/test_desplegament.py`), y la segunda ejecución de `T-005` tocó dos ficheros de `T-010` que su tarea no le dejaba modificar | Tabla real y orden seguido en `plan_implementacion.md` §4.1. Declarar las dependencias o aceptarlo como excepción escrita: `Q-053` |
+| **Trece parejas de tareas pueden modificar el mismo fichero sin dependencia declarada** (`tests/servidor_de_prova.py`, `tests/test_desplegament.py`, `motor/index.html` y `portal/README.md`), y la segunda ejecución de `T-005` tocó dos ficheros de `T-010` que su tarea no le dejaba modificar | Las trece, con el orden en que se tocaron los ficheros, y una excepción escrita propuesta, en `plan_implementacion.md` §4.1. Declarar las dependencias, quitar el fichero de quien no lo necesitó o aceptar la excepción: `Q-053`, `Q-087`, `Q-160`, `Q-173`. Los ficheros de las tareas ya ejecutadas no se editan sin que lo decida el responsable |
 | El diseño del incremento se apoya en una base cuya auditoría propone `REJECTED`, y la base no recoge todavía varias cosas construidas | Lista de diferencias en `diseno_tecnico.md` §1.4; `Q-062`. Si la base cambia al corregirse, el diseño de I01 se revisa |
-| Cinco tareas se añadieron después del diseño y de su auditoría, y todo el código ejecutado se escribió sin que la auditoría pudiera actuar como puerta | Esta versión las incorpora; `T-I01-04` se repite (`AGENTS.md` §4); la decisión de fondo es `Q-027` |
+| Siete tareas se añadieron después del diseño y de su primera auditoría, y todo el código ejecutado se escribió sin que la auditoría pudiera actuar como puerta | Esta versión las incorpora; `T-I01-04` se repite (`AGENTS.md` §4); la decisión de fondo es `Q-027`, `ABIERTA` |
 | La auditoría guarda la dirección de red del cliente, y detrás del proxy puede ser la misma para todos. Con una dirección compartida, el límite de escrituras es común: cuatro evaluaciones completas en un minuto lo superan | `Q-022`. Desde `T-013` el límite se puede subir al desplegar; hacerlo o no, `Q-070`, que conviene decidir antes de la UAT |
 | El límite por autenticaciones fallidas no impide la fuerza bruta | `Q-023`; riesgo propuesto R-016; contraseña larga (RS-03) |
 | El tope de 30 s corta una subida lenta (1 MiB a menos de unos 35 KiB por segundo) y no pone tope a una descarga | `diseno_tecnico.md` §5.11; `Q-052` |
@@ -163,7 +167,8 @@ Los riesgos R-014 … R-019 que aparecen aquí son una **propuesta** del modelo 
 | La prueba de humo con `--escriu` usa el fichero con el que el producto avisa de un formulario nuevo | `diseno_tecnico.md` §5.5; `Q-057`, `Q-066` |
 | Corregir la accesibilidad puede exigir tocar la paleta de la identidad del hospital (`marca/clinic.css`) | No ha hecho falta en `T-006`: corrigió dos atributos. Los colores de texto de la paleta superan 4,5:1 sobre los fondos claros; `--green` e `--indigo-soft` no, y no pueden ser color de texto. El contorno del foco usa `--indigo-soft`: `Q-061` |
 | Las pruebas de rendimiento dependen de la máquina: un umbral puede fallar en el CI y pasar en local. La primera medida es de la máquina de desarrollo, no del entorno de validación | `tests/performance/` queda fuera de la batería y del despliegue; se lanza a mano y en `T-F06-04` (`Q-040`, `Q-071`) |
-| Varias tareas tienen pruebas que describen código existente y no pueden tener un rojo real | Evidencia de cada caso en `diseno_tecnico.md` §5.13; `Q-055` |
+| Varias tareas tienen pruebas que describen código existente y no pueden tener un rojo real | Evidencia de cada caso en `diseno_tecnico.md` §5.14; `Q-055` |
+| Con contraseña, las páginas no funcionaban y ninguna prueba lo veía: la batería no ejecuta las páginas contra un servidor con contraseña, y las dos pruebas de `T-014` leen el código | `diseno_tecnico.md` §5.15; comprobación manual en su log; `Q-161` |
 | Nada se ha probado contra Sliplane ni en GitHub | Riesgo R-012; `T-F09-05`; `Q-044` |
 | El resumen puede cambiar al superar la puerta 1 | Si cambia un RF o un CA del alcance, se aplica la regla de invalidación (`AGENTS.md` §4) |
 

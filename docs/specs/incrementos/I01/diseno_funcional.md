@@ -1,6 +1,6 @@
 # Incremento I01 — Diseño funcional
 
-> **Estado:** propuesto, pendiente de aprobación del responsable técnico (`T-I01-02`, petición `P-001`). Actualizado en la segunda ejecución de la tarea, cerrada el 2026-12-15, tras el dictamen `docs/auditorias/T-I01-04.md`: §4, §5.3, §5.5, §6 y las citas.
+> **Estado:** propuesto, pendiente de aprobación del responsable técnico (`T-I01-02`, petición `P-001`). Actualizado en la segunda ejecución de la tarea, cerrada el 2026-12-15, tras el dictamen `docs/auditorias/T-I01-04.md` (§4, §5.3, §5.5, §6 y las citas), y en la tercera, tras su repetición (H-14 … H-19): `T-014` en §3, §4, §6 y §8, `T-012` como ejecutada, y el número de las preguntas ya registradas (`Q-084`); y `T-015`, que solo cambia las dos guías del producto (§4, §8).
 > **Alcance:** `docs/specs/incrementos/I01/alcance.md`. **Diseño técnico:** `docs/specs/incrementos/I01/diseno_tecnico.md`.
 > **Citas:** toda cita `ruta:líneas` es del commit `aa306fe`. Comprobadas con un guion el 2026-12-15.
 
@@ -74,7 +74,7 @@ stateDiagram-v2
 
 El estado de cada resultado (resuelto o no, qué falta) lo define el motor en cada módulo y no cambia en este incremento (ADR-004). «Módulo evaluado», para KPI-01 y para la métrica `cedial_moduls_avaluats`, significa que su carpeta tiene `resultat.json` (`portal/serveix.py:666-674`).
 
-**Cómo verifica I01 este flujo.** Sin cambiarlo: cada criterio CA-001 … CA-028 se enlaza con sus tests y su resultado en el informe de `T-I01-06`; `T-006` comprueba la accesibilidad de las pantallas; `T-007`, que el circuito aguanta la carga prevista (resumen §3.2: 5 personas a la vez, 20 evaluaciones completas al día).
+**Cómo verifica I01 este flujo.** Sin cambiarlo: cada criterio CA-001 … CA-028 se enlaza con sus tests y su resultado en el informe de `T-I01-06`; `T-006` comprueba la accesibilidad de las pantallas; `T-007`, que el circuito aguanta la carga prevista (resumen §3.2: 5 personas a la vez, 20 evaluaciones completas al día). Con contraseña, el circuito se rompía en el navegador (el motor no se cargaba) y `T-014` lo corrige; ninguna prueba de la batería recorre el circuito con contraseña, solo la comprobación manual de su log (`diseno_tecnico.md` §5.15; `Q-161`).
 
 ## 4. Pantallas
 
@@ -83,7 +83,9 @@ El estado de cada resultado (resuelto o no, qué falta) lo define el motor en ca
 | Cambio | Dónde se ve | Tarea |
 |---|---|---|
 | Un mensaje nuevo cuando el servidor limita, no puede auditar o corta una petición que tarda demasiado (§6): las páginas ya muestran el texto que devuelve el servidor cuando una escritura falla (`motor/expedient.js:186-194`) | Formulario, revisor y expediente, en su zona de avisos | `T-002`, `T-003`, `T-011` |
-| Correcciones de accesibilidad: atributos (`lang`, `title`, `alt`, nombre accesible de los controles) y nombre de los grupos de opciones. Sin cambios de disposición ni de identidad | Todas las páginas del sitio: el HTML publicado (`T-006` corrigió dos controles) y lo que el JavaScript del formulario y del revisor crea al usarlas (`T-012`) | `T-006`, `T-012` |
+| Correcciones de accesibilidad: atributos (`lang`, `title`, `alt`, nombre accesible de los controles) y nombre de los grupos de opciones. Sin cambios de disposición ni de identidad. Lo único visible: el ancla de la primera sección del formulario pasa de `#expedient` a `#identificacio` (`Q-080`) | Todas las páginas del sitio: el HTML publicado (`T-006` corrigió dos controles) y lo que el JavaScript del formulario crea al usarlas (`T-012` corrigió los campos de texto libre y los grupos de opciones; el revisor no tenía incumplimientos) | `T-006`, `T-012` |
+| Con usuario y contraseña activados, la página del expediente y el hilo del motor piden sus ficheros con la credencial que ya tiene el navegador. Antes no la enviaban, el servidor respondía `401` y el motor se paraba con «El motor s’ha aturat: No s’ha pogut llegir paquet.json (401).». Sin contraseña no cambia nada | Página del expediente (`motor/index.html`) y su hilo del motor (`motor/treballador.mjs`) | `T-014` |
+| Las dos guías del producto, `portal/README.md` (quien despliega) y `GUIA-VALIDACIO.md` (quien valida), dicen lo que el servidor hace desde I01: la auditoría que solo ve quien administra, los límites y el aviso «Massa peticions seguides», cómo comprobar un despliegue y cómo copiar y restaurar el expediente. No cambia ninguna pantalla ni el código | `T-015` |
 
 Lo demás nuevo se usa desde una terminal o desde la plataforma (§5).
 
@@ -157,7 +159,7 @@ Mensajes en catalán, como el resto del producto. El formato de los errores HTTP
 | Credencial no válida tras 10 fallos en 5 minutos | `429`, `LIM-429`, `Retry-After` | El mismo | Nada |
 | No se puede dejar el registro de auditoría de una escritura | `500`, `AUD-500` | «No s’ha pogut registrar l’acció i no s’ha fet.» | Nada |
 | `PUT` o `DELETE` sobre `/metriques` | `405`, `MTR-405`, `Allow: GET, HEAD` | «Aquesta ruta només es pot llegir.» | Nada |
-| La petición no llega entera en 30 s (`T-003`, `T-011`) | `408`, `PET-408`, y se cierra la conexión | «La petició ha trigat massa a arribar.» (`portal/serveix.py:855`; el catálogo base propone otro texto: `Q-084`) | Nada |
+| La petición no llega entera en 30 s (`T-003`, `T-011`) | `408`, `PET-408`, y se cierra la conexión | «La petició ha trigat massa a arribar.» (`portal/serveix.py:855`; el catálogo base propone otro texto: `Q-084`) | Nada |
 | La longitud declarada no son de 1 a 10 cifras, o la dirección no se puede descomponer (`T-009`) | `400`, `PET-400`, y se cierra la conexión | «El servidor no ha pogut llegir la petició.» (`portal/serveix.py:857`) | Nada |
 | `/salut` cuando no se puede escribir en la carpeta de datos, aunque las carpetas existan (`T-009`) | `503`, `SAL-503` | «El servidor no pot desar l’expedient.» (`portal/serveix.py:1006`) | Nada |
 | `copia.py`: la copia no coincide con su manifiesto, trae una ruta de fuera de la lista, un fichero de más de 1 MiB o que no es texto UTF-8 | Código de salida 1 | Qué fichero y por qué | Nada |
@@ -205,12 +207,12 @@ Durante `LimitadaAcceso`, una petición con la credencial correcta se atiende: e
 | RF-023 | §3, pipeline; §4 |
 | RF-024 | §3, portal; `docs/specs/arquitectura.md` §4 |
 | RF-025 | §3, paso 3 |
-| RF-026 | §3, pasos 2 y 3 |
+| RF-026 | §3, pasos 2 y 3; §4 (`T-014`: con contraseña el motor se carga) |
 | RF-027 | §3, pasos 1 a 4; estados de la carpeta |
-| RF-028 | §2 (acceso); §3, portal |
-| RF-029 | §5.1, §5.2, §6; el log base, en `docs/specs/observabilidad.md` §2 |
-| RF-030 | §5.4, §6 |
-| RF-031 | §5.5, §6 |
+| RF-028 | §2 (acceso); §3, portal; §4 (`T-014`, `T-015`) |
+| RF-029 | §5.1, §5.2, §6; el log base, en `docs/specs/observabilidad.md` §2; la guía, §4 (`T-015`) |
+| RF-030 | §5.4, §6; la guía, §4 (`T-015`) |
+| RF-031 | §5.5, §6; la guía, §4 (`T-015`) |
 
 | HU | Flujo |
 |---|---|
