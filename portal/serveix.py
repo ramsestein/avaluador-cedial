@@ -37,6 +37,10 @@ el mateix a la resposta (`X-Error-Code`) i al registre. Al registre no hi arriba
 la consulta d’una adreça ni cap credencial. Les variables `CEDIAL_ENTORN`, `CEDIAL_VERSIO` i `CEDIAL_NIVELL` en
 diuen l’entorn, la versió i el nivell mínim.
 
+Què se’n pot demostrar (`portal/auditoria.py`): desar, treure, buidar i voler entrar amb una credencial que no és
+l’esperada deixen un registre a `<carpeta de dades>/.auditoria/registre.jsonl`, encadenat amb l’anterior, i una
+còpia al registre del servei marcada amb `"audit": true`. El que no s’hi pot anotar no es fa (`AUD-500`).
+
 Què se’n pot mesurar (`Metriques`): a `METRIQUES`, en el format de text de Prometheus, les respostes per mètode
 i estat, quant triguen, els errors per codi, els canvis fets a l’expedient i quants fitxers hi ha. Compten
 respostes i no persones.
@@ -57,12 +61,18 @@ import threading
 import time
 import traceback
 from collections import namedtuple
+from contextlib import suppress
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from portal import auditoria  # noqa: E402
+
 LLOC = ROOT / '_site'
 PORT = 8080
 # Ruta que respon «ok» sense contrasenya: la que mira la plataforma per saber si el servidor funciona.
@@ -159,6 +169,7 @@ ERRORS = {
     'DAD-400-INCOMPLET': (400, 'WARN'),  # han arribat menys octets dels anunciats
     'DAD-400-UTF8': (400, 'WARN'),  # el fitxer no és text UTF-8
     'DAD-500': (500, 'ERROR'),  # el sistema no deixa escriure a les carpetes
+    'AUD-500': (500, 'ERROR'),  # l’acció no es pot anotar a l’auditoria, i per això no es fa
     'SAL-405': (405, 'WARN'),  # SALUT només es pot llegir
     'SAL-503': (503, 'ERROR'),  # no es pot desar l’expedient: el servei no està bé
     'MTR-405': (405, 'WARN'),  # METRIQUES només es pot llegir
@@ -171,6 +182,10 @@ ERRORS = {
 }
 # El servei no s’ha pogut engegar. No és cap resposta: només surt al registre.
 NO_ENGEGA = 'ENG-001'
+# Una línia del registre no s’ha pogut escriure. Tampoc no és cap resposta: surt per la sortida d’errors.
+NO_ESCRIU = 'REG-001'
+# El que la còpia d’un registre d’auditoria porta al registre del servei: tot menys l’adreça de qui es connecta.
+COPIA_AUDITORIA = ('n', 'accio', 'recurs', 'resultat', 'abans_sha256', 'despres_sha256', 'mida', 'anterior', 'empremta')
 # Rutes que només es poden llegir: operació i codi de l’error de qui hi vol escriure.
 NOMES_LECTURA = {SALUT: ('salut', 'SAL-405'), METRIQUES: ('metriques', 'MTR-405')}
 
@@ -231,17 +246,19 @@ class Registre:
     només hi passa camps que es poden llegir. Sense `sortida` no s’escriu enlloc.
     """
 
-    def __init__(self, sortida=None, entorn='local', versio='', nivell='INFO'):
+    def __init__(self, sortida=None, entorn='local', versio='', nivell='INFO', errors=None):
         self.sortida, self.entorn, self.versio = sortida, entorn, versio
+        # Per on es diu el que no es pot dir al registre: la sortida d’errors.
+        self.errors = errors
+        # Línies que no s’han pogut escriure des que el procés està engegat: surt a les mètriques.
+        self.fallades = 0
         self.minim = NIVELLS[nivell]
         self.pany = threading.Lock()
         # Identificador de les línies que no són de cap petició: les d’engegar i aturar aquest procés.
         self.proces = secrets.token_hex(16)
 
-    def escriu(self, nivell, missatge, operacio, correlation_id=None, trace_id=None, **camps):
-        """Escriu una línia. Els camps sense valor no hi surten."""
-        if self.sortida is None or NIVELLS[nivell] < self.minim:
-            return
+    def linia(self, nivell, missatge, operacio, correlation_id, trace_id, camps):
+        """El text d’una línia. Els camps sense valor no hi surten."""
         ara = datetime.now(timezone.utc)
         linia = {
             'timestamp': ara.strftime('%Y-%m-%dT%H:%M:%S.') + '%03dZ' % (ara.microsecond // 1000),
@@ -256,10 +273,40 @@ class Registre:
         }
         linia.update((nom, valor) for nom, valor in camps.items() if valor is not None)
         # ensure_ascii: la línia es pot escriure a qualsevol consola i cap text no la pot partir en dues.
-        text = json.dumps(linia, ensure_ascii=True) + '\n'
-        with self.pany:
-            self.sortida.write(text)
-            self.sortida.flush()
+        return json.dumps(linia, ensure_ascii=True) + '\n'
+
+    def escriu(self, nivell, missatge, operacio, correlation_id=None, trace_id=None, **camps):
+        """Escriu una línia. Si no es pot escriure, es compta i es diu per la sortida d’errors: no atura res."""
+        if self.sortida is None or NIVELLS[nivell] < self.minim:
+            return
+        text = self.linia(nivell, missatge, operacio, correlation_id, trace_id, camps)
+        try:
+            with self.pany:
+                self.sortida.write(text)
+                self.sortida.flush()
+        except (OSError, ValueError) as exc:
+            self.fallades += 1
+            self.avisa(
+                'No s’ha pogut escriure una línia al registre.',
+                operacio,
+                correlation_id,
+                trace_id,
+                error_code=NO_ESCRIU,
+                detail=detall_de(exc),
+            )
+
+    def avisa(self, missatge, operacio, correlation_id=None, trace_id=None, **camps):
+        """Una línia d’ERROR per la sortida d’errors: el que no es pot dir al registre, o no en pot dependre."""
+        if self.errors is None:
+            return
+        text = self.linia('ERROR', missatge, operacio, correlation_id, trace_id, camps)
+        try:
+            with self.pany:
+                self.errors.write(text)
+                self.errors.flush()
+        except (OSError, ValueError):
+            # Tampoc no es pot escriure per la sortida d’errors: en queda el comptador de les mètriques.
+            self.fallades += 1
 
 
 class Metriques:
@@ -292,7 +339,7 @@ class Metriques:
                 self.escriptures[escriptura] = self.escriptures.get(escriptura, 0) + 1
             self.fallides += bool(fallida)
 
-    def text(self, registre, magatzem):
+    def text(self, registre, magatzem, auditoria=None):
         """El que es publica a `METRIQUES`."""
         with self.pany:
             peticions, errors, escriptures = dict(self.peticions), dict(self.errors), dict(self.escriptures)
@@ -354,6 +401,22 @@ class Metriques:
             'Peticions amb un usuari o una contrasenya que no són els esperats.',
             [f'cedial_autenticacions_fallides_total {fallides}'],
         )
+        metrica(
+            'cedial_errors_registre_total',
+            'counter',
+            'Línies del registre i registres d’auditoria que no s’han pogut escriure.',
+            [
+                f'cedial_errors_registre_total{{desti="auditoria"}} {auditoria.fallades if auditoria else 0}',
+                f'cedial_errors_registre_total{{desti="log"}} {registre.fallades}',
+            ],
+        )
+        if auditoria is not None:
+            metrica(
+                'cedial_auditoria_registres',
+                'gauge',
+                'Número del darrer registre d’auditoria.',
+                [f'cedial_auditoria_registres {auditoria.n}'],
+            )
         if magatzem is not None:
             fitxers, moduls = magatzem.recompte()
             metrica(
@@ -371,7 +434,7 @@ class Metriques:
         return '\n'.join(linies) + '\n'
 
 
-def registre_de(entorn, lloc, sortida):
+def registre_de(entorn, lloc, sortida, errors=None):
     """El registre que diuen les variables d’entorn: l’entorn, la versió i el nivell mínim."""
     nivell = entorn.get(NIVELL, '').strip().upper() or 'INFO'
     if nivell not in NIVELLS:
@@ -381,6 +444,7 @@ def registre_de(entorn, lloc, sortida):
         entorn.get(ENTORN, '').strip() or 'local',
         entorn.get(VERSIO, '').strip() or versio_del_lloc(lloc),
         nivell,
+        errors,
     )
 
 
@@ -420,19 +484,56 @@ class Magatzem:
             except OSError:
                 return None
 
-    def desa(self, fitxer, dades):
+    @staticmethod
+    def empremta_ara(fitxer):
+        """El SHA-256 del que hi ha al fitxer, o None si no hi és. Per a qui ja té el pany."""
+        try:
+            return hashlib.sha256(fitxer.read_bytes()).hexdigest()
+        except OSError:
+            return None
+
+    def empremta(self, fitxer):
+        """El SHA-256 del que hi ha ara al fitxer, o None si no hi és."""
+        with self.pany:
+            return self.empremta_ara(fitxer)
+
+    def empremtes(self):
+        """«carpeta/fitxer» → SHA-256 dels fitxers que hi ha. Per a qui ja té el pany."""
+        trobades = {}
+        for carpeta, noms in CARPETES.items():
+            for nom in noms:
+                empremta = self.empremta_ara(self.carpeta / carpeta / nom)
+                if empremta:
+                    trobades[carpeta + '/' + nom] = empremta
+        return trobades
+
+    # `anota(abans, despres, mida)` deixa constància de cada canvi quan ja està preparat i abans de fer-lo, amb el
+    # mateix pany: l’ordre dels registres és el dels canvis, i si no se’n pot deixar constància el canvi no es fa.
+
+    def desa(self, fitxer, dades, anota=None):
         """Escriu el fitxer sencer o no el toca: qui el llegeix alhora no en veu mai la meitat."""
         provisional = fitxer.with_name('.' + fitxer.name + '.nou')
         with self.pany:
-            provisional.write_bytes(dades)
-            os.replace(provisional, fitxer)
+            try:
+                provisional.write_bytes(dades)
+                if anota:
+                    anota(self.empremta_ara(fitxer), hashlib.sha256(dades).hexdigest(), len(dades))
+                os.replace(provisional, fitxer)
+            finally:
+                # Si no s’ha arribat a posar al seu lloc, no en queda res.
+                with suppress(OSError):
+                    provisional.unlink()
 
-    def treu(self, fitxer):
+    def treu(self, fitxer, anota=None):
         with self.pany:
+            if anota:
+                anota(self.empremta_ara(fitxer), None, None)
             fitxer.unlink(missing_ok=True)
 
-    def buida(self):
+    def buida(self, anota=None):
         with self.pany:
+            if anota:
+                anota(auditoria.empremta_del_conjunt(self.empremtes()), None, None)
             for carpeta, noms in CARPETES.items():
                 for nom in noms:
                     (self.carpeta / carpeta / nom).unlink(missing_ok=True)
@@ -526,6 +627,8 @@ class Peticio(BaseHTTPRequestHandler):
         self.inici = time.perf_counter()
         self.estat = self.codi_error = self.motiu = self.detall = self.usuari = self.escriptura = None
         self.ruta, self.operacio, self.octets, self.fallida = '', 'peticio', 0, False
+        # Els registres d’auditoria d’aquesta petició: se’n deixa una còpia al registre en acabar de respondre.
+        self.constancies = []
         # Fins que no s’han llegit les capçaleres, la petició té identificadors nous.
         self.traca = self.correlacio = secrets.token_hex(16)
         try:
@@ -589,6 +692,18 @@ class Peticio(BaseHTTPRequestHandler):
         else:
             # El que la plataforma i el monitoratge demanen cada pocs segons només s’escriu amb el nivell DEBUG.
             nivell = 'DEBUG' if self.operacio in ('salut', 'metriques') else 'INFO'
+        for constancia in self.constancies:
+            self.server.registre.escriu(
+                'INFO',
+                'Auditoria: {accio} {recurs} ({resultat}).'.format(**constancia),
+                'auditoria',
+                self.correlacio,
+                self.traca,
+                audit=True,
+                user_id=self.usuari,
+                status=constancia['estat'],
+                **{camp: constancia[camp] for camp in COPIA_AUDITORIA},
+            )
         ruta = self.ruta[:200] or None
         resum = ' '.join(part for part in [self.command, ruta, str(self.estat)] if part)
         self.server.registre.escriu(
@@ -641,7 +756,32 @@ class Peticio(BaseHTTPRequestHandler):
             # La resposta ja havia començat i no es pot canviar: només en queda la línia del registre.
             self.codi_error, self.motiu, self.detall = 'INT-500', 'La resposta s’ha interromput.', detall_de(exc)
 
+    def audita(self, accio, recurs, estat, abans=None, despres=None, mida=None):
+        """Deixa constància d’una acció sensible. Si no pot, ho diu per la sortida d’errors i `ErrorAuditoria`."""
+        if self.server.auditoria is None:
+            return
+        try:
+            self.constancies.append(
+                self.server.auditoria.anota(
+                    accio, recurs, estat, self.usuari, self.client_address[0], self.correlacio, abans, despres, mida
+                )
+            )
+        except auditoria.ErrorAuditoria as exc:
+            self.server.registre.avisa(
+                f'No s’ha pogut deixar constància a l’auditoria: {accio}.',
+                'auditoria',
+                self.correlacio,
+                self.traca,
+                error_code='AUD-500',
+                detail=detall_de(exc.__cause__ or exc),
+            )
+            raise
+
     def demana_credencial(self, amb_cos):
+        if self.fallida:
+            # Un intent queda dit a l’auditoria. Si no s’hi pot dir, la resposta és la mateixa.
+            with suppress(auditoria.ErrorAuditoria):
+                self.audita('autenticacio_fallida', self.ruta[:200], ERRORS['AUT-401'][0])
         self.error(
             'AUT-401',
             'Cal l’usuari i la contrasenya que t’han donat amb l’adreça.',
@@ -666,7 +806,7 @@ class Peticio(BaseHTTPRequestHandler):
     def publica_metriques(self, amb_cos):
         if not self.autoritzada():
             return self.demana_credencial(amb_cos)
-        text = self.server.metriques.text(self.server.registre, self.server.magatzem)
+        text = self.server.metriques.text(self.server.registre, self.server.magatzem, self.server.auditoria)
         self.envia(200, TIPUS_METRIQUES, text.encode('utf-8'), amb_cos)
 
     def salut(self, amb_cos):
@@ -732,8 +872,26 @@ class Peticio(BaseHTTPRequestHandler):
             capcaleres.append(('Content-Encoding', 'gzip'))
         self.envia(200, tipus, cos, amb_cos, capcaleres)
 
+    @staticmethod
+    def rebuig(mida, dades):
+        """Per què no es pot desar el que ha arribat: el codi de l’error i el que se’n diu. None si es pot desar."""
+        if not mida.isdigit():
+            return 'DAD-411', 'Cal dir la mida del fitxer.'
+        if int(mida) > LIMIT:
+            return 'DAD-413', f'El fitxer és massa gran: el límit és de {LIMIT // 1024} kB.'
+        if len(dades) != int(mida):
+            return 'DAD-400-INCOMPLET', 'El fitxer no ha arribat sencer.'
+        try:
+            dades.decode('utf-8')
+        except UnicodeDecodeError:
+            return 'DAD-400-UTF8', 'A les carpetes de l’expedient només s’hi desa text UTF-8.'
+        return None
+
     def canvia(self, desa):
-        """Desa un fitxer a la seva carpeta (PUT) o el treu (DELETE). `DELETE /dades/` les buida totes."""
+        """Desa un fitxer a la seva carpeta (PUT) o el treu (DELETE). `DELETE /dades/` les buida totes.
+
+        Cada acció queda dita a l’auditoria abans de fer-se: si no s’hi pot dir, no es fa.
+        """
         self.close_connection = True
         ruta, magatzem = self.ruta, self.server.magatzem
         # El cos es llegeix abans de respondre, també el d’una petició que es rebutja: si no, qui l’envia veu que
@@ -751,41 +909,46 @@ class Peticio(BaseHTTPRequestHandler):
             return self.error(
                 'DAD-404', 'Aquí no s’hi pot desar res: no és cap fitxer de les carpetes de l’expedient.', True
             )
+        accio = 'desa' if desa else 'buida' if fitxer is None else 'treu'
+        recurs = '*' if fitxer is None else fitxer.parent.name + '/' + fitxer.name
+        rebuig = self.rebuig(mida, dades) if desa else None
+        if rebuig:
+            # Un fitxer que es rebutja també queda dit. Si no s’hi pot dir, la resposta és la del rebuig.
+            with suppress(auditoria.ErrorAuditoria):
+                self.audita(accio, recurs, ERRORS[rebuig[0]][0], magatzem.empremta(fitxer))
+            return self.error(rebuig[0], rebuig[1], True)
+
+        def anota(abans, despres, escrits):
+            self.audita(accio, recurs, 200, abans, despres, escrits)
+
         try:
-            if not desa:
-                if fitxer is None:
-                    magatzem.buida()
-                else:
-                    magatzem.treu(fitxer)
-                self.escriptura = 'buida' if fitxer is None else 'treu'
-                return self.text(200, 'tret', True)
-            if not mida.isdigit():
-                return self.error('DAD-411', 'Cal dir la mida del fitxer.', True)
-            if int(mida) > LIMIT:
-                return self.error('DAD-413', f'El fitxer és massa gran: el límit és de {LIMIT // 1024} kB.', True)
-            if len(dades) != int(mida):
-                return self.error('DAD-400-INCOMPLET', 'El fitxer no ha arribat sencer.', True)
-            try:
-                dades.decode('utf-8')
-            except UnicodeDecodeError:
-                return self.error('DAD-400-UTF8', 'A les carpetes de l’expedient només s’hi desa text UTF-8.', True)
-            magatzem.desa(fitxer, dades)
-            self.escriptura = 'desa'
-            self.text(200, 'desat', True)
+            if desa:
+                magatzem.desa(fitxer, dades, anota)
+            elif fitxer is None:
+                magatzem.buida(anota)
+            else:
+                magatzem.treu(fitxer, anota)
+        except auditoria.ErrorAuditoria:
+            return self.error('AUD-500', 'No s’ha pogut registrar l’acció i no s’ha fet.', True)
         except OSError as exc:
+            # L’acció ja s’havia anotat i no s’ha pogut fer: un segon registre ho diu.
+            with suppress(auditoria.ErrorAuditoria):
+                self.audita(accio, recurs, ERRORS['DAD-500'][0], magatzem.empremta(fitxer) if fitxer else None)
             # El motiu (el disc ple, un permís) és del servidor: va al registre i no a la resposta.
-            self.error(
+            return self.error(
                 'DAD-500',
                 'El servidor no ha pogut escriure a les carpetes de l’expedient.',
                 True,
                 detall=detall_de(exc),
             )
+        self.escriptura = accio
+        self.text(200, 'desat' if desa else 'tret', True)
 
 
 class Servidor(ThreadingHTTPServer):
     daemon_threads = True
 
-    def __init__(self, adreca, lloc, credencial=None, magatzem=None, registre=None):
+    def __init__(self, adreca, lloc, credencial=None, magatzem=None, registre=None, auditoria=None):
         super().__init__(adreca, Peticio)
         self.lloc = lloc
         self.credencial = credencial
@@ -796,6 +959,8 @@ class Servidor(ThreadingHTTPServer):
         # Sense registre no s’escriu res.
         self.registre = registre or Registre()
         self.metriques = Metriques()
+        # Sense auditoria no queda constància de les accions: només per a proves i per a servir el lloc sense carpetes.
+        self.auditoria = auditoria
 
     def handle_error(self, request, client_address):
         """Una connexió que es trenca fora de cap petició: una línia del registre, i no una traça. No s’hi diu de qui."""
@@ -826,10 +991,12 @@ def main(argv=None):
     try:
         port = args.port if args.port is not None else port_de(os.environ)
         lloc, clau = carrega(args.lloc), credencial(os.environ)
-        registre = registre_de(os.environ, lloc, sys.stdout)
+        registre = registre_de(os.environ, lloc, sys.stdout, sys.stderr)
         magatzem = Magatzem(carpeta_dades(os.environ, args.dades))
-        servidor = Servidor((args.adreca, port), lloc, clau, magatzem, registre)
-    except (ErrorServidor, OSError, OverflowError) as exc:
+        # Continua la cadena de registres que hi hagi: si no la pot continuar, el servei no s’engega.
+        constancia = auditoria.Auditoria(magatzem.carpeta)
+        servidor = Servidor((args.adreca, port), lloc, clau, magatzem, registre, constancia)
+    except (ErrorServidor, auditoria.ErrorAuditoria, OSError, OverflowError) as exc:
         # Encara no hi ha servei: la línia va a la sortida d’errors, amb el que se sap de l’entorn.
         entorn = os.environ.get(ENTORN, '').strip() or 'local'
         versio = os.environ.get(VERSIO, '').strip() or 'desconeguda'
@@ -849,6 +1016,7 @@ def main(argv=None):
         files=len(servidor.lloc),
         access=acces,
         data_folder=str(magatzem.carpeta),
+        audit_records=constancia.n,
     )
     try:
         servidor.serve_forever()
