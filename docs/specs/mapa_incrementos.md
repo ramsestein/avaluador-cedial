@@ -1,8 +1,8 @@
 # Mapa de incrementos — Avaluador CEDIAL
 
-> **Estado:** propuesto, pendiente de aprobación del responsable técnico (`T-F03-01`, segunda ejecución; petición `P-001`).
+> **Estado:** propuesto, pendiente de aprobación del responsable técnico (`T-F03-01`, tercera ejecución; petición `P-001`).
 > **Contrato:** `docs/RESUMEN_PROYECTO.md` v0.3 (borrador; puerta 1 no superada). **Arquitectura:** `docs/specs/arquitectura.md`, también propuesta y pendiente de aprobación (`T-F02-01`, segunda ejecución).
-> **Commit de referencia:** `5c089f8`. Toda cita `ruta:líneas` se refiere a ese commit; el nombre entre paréntesis es el símbolo o el texto que contienen esas líneas. El estado del tablero es el de ese commit.
+> **Commit de referencia:** `9372b3d`. Toda cita `ruta:líneas` se refiere a ese commit; el nombre entre paréntesis es el símbolo o el texto que contienen esas líneas. El estado del tablero es el de ese commit (el código está congelado desde `44207d0`). La foto de `5c089f8`, que describía la segunda ejecución, se conserva en §6.1 con su rótulo.
 
 ## 1. Por qué hay un solo incremento
 
@@ -34,7 +34,7 @@ Por eso se propone un único incremento, `I01`. Un incremento posterior solo nac
 
 ## 3. Requisitos funcionales
 
-Todos los RF del resumen se asignan a `I01`. «Verificar» significa que el código ya existe y el incremento lo comprueba contra su criterio de aceptación, sin reescribirlo: lo hace `T-I01-06` (cada `CA` con su test y su resultado; `docs/specs/incrementos/I01/diseno_tecnico.md:829` (`Verificación:`)) y lo audita `T-I01-09`. «Construir», que no existía al adoptar Kodex.
+Todos los RF del resumen se asignan a `I01`. «Verificar» significa que el código ya existe y el incremento lo comprueba contra su criterio de aceptación, sin reescribirlo: lo hace `T-I01-06` (cada `CA` con su test y su resultado; `docs/specs/incrementos/I01/diseno_tecnico.md:870` (`Verificación:`)) y lo audita `T-I01-09`. «Construir», que no existía al adoptar Kodex.
 
 | RF | Qué es | Forma | Quién | CA |
 |---|---|---|---|---|
@@ -47,10 +47,10 @@ Todos los RF del resumen se asignan a `I01`. «Verificar» significa que el cód
 | RF-025 | Integridad del paquete de reglas | Verificar | `T-I01-06`, `T-I01-09` | CA-025 |
 | RF-026 | Expediente completo en el navegador | Verificar | `T-I01-06`, `T-I01-09`; el motor carga con la credencial, `T-014` | CA-026 |
 | RF-027 | Expediente en las carpetas del servidor | Verificar; los dos casos de error sin test que señalaba CA-027 los cubrió `T-F04-03` | `T-I01-06`, `T-I01-09`; entradas mal formadas, `T-009` | CA-027 |
-| RF-028 | Servir la aplicación, salud y contraseña opcional | Verificar. La salud `503` la construyó la base (`T-F04-03`) y la escritura de prueba, `T-009` | `T-I01-06`, `T-I01-09` | CA-028 |
-| RF-029 | Log estructurado, códigos de error, métricas y auditoría | **Construir**, repartido: log, correlación y códigos en la base (`T-F04-03`); métricas (`T-001`) y auditoría (`T-002`) en I01 | `T-I01-06` verifica el conjunto contra CA-029 | CA-029 |
-| RF-030 | Copia y restauración | **Construir** | `T-004` | CA-030 |
-| RF-031 | Prueba de humo de un despliegue | **Construir** | `T-005` | CA-031 |
+| RF-028 | Servir la aplicación, salud y contraseña opcional | Verificar. La salud `503` la construyó la base (`T-F04-03`) y la escritura de prueba, `T-009` | `T-I01-06`, `T-I01-09`; el motor carga con la contraseña, `T-014`; guías del producto, `T-015` | CA-028 |
+| RF-029 | Log estructurado, códigos de error, métricas y auditoría | **Construir**, repartido: log, correlación y códigos en la base (`T-F04-03`); métricas (`T-001`) y auditoría (`T-002`) en I01 | `T-I01-06` verifica el conjunto contra CA-029; guías del producto, `T-015` | CA-029 |
+| RF-030 | Copia y restauración | **Construir** | `T-004`; guías del producto, `T-015` | CA-030 |
+| RF-031 | Prueba de humo de un despliegue | **Construir** | `T-005`; guías del producto, `T-015` | CA-031 |
 
 El límite de peticiones (`T-003`, `T-011`, `T-013`) no es ningún RF: ver §8.
 
@@ -58,8 +58,8 @@ El límite de peticiones (`T-003`, `T-011`, `T-013`) no es ningún RF: ver §8.
 
 | RNF | Base | I01 | Cierre |
 |---|---|---|---|
-| RNF-001 Rendimiento | — | Prueba de carga y tiempo por módulo (`T-007`); tope de recepción (`T-011`); cola y límite configurable (`T-013`) | Informe en el entorno, `T-F06-04` |
-| RNF-002 Disponibilidad | Salud ampliada (`T-F04-03`) | Métricas para medirla (`T-001`); salud que comprueba la escritura (`T-009`); `T-003` la declara entre sus requisitos | Entorno y vigilancia: fases 9 y 10 |
+| RNF-001 Rendimiento | — | Prueba de carga y tiempo por módulo (`T-007`); tope de recepción (`T-011`, †); cola y límite configurable (`T-013`) | Informe en el entorno, `T-F06-04` |
+| RNF-002 Disponibilidad | Salud ampliada (`T-F04-03`) | Métricas para medirla (`T-001`); salud que comprueba la escritura (`T-009`, †); `T-003` la declara entre sus requisitos | Entorno y vigilancia: fases 9 y 10 |
 | RNF-003 Escalabilidad | — | Prueba con 20 y 100 clientes (`T-007`); cola de escucha (`T-013`) | `T-F06-04` |
 | RNF-004 Seguridad | Análisis estático, de dependencias y de secretos (`T-F04-02`, `T-F04-04`) | Límite de peticiones (`T-003`, `T-011`, `T-013`); endurecimiento (`T-009`); revisión de seguridad del incremento (`T-I01-07`) | Fase 7 |
 | RNF-005 Privacidad | El log no escribe cuerpos ni credenciales (`T-F04-03`) | La auditoría guarda huellas, no contenido (`T-002`) | Fase 7 |
@@ -71,7 +71,9 @@ El límite de peticiones (`T-003`, `T-011`, `T-013`) no es ningún RF: ver §8.
 | RNF-011 Copias de seguridad | — | Copia y restauración (`T-004`) | Prueba de restauración, `T-F09-04` |
 | RNF-012 Determinismo | — | Verificación (CA-001, CA-024, CA-026) | — |
 
-Fuente de la columna I01: el campo `requisitos` de cada tarea (`tareas/revision/T-001_metricas_del_servicio.md:9` (`RNF-002`), `tareas/revision/T-003_limite_de_peticiones.md:9` (`requisitos: [RNF-004, RNF-002]`), `tareas/revision/T-013_cola_de_escucha_y_limite_configurable.md:9` (`RNF-001, RNF-003, RNF-004`)).
+Fuente de la columna I01: el campo `requisitos` de cada tarea (`tareas/revision/T-001_metricas_del_servicio.md:9` (`RNF-002`), `tareas/revision/T-003_limite_de_peticiones.md:9` (`requisitos: [RNF-004, RNF-002]`), `tareas/revision/T-013_cola_de_escucha_y_limite_configurable.md:9` (`RNF-001, RNF-003, RNF-004`)), salvo las dos asignaciones marcadas con †.
+
+† **Asignaciones del propio mapa, que no salen del campo `requisitos`** (`T-011` declara solo `[RNF-004]`, `tareas/revision/T-011_tiempo_maximo_total_de_la_peticion.md:9` (`requisitos: [RNF-004]`); `T-009`, `[RNF-004, RNF-009, RNF-010]`, `tareas/revision/T-009_endurecimiento_del_servidor.md:9` (`requisitos: [RNF-004, RNF-009, RNF-010]`)). Se conservan como juicio del mapa, con otra fuente cada una: `T-011` evita que una conexión lenta retenga un hilo sin límite (`tareas/revision/T-011_tiempo_maximo_total_de_la_peticion.md:21` (`retiene un hilo del servidor sin límite`)), y RNF-001 pide que el servidor responda con rapidez a la carga prevista (`docs/RESUMEN_PROYECTO.md:200` (`RNF-001`)); `T-009` hace que `/salut` detecte que el expediente no se puede escribir (`tareas/revision/T-009_endurecimiento_del_servidor.md:45` (`/salut` escribe y borra un fichero de comprobación)), y el resumen mide RNF-002 con `/salut` (`docs/RESUMEN_PROYECTO.md:201` (`RNF-002`)). Ninguna tarea declara un RNF que el mapa no le dé. Si el responsable prefiere que la columna salga solo de `requisitos`, se quitan las dos marcas y nada más cambia.
 
 ## 5. Integraciones
 
@@ -91,7 +93,7 @@ flowchart LR
   F03 --> I0101["T-I01-01 alcance"]
   F04 --> I0101
   I0101 --> I0102["T-I01-02 diseño"] --> I0103["T-I01-03 tareas"] --> I0104["T-I01-04 auditoría de diseño y plan"]
-  I0104 --> IMPL["T-001 … T-014<br/>implementación"]
+  I0104 --> IMPL["T-001 … T-015<br/>implementación"]
   IMPL --> I0105["T-I01-05 limpieza"]
   I0105 --> I0106["T-I01-06 tests y calidad"]
   I0105 --> I0107["T-I01-07 seguridad"]
@@ -104,7 +106,7 @@ flowchart LR
   F04 --> F05
 ```
 
-Aristas: `T-F04-01` depende de `T-F02-02` (`tareas/revision/T-F04-01_estructura_del_repositorio_y_dependencias.md:7` (`depende_de: [T-F02-02]`)); `T-I01-01`, de `T-F03-02` y `T-F04-07`; `T-I01-05`, de `T-I01-04` y de las catorce tareas de implementación (`tareas/revision/T-I01-05_limpieza_del_incremento.md:7` (`T-014`)); `T-F05-01`, de `T-F04-07` y `T-I01-10` (`tareas/revision/T-F05-01_limpieza_global_de_codigo.md:7` (`depende_de: [T-F04-07, T-I01-10]`)).
+Aristas: `T-F04-01` depende de `T-F02-02` (`tareas/revision/T-F04-01_estructura_del_repositorio_y_dependencias.md:7` (`depende_de: [T-F02-02]`)); `T-I01-01`, de `T-F03-02` y `T-F04-07`; `T-I01-05`, de `T-I01-04` y de las quince tareas de implementación (`tareas/revision/T-I01-05_limpieza_del_incremento.md:7` (`T-015]`)); `T-F05-01`, de `T-F04-07` y `T-I01-10` (`tareas/revision/T-F05-01_limpieza_global_de_codigo.md:7` (`depende_de: [T-F04-07, T-I01-10]`)).
 
 Dentro de la implementación, todas dependen de `T-I01-04` y, además:
 
@@ -123,20 +125,36 @@ Dentro de la implementación, todas dependen de `T-I01-04` y, además:
 | `T-011` Tiempo máximo total de la petición | `T-009` | RNF-004 |
 | `T-012` Accesibilidad de lo que crea el JavaScript | `T-006` | RNF-006 |
 | `T-013` Cola de escucha y límite configurable | `T-007`, `T-010`, `T-011` | RNF-001, RNF-003, RNF-004 |
-| `T-014` El motor carga con contraseña | — | RF-029, RF-031, KPI-01 |
+| `T-014` El motor carga con contraseña | — | RF-026, RF-028, CA-026, CA-028 |
+| `T-015` Guías del producto al día con I01 | — | RF-028, RF-029, RF-030, RF-031, CA-028 |
 
 Fuente: líneas 8 y 9 de cada fichero de `tareas/revision/T-0nn_*.md`. No hay ciclos: cada tarea depende solo de tareas anteriores en el grafo.
 
 ### 6.1. Lo que ha pasado con el orden
 
-El responsable decidió que las fases se ejecuten seguidas y se aprueben al final (`docs/peticiones/P-001_20261214-2108.md:118` (`Todo seguido, apruebo al final`)). Kodex pide además que cada tarea espere a que sus dependencias estén en `tareas/terminadas/` (`AGENTS.md` §4). En `5c089f8`:
+El responsable decidió que las fases se ejecuten seguidas y se aprueben al final (`docs/peticiones/P-001_20261214-2108.md:119` (`Todo seguido, apruebo al final`)). Kodex pide además que cada tarea espere a que sus dependencias estén en `tareas/terminadas/` (`AGENTS.md` §4). Esta sección es una relación de hechos del historial y del tablero; **no decide si ese orden queda autorizado**: eso es de `Q-027`, `Q-177` y `Q-188`, `ABIERTA`.
 
-- **Ninguna tarea está en `tareas/terminadas/`**: todas las ejecutadas están en `tareas/revision/`, a la espera de aprobación. Ninguna dependencia está, por tanto, cumplida en el sentido de Kodex.
-- **El código de `T-001`, `T-002` y `T-003` se escribió antes que este mapa, antes de abrir I01 y antes de la auditoría de diseño y plan.** Sus commits de rojo y verde (`c5676e1`, `77d3cf3`, `b1fc5e9`, `9bdff5a`, `32c80e5`, `552385d`, `18c153e`, `645d45e`, del 2026-12-14 entre las 22:03 y las 22:34) son anteriores, en la historia, al commit de este mapa (`c98b711`), al de `T-I01-01` (`d96896e`), al que creó los ficheros de esas tareas (`d1997d7`, `T-I01-03`) y al de `T-I01-04` (`a9442c3`), comprobado con `git merge-base --is-ancestor`. Si «Todo seguido» autoriza ese orden o esas tareas se repiten es `Q-027`, `ABIERTA`.
-- **`T-I01-04` está en revisión**, no aprobada, y las catorce tareas de implementación se ejecutaron igualmente.
-- **`T-I01-05`, `T-F05-01` y `T-F05-02` están en revisión** (commits `796e61b`, `4051fdb`, `5c089f8`) aunque `T-F05-01` depende de `T-I01-10`, que no se ha ejecutado.
+**A) Lo que no cambia con el commit.** `T-001`, `T-002` y `T-003`: su código se escribió antes que este mapa, antes de abrir I01 y antes de la auditoría de diseño y plan. Sus commits de rojo y verde (`c5676e1`, `77d3cf3`, `b1fc5e9`, `9bdff5a`, `32c80e5`, `552385d`, `18c153e`, `645d45e`, del 2026-12-14 entre las 22:03 y las 22:34) son anteriores, en la historia, al commit de este mapa (`c98b711`), al de `T-I01-01` (`d96896e`), al que creó los ficheros de esas tareas (`d1997d7`, `T-I01-03`) y al de `T-I01-04` (`a9442c3`), comprobado con `git merge-base --is-ancestor`. Si «Todo seguido» autoriza ese orden o esas tareas se repiten es `Q-027`. Ninguna tarea está en `tareas/terminadas/`: todas las ejecutadas están en `tareas/revision/` y ninguna dependencia está, por tanto, cumplida en el sentido de Kodex.
 
-La primera ejecución de este mapa decía que «el orden del grafo se respeta»: no era cierto para `T-001` … `T-003` (dictamen de `T-F03-02`, H-01).
+**B) Foto de `5c089f8`** (la que describía la segunda ejecución del mapa). Tareas de las fases 5 a 10 en revisión: 4 (`T-F05-01`, `T-F05-02`, `T-F07-04`, `T-F09-01`), y 3 de ellas con una dependencia sin ejecutar:
+
+- `T-F05-01` depende de `T-I01-10`, que está pendiente (`tareas/revision/T-F05-01_limpieza_global_de_codigo.md:7` (`depende_de: [T-F04-07, T-I01-10]`)); y `T-I01-05` y `T-F05-02` pasaron a revisión sin cerrar I01 (commits `796e61b`, `4051fdb`, `5c089f8`): `Q-177`.
+- `T-F07-04` se ejecutó sin `T-F06-07`, y `T-F09-01` sin `T-F08-05`, ambas pendientes en esa foto: `Q-188`.
+- `T-I01-04` estaba en revisión, no aprobada, y las catorce tareas de implementación de entonces (`T-001` … `T-014`) se ejecutaron igualmente.
+
+**C) Estado a `9372b3d`** (el de este mapa).
+
+- `T-I01-04` … `T-I01-08` están en revisión; `T-I01-09` y `T-I01-10` están pendientes.
+- `T-015` se creó (`30780e3`, 2026-12-15 01:01) después de la segunda auditoría de diseño y plan (`a40900b`, 00:55) y después de que `T-I01-05`, que hoy depende de ella (`tareas/revision/T-I01-05_limpieza_del_incremento.md:7` (`T-015]`)), pasara a revisión (`796e61b`, 00:33); se ejecutó en `cfb7982` (01:02). Las quince tareas de implementación están en revisión.
+- **27 tareas de las fases 5 a 10 están en revisión** con `T-I01-09` y `T-I01-10` pendientes, cuando el grafo pone todo el cierre después de `T-I01-10` (§6, `I0110 --> F05`).
+- **7 de esas 27 tienen una dependencia sin ejecutar** (en `tareas/pendientes/`): `T-F05-01` ← `T-I01-10`; `T-F06-01`, `T-F06-04` y `T-F06-05` ← `T-F05-03`; `T-F06-07` ← `T-F06-06`; `T-F07-07` ← `T-F07-05`; `T-F09-01` ← `T-F08-05`.
+- La cifra baja de 10 a 7 respecto de `b1ab940` (la que contó la auditoría `T-F03-02`, con 26 y 10) porque `T-F06-07` pasó a revisión (`a7dee0e`) y con ello `T-F07-01`, `T-F07-02`, `T-F07-04` y `T-F07-06` ya no dependen de una tarea pendiente. El orden no se ha corregido: se ha movido el hueco.
+
+*Método* (guion `tablero.py`, de solo lectura, en la carpeta de trabajo fuera del repositorio): para cada commit lee con `git ls-tree` y `git show` los ficheros `tareas/*/T-*.md`; la carpeta da el estado (`revision` o `pendientes`; `terminadas` está vacía) y el campo `depende_de` de la cabecera, las dependencias. «Fases 5 a 10» son los ID `T-F05-…` a `T-F10-…`. «Dependencia sin ejecutar» es una dependencia en `tareas/pendientes/`; una en revisión no cuenta, porque se ha ejecutado aunque no esté aprobada. Resultado por commit (fases 5 a 10 en revisión / con dependencia sin ejecutar): `5c089f8`, 4 / 3; `b1ab940`, 26 / 10; `9372b3d`, 27 / 7. Los 26 y 10 de `b1ab940` coinciden con los de la auditoría.
+
+Las preguntas que cubren esto: `Q-027` (`T-001` … `T-003`), `Q-177` (`T-I01-05`, `T-F05-01`, `T-F05-02`) y `Q-188` (el resto, y `T-015`). Ninguna está respondida.
+
+La primera ejecución de este mapa decía que «el orden del grafo se respeta»: no era cierto para `T-001` … `T-003` (dictamen de `T-F03-02`, H-01). La segunda contaba lo que pasó de forma incompleta (H-12).
 
 ## 7. Comprobación de cobertura
 
@@ -153,9 +171,9 @@ La primera ejecución de este mapa decía que «el orden del grafo se respeta»:
 | Discordancia | Dónde | Pregunta |
 |---|---|---|
 | **El límite de peticiones no tiene requisito.** `T-003`, `T-011` y `T-013` lo construyen y declaran RNF-004 y RNF-002, pero ninguno de los dos, ni RF-029, contiene un límite de peticiones ni sus umbrales | §3, §4; `docs/specs/api/README.md` §6 | `Q-026` y `Q-042`, `ABIERTA` |
-| **Código antes de su tarea, del mapa y de su auditoría** (§6.1) | §6.1 | `Q-027`, `ABIERTA` |
-| **Qué commit describen la base y este mapa.** Esta ejecución describe `5c089f8`; la primera describía `73e21de` | Cabecera | `Q-062`, `ABIERTA` |
-| **Si `T-009` … `T-013` cambian decisiones base** (salud, campos del log, configuración del CI, variable nueva) | §4 | `Q-054` y `Q-085`, `ABIERTA` |
+| **Código antes de su tarea, del mapa y de su auditoría; fases 5 a 10 ejecutadas antes de cerrar I01** (§6.1) | §6.1 | `Q-027` (`T-001` … `T-003`), `Q-177` (`T-I01-05`, `T-F05-01`, `T-F05-02`) y `Q-188` (el resto, `T-015` incluida), `ABIERTA` |
+| **Qué commit describen la base y este mapa.** Esta ejecución describe `9372b3d`; la segunda describía `5c089f8` y la primera, `73e21de` | Cabecera | `Q-062`, `ABIERTA` |
+| **Si `T-009` … `T-014` cambian decisiones base** (salud, campos del log, configuración del CI, variable nueva; `T-014`, que el diseño no nombra) | §4 | `Q-054` y `Q-085` (`T-009` … `T-013`), `Q-172` (`T-014`), `ABIERTA` |
 | **I01 no tiene ejecución del CI** (RNF-007) | §4 | `Q-044`, `ABIERTA` |
 | **El mapa se apoya en una base no aprobada** (`T-F02-02` la dictaminó `REJECTED`; esta ejecución la corrige, pero sigue sin aprobar) | Cabecera | Decisión del responsable sobre `T-F02-01`; sin pregunta nueva |
 

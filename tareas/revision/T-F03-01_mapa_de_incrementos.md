@@ -52,6 +52,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 |---|---|---|
 | 2026-12-14 | [`T-F03-01_20261214-2203.md`](../../docs/logs/T-F03-01_20261214-2203.md) | Mapa escrito en `docs/specs/mapa_incrementos.md`: un único incremento `I01` con RF-001 … RF-031; los 12 RNF y las 4 INT, asignados a la base, a I01 o al cierre. CT-14: propuesto PASS tras la auditoría `T-F03-02`. Pendiente de aprobación |
 | 2026-12-15 | [`T-F03-01_20261215-0113`](../../docs/logs/T-F03-01_20261215-0113.md) | Mapa de incrementos re-sincronizado: arista F02→F04, RNF-002, T-001…T-014 con dependencias y requisitos, §6.1 cuenta el orden real (código de T-001…T-003 anterior al mapa; Q-027). Resueltos H-02, H-04…H-07 de T-F03-02. CT-14 PENDING. Pregunta Q-177. |
+| 2026-12-15 | [`T-F03-01_20261215-0140`](../../docs/logs/T-F03-01_20261215-0140.md) | Tercera ejecución, por la auditoría T-F03-02 (H-08…H-12): T-015 en el mapa, requisitos de T-014 al día, dos asignaciones de RNF justificadas como juicio del mapa, §8 cita Q-172, Q-177, Q-188, §6.1 completo con el estado del tablero. Grafo igual a los depende_de, sin ciclos. CT-14 PENDING. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
