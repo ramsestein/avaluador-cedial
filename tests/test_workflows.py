@@ -15,7 +15,8 @@ PORTAL = (ROOT / '.github/workflows/portal.yml').read_text(encoding='utf-8')
 PROVES = (ROOT / '.github/workflows/tests.yml').read_text(encoding='utf-8')
 QUALITAT = (ROOT / '.github/workflows/qualitat.yml').read_text(encoding='utf-8')
 CODEQL = (ROOT / '.github/workflows/codeql.yml').read_text(encoding='utf-8')
-TOTS = {'portal': PORTAL, 'tests': PROVES, 'qualitat': QUALITAT, 'codeql': CODEQL}
+DESPLEGAMENT = (ROOT / '.github/workflows/desplegament.yml').read_text(encoding='utf-8')
+TOTS = {'portal': PORTAL, 'tests': PROVES, 'qualitat': QUALITAT, 'codeql': CODEQL, 'desplegament': DESPLEGAMENT}
 BATERIA = 'python -m unittest discover -s tests'
 
 
@@ -128,6 +129,45 @@ class PortalWorkflowTests(unittest.TestCase):
         self.assertIsNotNone(comentari)
         for text in ['GitHub Actions', 'Sliplane', 'main']:
             self.assertIn(text, comentari.group(1))
+
+
+class DesplegamentWorkflowTests(unittest.TestCase):
+    """Després de cada desplegament, una persona passa la prova de fum contra el servei desplegat (RF-031).
+
+    El desplegament el fa la plataforma des de la branca principal (ADR-003): aquí no es desplega res.
+    """
+
+    def test_it_is_started_by_a_person_and_by_nothing_else(self):
+        disparadors = re.search(r'^on:\n((?:  .*\n|\n)+)', DESPLEGAMENT, re.M).group(1)
+        self.assertEqual(re.findall(r'^  (\w+):', disparadors, re.M), ['workflow_dispatch'])
+
+    def test_it_runs_the_smoke_test_against_the_address_it_is_given(self):
+        (pas,) = [pas for pas in steps(job(DESPLEGAMENT, 'fum')) if 'portal/fum.py' in pas]
+        self.assertIn('python portal/fum.py "$ADRECA"', pas)
+        self.assertIn('ADRECA: ${{ inputs.adreca }}', pas)
+        self.assertEqual(condition(pas), '')
+        self.assertNotIn('continue-on-error', DESPLEGAMENT)
+
+    def test_what_the_person_writes_is_never_part_of_a_command(self):
+        # El que escriu qui llança el flux arriba per l’entorn. Dins d’una ordre s’interpretaria com a ordre.
+        ordres = re.findall(r'^        run: (?:\|\n((?:          .*\n)+)|(.*)\n)', DESPLEGAMENT, re.M)
+        self.assertTrue(ordres)
+        for bloc, linia in ordres:
+            self.assertNotIn('${{', bloc + linia)
+
+    def test_the_password_comes_from_the_secrets_of_the_repository(self):
+        (pas,) = [pas for pas in steps(job(DESPLEGAMENT, 'fum')) if 'portal/fum.py' in pas]
+        self.assertIn('CEDIAL_USUARI: ${{ secrets.CEDIAL_USUARI }}', pas)
+        self.assertIn('CEDIAL_CONTRASENYA: ${{ secrets.CEDIAL_CONTRASENYA }}', pas)
+        # Enlloc més: ni com a entrada del flux ni escrita al fitxer.
+        self.assertEqual(DESPLEGAMENT.count('CEDIAL_CONTRASENYA'), 2)
+        self.assertNotIn('contrasenya:', DESPLEGAMENT.split('\njobs:\n')[0].lower())
+
+    def test_it_deploys_nothing(self):
+        self.assertEqual(jobs(DESPLEGAMENT), ['fum'])
+        self.assertNotRegex(DESPLEGAMENT, r': write\b')
+        for paraula in ['sliplane.io/api', 'docker', 'deploy-pages']:
+            self.assertNotIn(paraula, DESPLEGAMENT)
 
 
 class QualitatWorkflowTests(unittest.TestCase):
