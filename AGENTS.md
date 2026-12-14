@@ -34,7 +34,7 @@ Las secciones 1, 2 y 17 son las de este proyecto (las completó la tarea `T-F04-
 | Logging | `Registre` en `portal/serveix.py`: una línea JSON por petición, por la salida estándar | — |
 | Monitorización | `/salut` y lo que añade el incremento `I01` (métricas, auditoría). Sin plataforma externa (ADR-008) | — |
 | Infraestructura | Sliplane, que construye desde GitHub con Railpack (`railpack.json`). Sin Dockerfile (ADR-003) | — |
-| CI/CD | GitHub Actions: `Proves`, `Qualitat`, `CodeQL` y `Portal` (`.github/workflows/`) | — |
+| CI/CD | GitHub Actions: `Proves`, `Qualitat`, `CodeQL`, `Portal` y `Verifica el desplegament`, que se lanza a mano después de cada despliegue (`.github/workflows/`). El despliegue lo hace Sliplane desde la rama principal | — |
 | Calidad (solo desarrollo) | `ruff`, `mypy`, `coverage`, `pylint`, `pip-audit`, fijadas con huellas en `requirements-dev.txt` | Las del fichero |
 
 **Comandos del proyecto** (desde la raíz):
