@@ -50,7 +50,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-14 | [`T-F03-02_20261214-2317.md`](../../docs/logs/T-F03-02_20261214-2317.md) | Auditoría independiente del mapa de incrementos sobre ba74abb: dictamen propuesto REJECTED (1 PASS, 1 FAIL, 1 PENDING). Hallazgos H-01…H-07. CT-14 PENDING. Sin preguntas nuevas (bloquean Q-026, Q-027, Q-062). |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
