@@ -91,8 +91,11 @@ class LlocEnllacatTests(unittest.TestCase):
                         r'motor/(?:index\.html|expedient\.js|pont\.js|treballador\.mjs)',
                     )
 
-    def test_with_the_engine_the_two_tools_get_one_addition_and_nothing_else(self):
-        self.assertEqual(sorted(construeix.AFEGITS), ['formulari/index.html', 'revisor/index.html'])
+    def test_with_the_engine_the_three_tools_get_one_addition_and_nothing_else(self):
+        # T-020: el pipeline també rep el pont, per llegir el recorregut de l’expedient.
+        self.assertEqual(
+            sorted(construeix.AFEGITS), ['formulari/index.html', 'pipeline/index.html', 'revisor/index.html']
+        )
         for rel, (davant, afegit) in construeix.AFEGITS.items():
             with self.subTest(fitxer=rel):
                 original = (self.sense / rel).read_text(encoding='utf-8')
@@ -106,7 +109,7 @@ class LlocEnllacatTests(unittest.TestCase):
                 for desti in destins:
                     resolt = (self.amb / rel).parent.joinpath(desti).resolve()
                     self.assertTrue(resolt.is_file() and self.amb.resolve() in resolt.parents, desti)
-        for rel in ['formulari/index.html', 'revisor/index.html']:
+        for rel in ['formulari/index.html', 'pipeline/index.html', 'revisor/index.html']:
             with self.subTest(pont=rel):
                 pagina = (self.amb / rel).read_text(encoding='utf-8')
                 # El pont va al final, després dels scripts de la pàgina: en fa servir el que exposen.
@@ -116,9 +119,14 @@ class LlocEnllacatTests(unittest.TestCase):
                 self.assertRegex(
                     pagina[pagina.index(construeix.PONT) + len(construeix.PONT) :], r'\A</body>\s*</html>\s*\Z'
                 )
-        # El revisor ja carrega les empremtes que la sessió necessita; el formulari no en calcula cap.
+        # El revisor ja carrega les empremtes que la sessió necessita; el formulari no en calcula cap. El pipeline
+        # les carrega amb el pont: sense elles no sabria quins mòduls avaluats són vigents.
         self.assertIn(
             '<script src="antecedents.js"></script>', (self.amb / 'revisor/index.html').read_text(encoding='utf-8')
+        )
+        self.assertEqual(
+            re.findall(r'<script src="([^"]+)"', (self.amb / 'pipeline/index.html').read_text(encoding='utf-8')),
+            ['../revisor/antecedents.js', '../dades/expedient.js', '../motor/expedient.js', '../motor/pont.js'],
         )
         # La portada de l’aplicació completa és la del repositori, tal qual: el circuit hi és al navegador.
         self.assertEqual((self.amb / 'index.html').read_bytes(), (ROOT / 'index.html').read_bytes())
@@ -163,7 +171,11 @@ class LlocEnllacatTests(unittest.TestCase):
 
     def test_the_bridge_uses_only_what_the_pages_expose(self):
         pont, client = text('motor/pont.js'), text('motor/expedient.js')
-        revisor, formulari = text('revisor/index.html'), text('formulari/index.html')
+        revisor, formulari, pipeline = (
+            text('revisor/index.html'),
+            text('formulari/index.html'),
+            text('pipeline/index.html'),
+        )
         contractes = (
             re.search(r'window\.CEDIAL_REVISOR_CONTRACT=\{(.*?)\};\n', revisor).group(1)
             + ','
@@ -189,6 +201,9 @@ class LlocEnllacatTests(unittest.TestCase):
         for nom in cridats:
             with self.subTest(funcio=nom):
                 self.assertRegex(contractes, r'(?:^|,)%s[:,]' % nom)
+        exposa = re.search(r'window\.CEDIAL_PIPELINE=\{([^}]*)\}', pipeline).group(1).split(',')
+        self.assertEqual(set(re.findall(r'\bpipeline\.(\w+)\(', pont)), {'expedient'})
+        self.assertIn('expedient', exposa)
         actors = re.search(r'window\.CEDIAL_ACTORS=\{([^}]*)\}', text('revisor/actors-rols.js')).group(1).split(',')
         self.assertLessEqual(set(re.findall(r'\bactors\.(\w+)\(', client)), set(actors))
         # Elements de les pàgines que el pont fa servir, a part dels que ell mateix crea.
@@ -206,11 +221,13 @@ class LlocEnllacatTests(unittest.TestCase):
                 'clinic-barra',
                 'save',
                 'out',
+                'clear',
+                'ordres',
             },
         )
         for ident in demanats:
             with self.subTest(element=ident):
-                self.assertRegex(revisor + formulari, r'\bid="%s"' % ident)
+                self.assertRegex(revisor + formulari + pipeline, r'\bid="%s"' % ident)
 
     def test_the_form_hands_over_exactly_what_it_downloads(self):
         formulari, pont = text('formulari/index.html'), text('motor/pont.js')
@@ -831,7 +848,7 @@ class Fil{
 global.Worker=Fil;
 // Una pàgina nova: el DOM de l’eina, el que hi ha a la sessió i el contracte que exposa.
 // «carpetes»: el que el servidor de l’aplicació hauria escrit a window.CEDIAL_DADES abans de carregar la pàgina.
-function pagina({sessio,magatzem=true,revisor,formulari,confirma=true,carpetes}){
+function pagina({sessio,magatzem=true,revisor,formulari,pipeline,confirma=true,carpetes}){
   perId={};fils=[];escoltes={};peticions=[];baixades=[];
   const document={head:element('head'),body:element('body'),createElement:element,getElementById:id=>perId[id]||null};
   const dades=new Map(sessio?[['cedial-expedient-sessio',JSON.stringify({format:'cedial-expedient-sessio-1.0',moduls:{},...sessio})]]:[]);
@@ -850,6 +867,10 @@ function pagina({sessio,magatzem=true,revisor,formulari,confirma=true,carpetes})
   if(revisor){const eines=posa(main,'div'),desaPagina=posa(eines,'button','save');desaPagina.textContent='Desa supervisió';
     desaPagina.onclick=()=>{baixades.push('registre-supervisio.json');perId.out.textContent='Registre de supervisió desat.'};posa(eines,'div','out');
     posa(main,'p','status');posa(main,'section','antecedents');posa(main,'div','antecedentStatus');posa(main,'input','m06Expedient').value='EXP-1'}
+  // El pipeline: la pàgina de veritat (el seu script), amb els elements que fa servir.
+  else if(pipeline){const cap=posa(main,'section');posa(cap,'input','file');posa(cap,'button','clear');posa(cap,'p','status').textContent='Encara no hi ha cap expedient carregat.';
+    posa(main,'section','summary');posa(posa(main,'section'),'div','pipeline');const ordres=posa(posa(main,'section'),'details','ordres');ordres.open=true;
+    posa(ordres,'p','next');posa(ordres,'pre','command');vm.runInThisContext(pipeline,{filename:'pipeline/index.html'})}
   else{posa(posa(main,'div'),'span','save-status');posa(posa(main,'div'),'div','summary')}
   for(const rel of ['revisor/antecedents.js','motor/expedient.js','motor/pont.js'])vm.runInThisContext(fs.readFileSync(rel,'utf8'),{filename:rel});
   const desat=()=>JSON.parse(dades.get('cedial-expedient-sessio')||'null');
@@ -1049,6 +1070,22 @@ const out={};
   p=pagina({revisor:revisor({fets:{Q01:{}}})});
   await pulsa('Desa supervisió');
   out.desaPestanya={baixades:[...baixades],exporta:await pulsa('Exporta el registre de supervisió'),pregunta:pregunta()};
+
+  // --- Pipeline: el recorregut de l’expedient de les carpetes, i on s’avaluen els mòduls següents ---------------
+  const recorregut=()=>{const continua=p.id('pontContinua');return {status:p.text('status'),ruta:p.id('pipeline').innerHTML,resum:p.id('summary').innerHTML,
+    obert:p.id('ordres').open,continua:continua?continua.children.map(node=>node.tag==='a'?[node.textContent,node.attrs.href,typeof node.onclick]:node.textContent):null,
+    davant:continua?continua.parentNode.children.indexOf(continua)<continua.parentNode.children.indexOf(p.id('ordres')):null}};
+  p=pagina({pipeline:input.pipeline,carpetes:input.carpetes});
+  out.pipeline={carpetes:recorregut(),barra:tots(p.document.body.firstChild,node=>node.tag==='a').map(a=>a.attrs['aria-current']||'')};
+  // Un fitxer carregat ocupa el recorregut; «Neteja» hi torna l’expedient.
+  p.window.CEDIAL_PIPELINE.render({modul:'M08',estat:'sistema_ia',seguent_modul:['M09']},'resultat.json');
+  out.pipeline.fitxer=p.id('pipeline').innerHTML.includes('<strong>M09</strong>');
+  p.id('clear').onclick();
+  out.pipeline.neteja=recorregut();
+  p=pagina({pipeline:input.pipeline,carpetes:{formulari:{},revisio:{}}});
+  out.pipeline.buit=recorregut();
+  p=pagina({pipeline:input.pipeline});
+  out.pipeline.pestanya=recorregut().status;
 })().then(()=>process.stdout.write(JSON.stringify(out)),error=>{console.error(error);process.exit(1)});
 '''
 
@@ -1056,8 +1093,20 @@ const out={};
 class PontTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        m05 = next(pas for pas in demo()[0] if pas['modul'] == 'M05')
-        cls.out = node(PONT, {'m05': m05})
+        passos = {pas['modul']: pas for pas in demo()[0]}
+        m05 = passos['M05']
+        # El pipeline amb un expedient a les carpetes: M00 i M01 vigents, i M06 sense el M05 amb què es va avaluar.
+        carpetes = {
+            modul: {
+                'entrada.json': passos[modul]['entrada'],
+                'resultat.json': passos[modul]['resultat'],
+                'informe.md': passos[modul]['informe'],
+                'resum.txt': 'resum',
+            }
+            for modul in ['M00', 'M01', 'M06']
+        }
+        pipeline = re.search(r'<script>\n(.*?)</script>', text('pipeline/index.html'), re.S).group(1)
+        cls.out = node(PONT, {'m05': m05, 'pipeline': pipeline, 'carpetes': carpetes})
         cls.unitat = json.loads(m05['entrada'])['unitat']['id']
 
     def test_the_form_shows_the_circuit_and_hands_its_answers_to_the_reviewer(self):
@@ -1328,6 +1377,52 @@ class PontTests(unittest.TestCase):
         self.assertEqual(
             self.out['desaBuida'], {'out': 'No hi ha cap revisió carregada per desar.', 'peticions': [], 'baixades': []}
         )
+
+    def test_the_pipeline_shows_the_route_of_the_folders_and_where_to_evaluate_next(self):
+        # T-020 (RF-023, RF-027): el pipeline llegeix l’expedient de les carpetes en obrir-se.
+        pipeline = self.out['pipeline']
+        carpetes = pipeline['carpetes']
+        self.assertEqual(
+            carpetes['status'], 'Recorregut de les carpetes de l’expedient: 3 mòduls avaluats, un desfasat.'
+        )
+        self.assertEqual(
+            re.findall(r'<div class="module( \w+)?"><strong>(M\d\d)</strong>', carpetes['ruta']),
+            [(' ready', 'M00'), (' ready', 'M01'), (' stop', 'M06'), ('', 'M02')],
+        )
+        self.assertIn('M05 no és a l’expedient', carpetes['ruta'])
+        self.assertIn('3 de 19', carpetes['resum'])
+        self.assertIn('EXP-DEMO-2026-001', carpetes['resum'])
+        # Com continuar: a la pàgina de l’expedient, al navegador (RF-026). L’ordre de terminal queda plegada.
+        self.assertEqual(
+            carpetes['continua'],
+            [
+                'Avalua M02 a la ',
+                ['pàgina de l’expedient', '../motor/index.html', 'function'],
+                ', aquí al navegador, sense línia d’ordres.',
+            ],
+        )
+        self.assertEqual((carpetes['obert'], carpetes['davant']), (False, True))
+        # Cap pas del circuit no és el pipeline.
+        self.assertEqual(pipeline['barra'], ['', '', ''])
+        # Un fitxer carregat es mostra com abans, i «Neteja» torna al recorregut de l’expedient.
+        self.assertTrue(pipeline['fitxer'])
+        self.assertEqual(pipeline['neteja'], carpetes)
+
+    def test_the_pipeline_without_evaluated_modules_says_where_to_start(self):
+        buit = self.out['pipeline']['buit']
+        self.assertEqual(buit['status'], 'Cap mòdul avaluat a les carpetes de l’expedient.')
+        self.assertIn('encara no té cap mòdul avaluat', buit['ruta'])
+        self.assertEqual(
+            buit['continua'],
+            [
+                'Comença pel ',
+                ['formulari', '../formulari/index.html', 'function'],
+                ', o posa l’expedient sintètic a la ',
+                ['pàgina de l’expedient', '../motor/index.html', 'function'],
+                ' i avalua’l, aquí al navegador.',
+            ],
+        )
+        self.assertEqual(self.out['pipeline']['pestanya'], 'Cap mòdul avaluat en aquesta pestanya.')
 
     def test_in_the_tab_save_review_keeps_downloading_the_record(self):
         # T-019: sense les carpetes, baixar el registre és l’única manera de conservar la revisió.

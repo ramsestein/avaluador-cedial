@@ -263,6 +263,18 @@ class PipelineTests(unittest.TestCase):
             self.assertIn('no conté un objecte JSON', self.views[name]['error'])
         self.assertTrue(self.hidden_rule)
 
+    def test_the_command_sits_in_a_block_open_in_the_repository_page(self):
+        # T-020: la pàgina del repositori, que s’obre sola, mostra l’ordre com abans; al lloc amb el motor el pont
+        # plega el bloc i porta a avaluar a la pàgina de l’expedient.
+        pagina = (ROOT / 'pipeline/index.html').read_text(encoding='utf-8')
+        bloc = re.search(
+            r'<details id="ordres" open>\s*<summary>Amb la línia d’ordres</summary>(.*?)</details>', pagina, re.S
+        )
+        self.assertIsNotNone(bloc)
+        for ident in ['next', 'command']:
+            with self.subTest(element=ident):
+                self.assertIn('id="%s"' % ident, bloc.group(1))
+
 
 if __name__ == '__main__':
     unittest.main()
