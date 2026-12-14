@@ -196,7 +196,17 @@ class LlocEnllacatTests(unittest.TestCase):
         demanats = set(re.findall(r"\$\('([\w-]+)'\)", pont)) - propis
         self.assertEqual(
             demanats,
-            {'save-status', 'summary', 'antecedents', 'antecedentStatus', 'm06Expedient', 'status', 'clinic-barra'},
+            {
+                'save-status',
+                'summary',
+                'antecedents',
+                'antecedentStatus',
+                'm06Expedient',
+                'status',
+                'clinic-barra',
+                'save',
+                'out',
+            },
         )
         for ident in demanats:
             with self.subTest(element=ident):
@@ -796,7 +806,7 @@ PONT = r'''
 const fs=require('fs'),vm=require('vm');
 const input=JSON.parse(fs.readFileSync(0,'utf8'));
 const tick=()=>new Promise(resol=>setImmediate(resol));
-let perId,fils,escoltes,resposta,peticions;
+let perId,fils,escoltes,resposta,peticions,baixades;
 let desa=()=>({ok:true,status:200,text:async()=>'desat',json:async()=>JSON.parse(formulari)});
 function element(tag){
   return {tag,children:[],attrs:{},parentNode:null,hidden:false,disabled:false,className:'',textContent:'',value:'',
@@ -822,7 +832,7 @@ global.Worker=Fil;
 // Una pàgina nova: el DOM de l’eina, el que hi ha a la sessió i el contracte que exposa.
 // «carpetes»: el que el servidor de l’aplicació hauria escrit a window.CEDIAL_DADES abans de carregar la pàgina.
 function pagina({sessio,magatzem=true,revisor,formulari,confirma=true,carpetes}){
-  perId={};fils=[];escoltes={};peticions=[];
+  perId={};fils=[];escoltes={};peticions=[];baixades=[];
   const document={head:element('head'),body:element('body'),createElement:element,getElementById:id=>perId[id]||null};
   const dades=new Map(sessio?[['cedial-expedient-sessio',JSON.stringify({format:'cedial-expedient-sessio-1.0',moduls:{},...sessio})]]:[]);
   const window={CEDIAL_REVISOR_CONTRACT:revisor,CEDIAL_FORMULARI_CONTRACT:formulari,location:{href:'aquí'},confirm:()=>confirma,
@@ -836,7 +846,10 @@ function pagina({sessio,magatzem=true,revisor,formulari,confirma=true,carpetes})
   }
   global.window=window;global.document=document;
   const main=posa(document.body,'main');
-  if(revisor){posa(main,'p','status');posa(main,'section','antecedents');posa(main,'div','antecedentStatus');posa(main,'input','m06Expedient').value='EXP-1'}
+  // El revisor, amb el botó «Desa supervisió» de la pàgina: baixa el registre i ho diu a «out».
+  if(revisor){const eines=posa(main,'div'),desaPagina=posa(eines,'button','save');desaPagina.textContent='Desa supervisió';
+    desaPagina.onclick=()=>{baixades.push('registre-supervisio.json');perId.out.textContent='Registre de supervisió desat.'};posa(eines,'div','out');
+    posa(main,'p','status');posa(main,'section','antecedents');posa(main,'div','antecedentStatus');posa(main,'input','m06Expedient').value='EXP-1'}
   else{posa(posa(main,'div'),'span','save-status');posa(posa(main,'div'),'div','summary')}
   for(const rel of ['revisor/antecedents.js','motor/expedient.js','motor/pont.js'])vm.runInThisContext(fs.readFileSync(rel,'utf8'),{filename:rel});
   const desat=()=>JSON.parse(dades.get('cedial-expedient-sessio')||'null');
@@ -1009,6 +1022,33 @@ const out={};
   let aturatPestanya=false;
   tots(p.document.body.firstChild,node=>node.tag==='a')[2].onclick({preventDefault(){aturatPestanya=true}});
   out.pestanya={aturat:aturatPestanya,revisio:typeof p.desat().revisio,primer:typeof tots(p.document.body.firstChild,node=>node.tag==='a')[1].onclick};
+
+  // --- «Desa supervisió»: amb les carpetes desa la revisió al servidor; baixar el registre és un botó a part ---
+  const pulsa=async text=>{const boto=tots(p.document.body,node=>node.tag==='button'&&node.textContent===text)[0];if(!boto)return 'sense botó';await boto.onclick();return 'premut'};
+  const pregunta=()=>{let feta='';p.window.confirm=missatge=>{feta=missatge;return false};p.id('pontFormulariNou').onclick();return feta};
+  c=revisor();
+  p=pagina({revisor:c,carpetes:{formulari:{'formulari.json':formulari},revisio:{'revisio.json':revisio}}});
+  c.fets={Q01:{estat:'verificat'},Q02:{estat:'verificat'}};
+  const desant=pulsa('Desa supervisió');
+  out.desaCarpetes={mentre:p.text('out')};
+  await desant;await espera();
+  out.desaCarpetes.desat={out:p.text('out'),peticions:[...peticions],baixades:[...baixades],
+    botons:tots(p.document.body,node=>node.tag==='button').map(boto=>boto.textContent).slice(0,2)};
+  out.desaCarpetes.exporta=[await pulsa('Exporta el registre de supervisió'),[...baixades]];
+  out.desaCarpetes.pregunta=pregunta();
+  desa=()=>({ok:false,status:500,text:async()=>''});
+  c.fets={Q01:{}};
+  await pulsa('Desa supervisió');await espera();
+  out.desaCarpetes.noDesat=p.text('out');
+  desa=()=>({ok:true,status:200,text:async()=>'desat',json:async()=>JSON.parse(formulari)});
+  // Sense cap revisió carregada no hi ha res a desar.
+  p=pagina({revisor:revisor(),carpetes:{formulari:{},revisio:{}}});
+  await pulsa('Desa supervisió');await espera();
+  out.desaBuida={out:p.text('out'),peticions:[...peticions],baixades:[...baixades]};
+  // A la pestanya, el botó continua baixant el registre: és l’única manera de conservar la revisió.
+  p=pagina({revisor:revisor({fets:{Q01:{}}})});
+  await pulsa('Desa supervisió');
+  out.desaPestanya={baixades:[...baixades],exporta:await pulsa('Exporta el registre de supervisió'),pregunta:pregunta()};
 })().then(()=>process.stdout.write(JSON.stringify(out)),error=>{console.error(error);process.exit(1)});
 '''
 
@@ -1263,6 +1303,37 @@ class PontTests(unittest.TestCase):
             revisor['recuperada'],
             ['S’ha recuperat la revisió en curs de les carpetes de l’expedient · 2 fets.', ['U-9'], 0],
         )
+
+    def test_with_the_folders_save_review_stores_it_on_the_server_and_export_downloads_it(self):
+        # T-019 (RF-027): «Desa supervisió» desa la revisió a la carpeta «revisio» i no baixa res.
+        desa = self.out['desaCarpetes']
+        self.assertEqual(desa['mentre'], 'Desant la supervisió a les carpetes de l’expedient…')
+        self.assertEqual(
+            desa['desat'],
+            {
+                'out': 'Supervisió desada a la carpeta «revisio» de l’expedient, al servidor.',
+                'peticions': ['PUT ../dades/revisio/revisio.json'],
+                'baixades': [],
+                'botons': ['Desa supervisió', 'Exporta el registre de supervisió'],
+            },
+        )
+        # Baixar el registre, el que feia el botó, és ara un botó d’exportació (RF-022).
+        self.assertEqual(desa['exporta'], ['premut', ['registre-supervisio.json']])
+        # Abans de substituir la revisió, el pont diu quin botó en conserva una còpia.
+        self.assertIn('Fes servir abans «Exporta el registre de supervisió» si la vols conservar.', desa['pregunta'])
+        self.assertEqual(
+            desa['noDesat'],
+            'No s’ha pogut desar revisio/revisio.json a les carpetes de l’expedient: el servidor ha respost 500.',
+        )
+        self.assertEqual(
+            self.out['desaBuida'], {'out': 'No hi ha cap revisió carregada per desar.', 'peticions': [], 'baixades': []}
+        )
+
+    def test_in_the_tab_save_review_keeps_downloading_the_record(self):
+        # T-019: sense les carpetes, baixar el registre és l’única manera de conservar la revisió.
+        pestanya = self.out['desaPestanya']
+        self.assertEqual((pestanya['baixades'], pestanya['exporta']), (['registre-supervisio.json'], 'sense botó'))
+        self.assertIn('Fes servir abans «Desa supervisió» si la vols conservar.', pestanya['pregunta'])
 
 
 if __name__ == '__main__':
