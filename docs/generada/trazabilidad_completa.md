@@ -3,6 +3,7 @@
 > **Estado:** propuesto, pendiente de aprobación del responsable técnico. Tarea `T-F11-01` (control `CT-77`), petición `P-001`. Nada de lo que sigue está aprobado. Documentos n.º 4, 6, 7, 8, 14, 40, 41 y 93 de `docs/MATRIZ_DOCUMENTAL.md`.
 > **Commit de referencia:** `e1a8e77` (`HEAD` al empezar, rama local `kodex/arranque-y-cierre`). Toda cita `ruta:líneas` es de ese commit; el guion que las genera las ha comprobado una a una (§9). Los requisitos son los del resumen v0.3, que es un borrador: la puerta 1 no está superada (`docs/RESUMEN_PROYECTO.md:4`).
 > **Último cambio de código:** `a077c62` (`T-016`). Entre él y el commit de referencia no cambia ningún fichero fuera de `docs/` y `tareas/`. Batería completa sobre él: 546 pruebas, todas bien (`docs/logs/T-016_20261215-0158.md:107`).
+> **Segunda ejecución** (sobre `89078e0`): solo la nota de `T-017`, las filas de RF-024 y HU-007, el apéndice A y la «Nota de la segunda ejecución» (antes del apéndice A). El último cambio de código pasa a ser `ad6c3bd` (`T-017`, 547 pruebas). El resto sigue siendo `@ e1a8e77`.
 > **Lectura de `tareas/terminadas/`:** está vacía. El responsable eligió «Todo seguido, apruebo al final» (`docs/peticiones/P-001_20261214-2108.md:119`): las tareas están en `tareas/revision/`, ejecutadas y sin aprobar. Donde la tarea `T-F11-01` o Kodex dicen `tareas/terminadas/`, aquí se lee `tareas/revision/`. Nada de lo que aparece como «tarea» está terminado. La dependencia `T-F09-06` de esta tarea sigue en `tareas/pendientes/` (`Q-204`).
 > **Lo que no existe:** no hay Pull Request (la rama es local y no se ha subido: `Q-044`), no hay ejecución de CI en GitHub y no hay despliegue en Sliplane (`docs/generada/evidencia_staging.md:7`). Por eso los eslabones «despliegue» y «evidencia de operación» están vacíos en **todas** las filas, con su motivo; no se ha inventado ninguno.
 > **Fuentes reutilizadas** (se citan, no se copian): `docs/generada/matriz_trazabilidad_tests.md` (T-F06-01, requisito → prueba), `docs/specs/mapa_incrementos.md` (RF → tarea), `docs/generada/plan_implementacion.md`, `docs/generada/incrementos/I01/informe_tests.md` §5.1 (rojo → verde), `docs/generada/evidencia_staging.md`, `docs/generada/operacion_continua.md`, los logs de `docs/logs/` y `git log`.
@@ -81,7 +82,7 @@ El resumen empareja cada RF con un único CA del mismo número (`docs/RESUMEN_PR
 | **RF-021** · **CA-021** (no) · Recoger las declaraciones del solicitante en un formulario | HU-001 | `I01` (verificar): `T-006`, `T-012`, `T-I01-06`, `T-I01-09` | `T-006`: ROJO `a1461b6` → VERDE `c67b045`<br>`T-012`: ROJO `916ce60` → VERDE `7f20de0`<br>código `formulari/index.html`: origen `e475ceb`, último cambio `44207d0`<br>sin rojo/verde (verificación, documentación): `T-I01-06` `1a575a6`, `T-I01-09` `081190e` |
 | **RF-022** · **CA-022** (no) · Revisar los hechos declarados y exportar entradas ejecutables del mot… | HU-002 | `I01` (verificar): `T-006`, `T-012`, `T-I01-06`, `T-I01-09` | `T-006`: ROJO `a1461b6` → VERDE `c67b045`<br>`T-012`: ROJO `916ce60` → VERDE `7f20de0`<br>código `revisor/index.html`: origen `e475ceb`, último cambio `44207d0`<br>sin rojo/verde (verificación, documentación): `T-I01-06` `1a575a6`, `T-I01-09` `081190e` |
 | **RF-023** · **CA-023** (no) · Orientar el siguiente paso de un expediente a partir de un fichero de… | HU-002 | `I01` (verificar): `T-006`, `T-012`, `T-I01-06`, `T-I01-09` | `T-006`: ROJO `a1461b6` → VERDE `c67b045`<br>`T-012`: ROJO `916ce60` → VERDE `7f20de0`<br>código `pipeline/index.html`: origen `e475ceb`, último cambio `dd0452a`<br>sin rojo/verde (verificación, documentación): `T-I01-06` `1a575a6`, `T-I01-09` `081190e` |
-| **RF-024** · **CA-024** (no) · Construir la aplicación web como un sitio de ficheros estáticos: herr… | HU-007 | `I01` (verificar): `T-006`, `T-016`, `T-I01-06`, `T-I01-09` | `T-006`: ROJO `a1461b6` → VERDE `c67b045`<br>`T-016`: ROJO `908cf97` → VERDE `a077c62`<br>código `portal/construeix.py`: origen `4de2ff5`, último cambio `e77f15f`<br>sin rojo/verde (verificación, documentación): `T-I01-06` `1a575a6`, `T-I01-09` `081190e` |
+| **RF-024** · **CA-024** (no) · Construir la aplicación web como un sitio de ficheros estáticos: herr… | HU-007 | `I01` (verificar): `T-006`, `T-016`, `T-017`, `T-I01-06`, `T-I01-09` | `T-006`: ROJO `a1461b6` → VERDE `c67b045`<br>`T-016`: ROJO `908cf97` → VERDE `a077c62`<br>`T-017`: ROJO `3a86318` → VERDE `ad6c3bd` (nota posterior)<br>código `portal/construeix.py`: origen `4de2ff5`, último cambio `e77f15f`<br>sin rojo/verde (verificación, documentación): `T-I01-06` `1a575a6`, `T-I01-09` `081190e` |
 | **RF-025** · **CA-025** (sí) · Detener el cálculo si el paquete de reglas ha cambiado sin revisión | HU-006 | `I01` (verificar): `T-I01-06`, `T-I01-09` | código `motor_cedial/m05.py`: origen `e475ceb`, último cambio `b702451`<br>sin rojo/verde (verificación, documentación): `T-I01-06` `1a575a6`, `T-I01-09` `081190e` |
 | **RF-026** · **CA-026** (sí) · Tramitar un expediente completo en el navegador, sin línea de órdenes… | HU-008, HU-009 | `I01` (verificar): `T-006`, `T-007`, `T-014`, `T-I01-06`, `T-I01-09` | `T-006`: ROJO `a1461b6` → VERDE `c67b045`<br>`T-007`: ROJO `22e91a9` → VERDE `b70896c`<br>`T-014`: ROJO `8ee2b73` → VERDE `5d5d973`<br>código `motor/expedient.js`: origen `f9b98f9`, último cambio `646882d`<br>código `motor/pont.js`: origen `f9b98f9`, último cambio `646882d`<br>sin rojo/verde (verificación, documentación): `T-I01-06` `1a575a6`, `T-I01-09` `081190e` |
 | **RF-027** · **CA-027** (sí) · Guardar y recuperar el expediente en carpetas compartidas del servido… | HU-008, HU-009 | `I01` (verificar): `T-007`, `T-009`, `T-F04-03`, `T-I01-06`, `T-I01-09` | `T-007`: ROJO `22e91a9` → VERDE `b70896c`<br>`T-009`: ROJO `334b08e` → VERDE `037db92`<br>`T-F04-03`: ROJO `73e21de`, `b6fe1ce` → VERDE `e697edf`<br>código `portal/serveix.py`: origen `646882d`, último cambio `f75e6c3`<br>sin rojo/verde (verificación, documentación): `T-I01-06` `1a575a6`, `T-I01-09` `081190e` |
@@ -144,7 +145,7 @@ Claves de la columna «Cadena»: **A** = tarea, commits y pruebas presentes; fal
 | **HU-004** que la propuesta esté separada de mi decisión y que esta qu… | RF-017, RF-018 | `T-I01-06`, `T-I01-09` | —; el resto, código heredado (origen en §3.1) | 4 pruebas distintas de sus RF (§3.2) | `PENDING` (como los de sus RF, §3.2) | `PENDING` (`docs/generada/operacion_continua.md:170`) | A |
 | **HU-005** que un cambio o un incidente abra una tarea de reevaluación | RF-019 | `T-I01-06`, `T-I01-09` | —; el resto, código heredado (origen en §3.1) | 2 pruebas distintas de sus RF (§3.2) | `PENDING` (como los de sus RF, §3.2) | `PENDING` (`docs/generada/operacion_continua.md:170`) | A |
 | **HU-006** ejecutar un módulo y conservar su entrada, su resultado y s… | RF-001, RF-002, RF-020, RF-025 | `T-I01-06`, `T-I01-09` | —; el resto, código heredado (origen en §3.1) | 10 pruebas distintas de sus RF (§3.2) | `PENDING` (como los de sus RF, §3.2) | `PENDING` (`docs/generada/operacion_continua.md:170`) | B (B-2) |
-| **HU-007** compartir las herramientas y un expediente de ejemplo en un… | RF-024 | `T-006`, `T-016`, `T-I01-06`, `T-I01-09` | `T-006` `a1461b6`→`c67b045`, `T-016` `908cf97`→`a077c62`; el resto, código heredado (origen en §3.1) | 5 pruebas distintas de sus RF (§3.2) | `PENDING` (como los de sus RF, §3.2) | `PENDING` (`docs/generada/operacion_continua.md:170`) | A |
+| **HU-007** compartir las herramientas y un expediente de ejemplo en un… | RF-024 | `T-006`, `T-016`, `T-017`, `T-I01-06`, `T-I01-09` | `T-006` `a1461b6`→`c67b045`, `T-016` `908cf97`→`a077c62`, `T-017` `3a86318`→`ad6c3bd`; el resto, código heredado (origen en §3.1) | 5 pruebas distintas de sus RF (§3.2) | `PENDING` (como los de sus RF, §3.2) | `PENDING` (`docs/generada/operacion_continua.md:170`) | A |
 | **HU-008** tramitar el expediente entero en el navegador, del formular… | RF-026, RF-027 | `T-006`, `T-007`, `T-009`, `T-014`, `T-F04-03`, `T-I01-06`, `T-I01-09` | `T-006` `a1461b6`→`c67b045`, `T-007` `22e91a9`→`b70896c`, `T-009` `334b08e`→`037db92`, `T-014` `8ee2b73`→`5d5d973`, `T-F04-03` `73e21de`→`e697edf` | 18 pruebas distintas de sus RF (§3.2) | `PENDING` (plan de UAT, ESC-02/03/04/07: `docs/generada/informe_uat.md:389`; sin actas, `docs/generada/informe_uat.md:411`) | `PENDING` (`docs/generada/operacion_continua.md:170`) | B (B-1) |
 | **HU-009** abrir la aplicación desplegada con un enlace, evaluar el ex… | RF-026, RF-027, RF-028 | `T-006`, `T-007`, `T-009`, `T-014`, `T-015`, `T-F04-03`, `T-I01-06`, `T-I01-09` | `T-006` `a1461b6`→`c67b045`, `T-007` `22e91a9`→`b70896c`, `T-009` `334b08e`→`037db92`, `T-014` `8ee2b73`→`5d5d973`, `T-F04-03` `73e21de`→`e697edf` | 27 pruebas distintas de sus RF (§3.2) | `PENDING` (plan de UAT, ESC-01/04/05/06/07: `docs/generada/informe_uat.md:389`; sin actas, `docs/generada/informe_uat.md:411`) | `PENDING` (`docs/generada/operacion_continua.md:170`) | B (B-4) |
 | **HU-010** saber qué ha pasado en el servidor, poder guardar y restaur… | RF-028, RF-029, RF-030, RF-031 | `T-001`, `T-002`, `T-004`, `T-005`, `T-009`, `T-014`, `T-015`, `T-F04-03`, `T-I01-06`, `T-I01-09` | `T-001` `c5676e1`→`77d3cf3`, `T-002` `b1fc5e9`→`9bdff5a`, `T-004` `b49fd32`→`7b63a07`, `T-005` `68103c6`→`39e4636`, `T-009` `334b08e`→`037db92`, `T-014` `8ee2b73`→`5d5d973`, `T-F04-03` `73e21de`→`e697edf` | 33 pruebas distintas de sus RF (§3.2) | `PENDING` (plan de UAT, ESC-09: `docs/generada/informe_uat.md:389`; sin actas, `docs/generada/informe_uat.md:411`) | `PENDING` (`docs/generada/operacion_continua.md:170`) | A |
@@ -267,13 +268,43 @@ El resumen sigue llamando «a construir» a RF-029, RF-030 y RF-031 aunque exist
 
 | Eslabón | Valor |
 |---|---|
-| Tarea | `tareas/pendientes/T-017_el_expediente_de_ejemplo_no_se_llama_demostracion.md` (en `tareas/pendientes/`, no ejecutada del todo) |
+| Tarea | `tareas/revision/T-017_el_expediente_de_ejemplo_no_se_llama_demostracion.md` (entró en revisión en `cb8f2fa`) |
 | Commits | creación `20c027c`; ROJO `3a86318`; VERDE `ad6c3bd` (último cambio de código) |
 | Prueba | `tests/test_portal.py:281` @ `ad6c3bd`, `test_the_example_case_page_and_its_files_do_not_call_it_a_demonstration` |
-| Log y puerta completa | **Pendiente**: aún no existen (se están ejecutando); no se inventa |
+| Log y puerta completa | `docs/logs/T-017_20261215-0238.md` §5: rojo con 25 fallos en `3a86318`; puerta completa con `CEDIAL_EXIGEIX_PYODIDE=1` sobre `ad6c3bd`, 547 pruebas OK, cobertura 95,0 %, código 0. Fila del informe: `docs/generada/incrementos/I01/informe_tests.md:138` @ `89078e0` |
 | Despliegue y operación | `PENDING`, como el resto de RF-024 |
 
-Con `T-017`, el último cambio de código ya no es `a077c62`; los «546 pruebas» de §1 son de la batería de `T-016`.
+Con `T-017`, el último cambio de código ya no es `a077c62` sino `ad6c3bd`, con 547 pruebas; los «546 pruebas» de §1 son de la batería de `T-016`.
+
+## Nota de la segunda ejecución (sobre `89078e0`)
+
+Esta ejecución no regenera la matriz: actualiza la nota de `T-017` (ya en revisión, con su log), añade `T-017` a las filas de RF-024 y HU-007 y al apéndice A, y lista las ejecuciones posteriores a `e1a8e77`. Ninguna cambia código: el último cambio sigue siendo `ad6c3bd` (`git diff --stat ad6c3bd 89078e0` fuera de `docs/` y `tareas/` solo toca `GUIA-VALIDACIO.md`, documentación del producto, en `a972eb3`).
+
+- **Tarea nueva en revisión:** `T-I01-10`, la revisión del incremento (`docs/generada/incrementos/I01/revision_incremento.md`, entró en `89078e0`). Propone adoptar I01 y pasar al cierre; la decisión es del responsable y no está tomada.
+- **Despliegue y operación:** siguen vacíos en todas las filas por el mismo motivo (no hay despliegue, CI ni Pull Request).
+
+Logs añadidos después de `e1a8e77`, con el commit que los añadió (`git log --diff-filter=A e1a8e77..89078e0 -- docs/logs/`):
+
+| Commit | Log |
+|---|---|
+| `b5193c8` | `docs/logs/T-F09-06_20261215-0217.md` |
+| `89772cc` | `docs/logs/T-F06-07_20261215-0229.md` |
+| `cb8f2fa` | `docs/logs/T-017_20261215-0238.md` |
+| `34badd5` | `docs/logs/T-F03-01_20261215-0239.md` |
+| `c383c28` | `docs/logs/T-I01-05_20261215-0239.md` |
+| `c0759c1` | `docs/logs/T-I01-06_20261215-0239.md` |
+| `1e9e8da` | `docs/logs/T-F08-05_20261215-0240.md` |
+| `a972eb3` | `docs/logs/T-015_20261215-0243.md` |
+| `8055b76` | `docs/logs/T-I01-02_20261215-0244.md` |
+| `e6c6642` | `docs/logs/T-I01-03_20261215-0244.md` |
+| `c04ec0a` | `docs/logs/T-I01-04_20261215-0231.md` |
+| `be63c13` | `docs/logs/T-I01-09_20261215-0234.md` |
+| `c8d25fc` | `docs/logs/T-F05-03_20261215-0245.md` |
+| `595167c` | `docs/logs/T-I01-06_20261215-0248.md` |
+| `49592b9` | `docs/logs/T-F08-01_20261215-0251.md` |
+| `dcd9d42` | `docs/logs/T-F08-04_20261215-0251.md` |
+| `0270137` | `docs/logs/T-F08-04_20261215-0253.md` |
+| `89078e0` | `docs/logs/T-I01-10_20261215-0255.md` |
 
 ## Apéndice A. Tareas de código: rojo → verde y revisión
 
@@ -298,6 +329,7 @@ Una fila por tarea de código de I01 y por la base `T-F04-03`. «Rojo real» y l
 | `T-014` | revision | `8ee2b73` | `5d5d973` | — | `521a045` | `docs/logs/T-014_20261215-0023.md` | `docs/generada/incrementos/I01/informe_tests.md:134` |
 | `T-015` | revision | — | — | — | `cfb7982` | `docs/logs/T-015_20261215-0146.md` | `docs/generada/incrementos/I01/informe_tests.md:135` |
 | `T-016` | revision | `908cf97` | `a077c62` | — | `6ffd07e` | `docs/logs/T-016_20261215-0158.md` | `docs/generada/incrementos/I01/informe_tests.md:136` |
+| `T-017` | revision | `3a86318` | `ad6c3bd` | — | `cb8f2fa` | `docs/logs/T-017_20261215-0238.md` | `docs/generada/incrementos/I01/informe_tests.md:138` (@ `89078e0`) |
 
 `T-008` no tiene commit de código ni rojo (pruebas de caracterización); `T-015` no tiene rojo ni verde (solo documentación del producto); `T-007` mide, no falla. `Q-055` pregunta si eso se acepta. Los commits de rojo y de verde de `T-001` … `T-003` son anteriores al mapa, a la apertura de I01 y a la auditoría de diseño y plan (`Q-027`).
 
