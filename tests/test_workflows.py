@@ -25,6 +25,11 @@ def job(text, name):
     return found.group(1) if found else ''
 
 
+def jobs(text):
+    """Noms dels jobs d’un workflow: les claus del primer nivell de «jobs:»."""
+    return re.findall(r'^  ([\w-]+):\n', text.split('\njobs:\n', 1)[1], re.M)
+
+
 def steps(text):
     """Passos d’un job, en ordre: cada un comença amb «      - »."""
     return re.split(r'^      - ', text.split('    steps:\n', 1)[1], flags=re.M)[1:]
@@ -90,7 +95,7 @@ class PortalWorkflowTests(unittest.TestCase):
 
     def test_it_is_the_same_suite_and_tooling_as_the_tests_workflow(self):
         self.assertIn(BATERIA, PROVES)
-        node = re.search(r"actions/setup-node@\S+\n(?:.*\n)*?\s+node-version: '(\d+)'", PORTAL)
+        node = re.search(r"actions/setup-node@\S+.*\n(?:.*\n)*?\s+node-version: '(\d+)'", PORTAL)
         self.assertIsNotNone(node)
         self.assertIn("node-version: '%s'" % node.group(1), PROVES)
         self.assertIn(re.search(r'actions/setup-node@\S+', PORTAL).group(0), PROVES)
@@ -105,8 +110,24 @@ class PortalWorkflowTests(unittest.TestCase):
         self.assertIn('    needs: construeix\n', procedencia)
         self.assertIn('name: lloc-${{ github.sha }}', procedencia)
         self.assertIn('actions/attest-build-provenance@', procedencia)
-        # Una pull request d’un altre repositori no pot signar: no s’hi intenta.
-        self.assertIn('github.event.pull_request.head.repo.full_name == github.repository', procedencia)
+
+    def test_provenance_is_signed_only_on_the_main_branch(self):
+        # H-12: en una pull request, github.sha és un commit de fusió que no queda a cap branca; i una execució
+        # manual es pot llançar des de qualsevol branca. Només se signa el que s’ha integrat a main.
+        procedencia = job(PORTAL, 'procedencia')
+        self.assertIn("    if: github.event_name == 'push' && github.ref == 'refs/heads/main'\n", procedencia)
+        self.assertEqual(len(re.findall(r'^    if: ', procedencia, re.M)), 1)
+        self.assertNotIn('pull_request', procedencia)
+        # Cap altre job no pot signar.
+        self.assertEqual(PORTAL.count('attestations: write'), 1)
+        self.assertEqual(PORTAL.count('actions/attest-build-provenance@'), 1)
+        # El que se signa és el lloc que construeix GitHub Actions, no el que Sliplane construeix i serveix:
+        # els comentaris no poden dir que és el mateix.
+        self.assertNotIn('és el mateix que es desplega', PORTAL)
+        comentari = re.search(r'((?:^  #.*\n)+)  procedencia:\n', PORTAL, re.M)
+        self.assertIsNotNone(comentari)
+        for text in ['GitHub Actions', 'Sliplane', 'main']:
+            self.assertIn(text, comentari.group(1))
 
 
 class QualitatWorkflowTests(unittest.TestCase):
@@ -160,17 +181,46 @@ class QualitatWorkflowTests(unittest.TestCase):
         self.assertIn('language: [python, javascript-typescript]', CODEQL)
         self.assertIn('queries: security-extended', CODEQL)
 
-    def test_every_workflow_starts_read_only_and_names_the_version_of_each_action(self):
+    def test_every_workflow_starts_read_only_and_only_the_jobs_that_need_it_can_write(self):
         for nom, text in TOTS.items():
             with self.subTest(workflow=nom):
                 self.assertIn('\npermissions:\n  contents: read\n', text)
-                accions = re.findall(r'uses: (\S+)', text)
-                self.assertTrue(accions)
-                for accio in accions:
-                    self.assertRegex(accio, r'^[\w.-]+/[\w./-]+@v\d+(\.\d+)*$')
         # Només escriuen els jobs que ho necessiten, i només el que necessiten.
         escriptures = sorted(set(re.findall(r'^ +([\w-]+): write$', '\n'.join(TOTS.values()), re.M)))
         self.assertEqual(escriptures, ['attestations', 'id-token', 'pages', 'security-events'])
+
+    def test_every_action_is_pinned_to_a_commit(self):
+        # H-11: una etiqueta (@v7) es pot moure a un altre commit sense que canviï res aquí; una empremta de
+        # commit, no. La versió que correspon a l’empremta va al costat, en un comentari, per poder-la revisar.
+        empremtes = {}
+        for nom, text in TOTS.items():
+            usos = re.findall(r'^ +(?:- )?uses: (.*)$', text, re.M)
+            self.assertTrue(usos, nom)
+            self.assertEqual(len(usos), text.count('uses:'), nom)
+            for us in usos:
+                with self.subTest(workflow=nom, accio=us):
+                    fixada = re.fullmatch(r'([\w.-]+/[\w.-]+)(?:/[\w./-]+)?@([0-9a-f]{40}) # v\d+\.\d+\.\d+', us)
+                    self.assertIsNotNone(fixada, 'No està fixada per empremta de commit, amb la versió al costat.')
+                    empremtes.setdefault(fixada.group(1), set()).add(fixada.group(2))
+        # Cada acció, amb la mateixa empremta a tot arreu.
+        self.assertEqual({accio: len(fixades) for accio, fixades in empremtes.items() if len(fixades) != 1}, {})
+        # La imatge amb què s’executa l’anàlisi dinàmica es fixa pel seu resum, no per una etiqueta.
+        zap = self.un('zaproxy/action-baseline@', steps(job(QUALITAT, 'servei')))
+        self.assertRegex(
+            zap, r'\n          docker_name: ghcr\.io/zaproxy/zaproxy@sha256:[0-9a-f]{64} # \d+\.\d+\.\d+\n'
+        )
+
+    def test_every_job_has_a_time_limit(self):
+        # H-24: sense límit, un job que es queda penjat ocupa un executor fins a sis hores.
+        for nom, text in TOTS.items():
+            noms = jobs(text)
+            self.assertTrue(noms, nom)
+            self.assertEqual(len(noms), len(re.findall(r'^    runs-on: ', text, re.M)), nom)
+            for nom_job in noms:
+                with self.subTest(workflow=nom, job=nom_job):
+                    limit = re.search(r'^    timeout-minutes: (\d+)$', job(text, nom_job), re.M)
+                    self.assertIsNotNone(limit, 'El job no té timeout-minutes.')
+                    self.assertTrue(5 <= int(limit.group(1)) <= 60, limit.group(1))
 
 
 if __name__ == '__main__':

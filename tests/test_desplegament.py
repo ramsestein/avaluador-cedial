@@ -14,6 +14,7 @@ import io
 import json
 import os
 import re
+import tarfile
 import tempfile
 import threading
 import unittest
@@ -614,6 +615,43 @@ class ArrencadaTests(unittest.TestCase):
                 self.assertEqual(serveix.main(['--lloc', tmp, '--port', '0']), 2)
             self.assertIn('no conté el lloc construït', json.loads(sortida.getvalue())['message'])
             self.assertEqual(len(sortida.getvalue().splitlines()), 1)
+
+
+class InterpretTests(unittest.TestCase):
+    def test_an_archive_whose_file_cannot_be_read_is_refused_and_nothing_is_written(self):
+        # L’intèrpret del navegador que es desplega és el que s’ha pogut llegir i verificar sencer. Si l’arxiu
+        # no dona el contingut d’un dels fitxers, no se n’escriu cap.
+        contingut = b'export const versio = 1;\n'
+        dades = io.BytesIO()
+        with tarfile.open(fileobj=dades, mode='w:bz2') as tar:
+            info = tarfile.TarInfo('pyodide/pyodide.mjs')
+            info.size = len(contingut)
+            tar.addfile(info, io.BytesIO(contingut))
+        arxiu = dades.getvalue()
+        lock = {
+            'versio': '0.0.0',
+            'origen': obte_pyodide.ORIGEN + '0.0.0/fals.tar.bz2',
+            'prefix': 'pyodide/',
+            'mida': len(arxiu),
+            'sha256': obte_pyodide.sha256(arxiu),
+            'fitxers': [{'ruta': 'pyodide.mjs', 'mida': len(contingut), 'sha256': obte_pyodide.sha256(contingut)}],
+        }
+
+        def obre(adreca):
+            return contextlib.closing(io.BytesIO(arxiu))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            desti = Path(tmp) / 'interpret'
+            # tarfile torna None quan no pot donar el contingut d’un membre. Amb un arxiu de veritat no es pot
+            # provocar, perquè abans ja s’ha comprovat que el membre és un fitxer normal: per això se simula.
+            with mock.patch.object(tarfile.TarFile, 'extractfile', return_value=None):
+                with self.assertRaises(obte_pyodide.ErrorPyodide) as error:
+                    obte_pyodide.obte(desti, lock, obre=obre)
+            self.assertIn('pyodide.mjs no es pot llegir', str(error.exception))
+            self.assertFalse(desti.exists())
+            # El mateix arxiu, quan es pot llegir, s’accepta: el rebuig era només per la lectura.
+            self.assertTrue(obte_pyodide.obte(desti, lock, obre=obre))
+            self.assertEqual((desti / 'pyodide.mjs').read_bytes(), contingut)
 
 
 if __name__ == '__main__':
