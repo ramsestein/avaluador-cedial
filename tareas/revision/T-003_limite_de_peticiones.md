@@ -87,7 +87,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-14 | [`T-003_20261214-2257.md`](../../docs/logs/T-003_20261214-2257.md) | Límite de peticiones, tiempo máximo por conexión y guarda del origen con test primero (rojos 32c80e5 y 18c153e, verdes 552385d y 645d45e): 17 pruebas. Propuesto, pendiente de aprobación; cambio sensible, falta segunda revisión. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
