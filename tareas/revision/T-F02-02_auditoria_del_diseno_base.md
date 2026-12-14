@@ -58,6 +58,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
 | 2026-12-14 | [`T-F02-02_20261214-2316.md`](../../docs/logs/T-F02-02_20261214-2316.md) | Auditoría independiente del diseño base sobre ba74abb: dictamen propuesto REJECTED (3 PASS, 1 FAIL, 1 PENDING; 28 de 33 criterios de T-F02-01 en PASS). Hallazgos H-01…H-11; condiciones C-1…C-9. CT-13 PENDING. Preguntas Q-062…Q-064. |
+| 2026-12-15 | [`T-F02-02_20261215-0140`](../../docs/logs/T-F02-02_20261215-0140.md) | Nueva auditoría sobre b1ab940: REJECTED propuesto sin ningún criterio en FAIL (1, 2, 3, 5 PASS; 4 PENDING por Q-026, Q-042). H-01…H-11 resueltos; bloquean decisiones del responsable: puerta 1, ADR y N/A, Q-026/Q-042, numeración de riesgos (Q-063, Q-190). Nuevos N-01…N-06 no bloqueantes. CT-13 PENDING. Preguntas Q-190…Q-192. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
