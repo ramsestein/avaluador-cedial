@@ -52,6 +52,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
 | 2026-12-15 | [`T-F09-02_20261215-0044.md`](../../docs/logs/T-F09-02_20261215-0044.md) | Despliegue documentado tal como es (Sliplane desde la rama principal con Railpack), con pasos para una persona y sus riesgos. Nunca se ha desplegado. CT-64 PENDING. Preguntas Q-103, Q-104. |
+| 2026-12-15 | [`T-F09-02_20261215-0119`](../../docs/logs/T-F09-02_20261215-0119.md) | Referencias corregidas según la auditoría T-F10-04 (H-03, H-09, H-10): sección correcta, una sola pregunta por cuestión, afirmaciones desfasadas. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |

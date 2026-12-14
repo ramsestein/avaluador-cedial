@@ -12,7 +12,7 @@
 
 - Todo lo que sigue es el procedimiento **escrito a partir del código y del README**, no un procedimiento probado en Sliplane. El criterio «los comandos documentados se han probado en staging» de `T-F09-02` queda en `PENDING` (§8).
 - Lo que dice cómo se comporta Sliplane (la interfaz, qué hace si falla una construcción, qué ofrece para volver atrás) viene de `portal/README.md:70-124` y de los ADR; **no se ha comprobado** en la plataforma.
-- Los comandos de Python sí existen en el código (`portal/serveix.py`, `portal/fum.py`, `portal/copia.py`) y se han ejecutado en local; el resultado está en `docs/generada/backups_y_restauracion.md` §6 y en los logs de `T-004` y `T-005`.
+- Los comandos de Python sí existen en el código (`portal/serveix.py`, `portal/fum.py`, `portal/copia.py`) y se han ejecutado en local; el resultado está en `docs/generada/backups_y_restauracion.md` §4 y en los logs de `T-004` y `T-005`.
 
 ## 1. Cómo se despliega de verdad
 
@@ -133,7 +133,7 @@ Además, a mano y en un navegador (`portal/README.md:97`): abre la dirección, e
 | 8 | Smoke tests | `portal/fum.py` o el flujo «Verifica el desplegament» | §6 |
 | 9 | Logs y métricas | Log JSON en la salida del servicio (visible en Sliplane) y `GET /metriques` (la prueba de humo comprueba que dice versión y entorno) | `docs/generada/evidencia_staging.md` §4 |
 | 10 | Confirmar disponibilidad | Navegador: «Motor a punt» y expediente persistente | §6 |
-| 11 | Comunicar resultado | A las personas validadoras y al responsable: «No encontrado en el código ni en specs» (no hay canal definido; `Q-008`) | — |
+| 11 | Comunicar resultado | A las personas validadoras y al responsable: «No encontrado en el código ni en specs» (no hay canal definido; `Q-125`) | — |
 
 `GET /salut` responde `200 ok` si el proceso atiende y puede escribir en las carpetas del expediente, y `503` si no puede (`portal/serveix.py:1019-1024`); responde también sin credencial (`portal/serveix.py:30-32`).
 
