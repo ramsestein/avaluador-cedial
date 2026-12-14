@@ -59,7 +59,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-15 | [`T-F05-01_20261215-0030.md`](../../docs/logs/T-F05-01_20261215-0030.md) | Siete frases de los manuales corregidas (550e07f), ayudantes de prueba repetidos (bf4b3a3) y dos nombres de JavaScript sin uso (44207d0). Quedan assets/ (Q-013), --amb-motor (Q-100) y «prototip» en el expediente sintético (Q-101). CT-28 PENDING. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
