@@ -7,6 +7,36 @@ Aplicació web autocontinguda per avaluar software sanitari amb un motor determi
 - [Guia per a qui valida](GUIA-VALIDACIO.md): què s’hi pot comprovar i com, amb l’enllaç de l’aplicació i sense coneixements tècnics.
 - [Desplegament a Sliplane](portal/README.md#desplegar-la-a-sliplane): el servei es construeix des del repositori amb Railpack, i només si passen totes les proves.
 
+## Instal·lar i executar
+
+Cal Python 3.9 o posterior. L’aplicació no instal·la res més: el motor i el servidor fan servir només la biblioteca estàndard.
+
+```sh
+git clone https://github.com/ramsestein/avaluador-cedial.git
+cd avaluador-cedial
+python portal/obte_pyodide.py      # un cop: descarrega i verifica l’intèrpret de Python per al navegador
+python portal/construeix.py        # escriu el lloc a _site/
+python portal/serveix.py           # el serveix a http://127.0.0.1:8080/ i desa l’expedient a _dades/
+```
+
+Les variables d’entorn (port, usuari i contrasenya, carpeta de l’expedient, registre) són a [.env.example](.env.example); cap és obligatòria. Per desplegar-la, vegeu [Desplegament a Sliplane](portal/README.md#desplegar-la-a-sliplane).
+
+Per comprovar-la:
+
+```sh
+python -m unittest discover -s tests                              # la bateria; per a les proves de les pàgines cal Node 24
+python -m pip install --require-hashes -r requirements-dev.txt    # un cop: les eines de qualitat
+python scripts/qualitat.py                                        # linter, tipus, cobertura, dependències, llicències
+```
+
+## Com es treballa en aquest projecte
+
+El projecte segueix l’estàndard Kodex: cada canvi neix d’una petició, es fa dins d’una tasca amb la prova escrita abans que el codi, deixa un registre i l’aprova una persona.
+
+- [Instruccions per als agents d’IA](AGENTS.md) i [regles de desenvolupament](docs/generada/reglas_desarrollo.md).
+- [Tauler de tasques](tareas/README.md): pendents, en revisió i acabades.
+- [Documentació de Kodex](docs/README.md): resum del projecte, controls, especificacions, auditories i registres. És en castellà, com les normes de Kodex.
+
 ## On continuar
 
 - [Base documental](referencies/README.md): fonts, còpies locals, fitxes i estat de verificació.

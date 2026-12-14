@@ -57,7 +57,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-14 | [`T-F04-06_20261214-2201.md`](../../docs/logs/T-F04-06_20261214-2201.md) | CT-20: propuesto PASS. CT-21: FAIL mientras main no esté protegida. README, AGENTS §1-§2-§17, reglas de desarrollo y plantilla de PR. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |

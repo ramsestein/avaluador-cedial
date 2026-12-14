@@ -8,7 +8,7 @@
 
 Las normas completas están en `docs/basic_specs/` y mandan según el orden de precedencia de `docs/basic_specs/README.md`. Si este fichero y una norma se contradicen, manda la norma.
 
-Las secciones 1 y 2 las completa la tarea `T-F04-06` con los datos reales del proyecto; el resto es común a todos los proyectos creados con Kodex.
+Las secciones 1, 2 y 17 son las de este proyecto (las completó la tarea `T-F04-06`); el resto es común a todos los proyectos creados con Kodex.
 
 ---
 
@@ -16,27 +16,33 @@ Las secciones 1 y 2 las completa la tarea `T-F04-06` con los datos reales del pr
 
 > La fuente de verdad funcional es `docs/RESUMEN_PROYECTO.md`. Aquí solo va el resumen que el agente necesita para orientarse.
 
-- **Proyecto:** [nombre y código]
-- **Qué hace y qué problema resuelve:** [una o dos frases]
-- **Objetivos:** [los del resumen §2, con sus OKR y KPI]
-- **Usuarios:** [perfiles del resumen §3]
-- **Estado:** Desarrollo / Pruebas / Preproducción / Producción
+- **Proyecto:** Avaluador CEDIAL. Código propuesto: `CEDIAL-AVAL` (resumen §1, Q-004).
+- **Qué hace y qué problema resuelve:** convierte una solicitud de evaluación de un software sanitario en un expediente estructurado y reproducible: calificación y clasificación MDR, vías regulatorias aplicables y análisis separado del AI Act, en diecinueve módulos (M00–M18) de un motor determinista. Es una aplicación web completa: formulario, revisor y expediente, con el motor ejecutándose en el navegador y el expediente guardado en carpetas del servidor.
+- **Objetivos:** `OKR-01`, validación jurídica externa de las reglas (19 de 19 módulos evaluables en el entorno desplegado, al menos 3 juristas, 100 % de las observaciones con decisión); `OKR-02`, reproducibilidad demostrable (resultados del navegador idénticos, byte a byte, a los de la línea de órdenes). Indicadores `KPI-01`…`KPI-05`. Todos son propuesta pendiente de confirmar (resumen §2).
+- **Usuarios:** los roles del procedimiento CEDIAL (`USR-001`…`USR-007`), el administrador del despliegue (`USR-008`), las cuentas técnicas (`USR-009`) y el validador externo, un jurista que usa la aplicación desplegada sin instalar nada (`USR-010`). La aplicación no tiene cuentas ni permisos por usuario (resumen §3).
+- **Estado:** Desarrollo. Hay un único entorno desplegado previsto, de validación, con datos ficticios (ADR-009). **Las reglas que aplica el motor están pendientes de aprobación jurídica e institucional:** no se usa con expedientes reales.
 
 ## 2. Tecnologías del proyecto
 
 | Componente | Tecnología | Versión |
 |---|---|---|
-| Frontend | | |
-| Backend | | |
-| Base de datos | | |
-| ORM | | |
-| Testing | | |
-| Logging | | |
-| Monitorización | | |
-| Infraestructura | | |
-| CI/CD | | |
+| Frontend | HTML, CSS y JavaScript sin framework ni paso de compilación: `formulari/`, `revisor/`, `motor/`, `pipeline/`, `demo/`, `marca/` | Navegadores actuales |
+| Backend | Python, solo biblioteca estándar. El motor (`motor_cedial/`) se ejecuta en el navegador con Pyodide y por línea de órdenes; el servidor (`portal/serveix.py`) sirve el sitio construido y guarda el expediente | Python 3.9 o posterior (3.12 en el despliegue) · Pyodide 314.0.8 |
+| Base de datos | No hay: el expediente son ficheros en una lista cerrada de carpetas (ADR-006) | — |
+| ORM | No aplica | — |
+| Testing | `unittest`; Node ejecuta el JavaScript de las páginas y el motor dentro de Pyodide | Node 24 |
+| Logging | `Registre` en `portal/serveix.py`: una línea JSON por petición, por la salida estándar | — |
+| Monitorización | `/salut` y lo que añade el incremento `I01` (métricas, auditoría). Sin plataforma externa (ADR-008) | — |
+| Infraestructura | Sliplane, que construye desde GitHub con Railpack (`railpack.json`). Sin Dockerfile (ADR-003) | — |
+| CI/CD | GitHub Actions: `Proves`, `Qualitat`, `CodeQL` y `Portal` (`.github/workflows/`) | — |
+| Calidad (solo desarrollo) | `ruff`, `mypy`, `coverage`, `pylint`, `pip-audit`, fijadas con huellas en `requirements-dev.txt` | Las del fichero |
 
-**Comandos del proyecto:** instalar `…` · ejecutar `…` · tests `…` · linter `…` · tipos `…`
+**Comandos del proyecto** (desde la raíz):
+
+- instalar: la aplicación no instala nada · herramientas `python -m pip install --require-hashes -r requirements-dev.txt` · intérprete del navegador `python portal/obte_pyodide.py`
+- ejecutar: `python portal/construeix.py` y después `python portal/serveix.py` (http://127.0.0.1:8080/)
+- tests: `python -m unittest discover -s tests`
+- linter: `python scripts/qualitat.py lint` · tipos: `python scripts/qualitat.py tipus` · todo: `python scripts/qualitat.py`
 
 No introducir nuevas tecnologías sin justificación técnica y aprobación (ADR en `docs/specs/adr/`).
 
@@ -255,6 +261,19 @@ Cubre escenarios positivos, negativos y límite; E2E para los flujos de los RF c
 Una tarea no está terminada si no cumple el requisito y sus criterios de aceptación; si el código no tiene su evidencia de test en rojo antes y en verde después; si faltan tests o no se han ejecutado los controles obligatorios; si hay errores críticos, vulnerabilidades introducidas, incumplimientos de arquitectura o cambios no justificados; si la documentación no está actualizada o no se han comunicado las limitaciones; o si el responsable técnico no la ha aprobado expresamente. Ningún grupo se integra sin la aprobación de su Pull Request por el responsable técnico (y, en cambios sensibles, la revisión de otra persona).
 
 ## 17. Reglas propias de este proyecto
+
+### Lo que un agente debe saber antes de tocar nada
+
+- **El texto del motor no se toca.** Cada resultado lleva la huella del fichero fuente del módulo que lo calculó (`motor_sha256`): cambiar un espacio en `motor_cedial/*.py` cambia la huella de todos los resultados y ejemplos publicados. Ni formato, ni tipos, ni refactorización sin una tarea que saque una versión nueva del motor (ADR-004). Su complejidad se vigila con una línea base que no puede empeorar.
+- **No se añade un Dockerfile ni un docker-compose.** Sliplane lo usaría en lugar de `railpack.json` y dejaría de ejecutar la batería antes de desplegar (ADR-003). No se prueba Docker en local.
+- **Las pruebas solo usan la biblioteca estándar.** El despliegue ejecuta la batería sin instalar nada; una prueba que importe una herramienta rompe el despliegue.
+- **Idiomas:** el producto (páginas, mensajes, manuales, comentarios, nombres del código y commits del producto) está en catalán; la capa de Kodex (`docs/`, `tareas/`, este fichero) en español.
+- **Las páginas no se presentan como prototipo, maqueta ni demostración**, y llevan la identidad del Clínic. Las reglas sí se marcan como pendientes de aprobación, y el motor marca cada resultado como no aprobado. En la documentación de Kodex el despliegue se llama «entorno de validación con datos ficticios».
+- **Registro y errores del servidor:** todo pasa por `Registre.escriu` y por el catálogo `ERRORS` de `portal/serveix.py`. Nunca se registra el contenido del expediente, la consulta de una dirección, una credencial ni la dirección de quien se conecta.
+- **Estructura:** no es la canónica de Kodex y se conserva (ADR-002). Mover ficheros de `motor_cedial/` o de `disseny/` cambia huellas publicadas.
+- **Antes de dar una tarea por terminada:** `python -m unittest discover -s tests` y `python scripts/qualitat.py`, los dos en verde. Detalle en `docs/generada/reglas_desarrollo.md`.
+
+### Reglas anteriores a Kodex
 
 Son anteriores a la adopción de Kodex y siguen vigentes. Están en catalán, como el resto del producto.
 
