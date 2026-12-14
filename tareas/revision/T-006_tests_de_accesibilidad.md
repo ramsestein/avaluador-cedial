@@ -77,7 +77,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-14 | [`T-006_20261214-2315.md`](../../docs/logs/T-006_20261214-2315.md) | 19 pruebas de accesibilidad sobre las páginas publicadas (RNF-006). Rojo a1461b6 (2 incumplimientos), verde c67b045. Siete de ocho comprobaciones pasaron a la primera. No cubre lo que crea el JavaScript: incumplimiento conocido en el formulario (Q-059, Q-060); contorno del foco (Q-061). |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
