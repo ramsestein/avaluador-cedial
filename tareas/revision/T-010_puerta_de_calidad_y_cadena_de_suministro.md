@@ -78,7 +78,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-14 | [`T-010_20261214-2337.md`](../../docs/logs/T-010_20261214-2337.md) | Puerta de calidad que falla cuando no puede comprobar, 31 pruebas nuevas de scripts/, acciones fijadas por huella (12 de 12 comprobadas contra GitHub), tiempo máximo por trabajo, firma solo en main. Rojo e560ac7, verde a415f0d. Parcial: H-07 (scripts/ fuera de la cobertura) y H-23. Sin ejecutar en GitHub. Preguntas Q-076…Q-079. Cambio sensible (CI). |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
