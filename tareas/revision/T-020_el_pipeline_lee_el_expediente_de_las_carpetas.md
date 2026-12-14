@@ -85,6 +85,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
+| 2026-12-15 | [`T-020_20261215-0535.md`](../../docs/logs/T-020_20261215-0535.md) | Propuesta: cumple. En el sitio con el motor, el pipeline muestra el recorrido de las carpetas y lleva a evaluar en la página del expediente; la orden queda plegada (rojo 34ad416 → verde 346b4bf). |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
