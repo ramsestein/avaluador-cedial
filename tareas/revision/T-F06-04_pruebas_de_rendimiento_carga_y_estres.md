@@ -53,7 +53,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-15 | [`T-F06-04_20261215-0046.md`](../../docs/logs/T-F06-04_20261215-0046.md) | Medida local con la máquina ocupada por otros agentes: 0 errores con 20, 35 y 100 clientes, pero el p95 con 20 clientes pasa de 500 ms en tres de siete ejecuciones (RNF-001); la causa no está demostrada (mismo resultado sin T-013). Hay que repetir con la máquina en reposo. CT-38 PENDING. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
