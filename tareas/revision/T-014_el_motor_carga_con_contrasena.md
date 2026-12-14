@@ -72,7 +72,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-15 | [`T-014_20261215-0023.md`](../../docs/logs/T-014_20261215-0023.md) | Corregido el defecto bloqueante: con contraseña el motor no se cargaba (401). Rojo 8ee2b73, verde 5d5d973. Comprobado en navegador real antes (Motor aturat) y después (Motor a punt, 19 módulos evaluados). |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
