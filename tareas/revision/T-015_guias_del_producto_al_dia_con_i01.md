@@ -67,7 +67,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-15 | [`T-015_20261215-0101.md`](../../docs/logs/T-015_20261215-0101.md) | Guías del producto al día con I01: auditoría (incluida la dirección que guarda), métricas con credencial, límites y 429, 30 s por petición, comprobar un despliegue (navegador, fum.py, flujo) y copia. Corregida la frase falsa de portal/README.md:107. Solo documentación, sin test (declarado). Q-159 en parte. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |

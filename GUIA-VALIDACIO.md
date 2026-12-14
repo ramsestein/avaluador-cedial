@@ -7,6 +7,7 @@ Aquesta guia és per a qui ha de comprovar que l’Avaluador aplica bé les regl
 - **Les regles estan pendents d’aprovació.** L’aplicació és completa i funciona, però no emet dictàmens del CEDIAL: cada resultat és una proposta que el motor marca com a «Prototip no aprovat».
 - **Tots els casos d’exemple són ficticis.** No hi introdueixis dades que identifiquin pacients.
 - **El que hi poses es desa a l’aplicació, i ho veu tothom qui hi entra.** El motor s’executa al teu navegador, però el formulari, la revisió, les entrades i els resultats es desen en carpetes del servidor de l’aplicació. Hi ha un sol expedient, compartit per totes les persones que tenen l’enllaç: fes-hi servir només casos ficticis.
+- **Queda constància del que es canvia.** Cada vegada que es desa, es treu o es buida alguna cosa, l’aplicació ho anota en un registre d’auditoria amb l’hora, l’usuari compartit i l’adreça des d’on es connecta, sense el contingut. Aquest registre només el veu qui administra l’aplicació.
 
 ## Obrir-lo
 
@@ -86,6 +87,7 @@ La llista completa, amb l’empremta de cada fitxer, és a `motor/paquet.json`. 
 | No accepta l’usuari i la contrasenya | Escriu-los tal com te’ls han donat, amb les mateixes majúscules. Si continua igual, demana’ls de nou. |
 | «Obre l’expedient» no arriba a dir «Motor a punt» | Torna a carregar la pàgina. Si continua igual, envia el missatge que surt en pantalla a qui t’ha donat l’enllaç. |
 | Surt l’avís «No s’ha pogut desar…» | El servidor no ha desat l’últim canvi. Torna a carregar la pàgina per veure què hi ha desat i repeteix l’últim pas. Si continua igual, avisa qui t’ha donat l’enllaç. |
+| L’avís diu «Massa peticions seguides» | S’han desat molts canvis seguits des de la mateixa connexió i el servidor n’ha aturat l’últim. Espera un minut, torna a carregar la pàgina i repeteix l’últim pas. Si passa sovint, avisa qui t’ha donat l’enllaç. |
 | Hi ha dades que no hi has posat, o en falten | L’expedient és compartit: hi ha treballat algú altre, o l’han buidat. També es pot haver buidat en actualitzar l’aplicació. «Posa-hi l’expedient sintètic» torna a deixar-hi el cas d’exemple. |
 | Un resultat sembla incorrecte | Obre `entrada.json` i `resultat.json` de la carpeta del mòdul, o prem «Desa l’expedient en un fitxer», i envia’ls: porten l’entrada, la regla aplicada i l’empremta del motor, que diuen exactament què s’ha avaluat i amb quina versió. |
 

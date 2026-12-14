@@ -93,8 +93,9 @@ Cal que una persona administradora del repositori doni accés a l’aplicació d
 | Variables `CEDIAL_USUARI` i `CEDIAL_CONTRASENYA` | Opcionals: vegeu «Qui hi pot entrar». |
 | Volum i variable `CEDIAL_DADES` | Opcionals: perquè l’expedient es conservi d’un desplegament al següent. Vegeu «Les carpetes de l’expedient». |
 | Variable `CEDIAL_ESCRIPTURES_PER_MINUT` | Opcional. Quantes escriptures per minut pot fer cada adreça abans de rebre un `429`; per defecte, `300`. Avaluar un expedient sencer en són unes 76: si la plataforma presenta totes les persones amb la mateixa adreça i n’hi ha d’haver diverses alhora, convé apujar-la. |
+| Variables `CEDIAL_ENTORN`, `CEDIAL_VERSIO` i `CEDIAL_NIVELL` | Opcionals: el nom de l’entorn i de la versió que surten a cada línia del registre (per defecte, `local` i una empremta del lloc servit) i el nivell mínim del registre (`DEBUG`, `INFO`, `WARN` o `ERROR`; per defecte, `INFO`). Vegeu [.env.example](../.env.example). |
 
-L’aplicació queda a l’adreça `https://NOM-DEL-SERVEI.sliplane.app`, amb HTTPS, i es torna a construir i a desplegar a cada *push* a la branca (es pot desactivar a la configuració del servei). Per comprovar un desplegament, obre l’adreça, entra a «Obre l’expedient» i avalua un mòdul amb l’entrada de l’expedient sintètic: la pàgina ha de dir «Motor a punt», la taula ha de tenir la columna «Carpeta» i, en tornar a carregar la pàgina, el mòdul hi ha de continuar avaluat.
+L’aplicació queda a l’adreça `https://NOM-DEL-SERVEI.sliplane.app`, amb HTTPS, i es torna a construir i a desplegar a cada *push* a la branca (es pot desactivar a la configuració del servei). Després de cada desplegament, vegeu [Comprovar un desplegament](#comprovar-un-desplegament).
 
 El repositori no ha de tenir cap Dockerfile: Sliplane el faria servir en lloc de Railpack i no passaria les proves ni construiria el lloc amb el motor. Tampoc no s’ha de crear el servei a partir d’una branca sense `railpack.json`: Railpack hi veuria només l’`index.html` de l’arrel i publicaria el repositori sencer, tal com és i sense motor.
 
@@ -104,7 +105,9 @@ L’adreça de Sliplane és **pública**: hi pot entrar qualsevol persona que la
 
 Qui hi entra també pot llegir, canviar i buidar l’expedient: les carpetes no tenen usuaris.
 
-Amb les variables `CEDIAL_USUARI` i `CEDIAL_CONTRASENYA`, l’aplicació demana aquest usuari i aquesta contrasenya abans de servir res o de desar res (tret de `/salut`, que només diu si el servei està bé: «ok», o un `503` quan no pot escriure a les carpetes de l’expedient). És una sola contrasenya compartida per totes les persones a qui es dona: evita que hi entri qui només té l’adreça, però no identifica qui hi entra ni en deixa registre. Amb només una de les dues variables, el servidor no s’engega.
+Amb les variables `CEDIAL_USUARI` i `CEDIAL_CONTRASENYA`, l’aplicació demana aquest usuari i aquesta contrasenya abans de servir res o de desar res (tret de `/salut`, que només diu si el servei està bé: «ok», o un `503` quan no pot escriure a les carpetes de l’expedient). També la demanen les mètriques (`/metriques`). És una sola contrasenya compartida per totes les persones a qui es dona: evita que hi entri qui només té l’adreça, però no distingeix una persona d’una altra. El registre d’auditoria anota què s’ha desat, tret o buidat i cada intent d’entrar amb una credencial que no és l’esperada, amb l’usuari compartit, no amb el nom de cada persona (vegeu [Què en queda constància](#què-en-queda-constància)). Amb només una de les dues variables, el servidor no s’engega.
+
+Amb una adreça `http://` la contrasenya viatja sense xifrar: fora del mateix ordinador, feu servir sempre l’adreça `https://` del servei.
 
 ### Les carpetes de l’expedient
 
@@ -120,7 +123,7 @@ Cada part del circuit desa el que produeix en una carpeta del servidor i hi recu
 - **A Sliplane, sense volum, l’expedient es buida a cada desplegament**: cada versió s’engega en un contenidor nou. Perquè es conservi cal afegir un volum al servei i posar a `CEDIAL_DADES` la ruta on es munta (per exemple, `/dades`). Un servei amb volum no es pot desplegar sense interrupció: mentre canvia de versió, l’aplicació deixa de respondre uns moments.
 - **Com es fan servir.** `GET /dades/expedient.js` és el que carrega cada pàgina en obrir-se: el contingut de totes les carpetes. `GET`, `PUT` i `DELETE /dades/CARPETA/FITXER` llegeixen, desen i treuen un fitxer; `DELETE /dades/` les buida totes. Qualsevol fitxer es pot obrir al navegador amb la seva adreça, per exemple `/dades/M05/informe.md`.
 - **Què s’hi pot desar.** Només els fitxers de la taula (`CARPETES`), com a text UTF-8 i fins a 1 MB cadascun; qualsevol altra ruta es rebutja. El servidor no interpreta el que hi desa. Són les pàgines les que, en carregar-se, comproven que cada resultat és el de la seva entrada; si no ho és, el mòdul consta com a pendent d’avaluar.
-- **Són compartides.** No hi ha usuaris ni historial: hi ha un sol expedient, tothom qui entra a l’aplicació el veu i el canvia, i si dues persones desen el mateix fitxer queda el de l’última. **Està pensat per a casos ficticis**: no s’hi han de posar dades reals.
+- **Són compartides.** No hi ha usuaris ni versions anteriors: hi ha un sol expedient, tothom qui entra a l’aplicació el veu i el canvia, i si dues persones desen el mateix fitxer queda el de l’última. L’auditoria diu què ha canviat i quan, però no en guarda el contingut. **Està pensat per a casos ficticis**: no s’hi han de posar dades reals.
 - **En un lloc estàtic no n’hi ha.** A GitHub Pages, o amb qualsevol altre servidor, `dades/expedient.js` és un fitxer del lloc que no defineix res, i les pàgines desen l’expedient a la pestanya del navegador.
 
 ### Què fa el servidor
@@ -130,6 +133,43 @@ Cada part del circuit desa el que produeix en una carpeta del servidor i hi recu
 - `Cache-Control: no-cache`, perquè qui valida vegi sempre la versió desplegada i no una còpia que el navegador hagi guardat;
 - una política de seguretat de continguts (`POLITICA`) que prohibeix al navegador carregar res d’un altre lloc i enviar-hi dades: el que s’escriu a l’aplicació només va a les carpetes de l’expedient d’aquest mateix servidor;
 - el tipus exacte de cada fitxer, sense el qual el navegador no carrega el motor, i compressió.
+
+### Què en queda constància
+
+- **El registre del servei.** Una línia JSON per petició a la sortida estàndard (a Sliplane, els registres del servei): l’operació, l’estat, la durada i un identificador (`X-Correlation-ID`) que també rep qui ha fet la petició. Cada error porta un codi, el mateix a la resposta (`X-Error-Code`) i al registre. No hi arriba mai el contingut de l’expedient, la consulta d’una adreça ni cap credencial.
+- **L’auditoria.** Desar, treure, buidar i voler entrar amb una credencial que no és l’esperada deixen un registre a `<carpeta de dades>/.auditoria/registre.jsonl`: qui (l’usuari compartit, o `anonim` si el lloc és obert, i l’adreça des d’on es connecta tal com la veu el servidor), què, sobre quin fitxer, i l’estat d’abans i el de després com a empremtes, mai el contingut. No surt de la carpeta de dades: no se serveix per HTTP, buidar l’expedient no el toca i la còpia de l’expedient no el porta. Cada registre porta l’empremta de l’anterior. El que no s’hi pot anotar no es fa. Per comprovar que la cadena és íntegra (surt amb codi 0 si ho és i 1 si no):
+
+  ```sh
+  python portal/auditoria.py verifica <carpeta de dades>
+  ```
+
+### Què se’n pot mesurar i quins límits té
+
+- **Mètriques.** `GET /metriques` dona, en el format de text de Prometheus, les respostes per mètode i estat, quant triguen, els errors per codi, els canvis fets a l’expedient i quants fitxers hi ha. Demana la mateixa credencial que la resta del lloc.
+- **Límits.** Cada adreça pot fer 300 escriptures per minut (`CEDIAL_ESCRIPTURES_PER_MINUT`) i 10 intents amb una credencial que no és l’esperada cada cinc minuts. El que en passa rep un `429` amb `Retry-After` («Massa peticions seguides. Torna-ho a provar d’aquí a una estona.»), no es fa i no s’anota a l’auditoria. Llegir no es limita. Cada petició ha d’acabar d’arribar en 30 segons, sencera: si no, rep un `408` i la connexió es tanca.
+
+### Comprovar un desplegament
+
+1. **Des del navegador** (és l’única manera de comprovar que el motor carrega): obre l’adreça, entra a «Obre l’expedient» i avalua un mòdul amb l’entrada de l’expedient sintètic. La pàgina ha de dir «Motor a punt», la taula ha de tenir la columna «Carpeta» i, en tornar a carregar la pàgina, el mòdul hi ha de continuar avaluat. Si el servei demana contrasenya, fes-ho amb la contrasenya.
+2. **Amb la prova de fum**, que comprova sense obrir cap navegador la salut, l’accés, la pàgina principal, les capçaleres de seguretat, les carpetes, que cada fitxer del motor arriba amb el seu tipus, quants mòduls tenen resultat i les mètriques:
+
+   ```sh
+   python portal/fum.py https://NOM-DEL-SERVEI.sliplane.app            # només llegeix
+   python portal/fum.py https://NOM-DEL-SERVEI.sliplane.app --escriu   # a més, desa, llegeix i treu un fitxer de prova
+   ```
+
+   `--exigeix-moduls N` fa que falli si tenen resultat menys de N mòduls. Si el servei demana contrasenya, la llegeix de les variables `CEDIAL_USUARI` i `CEDIAL_CONTRASENYA`. Surt amb codi 0 si tot va bé.
+3. **Des de GitHub**, sense instal·lar res: **Actions → Verifica el desplegament → Run workflow**, amb l’adreça del servei. Fa la mateixa prova de fum i agafa la contrasenya dels secrets `CEDIAL_USUARI` i `CEDIAL_CONTRASENYA` del repositori. No desplega res.
+
+### Fer una còpia de l’expedient
+
+```sh
+python portal/copia.py desa --origen <adreça o carpeta de dades> --sortida <fitxer.zip>
+python portal/copia.py comprova <fitxer.zip>
+python portal/copia.py restaura --copia <fitxer.zip> --desti <adreça o carpeta de dades> [--substitueix]
+```
+
+La còpia porta totes les carpetes de l’expedient i l’empremta de cada fitxer; no porta el registre d’auditoria ni l’esborrany del formulari que cada persona té al seu navegador, i no va xifrada. `comprova` no toca res. `restaura` no escriu sobre un expedient que no és buit si no s’hi afegeix `--substitueix`. Contra una adreça, la credencial surt de les variables `CEDIAL_USUARI` i `CEDIAL_CONTRASENYA`, i cada fitxer restaurat passa pels controls del servidor (la llista tancada, l’auditoria i el límit d’escriptures).
 
 ## Canviar la demostració
 
