@@ -54,7 +54,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-15 | [`T-I01-10_20261215-0255.md`](../../docs/logs/T-I01-10_20261215-0255.md) | Propuesta: adoptar I01 y pasar al cierre del producto; la decisión (fecha y decisión) queda en blanco para el responsable. 14 criterios de éxito (12 con PASS propuesto, el 7 sin propuesta, el 14 pendiente de la auditoría por T-017); ninguna meta de KPI/OKR medida en el entorno. Preguntas Q-213…Q-215. CT-27 PENDING. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |

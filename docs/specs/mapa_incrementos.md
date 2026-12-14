@@ -182,3 +182,13 @@ La primera ejecución de este mapa decía que «el orden del grafo se respeta»:
 | **El mapa se apoya en una base no aprobada** (`T-F02-02` la dictaminó `REJECTED`; esta ejecución la corrige, pero sigue sin aprobar) | Cabecera | Decisión del responsable sobre `T-F02-01`; sin pregunta nueva |
 
 El reparto de RF-029 y la definición de lógica crítica coinciden con el resumen v0.3 (RF-029, RNF-008, RNF-009).
+
+## 9. Decisión sobre I01 y paso al cierre (propuesta de `T-I01-10`)
+
+**La decisión es del responsable técnico (`ramsestein`) y no está tomada.** `T-I01-10` propone *adoptar I01 y pasar al cierre del producto* (`docs/generada/incrementos/I01/revision_incremento.md` §1 y §6). No hay siguiente incremento en el mapa: I01 es el único (§1) y uno nuevo solo nacería de una petición nueva. Si el responsable decide *ajustar*, lo que entraría en un `I02` está en §8 de esa revisión.
+
+Si se decide pasar al cierre, el orden del grafo (§6) sigue siendo `T-I01-10` → `T-F05-01` … fases 5 a 11. `T-F05-01` ya depende de `T-I01-10` y ya no tiene el marcador `T-Inn-10` (`tareas/revision/T-F05-01_limpieza_global_de_codigo.md:7`).
+
+| Fecha | Decisión (adoptar / ajustar / descartar) | Comentario |
+|---|---|---|
+| | | |
