@@ -80,6 +80,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
+| 2026-12-15 | [`T-019_20261215-0510.md`](../../docs/logs/T-019_20261215-0510.md) | Propuesta: cumple. Con las carpetas, «Desa supervisió» guarda la revisión en el servidor; exportar descarga el registro (rojo c6f24c4 → verde 34b7af2). |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
