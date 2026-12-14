@@ -79,7 +79,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-14 | [`T-005_20261214-2326.md`](../../docs/logs/T-005_20261214-2326.md) | Prueba de humo portal/fum.py con 14 pruebas. Rojo 68103c6 (el módulo no existía), verde dc402cd (14 de 14). Cobertura del fichero 94,7 % (medida por el agente). Sin verificar: HTTPS real, entorno desplegado, Python 3.9, CI. Preguntas Q-057, Q-065…Q-067. Cambio sensible (credencial). |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
