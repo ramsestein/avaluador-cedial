@@ -43,6 +43,10 @@
     avaluats: 'els que es van avaluar en aquesta pestanya',
     respostes: ' Les respostes passen al revisor d’aquesta mateixa pestanya, com a declaracions pendents de revisió. No s’envien enlloc.',
   };
+  // El botó del revisor que en conserva una còpia. Amb les carpetes, «Desa supervisió» desa la revisió al servidor
+  // i baixar el registre és un botó a part; a la pestanya, «Desa supervisió» el baixa.
+  const EXPORTA = 'Exporta el registre de supervisió';
+  const CONSERVA = '«' + (alServidor ? EXPORTA : 'Desa supervisió') + '»';
   const PASSOS = [['formulari', '1 · Formulari', '../formulari/index.html'], ['revisor', '2 · Revisió', '../revisor/index.html'],
     ['expedient', '3 · Expedient i avaluació', '../motor/index.html']];
   const ESTILS = `
@@ -227,8 +231,26 @@
       try {
         if (carregat()) sessio.posaRevisio(JSON.stringify(contracte.build()));
       } catch (error) {
-        diu('notice', 'La revisió en curs no s’ha pogut desar a la sessió: ' + error.message + ' Fes servir «Desa supervisió» per conservar-la.');
+        diu('notice', 'La revisió en curs no s’ha pogut desar a la sessió: ' + error.message + ' Fes servir ' + CONSERVA + ' per conservar-la.');
       }
+    }
+    // «Desa supervisió», amb les carpetes: desa ara la revisió en curs a la carpeta «revisio» i espera que el
+    // servidor la tingui. El que feia el botó de la pàgina (baixar el registre) passa a «Exporta el registre de
+    // supervisió», al costat.
+    function desaAlServidor() {
+      const desa = $('save'), avis = $('out');
+      if (!desa || !desa.parentNode) return;
+      const diuAvis = text => { if (avis) avis.textContent = text; };
+      const exporta = crea('button', { type: 'button', id: 'pontExporta', text: EXPORTA });
+      exporta.onclick = desa.onclick;
+      desa.parentNode.insertBefore(exporta, desa.nextSibling);
+      desa.onclick = () => {
+        if (!carregat()) return diuAvis('No hi ha cap revisió carregada per desar.');
+        desaRevisio();
+        diuAvis('Desant la supervisió a ' + LLOC.expedient + '…');
+        return sessio.desat().then(() => diuAvis('Supervisió desada a la carpeta «revisio» de l’expedient, al servidor.'),
+          error => diuAvis(error.message));
+      };
     }
     function mostra(modul, avaluacio) {
       for (const adreca of adreces) URL.revokeObjectURL(adreca);
@@ -350,7 +372,7 @@
     };
     reintenta.onclick = () => { motor.prepara(true).catch(() => {}); };
     substitueix.onclick = () => {
-      if (!window.confirm('Es perdrà la revisió en curs ' + LLOC.de + ': fets revisats, evidències i justificacions. Fes servir abans «Desa supervisió» si la vols conservar. Vols continuar?')) return;
+      if (!window.confirm('Es perdrà la revisió en curs ' + LLOC.de + ': fets revisats, evidències i justificacions. Fes servir abans ' + CONSERVA + ' si la vols conservar. Vols continuar?')) return;
       try {
         contracte.load(JSON.parse(sessio.estat().formulari));
         sessio.formulariCarregat();
@@ -403,6 +425,7 @@
     window.addEventListener('pagehide', desaRevisio);
     abansDeSortir.push(desaRevisio);
     if (alServidor) {
+      desaAlServidor();
       // En tancar la pàgina, el navegador pot no arribar a enviar una revisió llarga: es desa també, a la carpeta
       // «revisio», poc després de cada canvi.
       let rellotge = null;
