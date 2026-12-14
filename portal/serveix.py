@@ -43,7 +43,9 @@ còpia al registre del servei marcada amb `"audit": true`. El que no s’hi pot 
 
 Quin fre té (`Limit`): cada adreça pot fer `LIMIT_ESCRIPTURES` escriptures per minut i `LIMIT_ENTRADES` intents amb
 una credencial que no és l’esperada cada cinc minuts. El que en passa rep un 429 (`LIM-429`) amb `Retry-After`, no
-es fa i no s’anota a l’auditoria. Llegir no es limita, ni tampoc qui entra amb la credencial bona.
+es fa i no s’anota a l’auditoria. Llegir no es limita, ni tampoc qui entra amb la credencial bona. Les escriptures
+per minut es poden fixar en desplegar amb la variable `ESCRIPTURES`: avaluar un expedient sencer en són unes 76, i
+darrere d’un intermediari totes les persones poden compartir adreça.
 
 Què se’n pot mesurar (`Metriques`): a `METRIQUES`, en el format de text de Prometheus, les respostes per mètode
 i estat, quant triguen, els errors per codi, els canvis fets a l’expedient i quants fitxers hi ha. Compten
@@ -92,6 +94,9 @@ USUARI, CONTRASENYA = 'CEDIAL_USUARI', 'CEDIAL_CONTRASENYA'
 # On es desen, si la variable d’entorn CARPETA_DADES no en diu una altra.
 DADES = ROOT / '_dades'
 CARPETA_DADES = 'CEDIAL_DADES'
+# Quantes escriptures per minut pot fer cada adreça, si no han de ser les del disseny (`LIMIT_ESCRIPTURES`).
+ESCRIPTURES = 'CEDIAL_ESCRIPTURES_PER_MINUT'
+MAXIM_ESCRIPTURES = 100_000
 # Tot el que hi ha a les carpetes es demana i es desa sota aquesta ruta: /dades/M05/entrada.json.
 API = '/dades/'
 # El que llegeix cada pàgina en obrir-se: un script que deixa a window.CEDIAL_DADES el contingut de les carpetes.
@@ -214,6 +219,8 @@ TROS = 64 * 1024
 # La mida d’un cos: d’una a deu xifres planes. `str.isdigit` també accepta xifres d’altres alfabets, que `int` no
 # sap llegir, i `int` es nega a llegir milers de xifres: cap de les dues coses no pot acabar en un error intern.
 MIDA = re.compile(r'[0-9]{1,10}')
+# Un enter d’una variable d’entorn. `str.isdigit` no serveix: accepta «²», que `int` no sap llegir.
+ENTER = re.compile(r'[0-9]{1,6}')
 # Segons que val el que `SALUT` ha vist en provar d’escriure a les carpetes: la plataforma la mira cada pocs
 # segons i no cal escriure a cada mirada.
 MEMORIA_SALUT = 5
@@ -702,9 +709,19 @@ def port_de(entorn):
     valor = entorn.get('PORT', '').strip()
     if not valor:
         return PORT
-    if not valor.isdigit() or not 0 < int(valor) < 65536:
+    if not ENTER.fullmatch(valor) or not 0 < int(valor) < 65536:
         raise ErrorServidor('La variable PORT ha de ser un número de port.')
     return int(valor)
+
+
+def limits_de(entorn):
+    """Els frens de cada adreça que s’han fixat en desplegar. Sense dir res torna None: valen els del disseny."""
+    valor = entorn.get(ESCRIPTURES, '').strip()
+    if not valor:
+        return None
+    if not ENTER.fullmatch(valor) or not 0 < int(valor) <= MAXIM_ESCRIPTURES:
+        raise ErrorServidor(f'La variable {ESCRIPTURES} ha de ser un número enter entre 1 i {MAXIM_ESCRIPTURES}.')
+    return Limit(int(valor), LIMIT_ESCRIPTURES[1]), Limit(*LIMIT_ENTRADES)
 
 
 def accepta_gzip(capcalera):
@@ -1143,6 +1160,9 @@ class Peticio(BaseHTTPRequestHandler):
 
 class Servidor(ThreadingHTTPServer):
     daemon_threads = True
+    # Les connexions que arriben de cop esperen torn al sistema. Amb les 5 que hi ha per defecte, vint persones
+    # alhora ja n’esperaven alguna un segon, i amb cent se’n rebutjaven (mesures de T-007; RNF-003).
+    request_queue_size = 128
 
     def __init__(self, adreca, lloc, credencial=None, magatzem=None, registre=None, auditoria=None, limits=None):
         super().__init__(adreca, Peticio)
@@ -1191,12 +1211,13 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         port = args.port if args.port is not None else port_de(os.environ)
+        limits = limits_de(os.environ)
         lloc, clau = carrega(args.lloc), credencial(os.environ)
         registre = registre_de(os.environ, lloc, sys.stdout, sys.stderr)
         magatzem = Magatzem(carpeta_dades(os.environ, args.dades))
         # Continua la cadena de registres que hi hagi: si no la pot continuar, el servei no s’engega.
         constancia = auditoria.Auditoria(magatzem.carpeta)
-        servidor = Servidor((args.adreca, port), lloc, clau, magatzem, registre, constancia)
+        servidor = Servidor((args.adreca, port), lloc, clau, magatzem, registre, constancia, limits)
     except (ErrorServidor, auditoria.ErrorAuditoria, OSError, OverflowError) as exc:
         # Encara no hi ha servei: la línia va a la sortida d’errors, amb el que se sap de l’entorn.
         entorn = os.environ.get(ENTORN, '').strip() or 'local'

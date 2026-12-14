@@ -92,6 +92,7 @@ Cal que una persona administradora del repositori doni accés a l’aplicació d
 | Variable `PORT` | `8080`. El servidor escolta al port que digui aquesta variable. |
 | Variables `CEDIAL_USUARI` i `CEDIAL_CONTRASENYA` | Opcionals: vegeu «Qui hi pot entrar». |
 | Volum i variable `CEDIAL_DADES` | Opcionals: perquè l’expedient es conservi d’un desplegament al següent. Vegeu «Les carpetes de l’expedient». |
+| Variable `CEDIAL_ESCRIPTURES_PER_MINUT` | Opcional. Quantes escriptures per minut pot fer cada adreça abans de rebre un `429`; per defecte, `300`. Avaluar un expedient sencer en són unes 76: si la plataforma presenta totes les persones amb la mateixa adreça i n’hi ha d’haver diverses alhora, convé apujar-la. |
 
 L’aplicació queda a l’adreça `https://NOM-DEL-SERVEI.sliplane.app`, amb HTTPS, i es torna a construir i a desplegar a cada *push* a la branca (es pot desactivar a la configuració del servei). Per comprovar un desplegament, obre l’adreça, entra a «Obre l’expedient» i avalua un mòdul amb l’entrada de l’expedient sintètic: la pàgina ha de dir «Motor a punt», la taula ha de tenir la columna «Carpeta» i, en tornar a carregar la pàgina, el mòdul hi ha de continuar avaluat.
 
