@@ -50,7 +50,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-15 | [`T-F10-01_20261215-0049.md`](../../docs/logs/T-F10-01_20261215-0049.md) | Manual de operación y 10 runbooks, con los comandos probados en local (no en el entorno desplegado). CT-71 PENDING. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
