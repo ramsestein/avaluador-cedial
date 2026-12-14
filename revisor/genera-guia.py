@@ -163,110 +163,120 @@ PURPOSE = {
 }
 
 
-def build():
-    result = {}
-    for path in sorted((ROOT / 'disseny').glob('M*/formulari.json')):
-        form = json.loads(path.read_text(encoding='utf-8'))
-        module = form.get('modul', path.parent.name[:3])
-        table = path.with_name('taules-decisio.json')
-        rules = json.loads(table.read_text(encoding='utf-8')).get('regles', []) if table.exists() else []
-        for q in form.get('preguntes', []):
-            id = q['id']
-            field = q.get('camp', id)
-            predicate = q['pregunta']
-            detail = DETAILS.get(field, '')
-            if id in M05:
-                field, predicate, detail = M05[id]
-            type = q.get('tipus', 'text')
-            boolean = type in ('boolea', 'fet_boolea') if isinstance(type, str) else False
-            options = q.get('opcions', []) or (type if isinstance(type, list) else [])
-            associated = [r for r in rules if id in r.get('preguntes', []) or r['id'] in q.get('regles', [])]
-            if not associated:
-                # Explicit module-wide context, not a claim that every rule reads this field.
-                trace = (
-                    'Taula del mòdul (no dependència individual): '
-                    + ', '.join(r['id'] for r in rules)
-                    + '. La destinació descriu la funció global; falta l’enllaç pregunta–regla explícit al disseny.'
-                )
-            else:
-                trace = 'Regles vinculades a la pregunta: ' + '; '.join(
-                    r['id'] + ': ' + r.get('resultat', '') for r in associated
-                )
-            fonts = []
-            for r in associated:
-                fonts.extend(r.get('fonts', []))
-                if r.get('font'):
-                    fonts.append(
-                        r['font']
-                        + ' '
-                        + r.get('localitzador', '')
-                        + ' ['
-                        + r.get('naturalesa', 'criteri del paquet')
-                        + ']'
-                    )
-            if not detail:
-                detail = (
-                    'Comprova específicament aquesta condició: '
-                    + predicate
-                    + ' Contrasta el text amb '
-                    + q.get(
-                        'evidencia',
-                        'la descripció funcional, els escenaris d’ús i els documents identificats amb versió i localitzador',
-                    )
-                    + '.'
-                )
-            if boolean or field in [
-                x[0]
-                for x in M05.values()
-                if x[0] not in ('Q02', 'Q19', 'Q20', 'relacio_dispositiu', 'fonts_en_us', 'predomini_qualitatiu')
-            ]:
-                choose = 'Sí = la condició concreta està acreditada; No = està acreditat que no es compleix. Desconegut = manca informació per resoldre-la. Contradictori és un estat de revisió, no un valor booleà. No converteixis silenci o manca de documents en No.'
-            elif type == 'matriu_regles':
-                choose = 'Revisa cada regla per separat: aplicable, no aplicable, pendent o contradictòria, amb evidència i justificació pròpies. No ometre una regla no equival a descartar-la.'
-            elif type == 'cribratge_derivat':
-                choose = 'No és una declaració del peticionari ni una verificació humana. El sistema calcula les files; si la documentació mostra una excepció, registra’n el valor, les evidències i la justificació i deriva-la a revisió experta quan no estigui coberta.'
-            elif options:
-                choose = (
-                    'Selecciona la categoria que descriu el cas documentat: '
-                    + ', '.join(options)
-                    + '. Si no pots decidir, deixa el valor desconegut; no triïs la primera opció per defecte.'
-                )
-            else:
-                choose = 'Conserva el detall necessari (identificadors, versions, activitats o registres) en la forma exigida pel contracte. Aquest camp documental no és una categoria Sí/No; els fets de decisió es revisen separadament. El text no es transforma automàticament en una conclusió.'
-            if field == 'relacio_dispositiu':
-                choose = detail
-            if id == 'Q02':
-                choose = 'Afegeix actors i rols a les files estructurades; cada rol exigeix actor, règim, valor discret, evidència, estat i justificació propis.'
-            result[id] = {
-                'modul': module,
-                'camp': field,
-                'tipus': type,
-                'opcions': options,
-                'pregunta_peticionari': q['pregunta'],
-                'pregunta_revisor': predicate,
-                'extreu': detail,
-                'valor': choose,
-                'destinacio': PURPOSE.get(module, 'Context de l’expedient; manca especificació de consum executable.'),
-                'traça': trace
-                if rules
-                else 'Sense taula de decisió executable vinculada: dada documental/preparatòria, no conclusió automàtica.',
-                'fonts': list(dict.fromkeys(fonts)),
-            }
+# Fets de M05 que es responen amb Sí o No encara que el formulari no en declari el tipus booleà.
+SI_NO_M05 = tuple(
+    x[0]
+    for x in M05.values()
+    if x[0] not in ('Q02', 'Q19', 'Q20', 'relacio_dispositiu', 'fonts_en_us', 'predomini_qualitatiu')
+)
+# Fets de M05 que no tenen pregunta pròpia: camp, pregunta del revisor, què se n’extreu i de quines preguntes surten.
+ADDICIONALS = [
+    (
+        'control_dispositiu',
+        'Controla o influeix el funcionament d’un dispositiu?',
+        'Extreu equip, interfície i acció de control de Q12. Sí si l’acció està documentada; No si s’ha descartat. Registra també règim i component/accessori; aquest fet no acredita una finalitat mèdica pròpia.',
+        ['Q12'],
+    ),
+    (
+        'regim_dispositiu',
+        'Quin règim té el dispositiu controlat o assistit?',
+        'Confirma que el dispositiu identificat a Q12/Q13 està sota MDR. Si no es pot confirmar, registra fora_abast; no imposis MDR per defecte.',
+        ['Q12', 'Q13'],
+    ),
+]
+
+
+def traca_de(rules, associated):
+    """Quines regles llegeixen la pregunta; si el disseny no ho diu, la taula sencera del mòdul."""
+    if not rules:
+        return 'Sense taula de decisió executable vinculada: dada documental/preparatòria, no conclusió automàtica.'
+    if not associated:
+        # Explicit module-wide context, not a claim that every rule reads this field.
+        return (
+            'Taula del mòdul (no dependència individual): '
+            + ', '.join(r['id'] for r in rules)
+            + '. La destinació descriu la funció global; falta l’enllaç pregunta–regla explícit al disseny.'
+        )
+    return 'Regles vinculades a la pregunta: ' + '; '.join(r['id'] + ': ' + r.get('resultat', '') for r in associated)
+
+
+def fonts_de(associated):
+    """Les fonts de les regles vinculades a la pregunta, en l’ordre en què surten i sense repetir-ne cap."""
+    fonts = []
+    for r in associated:
+        fonts.extend(r.get('fonts', []))
+        if r.get('font'):
+            fonts.append(
+                r['font'] + ' ' + r.get('localitzador', '') + ' [' + r.get('naturalesa', 'criteri del paquet') + ']'
+            )
+    return list(dict.fromkeys(fonts))
+
+
+def valor_de(id, field, type, options, detail):
+    """Com s’ha de triar el valor del fet: segons el tipus de la pregunta, tret de dos casos propis de M05."""
+    boolean = type in ('boolea', 'fet_boolea') if isinstance(type, str) else False
+    if boolean or field in SI_NO_M05:
+        choose = 'Sí = la condició concreta està acreditada; No = està acreditat que no es compleix. Desconegut = manca informació per resoldre-la. Contradictori és un estat de revisió, no un valor booleà. No converteixis silenci o manca de documents en No.'
+    elif type == 'matriu_regles':
+        choose = 'Revisa cada regla per separat: aplicable, no aplicable, pendent o contradictòria, amb evidència i justificació pròpies. No ometre una regla no equival a descartar-la.'
+    elif type == 'cribratge_derivat':
+        choose = 'No és una declaració del peticionari ni una verificació humana. El sistema calcula les files; si la documentació mostra una excepció, registra’n el valor, les evidències i la justificació i deriva-la a revisió experta quan no estigui coberta.'
+    elif options:
+        choose = (
+            'Selecciona la categoria que descriu el cas documentat: '
+            + ', '.join(options)
+            + '. Si no pots decidir, deixa el valor desconegut; no triïs la primera opció per defecte.'
+        )
+    else:
+        choose = 'Conserva el detall necessari (identificadors, versions, activitats o registres) en la forma exigida pel contracte. Aquest camp documental no és una categoria Sí/No; els fets de decisió es revisen separadament. El text no es transforma automàticament en una conclusió.'
+    if field == 'relacio_dispositiu':
+        choose = detail
+    if id == 'Q02':
+        choose = 'Afegeix actors i rols a les files estructurades; cada rol exigeix actor, règim, valor discret, evidència, estat i justificació propis.'
+    return choose
+
+
+def ajuda_de(q, module, rules):
+    """L’ajuda d’una pregunta del formulari: què se n’extreu, com es tria el valor i quines regles la llegeixen."""
+    id = q['id']
+    field = q.get('camp', id)
+    predicate = q['pregunta']
+    detail = DETAILS.get(field, '')
+    if id in M05:
+        field, predicate, detail = M05[id]
+    type = q.get('tipus', 'text')
+    options = q.get('opcions', []) or (type if isinstance(type, list) else [])
+    associated = [r for r in rules if id in r.get('preguntes', []) or r['id'] in q.get('regles', [])]
+    if not detail:
+        detail = (
+            'Comprova específicament aquesta condició: '
+            + predicate
+            + ' Contrasta el text amb '
+            + q.get(
+                'evidencia',
+                'la descripció funcional, els escenaris d’ús i els documents identificats amb versió i localitzador',
+            )
+            + '.'
+        )
+    return {
+        'modul': module,
+        'camp': field,
+        'tipus': type,
+        'opcions': options,
+        'pregunta_peticionari': q['pregunta'],
+        'pregunta_revisor': predicate,
+        'extreu': detail,
+        'valor': valor_de(id, field, type, options, detail),
+        'destinacio': PURPOSE.get(module, 'Context de l’expedient; manca especificació de consum executable.'),
+        'traça': traca_de(rules, associated),
+        'fonts': fonts_de(associated),
+    }
+
+
+def fets_addicionals():
+    """L’ajuda dels fets de M05 que es revisen a part de les preguntes de què surten."""
     extra = {}
-    for field, predicate, detail, qs in [
-        (
-            'control_dispositiu',
-            'Controla o influeix el funcionament d’un dispositiu?',
-            'Extreu equip, interfície i acció de control de Q12. Sí si l’acció està documentada; No si s’ha descartat. Registra també règim i component/accessori; aquest fet no acredita una finalitat mèdica pròpia.',
-            ['Q12'],
-        ),
-        (
-            'regim_dispositiu',
-            'Quin règim té el dispositiu controlat o assistit?',
-            'Confirma que el dispositiu identificat a Q12/Q13 està sota MDR. Si no es pot confirmar, registra fora_abast; no imposis MDR per defecte.',
-            ['Q12', 'Q13'],
-        ),
-    ]:
+    for field, predicate, detail, qs in ADDICIONALS:
         extra[field] = {
             'modul': 'M05',
             'camp': field,
@@ -278,11 +288,23 @@ def build():
             'traça': 'Revisa conjuntament ' + ', '.join(qs) + '; fet separat del contracte M05.',
             'fonts': [],
         }
+    return extra
+
+
+def build():
+    result = {}
+    for path in sorted((ROOT / 'disseny').glob('M*/formulari.json')):
+        form = json.loads(path.read_text(encoding='utf-8'))
+        module = form.get('modul', path.parent.name[:3])
+        table = path.with_name('taules-decisio.json')
+        rules = json.loads(table.read_text(encoding='utf-8')).get('regles', []) if table.exists() else []
+        for q in form.get('preguntes', []):
+            result[q['id']] = ajuda_de(q, module, rules)
     return {
         'versio': '2.0.0',
         'estat': 'ajuda_operativa_no_aprovacio_juridica',
         'preguntes': result,
-        'fets_addicionals': extra,
+        'fets_addicionals': fets_addicionals(),
     }
 
 
