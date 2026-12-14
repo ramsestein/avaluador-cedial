@@ -44,7 +44,7 @@ EVIDENCIES = [
 
 GRUPS = ['Base comuna', 'Producte sanitari (MDR)', 'Intel·ligència artificial (AI Act)', 'Governança']
 PENDENT_PAQUET = (
-    'Queda pendent expressament: aquesta versió del prototip no té cap paquet d’obligacions '
+    'Queda pendent expressament: aquesta versió no té cap paquet d’obligacions '
     'aprovat, i el motor no compon obligacions ni propostes sense aquest paquet.'
 )
 # Mòdul: (títol, grup, què fa, nota específica d’aquest exemple)
