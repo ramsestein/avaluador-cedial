@@ -79,7 +79,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-14 | [`T-001_20261214-2257.md`](../../docs/logs/T-001_20261214-2257.md) | Métricas en /metriques con test primero (rojo c5676e1, verde 77d3cf3): 10 pruebas. Propuesto, pendiente de aprobación; cambio sensible, falta segunda revisión. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
