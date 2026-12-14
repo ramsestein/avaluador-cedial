@@ -1,8 +1,8 @@
 # Documentación del incremento I01
 
 > **Estado:** propuesto, pendiente de revisión del responsable técnico. Nada de lo que sigue está aprobado. Los estados son `PASS`, `FAIL`, `PENDING` o `N/A`.
-> **Lo escribe:** `T-I01-08` (petición `P-001`), control `CT-26`.
-> **Commit descrito (código congelado):** `5c089f8`; último commit que cambió código o flujos, `44207d0`. Toda cita `ruta:línea` es **@ `5c089f8`**.
+> **Lo escribe:** `T-I01-08` (petición `P-001`), control `CT-26`. **Segunda ejecución** (2026-12-15, HEAD `0e408ef`): la primera (`docs/logs/T-I01-08_20261215-0051.md`) se hizo antes de que existiera `T-015`, que puso al día las guías del producto; esta repite la comprobación de los documentos del producto (§10) y los criterios (§11) y conserva lo demás (§1 a §9).
+> **Commit descrito (código congelado):** `5c089f8`; último commit que cambió código o flujos, `44207d0`; sin cambios de código hasta `0e408ef` (`git diff 5c089f8 0e408ef -- portal/serveix.py portal/auditoria.py portal/copia.py portal/fum.py portal/construeix.py motor tests formulari revisor pipeline demo marca motor_cedial scripts .github .env.example` vacío). Toda cita `ruta:línea` de código es **@ `5c089f8`**; la de las guías del producto y de otros documentos, **@ `0e408ef`**.
 > **Fuentes:** el código, `docs/specs/incrementos/I01/` (alcance, diseño funcional y técnico), `docs/specs/observabilidad.md`, `docs/specs/api/openapi.yaml`, `docs/RESUMEN_PROYECTO.md`, los logs `docs/logs/T-0nn_*.md` y los dictámenes. Lo que no se ha encontrado en ellos se escribe «No encontrado en el código ni en specs».
 > **Qué es el despliegue:** un entorno de validación con datos ficticios (`ADR-009`). No hay producción. Las reglas del motor están pendientes de aprobación jurídica; el servicio no se usa con expedientes reales.
 > **Qué no es este documento:** no describe nada que no esté en el código. No se ha ejecutado ningún flujo de GitHub Actions ni se ha desplegado en Sliplane: lo que depende de ellos se dice como «sin verificar».
@@ -39,7 +39,7 @@ El servidor es `portal/serveix.py`. Estas son las rutas, **solo las que I01 aña
 | `DELETE /dades/CARPETA/FITXER` y `DELETE /dades/` | Sí | `200` «tret»; mismos errores que `PUT`, salvo los del cuerpo | `portal/serveix.py:1097-1158` |
 | Cualquier ruta con credencial inválida | — | **`429` `LIM-429`** con `Retry-After` tras 10 credenciales no válidas en 300 s desde una dirección; la credencial correcta sigue entrando | `portal/serveix.py:209`, `:974-1011` |
 | Cualquier petición con longitud mal formada | — | **`400` `PET-400`**, con cualquier método, y se cierra la conexión | `portal/serveix.py:221`, `:834-845` |
-| Cualquier petición que no llega entera en 30 s | — | **`408` `PET-408`** (cabeceras y cuerpo juntos) | `portal/serveix.py:214-218`, `:737-764` |
+| Cualquier petición que no llega entera en 30 s | — | **`408` `PET-408`** (cabeceras y cuerpo juntos); si ni la primera línea de la petición llega, la conexión se cierra **sin respuesta** y solo queda una línea `WARN` en el log (`tests/test_limits.py:241-246`) | `portal/serveix.py:214-218`, `:737-764` |
 
 **Catálogo de errores** (`ERRORS`, 20 códigos de respuesta; `portal/serveix.py:175-196`), ordenado por nivel de log: `WARN` para `AUT-401`, `LLOC-404`, `DAD-404`, `DAD-411`, `DAD-413`, `DAD-400-INCOMPLET`, `DAD-400-UTF8`, `LIM-429`, `SAL-405`, `MTR-405`, `MET-501`, `PET-400`, `PET-408`, `PET-414`, `PET-431`, `PET-505`; `ERROR` para `DAD-500`, `AUD-500`, `SAL-503`, `INT-500`. Los nuevos de I01 son `AUD-500`, `LIM-429`, `MTR-405` y `PET-408`; el texto de `PET-408` es una propuesta de la tarea que no coincide con el catálogo base (`Q-084`). `ENG-001` (el servicio no arranca) y `REG-001` (el log no se puede escribir) no son respuestas: solo salen al log (`portal/serveix.py:198-200`).
 
@@ -163,8 +163,8 @@ Las 14 alertas (`AL-01` … `AL-14`) están diseñadas en `docs/specs/observabil
 - **Instalar:** no cambia (la aplicación no instala nada; las herramientas de calidad siguen fijadas por huella en `requirements-dev.txt`). Sin dependencias nuevas: los logs de las trece tareas con código lo declaran («Dependencias añadidas o actualizadas: ninguna», por ejemplo `docs/logs/T-001_20261214-2257.md:51`, `docs/logs/T-013_20261214-2345.md:53`); el de `T-014` (`docs/logs/T-014_20261215-0023.md`) no tiene esa línea y declara dos palabras cambiadas.
 - **Desplegar en Sliplane:** el comando de arranque y `railpack.json` no cambian por I01. Cambia lo que hay que saber al configurar: `CEDIAL_ESCRIPTURES_PER_MINUT` (§5); `/salut` ahora escribe y puede devolver `503` si falla el volumen, por lo que una comprobación de la plataforma que lo use reiniciará el servicio (sin verificar en Sliplane); detrás del proxy la dirección que ve el servidor puede ser siempre la misma (`Q-022`), de modo que los límites contarían a todos juntos.
 - **Después de cada despliegue:** `portal/fum.py` o el flujo «Verifica el desplegament»; antes, `python portal/copia.py desa` si hay un expediente que conservar.
-- **Copia y restauración:** el procedimiento, el RTO y la prueba de restauración son de `T-F09-04`; no hay runbook (`docs/generada/runbooks/` solo contiene `.gitkeep`). Lo que existe es el uso de `copia.py` (`portal/copia.py:1-45`, `:109-115`).
-- **Auditoría:** sin rotación ni retención; el fichero crece sin límite (`docs/specs/observabilidad.md` §7.5, `T-F10-01`). La última huella debe guardarse fuera del servidor (lo dice `verifica`).
+- **Copia y restauración:** el uso de `copia.py` está en `portal/copia.py:1-45`, `:109-115`. Desde la primera ejecución existen, propuestos y pendientes de aprobación, `docs/generada/backups_y_restauracion.md` (`T-F09-04`: RTO propuesto en `:49`, resultado frente al RTO en `PENDING` en `:117`) y `docs/generada/runbooks/restaurar_expediente.md` (`:1-3`), con otros ocho runbooks en `docs/generada/runbooks/` @ `0e408ef`. No los he contrastado con el código: son de `T-F09-04` y `T-F10-01`.
+- **Auditoría:** sin rotación ni retención (hay un runbook propuesto, `docs/generada/runbooks/auditoria_revisar_y_rotar.md`, y un diseño de alertas en `docs/generada/observabilidad/alertas.md`, ambos de otras tareas y sin contrastar aquí); el fichero crece sin límite (`docs/specs/observabilidad.md` §7.5, `T-F10-01`). La última huella debe guardarse fuera del servidor (lo dice `verifica`).
 - **Credencial:** los ficheros del motor se piden con la credencial de la página (`motor/treballador.mjs:16`); comprobado a mano solo en Chromium (`T-014`).
 
 ## 9. Discordancias con el diseño del incremento
@@ -179,36 +179,80 @@ Las 14 alertas (`AL-01` … `AL-14`) están diseñadas en `docs/specs/observabil
 | 6 | El ancla de la primera sección del formulario pasó de `#expedient` a `#identificacio` | `T-012` | `Q-080` |
 | 7 | La segunda ejecución de `T-005` modificó ficheros de `T-010` fuera de su lista | `docs/logs/T-005_20261214-2346.md` | `Q-087` |
 | 8 | El diseño solo pedía avisar de `http` sin cifrar; la prueba de humo avisa pero envía la credencial, y la copia la envía sin avisar | `portal/fum.py:296-322`, `portal/copia.py:211-229` | `Q-065`, `Q-073` |
-| 9 | `portal/README.md` dice que la contraseña compartida «no identifica qui hi entra ni en deixa registre»: desde `T-002` la auditoría deja registro con el nombre del usuario | `portal/README.md:107` | Propuesta `Q-159` |
+| 9 | La primera ejecución encontró que `portal/README.md` decía que la contraseña compartida «no identifica qui hi entra ni en deixa registre», falso desde `T-002` | `portal/README.md:107 @ 5c089f8` | **Corregida por `T-015`**: esa frase ya no existe y `portal/README.md:108` remite a la auditoría; queda una inexactitud menor en la misma frase (§10.2, N-1). `Q-159` (aprobación de `T-015` pendiente) |
 | 10 | Las citas de líneas de `docs/RESUMEN_PROYECTO.md` §8 han derivado respecto a las pruebas actuales | `docs/RESUMEN_PROYECTO.md:270-300` | `Q-155` (en el informe de tests) |
+| 11 | La documentación de la primera ejecución decía que `.env.example` «no dice que `copia.py` y `fum.py` leen la credencial de las mismas variables»: sí lo dice | `.env.example:5-6 @ 5c089f8` | Corregido en §10 (error de la primera ejecución, no del repositorio) |
 
 ## 10. Documentos del producto: ¿están al día?
 
-Comprobado contra el código de `5c089f8`. «Al día» significa que no contradice el código y recoge lo que I01 cambia para quien lo lee.
+Segunda comprobación, contra el código de `5c089f8` (sin cambios hasta `0e408ef`) y las guías de `0e408ef`, es decir, después de `T-015` (`tareas/revision/T-015_guias_del_producto_al_dia_con_i01.md`, en revisión, no aprobada). «Al día» significa que no contradice el código y recoge lo que I01 cambia para quien lo lee. He leído el código yo; no he copiado la tabla de fuentes del log de `T-015`.
+
+### 10.1. Las carencias de la primera ejecución, una por una
+
+| # | Carencia de la primera ejecución | Estado | Guía (`@ 0e408ef`) | Código (`@ 5c089f8`) que lo respalda |
+|---|---|---|---|---|
+| C-1 | `portal/README.md` no decía que `/metriques` pide credencial ni qué mide | **Resuelta** | `portal/README.md:108`, `:148` | `portal/serveix.py:1013-1017` (`publica_metriques` llama a `autoritzada`), `:1028-1030`; `:402-531` |
+| C-2 | No decía qué queda registrado (log del servicio y auditoría) | **Resuelta** | `portal/README.md:139-140` | `portal/serveix.py:34-42`; `portal/auditoria.py:4-14` |
+| C-3 | No decía `python portal/auditoria.py verifica` ni sus códigos | **Resuelta** | `portal/README.md:140-144` | `portal/auditoria.py:24-27`, `:218-232` (`0` íntegra, `1` rota); `--help` coincide |
+| C-4 | No decía los límites ni el `429` con su mensaje | **Resuelta** | `portal/README.md:95`, `:149` | `portal/serveix.py:44-47`, `:208-209`, `:974-981`, `:1117-1119`; `:717-724` (variable, 1 a 100000) |
+| C-5 | No decía el tope de 30 s | **Resuelta con un matiz** (N-2) | `portal/README.md:149` | `portal/serveix.py:214`, `:737-764`, `:870-872`; `tests/test_limits.py:219-246` |
+| C-6 | No documentaba `copia.py` | **Resuelta** | `portal/README.md:164-172` | `portal/copia.py:6-21`, `:99-115`, `:205`; `--help` de las tres órdenes coincide |
+| C-7 | No documentaba `fum.py` ni sus opciones | **Resuelta** | `portal/README.md:154-161` | `portal/fum.py:1-36`, `:62-72`; `--help` coincide (`--escriu`, `--exigeix-moduls N`, credencial por `CEDIAL_USUARI` y `CEDIAL_CONTRASENYA`) |
+| C-8 | No documentaba el flujo «Verifica el desplegament» | **Resuelta** (con una omisión menor) | `portal/README.md:162` | `.github/workflows/desplegament.yml:1`, `:10-24`, `:42-52`; el README no nombra las entradas `escriu` y `moduls` |
+| C-9 | Para comprobar un despliegue solo daba un procedimiento manual | **Resuelta** | `portal/README.md:151-162` (navegador, `fum.py`, flujo) | `motor/index.html:199`, `:232` (columna «Carpeta» y «Motor a punt.»); `portal/fum.py:1-36` |
+| C-10 | `portal/README.md:107` afirmaba que la contraseña «no deixa registre» (falso desde `T-002`) | **Resuelta**, con una inexactitud en la frase nueva (N-1) | `portal/README.md:108` (la frase antigua ya no está: `git grep "ni en deixa registre" 0e408ef` vacío) | `portal/auditoria.py:4-14` |
+| C-11 | `GUIA-VALIDACIO.md` no decía que guardar, quitar y vaciar quedan anotados con el usuario | **Resuelta** (omite los intentos de entrada, N-1) | `GUIA-VALIDACIO.md:10` | `portal/auditoria.py:4-9`, `:11-14` (no se sirve por HTTP: solo lo ve quien administra); `portal/serveix.py:1097-1158` |
+| C-12 | `GUIA-VALIDACIO.md` no decía qué hacer ante «Massa peticions seguides» | **Resuelta** | `GUIA-VALIDACIO.md:90` | texto en `portal/serveix.py:976-981`; la página lo muestra en `motor/expedient.js:177-193`; ventana de 60 s en `portal/serveix.py:208` |
+| C-13 | Comentario obsoleto de `TEMPS_CONNEXIO` (`portal/serveix.py:212-214`) | **Abierta**: es código congelado, ninguna guía lo arregla | — | `portal/serveix.py:212-214` sigue diciendo «sense enviar ni rebre»; el tope es total desde `T-011` (`:737-764`). `Q-158` (abierta) |
+| C-14 | Los siete borradores de `docs/generada/` no mencionaban nada de I01 | **Resuelta por otras tareas** (no por `T-015`) | Ya no tienen la frase «BORRADOR» (`git grep BORRADOR 0e408ef -- docs/generada/*.md` vacío para esos siete); `docs/generada/api.md:35`, `:60`, `:82` (`/metriques` con credencial, 300 por minuto), `docs/generada/configuracion_entornos.md:33`, `:42`, `docs/generada/instalacion_y_ejecucion.md:78`, `docs/generada/modelo_datos.md:36`, `:43`, `docs/generada/testing.md:32-33`, `docs/generada/arquitectura.md:23`, `docs/generada/despliegue.md:57` | No los he contrastado con el código: son de `T-F08-01` … `T-F08-04` y `T-F09-02`, propuestos y pendientes de aprobación |
+| C-15 | Sin runbooks de operación | **Resuelta por otra tarea** | `docs/generada/runbooks/` tiene nueve runbooks (`docs/generada/runbooks/limite_escrituras_429.md:1-3`, `docs/generada/runbooks/restaurar_expediente.md:1-3`…) y `docs/generada/manual_operacion.md:1-3`, propuestos (`T-F10-01`) | Sin contrastar aquí |
+| C-16 | `.env.example` «no dice que `copia.py` y `fum.py` leen la credencial» | **Error de la primera ejecución**: sí lo dice | — | `.env.example:5-6` |
+
+Resumen: de las doce carencias de las guías (C-1 a C-12), **doce resueltas** (C-5, C-8, C-10 y C-11 con un matiz o una omisión menor, §10.2) y **ninguna parcial ni abierta** en las guías; la única abierta es C-13, que está en el código (`Q-158`).
+
+### 10.2. Lo que `T-015` añadió, contrastado con el código
+
+He contrastado cada dato nuevo (límites, códigos, mensajes, órdenes y opciones). Todo lo siguiente coincide con el código: 300 escrituras por minuto y 10 intentos no válidos en 300 s (`portal/serveix.py:208-209`), `429` con `Retry-After` y el mensaje «Massa peticions seguides. Torna-ho a provar d’aquí a una estona.» (`:976-981`), lectura sin límite y no anotación del `429` (`:44-47`, `:983-991`, `:1117-1119`), `/salut` sin credencial y `/metriques` con ella (`:1013-1015`, `:1028-1030`), `CEDIAL_ENTORN`/`CEDIAL_VERSIO`/`CEDIAL_NIVELL` con sus valores por defecto y niveles (`:167`, `:534-545`), `CEDIAL_ESCRIPTURES_PER_MINUT` entre 1 y 100000 (`:99`, `:717-724`), las tres órdenes de `copia.py` y sus opciones (`portal/copia.py:6-8`; `--help`), `--substitueix` (`:12-14`), la restauración por los controles del servidor solo contra una dirección (`:15-18`, `:205`), la copia sin auditoría ni cifrado (`:20-21`), las nueve comprobaciones y las dos opciones de `fum.py` (`portal/fum.py:13-32`, `:62-72`), el flujo solo manual que no despliega (`.github/workflows/desplegament.yml:3-12`), los secretos del repositorio (`:47-48`) y el aviso de la página con el motivo del servidor (`motor/expedient.js:177-193`).
+
+Inexactitudes que quedan en lo que añadió `T-015` (menores; ninguna es de seguridad):
+
+| # | Dónde | Qué dice | Qué hace el código | Cita |
+|---|---|---|---|---|
+| N-1 | `portal/README.md:108` y `:140` | Los intentos de entrada con credencial no válida se anotan «amb l’usuari compartit»; la auditoría guarda `anonim` si «el lloc és obert» | Un intento no válido no fija `usuari` (solo lo fija una credencial correcta), de modo que se anota como `anonim` **aunque el sitio tenga contraseña**; lo prueba `tests/test_auditoria.py:92` (`[USUARI] * 5 + ['anonim']`) | `portal/serveix.py:795`, `:960`, `:1000-1011`; `portal/auditoria.py:179` |
+| N-2 | `portal/README.md:149` | «Cada petició ha d’acabar d’arribar en 30 segons, sencera: si no, rep un `408`» | Cierto si ha llegado la primera línea; si no ha llegado ni eso, la conexión se cierra **sin respuesta** | `tests/test_limits.py:241-246`; `portal/serveix.py:814-820` |
+| N-3 | `portal/README.md:167` | Muestra `--sortida <fitxer.zip>` sin decir que el fichero no puede existir | `desa` no escribe sobre un fichero existente y sale con `2` | `portal/copia.py:10`, `:37-39`; `--help` («No pot existir») |
+| N-4 | `portal/README.md:162` | El flujo «agafa l’adreça» | Tiene además las entradas `escriu` y `moduls` (por defecto `0`) | `.github/workflows/desplegament.yml:12-24`, `:49-52` |
+| N-5 | `GUIA-VALIDACIO.md:10`, `:90` | El validador ve que se anota guardar, quitar y vaciar; «des de la mateixa connexió» | También se anota el intento de entrar con credencial no válida; el límite cuenta por dirección de red (puede ser compartida: `Q-022`) | `portal/serveix.py:983-991`, `:1117`; `portal/auditoria.py:4-9` |
+
+Que la plataforma muestre la salida estándar como registros del servicio (`portal/README.md:139`) no está verificado: no hay despliegue (`Q-044`).
+
+### 10.3. El resto de documentos
 
 | Documento | Estado | Qué falta o está mal | Cita |
 |---|---|---|---|
-| `.env.example` | **Al día** | Recoge todas las variables que lee el servidor, incluida la nueva (`CEDIAL_ESCRIPTURES_PER_MINUT`). No dice que `copia.py` y `fum.py` leen la credencial de las mismas variables | `.env.example:11-14`, `:20-23` |
-| `portal/README.md` | **Parcialmente al día** (`PENDING`) | Recoge la variable nueva y el `503` de `/salut`. **No dice:** `/metriques`; la auditoría y `python portal/auditoria.py verifica`; los `429` (`LIM-429`) salvo la variable; el tope de 30 s; la copia (`copia.py`); la prueba de humo (`fum.py`) y el flujo «Verifica el desplegament». Para comprobar un despliegue da un procedimiento manual. **Contiene una afirmación que ya no es cierta** (discordancia 9) | `portal/README.md:95`, `:96`, `:107` |
-| `README.md` (raíz) | **Al día en lo que dice** | La nota de variables remite a `.env.example`; las órdenes de prueba son correctas. No menciona `copia.py`, `fum.py` ni `/metriques` (no está obligado: es la entrada del proyecto) | `README.md:16-36` |
-| `MANUAL-CEDIAL.md` | **N/A propuesto** | Es el manual del motor y del circuito; no describe el servidor. Su nota de que un desplegamiento real necesitaría «registre d’accés» no contradice I01 (la auditoría es de la validación con datos ficticios) | `MANUAL-CEDIAL.md:322` |
-| `GUIA-VALIDACIO.md` | **Parcialmente al día** (`PENDING`) | Dice que el expediente es compartido y que lo que hace el último sustituye lo anterior; no dice que ahora las acciones de guardar, quitar y vaciar quedan registradas con el nombre de usuario ni que un exceso de guardados seguidos recibe «Massa peticions seguides» (`LIM-429`) | `GUIA-VALIDACIO.md` (sección «Abans de començar») |
-| `motor/README.md` | **Al día** | Describe `treballador.mjs` como el fil que carga el motor del mismo lugar; no contradice `credentials: 'same-origin'` | `motor/README.md:60`, `motor/treballador.mjs:16` |
-| `docs/specs/api/openapi.yaml` | **Al día en `/salut` y `/metriques`** | Las describe; los códigos de I01 (`PET-408`, `LIM-429`, `AUD-500`) están en la tabla de `ERRORS`; que el catálogo y el OpenAPI coincidan es `Q-084` | `docs/specs/api/openapi.yaml:31`, `:96` |
-| `docs/generada/api.md`, `configuracion_entornos.md`, `instalacion_y_ejecucion.md`, `despliegue.md`, `arquitectura.md`, `modelo_datos.md`, `testing.md` | **No al día** (`PENDING`) | Son borradores generados fuera del flujo de tareas, con la frase «BORRADOR … sin tarea»; **ninguno menciona** `/metriques`, la auditoría, `copia.py`, `fum.py` ni `CEDIAL_ESCRIPTURES_PER_MINUT` (cero coincidencias). No son de I01: los reescriben las tareas del cierre de producto | `docs/generada/*.md` @ `5c089f8` |
-| `docs/generada/sbom.json` | **Al día** | Declara su alcance; `qualitat.py sbom` en verde | `scripts/sbom.py:29-39` |
-| `docs/generada/reglas_desarrollo.md` | **Al día en lo que cambió `T-010`** | Reglas de lint, tipos y longitud reescritas | `docs/generada/reglas_desarrollo.md:79-80`, `:94` |
-| Runbooks de operación | **No encontrado en el código ni en specs** | `docs/generada/runbooks/` solo tiene `.gitkeep` | `T-F10-*` |
+| `.env.example` | **Al día** | Recoge todas las variables que lee el servidor, incluida la nueva, y dice que `copia.py` y `fum.py` leen la credencial (corrección de la primera ejecución) | `.env.example:5-6`, `:11-14`, `:20-23` |
+| `portal/README.md` | **Al día en lo esencial**; propuesto `PASS` salvo las inexactitudes N-1 a N-4 | Recoge `/metriques`, auditoría y `verifica`, límites y `429`, 30 s, comprobación del despliegue, copia y restauración; ya no contradice el código en nada que importe | `portal/README.md:95-96`, `:108`, `:139-172` |
+| `GUIA-VALIDACIO.md` | **Al día en lo esencial**; propuesto `PASS` salvo N-5 | Dice que los cambios se anotan y qué hacer ante «Massa peticions seguides» | `GUIA-VALIDACIO.md:10`, `:90` |
+| `README.md` (raíz) | **Al día en lo que dice** | Sin cambios; no menciona `copia.py`, `fum.py` ni `/metriques` (no está obligado: remite a `portal/README.md`) | `README.md:16-36` |
+| `MANUAL-CEDIAL.md` | **N/A propuesto** | Manual del motor y del circuito; no describe el servidor. Su nota de que un despliegue real necesitaría «registre d’accés» no contradice I01 | `MANUAL-CEDIAL.md:322` |
+| `motor/README.md` | **Al día** | Describe `treballador.mjs` como el hilo que carga el motor del mismo lugar; no contradice `credentials: 'same-origin'` | `motor/README.md:60`, `motor/treballador.mjs:16` |
+| `docs/specs/api/openapi.yaml` | **Al día en `/salut` y `/metriques`** | Los códigos de I01 están en `ERRORS`; que catálogo y OpenAPI coincidan es `Q-084` | `docs/specs/api/openapi.yaml:31`, `:96` |
+| `docs/generada/sbom.json`, `reglas_desarrollo.md` | **Al día** | Sin cambios respecto a la primera ejecución | `scripts/sbom.py:29-39`, `docs/generada/reglas_desarrollo.md:79-80` |
 
 ## 11. Resultado frente a los criterios de `T-I01-08`
 
-Estados propuestos; los confirma el responsable técnico.
+Estados propuestos; los confirma el responsable técnico. Nada está aprobado.
 
 | Criterio | Estado | Evidencia |
 |---|---|---|
-| Endpoints, entidades, migraciones, configuración, métricas, alertas y cambios de instalación y operación del incremento documentados, cada uno con su cita | `PENDING`. Propuesto `PASS` | §2 a §8, todo con `ruta:línea @ 5c089f8`; migraciones: ninguna |
-| Las diferencias con el diseño del incremento están listadas | `PENDING`. Propuesto `PASS` | §9: diez discordancias, con su pregunta |
-| Se dice si los documentos del producto están al día | `PENDING`. Propuesto `PASS` | §10 |
-| Los documentos del producto afectados por I01 están al día | `FAIL` propuesto | `portal/README.md` y `GUIA-VALIDACIO.md` incompletos, y una afirmación obsoleta en `portal/README.md:107`; sin tarea de corrección (se propone en `Q-159`) |
+| Cada endpoint, entidad, variable, métrica y alerta nuevos citan su fuente en el código | `PENDING`. Propuesto `PASS` | §2 a §8, con `ruta:línea @ 5c089f8`; migraciones: ninguna |
+| Las diferencias con el diseño del incremento se listan como discordancias | `PENDING`. Propuesto `PASS` | §9: once discordancias, con su pregunta |
+| Si cambian la instalación o la ejecución, el README está actualizado | `PENDING`. Propuesto `PASS` | `portal/README.md:95-96`, `:108`, `:139-172` frente al código (§10.1: C-1 a C-10 resueltas; el README de la raíz no necesita cambios, §10.3). La primera ejecución lo dejó en `FAIL` propuesto; ya no |
+| Los documentos del producto afectados por I01 están al día (criterio añadido por la primera ejecución) | `PENDING`. Propuesto `PASS` con reservas | §10.1: todas las carencias de las guías resueltas; quedan cinco inexactitudes menores (§10.2, N-1 a N-5) y C-13 en el código. Depende de que se apruebe `T-015` |
 
-**Qué depende de quién:** el responsable técnico, para crear una tarea que actualice `portal/README.md`, `GUIA-VALIDACIO.md` y el comentario de `portal/serveix.py:212-214` (el código está congelado: un cambio exige una tarea de corrección); el responsable de operación, para el runbook y la verificación en Sliplane; una persona con acceso a GitHub, para ejecutar los flujos.
+**`CT-26` (propuesto):** `PENDING`. Propuesto `PASS` si el responsable aprueba `T-015` y acepta las reservas; el `FAIL` propuesto de la primera ejecución queda sustituido por esta propuesta.
+
+**Qué queda abierto y de quién depende:**
+- **Responsable técnico:** aprobar `T-015` (`Q-159`, en parte respondida por la tarea); decidir si se corrige el comentario de `TEMPS_CONNEXIO` con una tarea de corrección de código (`Q-158`) y si se retocan N-1 a N-5 en las guías (una tarea nueva o una repetición de `T-015`; las guías no las toco aquí); aceptar el orden `T-015` frente a `T-I01-05` y las parejas sin dependencia (`Q-189`).
+- **Responsable de operación:** verificar en Sliplane lo que depende de la plataforma (registros del servicio, `/salut`, volumen) y ejecutar los flujos en GitHub (`Q-044`); la prueba de la copia, la prueba de humo y el flujo contra un servicio desplegado (`Q-183`).
+- **Sin cambios respecto a la primera ejecución:** `Q-084` (texto de `PET-408`), `Q-099` (`ACCIONS`), `Q-080`, `Q-087`, `Q-065`/`Q-073`, `Q-024` (alertas sin evaluar). Las preguntas `Q-153` … `Q-157` de la ejecución anterior no son de este documento (son de `T-I01-06` y `T-I01-07`).
