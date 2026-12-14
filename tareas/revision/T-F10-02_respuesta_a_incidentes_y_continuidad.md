@@ -52,6 +52,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
 | 2026-12-15 | [`T-F10-02_20261215-0049.md`](../../docs/logs/T-F10-02_20261215-0049.md) | Respuesta a incidentes: severidades y plazos propuestos, plantilla y post-mortem; simulacro y RTO/RPO verificados pendientes; una sola persona responde (riesgo). CT-72 PENDING. |
+| 2026-12-15 | [`T-F10-02_20261215-0119`](../../docs/logs/T-F10-02_20261215-0119.md) | Referencias corregidas según la auditoría T-F10-04 (H-03, H-09, H-10): sección correcta, una sola pregunta por cuestión, afirmaciones desfasadas. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |

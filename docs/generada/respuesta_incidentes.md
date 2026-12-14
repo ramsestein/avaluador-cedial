@@ -31,7 +31,7 @@ La gravedad de cada alerta es la del catálogo de diseño; las severidades S1–
 |---|---|---|
 | Aviso interno y escalado | Incidencias del repositorio de GitHub; responsable `ramsestein` | Resumen §13 |
 | Avisos automáticos | Solo la comprobación de salud de la plataforma (no verificada) y, si se construye, la vigilancia programada que avisa por GitHub (`Q-024`). Hasta entonces, solo la caída completa se detecta sola (R-015 propuesto) | `docs/specs/observabilidad.md:181-187 @ 5c089f8` |
-| Validadores (usuarios del entorno) | No definido | `Q-131` |
+| Validadores (usuarios del entorno) | No definido | `Q-125` (`Q-131` es la misma pregunta) |
 | Proveedor de alojamiento (Sliplane) | «Soporte de Sliplane» (resumen INT-003); contacto, plan de soporte y plazos de respuesta: **No encontrado en el código ni en specs** | Resumen §9 |
 | GitHub (repositorio, CI) | Soporte de GitHub (resumen INT-001) | Resumen §9 |
 | Delegado de protección de datos de la institución | «El contacto con el delegado de protección de datos de la institución no consta» | Resumen §1 |
@@ -57,7 +57,7 @@ El RTO del resumen es de 1 día laborable (§13): el plazo de contención de S1 
 1. **Detectar y acusar.** Anotar la hora, quién avisa y cómo. Abrir el registro del incidente (plantilla, §10) con un identificador `INC-AAAAMMDD-n`.
 2. **Clasificar** (§3) y decidir si es un incidente de seguridad o de datos (§7).
 3. **Diagnosticar** con el [runbook](manual_operacion.md#10-alertas-y-runbooks) que corresponda a la alerta y con el log por `correlation_id`.
-4. **Contener.** Lo mínimo que impide que siga el daño: cambiar la contraseña ([runbook](runbooks/cambiar_contrasena.md)), parar el servicio (SIGTERM; se pierden solo las métricas: `portal/serveix.py:1229-1230 @ 5c089f8`), volver a un commit bueno ([rollback](rollback.md)). Antes de tocar nada, **preservar evidencias** (§8).
+4. **Contener.** Lo mínimo que impide que siga el daño: cambiar la contraseña ([runbook](runbooks/cambiar_contrasena.md)), parar el servicio (SIGTERM; se pierden las métricas y las tablas del límite, que están en memoria: `portal/serveix.py:1229-1230 @ 5c089f8`), volver a un commit bueno ([rollback](rollback.md)). Antes de tocar nada, **preservar evidencias** (§8).
 5. **Recuperar.** Restaurar el expediente de una copia si hace falta ([runbook](runbooks/restaurar_expediente.md)); volver a comprobar con `python portal/fum.py <dirección> --escriu` y, tras un despliegue, `--exigeix-moduls 19` una vez evaluados los módulos.
 6. **Comunicar** a los validadores el fin de la interrupción y, si el expediente cambió, qué se perdió (RPO).
 7. **Cerrar con análisis de causa raíz** (§11) y medidas preventivas, que, si implican cambiar código, se convierten en una tarea (el código está congelado: `AGENTS.md` §4).
