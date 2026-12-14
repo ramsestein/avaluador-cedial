@@ -240,7 +240,7 @@ Las 10 coincidencias del historial son las mismas familias que las del árbol, e
 | E-01 (`ruff S` en `tests/`, supresión de `scripts/qualitat.py:79`) | EX-T02 (`excepciones.md:41`) y EX-T03 (`:42`) | Reglas `S101`, `S311`, `S603` y `S607` desactivadas en las pruebas; 12 `# noqa`, ninguno `nosec`, `type: ignore` ni `pragma`. Coincide con §3.3 |
 | Carpetas que `ruff` no mira (§3, `pyproject.toml:9`) | EX-T04 (`excepciones.md:43`) | `_site`, `_dades`, `sortides`, `exemples`, `disseny`, `referencies` |
 | E-04 (patrones de secretos) | EX-12 (`excepciones.md:31`) para los nombres de dos personas en el historial público (R-013), que este informe no buscó (§6.2); el resto son falsos positivos y valores de prueba, sin fila | EX-12 no es dispensable sin decisión expresa (`excepciones.md:53`) |
-| E-05 (`urlopen` sin temporizador) | Sin excepción: H-12 de `docs/generada/revision_codigo.md` propone una corrección | — |
+| E-05 (`urlopen` sin temporizador) | EX-T09 (`docs/generada/seguridad/excepciones.md:53 @ f90107a`) | Excepción propuesta, `PENDING`, con la corrección de H-12 de `docs/generada/revision_codigo.md` (un `timeout`); antes decía «sin excepción» porque EX-T09 no existía |
 | Pyodide, Python y Node de la plataforma sin escáner (§4, `Q-145`) | EX-T06 (`excepciones.md:45`), con HS-12 y R-023 (`:66`) | Versiones no exactas y componentes sin escaneo |
 | CodeQL y `gitleaks` sin ejecutar (§3.5, §6) | EX-T04 (`excepciones.md:43`) y EX-T07 (`:46`) los citan como control compensatorio «no ejecutado»; R-025 (`:68`) | Ningún análisis del CI se ha ejecutado |
 | ZAP sin ejecutar y sin bloquear (§1, §10) | EX-T05 (`excepciones.md:44`), `Q-144` | `fail_action: false`; «Avisos de ZAP registrados aquí: ninguno» |
