@@ -51,7 +51,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-15 | [`T-I01-07_20261215-0051.md`](../../docs/logs/T-I01-07_20261215-0051.md) | Revisión de seguridad del incremento: 0 críticos, 0 altos, 6 medios (credencial por http, cuerpo leído antes de autenticar, servicio abierto sin credencial, sin política de contraseña, expedient.js incluible, HTTPS sin verificar). Segunda revisión de los cambios sensibles: FAIL propuesto. Preguntas Q-156, Q-157. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
