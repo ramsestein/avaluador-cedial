@@ -5,6 +5,7 @@ que comparteixen. No és un fitxer de proves: la bateria no hi busca casos.
 """
 
 import http.client
+import socket
 import threading
 from base64 import b64encode
 
@@ -45,6 +46,19 @@ def demana(servidor, metode, ruta, cos=None, capcaleres=None):
         return resposta.status, resposta.headers, resposta.read()
     finally:
         connexio.close()
+
+
+def envia_tal_qual(servidor, octets, temps=10):
+    """Envia aquests octets per una connexió i torna tot el que el servidor hi respon fins que la tanca."""
+    with socket.create_connection(('127.0.0.1', servidor.server_address[1]), timeout=temps) as connexio:
+        if octets:
+            connexio.sendall(octets)
+        rebut = b''
+        while True:
+            tros = connexio.recv(65536)
+            if not tros:
+                return rebut
+            rebut += tros
 
 
 def espera(condicio, intents=300):

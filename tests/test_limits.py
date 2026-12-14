@@ -12,7 +12,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from servidor_de_prova import CLAU, credencial_de_prova, demana, engega, espera, lloc_de_prova
+from servidor_de_prova import CLAU, credencial_de_prova, demana, engega, envia_tal_qual, espera, lloc_de_prova
 
 from portal import auditoria, serveix
 
@@ -167,6 +167,19 @@ class LimitTests(unittest.TestCase):
         # Les que es recorden són les darreres que s’han vist: la «e» segueix limitada i la «a» s’ha oblidat.
         self.assertEqual((limit.passa('e'), limit.passa('a')), (60, 0))
 
+    def test_an_address_still_inside_its_window_is_not_forgotten_before_one_that_is_out(self):
+        limit = serveix.Limit(1, 60, self.rellotge, adreces=2)
+        self.assertEqual(limit.passa('vella'), 0)
+        self.ara = 40.0
+        self.assertEqual(limit.passa('recent'), 0)
+        self.ara = 50.0
+        # La «vella» insisteix: és la que s’ha vist més tard, però el seu fet és el més antic.
+        self.assertEqual(limit.passa('vella'), 10)
+        self.ara = 61.0
+        # Cal fer lloc: s’oblida la «vella», que ja ha sortit de la finestra, i no la «recent», que encara hi és.
+        self.assertEqual(limit.passa('nova'), 0)
+        self.assertEqual(limit.passa('recent'), 39)
+
     def test_the_service_has_the_limits_of_the_design_unless_told_otherwise(self):
         self.assertEqual((serveix.LIMIT_ESCRIPTURES, serveix.LIMIT_ENTRADES), ((300, 60), (10, 300)))
         carpeta = tempfile.TemporaryDirectory()
@@ -175,6 +188,84 @@ class LimitTests(unittest.TestCase):
         self.addCleanup(servidor.server_close)
         self.assertEqual((servidor.escriptures.maxim, servidor.escriptures.finestra), (300, 60))
         self.assertEqual((servidor.entrades.maxim, servidor.entrades.finestra), (10, 300))
+        self.assertEqual(servidor.temps_connexio, 30)
+
+
+class TempsMaximTests(unittest.TestCase):
+    """Una petició que no acaba d’arribar no pot tenir un fil del servidor ocupat sense fi."""
+
+    def setUp(self):
+        carpeta = tempfile.TemporaryDirectory()
+        self.addCleanup(carpeta.cleanup)
+        self.tmp = Path(carpeta.name)
+        self.sortida = io.StringIO()
+        self.servidor = engega(
+            self.addCleanup,
+            lloc_de_prova(self.tmp / 'lloc'),
+            magatzem=serveix.Magatzem(self.tmp / 'expedient'),
+            registre=serveix.Registre(self.sortida, 'proves', 'v-prova', 'DEBUG'),
+        )
+        # Tres dècimes en lloc de trenta segons, per no haver d’esperar.
+        self.servidor.temps_connexio = 0.3
+
+    def linies(self):
+        return [json.loads(linia) for linia in espera(lambda: self.sortida.getvalue().splitlines())]
+
+    def test_a_file_that_does_not_arrive_whole_in_time_is_answered_and_closed(self):
+        resposta = envia_tal_qual(
+            self.servidor, b'PUT /dades/M05/entrada.json HTTP/1.1\r\nHost: prova\r\nContent-Length: 10\r\n\r\n{"a'
+        )
+        capcalera, _, cos = resposta.partition(b'\r\n\r\n')
+        self.assertRegex(capcalera.decode('iso-8859-1'), r'^HTTP/1\.[01] 408 ')
+        self.assertIn(b'X-Error-Code: PET-408', capcalera)
+        self.assertIn('ha trigat massa', cos.decode('utf-8'))
+        self.assertFalse((self.tmp / 'expedient' / 'M05' / 'entrada.json').exists())
+        (linia,) = self.linies()
+        self.assertEqual(
+            (linia['level'], linia['status'], linia['error_code'], linia['operation']),
+            ('WARN', 408, 'PET-408', 'peticio'),
+        )
+
+    def test_headers_that_do_not_arrive_whole_in_time_are_answered_and_closed(self):
+        resposta = envia_tal_qual(self.servidor, b'GET / HTTP/1.1\r\nHost: prova\r\nX-A-Mitges: ')
+        self.assertRegex(resposta.decode('iso-8859-1'), r'^HTTP/1\.[01] 408 ')
+        self.assertIn(b'X-Error-Code: PET-408', resposta)
+        (linia,) = self.linies()
+        self.assertEqual((linia['level'], linia['status'], linia['error_code']), ('WARN', 408, 'PET-408'))
+
+    def test_a_connection_that_says_nothing_is_closed_without_an_answer(self):
+        # Encara no se sap ni quin HTTP parla: no hi ha res a respondre. En queda una línia al registre.
+        self.assertEqual(envia_tal_qual(self.servidor, b''), b'')
+        (linia,) = self.linies()
+        self.assertEqual((linia['level'], linia['operation']), ('WARN', 'peticio'))
+        self.assertNotIn('status', linia)
+
+    def test_a_request_that_arrives_in_time_is_not_affected(self):
+        self.assertEqual(demana(self.servidor, 'PUT', '/dades/M05/entrada.json', b'{}')[0], 200)
+        self.assertEqual(demana(self.servidor, 'GET', '/')[0], 200)
+
+
+class OrigenTests(unittest.TestCase):
+    def test_no_answer_opens_the_service_to_pages_of_another_origin(self):
+        carpeta = tempfile.TemporaryDirectory()
+        self.addCleanup(carpeta.cleanup)
+        tmp = Path(carpeta.name)
+        servidor = engega(self.addCleanup, lloc_de_prova(tmp / 'lloc'), magatzem=serveix.Magatzem(tmp / 'expedient'))
+        origen = {'Origin': 'https://un-altre-lloc.example', 'Access-Control-Request-Method': 'PUT'}
+        estats = []
+        for metode, ruta, cos in (
+            ('GET', '/', None),
+            ('GET', serveix.ESTAT, None),
+            ('PUT', ENTRADA, b'{}'),
+            ('DELETE', ENTRADA, None),
+            ('OPTIONS', ENTRADA, None),
+            ('GET', '/no-hi-es', None),
+        ):
+            estat, capcaleres, _ = demana(servidor, metode, ruta, cos, origen)
+            estats.append(estat)
+            self.assertEqual([nom for nom in capcaleres if nom.lower().startswith('access-control-')], [], ruta)
+        # La pregunta prèvia que fa un navegador des d’un altre lloc (OPTIONS) no té resposta que l’autoritzi.
+        self.assertEqual(estats, [200, 200, 200, 200, 501, 404])
 
 
 if __name__ == '__main__':
