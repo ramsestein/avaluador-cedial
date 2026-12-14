@@ -60,7 +60,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-15 | [`T-F05-03_20261215-0200.md`](../../docs/logs/T-F05-03_20261215-0200.md) | CONDITIONAL propuesto sobre b202ad6 (no cubre T-016, C-7). Rojo antes que verde, peticiones, RF y limpieza: PASS propuesto con reparos. FAIL propuesto en el criterio 4: T-005 tocó qualitat.yml y test_workflows.py, y T-010 docs/generada/sbom.json, fuera de su alcance (Q-087). Bloquean: aprobaciones y Q-027/Q-055/Q-177, Q-087, Definition of Done, T-I01-10, cubrir T-016. CT-02, CT-30 PENDING. Pregunta Q-198. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
