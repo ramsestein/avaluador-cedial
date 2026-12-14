@@ -55,7 +55,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-15 | [`T-I01-05_20261215-0030.md`](../../docs/logs/T-I01-05_20261215-0030.md) | Ayudantes de prueba repetidos unidos (72eb708); nada del producto quitado. Misma batería antes y después; cobertura 95,0 %. Queda la constante ACCIONS (Q-099). CT-28 PENDING. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
