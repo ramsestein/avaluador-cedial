@@ -48,6 +48,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
 | | | |
+| 2026-12-15 | [`T-F07-05_20261214-2347`](../../docs/logs/T-F07-05_20261214-2347.md) | Preparación, sin ninguna prueba de ataque: encargo con alcance, 22 casos PP-01…PP-22, reglas y plantillas (docs/generada/informe_pentest.md). Sigue en pendientes: la prueba la hace alguien independiente. Preguntas Q-091…Q-094. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
