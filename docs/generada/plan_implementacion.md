@@ -154,3 +154,12 @@ Los 31 RF y los 31 CA tienen tarea. Para RF-001 … RF-028 no se crea tarea de i
 | La puerta 1 del resumen no está superada | Ninguna tarea cumple su apartado «Antes de empezar» | `docs/RESUMEN_PROYECTO.md` §17; decisión del responsable en `P-001` §6 |
 | Cuántos incumplimientos de accesibilidad hay | No se sabe el tamaño de `T-006` hasta escribir su test | `diseno_tecnico.md` §5.6 |
 | Qué ramas de M11 y M12 faltan por cubrir | No se sabe el tamaño de `T-008` hasta medir | `diseno_tecnico.md` §5.8 |
+
+## Tareas añadidas después de este plan
+
+Añadidas el 2026-12-14 a partir de los hallazgos de la auditoría `T-F04-07` (`docs/auditorias/T-F04-07.md` §4). Están en el `depende_de` de la limpieza del incremento (`T-I01-05`) y en la lista de la petición `P-001` §4.
+
+| Tarea | Título | Hallazgos | Controles | Depende de | Ficheros que comparte con otras |
+|---|---|---|---|---|---|
+| `T-009` | Endurecimiento del servidor: entradas mal formadas, salud que prueba la escritura y campos del log acotados | H-04, H-14, H-15, H-16, H-21 | CT-17, CT-43 | `T-I01-04`, `T-003` | `portal/serveix.py` (con `T-001`, `T-002` y `T-003`: va después de `T-003`) |
+| `T-010` | Puerta de calidad que no falla abierta y cadena de suministro del CI | H-06, H-07, H-11, H-12, H-18, H-19, H-23, H-24 | CT-16, CT-18 | `T-I01-04` | Ninguno con las demás tareas del incremento |
