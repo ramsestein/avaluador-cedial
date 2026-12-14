@@ -55,6 +55,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 | 2026-12-15 | [`T-I01-06_20261215-0143`](../../docs/logs/T-I01-06_20261215-0143.md) | Corrección de H-06 de la auditoría T-I01-09: 46 ficheros de pruebas, no 47; la cola de T-013 tiene su rojo (fc1e5fa). Controles sin cambios. |
 | 2026-12-15 | [`T-I01-06_20261215-0200`](../../docs/logs/T-I01-06_20261215-0200.md) | Recoge T-016 (rojo 908cf97, verde a077c62) y T-015 (sin rojo, declarado) en §5.1, la regresión de a077c62 (546 OK, 0 omitidas) en §1 y el defecto corregido en §7. |
 | 2026-12-15 | [`T-I01-06_20261215-0239`](../../docs/logs/T-I01-06_20261215-0239.md) | Recoge T-017 (rojo 3a86318, verde ad6c3bd) en §5.1, la regresión de ad6c3bd (547 OK, 0 omitidas) en §1 y el defecto corregido en §7. |
+| 2026-12-15 | [`T-I01-06_20261215-0248`](../../docs/logs/T-I01-06_20261215-0248.md) | Por C-10 de T-I01-09: CA-024 nombra las pruebas de T-016 y T-017; §5.1 cuenta diecisiete tareas. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
