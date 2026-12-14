@@ -57,6 +57,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 |---|---|---|
 | 2026-12-15 | [`T-I01-05_20261215-0030.md`](../../docs/logs/T-I01-05_20261215-0030.md) | Ayudantes de prueba repetidos unidos (72eb708); nada del producto quitado. Misma batería antes y después; cobertura 95,0 %. Queda la constante ACCIONS (Q-099). CT-28 PENDING. |
 | 2026-12-15 | [`T-I01-05_20261215-0139`](../../docs/logs/T-I01-05_20261215-0139.md) | Repetida tras T-015 (auditoría T-I01-04, H-21): T-015 solo cambia portal/README.md y GUIA-VALIDACIO.md; ningún código desde 44207d0; batería 545 OK, 0 omitidas, con CEDIAL_EXIGEIX_PYODIDE=1. CT-28 PENDING. |
+| 2026-12-15 | [`T-I01-05_20261215-0200`](../../docs/logs/T-I01-05_20261215-0200.md) | Repetida por T-016: una línea de texto y una prueba; nada que limpiar; puerta completa con el intérprete exigido sobre a077c62 en verde (546 pruebas, código 0). CT-28 PENDING. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
