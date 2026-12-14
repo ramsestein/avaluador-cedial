@@ -53,7 +53,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-14 | [`T-F04-03_20261214-2149.md`](../../docs/logs/T-F04-03_20261214-2149.md) | CT-17: propuesto PASS. Registro JSON por petición, correlación, catálogo de errores y salud que comprueba las carpetas. Cambio sensible: pide segunda revisión. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
