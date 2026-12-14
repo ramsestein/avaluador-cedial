@@ -54,6 +54,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
 | 2026-12-15 | [`T-I01-09_20261215-0141.md`](../../docs/logs/T-I01-09_20261215-0141.md) | CONDITIONAL propuesto. Rojo antes que verde comprobado en las 15 parejas; batería, regresión y cobertura PASS propuesto; 11 de 12 criterios de éxito con PASS propuesto. Bloquean: aprobación de tareas y Q-055/Q-027, segunda revisión de cambios sensibles (Q-018), hallazgos S-01…S-06 y CI (Q-044), medida de rendimiento estable (Q-110). CT-27 PENDING; CT-30 de FAIL a PENDING. Pregunta Q-193. |
+| 2026-12-15 | [`T-I01-09_20261215-0234`](../../docs/logs/T-I01-09_20261215-0234.md) | Segunda auditoría, acotada a T-016: CONDITIONAL propuesto. Test primero de T-016 verificado (rojo padre directo del verde) y puerta completa sobre a077c62 en verde: H-04 resuelto, C-7 cumplida. Faltan fila de CA-024 y recuento en el informe (H-09). T-017 no está cubierta. CT-27, CT-30 PENDING. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
