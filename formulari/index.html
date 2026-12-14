@@ -301,7 +301,6 @@
       ['M13-Q10','model_gpai_integrat','Hi ha evidència documental que un model integrat és un model d’IA d’ús general segons l’article 3(63)?','si|no|desconegut|contradictori'],
       ['M13-Q11','model_gpai_risc_sistemic_declarat','S’ha declarat o acreditat risc sistèmic d’un model GPAI integrat?','si|no|desconegut|contradictori']
     ];
-    const yesNoUnknown = 'si|no|desconegut|contradictori';
     const $ = (selector, root=document) => root.querySelector(selector);
     const escape = value => String(value).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
     const basicRoot = $('#basic-fields');
