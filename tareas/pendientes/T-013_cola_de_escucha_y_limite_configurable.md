@@ -40,9 +40,10 @@ Después de `T-010` (que toca `.env.example` y la prueba que lo compara con el c
 | # | Comportamiento (función, endpoint, regla) | Hallazgo | Test que lo verifica |
 |---|---|---|---|
 | 1 | El servidor acepta 60 conexiones que llegan a la vez antes de que atienda ninguna (cola de escucha de 128) | Hallazgo 1 de `T-007`; `Q-068` | `tests/test_limits.py`: `test_sixty_connections_at_once_are_not_refused` |
-| 2 | `CEDIAL_ESCRIPTURES_PER_MINUT` fija cuántas escrituras por minuto puede hacer cada dirección; sin la variable, las 300 del diseño | Hallazgo 2 de `T-007`; `Q-070` | `test_the_write_limit_can_be_set_from_the_environment` y `test_without_the_variable_the_write_limit_is_the_one_of_the_design` |
+| 2 | `CEDIAL_ESCRIPTURES_PER_MINUT` fija cuántas escrituras por minuto puede hacer cada dirección; sin la variable, las 300 del diseño | Hallazgo 2 de `T-007`; `Q-070` | `test_the_write_limit_can_be_set_from_the_environment`, `test_a_service_started_with_the_variable_brakes_at_that_number` y `test_without_the_variable_the_write_limit_is_the_one_of_the_design` |
 | 3 | Un valor que no es un entero entre 1 y 100000 impide arrancar, con un mensaje que nombra la variable (como `PORT`) | — | `test_a_write_limit_that_is_not_a_number_stops_the_service_from_starting` |
-| 4 | `.env.example` y `portal/README.md` describen la variable | — | Sin test propio: lo vigila la prueba de `T-010` que compara `.env.example` con el código, si existe; si no, es documentación |
+| 4 | Un puerto escrito con cifras que no son un número (`PORT=²`) se rechaza con el mensaje de siempre, no con una traza (`str.isdigit` lo acepta e `int` no) | Visto al ejecutar esta tarea | `test_a_port_written_with_digits_that_are_not_a_number_is_refused_cleanly` |
+| 5 | `.env.example` y `portal/README.md` describen la variable | — | Sin test propio: lo vigila la prueba de `T-010` que compara `.env.example` con el código, si existe; si no, es documentación |
 
 ## Ciclo obligatorio para cada comportamiento (test primero)
 1. **Rojo:** escribe el test que expresa el comportamiento o el CA. Ejecútalo y comprueba que **falla por el motivo esperado**. Copia la salida en el log.

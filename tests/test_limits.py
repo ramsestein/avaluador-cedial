@@ -6,6 +6,7 @@ mai, ni tampoc qui entra amb la credencial bona. Es prova amb peticions HTTP de 
 prova mou, per no haver d’esperar.
 """
 
+import contextlib
 import io
 import json
 import os
@@ -14,6 +15,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from servidor_de_prova import CLAU, credencial_de_prova, demana, engega, envia_tal_qual, espera, lloc_de_prova
 
@@ -331,6 +333,85 @@ class TempsMaximTests(unittest.TestCase):
         self.assertEqual((estat, cos), (200, gran))
         self.assertLessEqual(max(trossos), 1024 * 1024)
         self.assertGreaterEqual(sum(trossos), len(gran))
+
+
+class CuaTests(unittest.TestCase):
+    """Moltes connexions que arriben de cop han de poder esperar torn: el servidor no en pot rebutjar (RNF-003)."""
+
+    def test_sixty_connections_at_once_are_not_refused(self):
+        carpeta = tempfile.TemporaryDirectory()
+        self.addCleanup(carpeta.cleanup)
+        # No s’atén cap connexió: totes es queden a la cua del sistema, que és el que es vol veure.
+        servidor = serveix.Servidor(('127.0.0.1', 0), lloc_de_prova(Path(carpeta.name) / 'lloc'))
+        self.addCleanup(servidor.server_close)
+        connexions = []
+        self.addCleanup(lambda: [connexio.close() for connexio in connexions])
+        for _ in range(60):
+            connexions.append(socket.create_connection(('127.0.0.1', servidor.server_address[1]), timeout=3))
+        self.assertEqual(len(connexions), 60)
+
+
+class LimitDeLEntornTests(unittest.TestCase):
+    """Quantes escriptures per minut pot fer cada adreça es pot fixar en desplegar, sense tocar el codi."""
+
+    def test_without_the_variable_the_write_limit_is_the_one_of_the_design(self):
+        self.assertIsNone(serveix.limits_de({}))
+        self.assertIsNone(serveix.limits_de({'CEDIAL_ESCRIPTURES_PER_MINUT': '  '}))
+        carpeta = tempfile.TemporaryDirectory()
+        self.addCleanup(carpeta.cleanup)
+        servidor = serveix.Servidor(('127.0.0.1', 0), lloc_de_prova(Path(carpeta.name) / 'lloc'))
+        self.addCleanup(servidor.server_close)
+        self.assertEqual((servidor.escriptures.maxim, servidor.escriptures.finestra), (300, 60))
+
+    def test_the_write_limit_can_be_set_from_the_environment(self):
+        escriptures, entrades = serveix.limits_de({'CEDIAL_ESCRIPTURES_PER_MINUT': ' 1200 '})
+        self.assertEqual((escriptures.maxim, escriptures.finestra), (1200, 60))
+        # Els intents d’entrada fallits no es toquen: segueixen sent els del disseny.
+        self.assertEqual((entrades.maxim, entrades.finestra), serveix.LIMIT_ENTRADES)
+
+    def test_a_service_started_with_the_variable_brakes_at_that_number(self):
+        carpeta = tempfile.TemporaryDirectory()
+        self.addCleanup(carpeta.cleanup)
+        tmp = Path(carpeta.name)
+        servidor = engega(
+            self.addCleanup,
+            lloc_de_prova(tmp / 'lloc'),
+            magatzem=serveix.Magatzem(tmp / 'expedient'),
+            limits=serveix.limits_de({'CEDIAL_ESCRIPTURES_PER_MINUT': '2'}),
+        )
+        estats = [demana(servidor, 'PUT', '/dades/M05/entrada.json', b'{}')[0] for _ in range(3)]
+        self.assertEqual(estats, [200, 200, 429])
+
+    def test_a_write_limit_that_is_not_a_number_stops_the_service_from_starting(self):
+        for valor in ('molts', '0', '-5', '1.5', '100001', '\u00b2', '1e3'):
+            with self.subTest(valor=valor):
+                with self.assertRaises(serveix.ErrorServidor) as error:
+                    serveix.limits_de({'CEDIAL_ESCRIPTURES_PER_MINUT': valor})
+                self.assertIn('CEDIAL_ESCRIPTURES_PER_MINUT', str(error.exception))
+        carpeta = tempfile.TemporaryDirectory()
+        self.addCleanup(carpeta.cleanup)
+        lloc_de_prova(Path(carpeta.name) / 'lloc')
+        sortida = io.StringIO()
+        entorn = {'CEDIAL_ESCRIPTURES_PER_MINUT': 'molts'}
+        with (
+            mock.patch.dict('os.environ', entorn),
+            mock.patch('sys.stderr', sortida),
+            # Si el servei arribés a engegar-se, que no es quedi atenent peticions: la prova ha de fallar, no penjar-se.
+            mock.patch.object(serveix.Servidor, 'serve_forever', side_effect=KeyboardInterrupt),
+            mock.patch.object(serveix.signal, 'signal'),
+            contextlib.redirect_stdout(io.StringIO()),
+        ):
+            lloc, dades = Path(carpeta.name) / 'lloc', Path(carpeta.name) / 'expedient'
+            codi = serveix.main(['--lloc', str(lloc), '--dades', str(dades), '--port', '0'])
+        self.assertEqual(codi, 2)
+        linia = json.loads(sortida.getvalue().splitlines()[-1])
+        self.assertEqual((linia['error_code'], linia['operation']), ('ENG-001', 'servei.engega'))
+        self.assertIn('CEDIAL_ESCRIPTURES_PER_MINUT', linia['message'])
+
+    def test_a_port_written_with_digits_that_are_not_a_number_is_refused_cleanly(self):
+        # «²» és un dígit per a `str.isdigit` i no és un número per a `int`: abans acabava en una traça.
+        with self.assertRaises(serveix.ErrorServidor):
+            serveix.port_de({'PORT': '\u00b2'})
 
 
 class OrigenTests(unittest.TestCase):
