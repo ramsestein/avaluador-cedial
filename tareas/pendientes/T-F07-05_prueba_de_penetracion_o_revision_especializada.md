@@ -49,6 +49,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 |---|---|---|
 | | | |
 | 2026-12-15 | [`T-F07-05_20261214-2347`](../../docs/logs/T-F07-05_20261214-2347.md) | Preparación, sin ninguna prueba de ataque: encargo con alcance, 22 casos PP-01…PP-22, reglas y plantillas (docs/generada/informe_pentest.md). Sigue en pendientes: la prueba la hace alguien independiente. Preguntas Q-091…Q-094. |
+| 2026-12-15 | [`T-F07-05_20261215-0133`](../../docs/logs/T-F07-05_20261215-0133.md) | Preparación actualizada a 5c089f8 (AU-02): copia y restauración, prueba de humo, flujo de verificación (HS-15), HS-01; PP-08 reescrito; casos nuevos PP-23…PP-31. Ningún caso ejecutado: la prueba la hace una persona o equipo independiente. Pregunta Q-183. CT-50 PENDING. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
