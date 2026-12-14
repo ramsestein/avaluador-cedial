@@ -53,7 +53,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-14 | [`T-F04-07_20261214-2225.md`](../../docs/logs/T-F04-07_20261214-2225.md) | Auditoría independiente de la preparación del repositorio sobre 48f7b3e: dictamen propuesto CONDITIONAL. 29 criterios: 15 PASS, 3 FAIL, 10 PENDING, 1 N/A. Hallazgos H-01…H-24; correcciones en T-003, T-008, T-009 y T-010. CT-18 y CT-21 FAIL; CT-15, CT-16, CT-17, CT-19, CT-20 y CT-22 PENDING. Preguntas Q-044…Q-049 registradas. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
