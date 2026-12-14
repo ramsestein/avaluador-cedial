@@ -58,7 +58,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
-| | | |
+| 2026-12-14 | [`T-F01-01_20261214-2221.md`](../../docs/logs/T-F01-01_20261214-2221.md) | Auditoría independiente del resumen v0.3: dictamen propuesto REJECTED (puerta 1 no superada: nueve preguntas bloqueantes sin respuesta). 11 criterios: 4 PASS, 5 FAIL, 1 PENDING, 1 N/A. CT-03 y CT-04 PENDING, CT-05 FAIL. Preguntas Q-028…Q-043 registradas. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
