@@ -161,6 +161,17 @@ class PortalTests(unittest.TestCase):
             with self.subTest(cas=cas), self.assertRaises(construeix.ErrorPortal):
                 construeix.portada_sense_motor(contingut.encode('utf-8'))
 
+    def test_the_home_page_of_the_full_application_does_not_send_to_the_command_line(self):
+        # Qui valida fa servir l’aplicació sense terminal (USR-010, P-004). L’ordre només és a la portada sense motor,
+        # on és l’única manera d’avaluar.
+        original = (ROOT / construeix.PORTADA).read_text(encoding='utf-8')
+        circuit = (ROOT / construeix.SENSE_MOTOR).read_text(encoding='utf-8')
+        for text in ['Fora del navegador', 'python -m motor_cedial', 'class="clinic-nota fora"']:
+            with self.subTest(text=text):
+                self.assertEqual(original.count(text), 0)
+        self.assertIn('python -m motor_cedial', circuit)
+        self.assertIn('href="pipeline/index.html"', circuit)
+
     def test_every_link_resolves_inside_the_site_and_nothing_is_loaded_from_the_network(self):
         for rel in [path for path in files(self.site) if path.endswith('.html')]:
             text = (self.site / rel).read_text(encoding='utf-8')
