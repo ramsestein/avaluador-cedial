@@ -61,6 +61,8 @@ PUBLICAT = [
     'regles/correccio.js',
     'regles/pdf.js',
     'regles/revisio.js',
+    'regles/noves.js',
+    'regles/editor.js',
     'exemples/formulari-peticionari-complet-sintetic.json',
     'marca/clinic-barcelona.png',
     'marca/clinic.css',

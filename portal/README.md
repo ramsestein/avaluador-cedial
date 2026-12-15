@@ -132,7 +132,7 @@ Cada part del circuit desa el que produeix en una carpeta del servidor i hi recu
 
 ### La correcció de les regles
 
-La pàgina de regles («4 · Revisa les regles») desa cada canvi que hi fa una persona revisora (aprovar o treure l’aprovació d’una regla, comentar-la, proposar-ne, editar-ne o retirar-ne una de nova, recuperar un estat anterior o importar una correcció) com un fitxer md a `regles/`: `canvi-0001.md`, `canvi-0002.md`… fins a `canvi-9999.md`. Cada fitxer diu qui l’ha fet (el nom que ha escrit la persona), quan i què ha fet, i porta el canvi en un comentari que la pàgina torna a llegir.
+La pàgina de regles («Revisió de les regles», el quart pas de la portada) desa cada canvi que hi fa una persona revisora (aprovar o treure l’aprovació d’una regla, comentar-la, proposar-ne, editar-ne o retirar-ne una de nova, recuperar un estat anterior o importar una correcció) com un fitxer md a `regles/`: `canvi-0001.md`, `canvi-0002.md`… fins a `canvi-9999.md`. Cada fitxer diu qui l’ha fet (el nom que ha escrit la persona), quan i què ha fet, i porta el canvi en un comentari que la pàgina torna a llegir.
 
 - **La sèrie només creix.** `PUT /dades/regles/canvi-NNNN.md` només desa el número següent al darrer; si no ho és (algú n’ha desat un altre abans, o el número salta), respon `409` (`DAD-409`) i no toca res. Un canvi no es pot treure (`405`, `DAD-405`) i `DELETE /dades/` no buida aquesta carpeta.
 - **Com es llegeix.** `GET /dades/regles.js` és el que carrega la pàgina de regles en obrir-se: tota la sèrie, en ordre. Cada canvi també es pot obrir amb la seva adreça, per exemple `/dades/regles/canvi-0001.md`.

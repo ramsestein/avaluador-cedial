@@ -333,13 +333,21 @@ Una pregunta sense resposta no s’exporta: el formulari no assigna cap valor pe
 
 El [revisor](revisor/index.html) i el [pipeline](pipeline/index.html) són també fitxers HTML locals, i [index.html](index.html) és la pàgina d’entrada que els enllaça (vegeu [portal/README.md](portal/README.md)).
 
+### 7.4.1. Revisió de les regles
+
+La [revisió de les regles](regles/README.md) (`regles/index.html`) és el quart pas de la pàgina d’entrada. Explica cada regla de les taules de decisió (M05–M13) a una persona jurista, sense termes tècnics: què diu, d’on surten les dades que fa servir des que s’introdueixen, què ha de revisar la persona revisora, què en fa el motor i què passa després, amb les fonts i la redacció literal de la taula.
+
+Qui revisa hi escriu el seu nom i, a cada regla, l’aprova amb un tic o hi deixa un comentari. També hi pot proposar regles noves: text lliure, variables d’entrada (de zero o a partir d’una pregunta del formulari) i un marc lògic dibuixat en blocs, amb grups de condicions «totes» o «alguna» fins a tres nivells. Cada acció es desa com un fitxer md (`regles/canvi-0001.md`…) amb qui, quan i què, al servidor de l’aplicació (ADR-011); l’historial els conserva tots, i recuperar un punt anterior és un canvi més. La correcció es descarrega en md o pdf, d’ara o d’un punt anterior, i el md es torna a carregar.
+
+Aprovar una regla en aquesta pàgina és la revisió jurídica de la seva redacció, i una regla nova és una proposta: cap de les dues no canvia el motor ni les taules (secció 10, pas 4). Com l’expedient, la correcció es perd a cada desplegament de l’entorn de validació.
+
 ### 7.5. Executar la suite
 
 ```sh
 python3 -m unittest discover -s tests -v
 ```
 
-La suite cobreix els 19 mòduls, els exemples publicats, les pàgines de l’aplicació (el formulari, el revisor, l’expedient i el pipeline, executades amb `node`), el servidor i la construcció del portal. Abans d’acceptar una modificació s’han d’executar totes les proves, no només les del mòdul modificat.
+La suite cobreix els 19 mòduls, els exemples publicats, les pàgines de l’aplicació (el formulari, el revisor, l’expedient, el pipeline i la revisió de les regles, executades amb `node`), el servidor i la construcció del portal. Abans d’acceptar una modificació s’han d’executar totes les proves, no només les del mòdul modificat.
 
 ## 8. Punts de control obligatoris
 
@@ -483,6 +491,8 @@ M18 serveix per obrir aquestes tasques, però no fa el canvi sol.
 Modificar `disseny/MXX-*/taules-decisio.json` i, si existeix, la versió llegible `.md`. Cada regla nova o modificada ha de tenir identificador estable o un nou identificador, font, localitzador, condicions, efectes per a cada estat i casos de prova.
 
 No s’ha d’amagar un canvi substantiu canviant només el text de la regla conservant el mateix identificador sense nota d’historial.
+
+La correcció que els juristes descarreguen de la revisió de les regles (secció 7.4.1), en md o pdf, és una entrada d’aquesta anàlisi: diu quines regles han aprovat, què hi han comentat i quines regles noves proposen, amb el seu marc lògic. No és una taula aprovada: cada canvi que se’n derivi segueix aquests passos.
 
 ### Pas 5 — Actualitzar el formulari i el contracte
 

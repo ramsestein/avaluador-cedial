@@ -20,7 +20,7 @@ Obre al navegador l’enllaç que t’han donat. Serveix qualsevol navegador act
 
 ## Què s’hi pot comprovar
 
-La pàgina d’entrada mostra el circuit: formulari, revisió, i expedient i avaluació. Hi ha tres maneres de veure les regles en acció, de la més ràpida a la més completa.
+La pàgina d’entrada mostra el circuit: formulari, revisió, expedient i avaluació, i revisió de les regles. Hi ha tres maneres de veure les regles en acció, de la més ràpida a la més completa, i una pàgina per revisar-les una a una.
 
 ### 1. Llegir un expedient ja avaluat
 
@@ -60,6 +60,18 @@ Per veure què fa una regla amb uns altres fets, tria el mòdul i fes servir «*
 3. «**Avalua M05**» qualifica el software. «**Munta l’entrada M06 amb aquest M05**» i «**Avalua M06**» el classifiquen. Cada avaluació queda a la carpeta del seu mòdul.
 4. «**Continua a l’expedient: mòduls següents →**» per a la resta de mòduls: hi trobaràs ja avaluats els del revisor.
 
+### 4. Revisar les regles una a una
+
+«**Obre les regles**», el quart pas de la pàgina d’entrada, obre la «Revisió de les regles». Cada regla del motor hi té un desplegable que l’explica sense termes tècnics: què diu, d’on surten les dades que fa servir (la pregunta del formulari i l’evidència que demana, o el mòdul anterior), què ha de revisar la persona revisora, què en fa el motor i què passa després. Al final hi ha la redacció de la taula de decisió, que és el que s’aprova.
+
+1. Escriu el teu nom a dalt de tot: queda escrit a cada canvi que desis. Sense nom no es desa res.
+2. A cada regla, marca el tic «**Aprovo aquesta regla tal com és a la taula de decisió**» o deixa-hi un comentari amb «**Afegeix el comentari**». Si una regla aprovada canvia de taula, la pàgina diu «Cal tornar-la a revisar».
+3. Per proposar una regla que no hi és, «**Proposa una regla nova**», al final de la pàgina: tria el mòdul, escriu-la en text lliure, crea les variables d’entrada que necessita (o parteix d’una pregunta del formulari) i dibuixa’n el marc lògic amb grups de condicions que es compleixen totes o alguna. Mentre l’escrius, la pàgina la llegeix en paraules. Les regles noves s’editen, es retiren, es comenten i s’aproven com les altres.
+4. L’«**Historial de canvis**» mostra cada canvi amb qui l’ha fet i quan: s’obre, es descarrega i s’hi pot recuperar un punt anterior, que es desa com un canvi més.
+5. «**Descarrega la correcció**» en md o pdf, ara o des de qualsevol punt de l’historial. El md es torna a carregar amb «**Carrega una correcció descarregada (md)**».
+
+La correcció és compartida, com l’expedient: la veu tothom qui té l’enllaç. Aprovar una regla aquí és la teva revisió, no la canvia al motor. **La correcció es perd a cada desplegament:** descarrega-la en md quan acabis i torna-la a carregar si cal.
+
 ## Què convé mirar
 
 - **La regla citada.** Cada resultat diu quina regla s’ha aplicat, amb quins fets i amb quina font: l’article o l’apartat, i la pàgina del document.
@@ -89,6 +101,8 @@ La llista completa, amb l’empremta de cada fitxer, és a `motor/paquet.json`. 
 | Surt l’avís «No s’ha pogut desar…» | El servidor no ha desat l’últim canvi. Torna a carregar la pàgina per veure què hi ha desat i repeteix l’últim pas. Si continua igual, avisa qui t’ha donat l’enllaç. |
 | L’avís diu «Massa peticions seguides» | S’han desat molts canvis seguits des de la mateixa adreça de xarxa (que pot ser la de tota una oficina) i el servidor n’ha aturat l’últim. Espera un minut, torna a carregar la pàgina i repeteix l’últim pas. Si passa sovint, avisa qui t’ha donat l’enllaç. |
 | Hi ha dades que no hi has posat, o en falten | L’expedient és compartit: hi ha treballat algú altre, o l’han buidat. També es pot haver buidat en actualitzar l’aplicació. «Posa-hi l’expedient sintètic» torna a deixar-hi el cas d’exemple. |
+| A la revisió de les regles surt «Escriu el teu nom abans de desar cap canvi» | Escriu el teu nom a dalt de la pàgina i torna a marcar el tic o a afegir el comentari. |
+| A la revisió de les regles surt «El canvi … no s’ha aplicat» | Un canvi de l’historial no es pot llegir o no és on li toca. La resta de canvis sí que s’apliquen; avisa qui t’ha donat l’enllaç. |
 | Un resultat sembla incorrecte | Obre `entrada.json` i `resultat.json` de la carpeta del mòdul, o prem «Desa l’expedient en un fitxer», i envia’ls: porten l’entrada, la regla aplicada i l’empremta del motor, que diuen exactament què s’ha avaluat i amb quina versió. |
 
 Per a qui desplega l’aplicació, els detalls tècnics són a [portal/README.md](portal/README.md#desplegar-la-a-sliplane).

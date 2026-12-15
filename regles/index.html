@@ -75,6 +75,20 @@
     ul.comentaris { margin:.3rem 0; padding-left:1.2rem; }
     ul.comentaris li { margin:.35rem 0; }
     ul.comentaris .text { display:block; white-space:pre-wrap; overflow-wrap:anywhere; }
+    .amagada { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); clip-path:inset(50%); white-space:nowrap; }
+    #editor { margin-top:1rem; padding:1rem 1.1rem; border:1px solid var(--brand); border-radius:9px; background:var(--paper); }
+    #editor fieldset { border:1px solid var(--line); border-radius:6px; margin:1rem 0; padding:.6rem .9rem; min-width:0; }
+    #editor legend { font-weight:700; padding:0 .3rem; }
+    #editor select, #editor input:not([type=checkbox]) { font:inherit; padding:.3rem .4rem; border:1px solid var(--line); border-radius:6px; max-width:100%; }
+    fieldset.variable { background:var(--wash); }
+    .grup { border-left:4px solid var(--brand); padding:.4rem .6rem .4rem .9rem; margin:.4rem 0; background:var(--wash); border-radius:0 6px 6px 0; }
+    .grup .grup { border-left-color:#7a8fa8; background:var(--paper); }
+    .grup .grup .grup { border-left-color:#b6c2d1; background:var(--wash); }
+    .grup > ul { list-style:none; padding-left:0; margin:.3rem 0; }
+    .grup .capcalera { font-weight:650; }
+    li.condicio { display:flex; flex-wrap:wrap; gap:.3rem; align-items:center; padding:.25rem 0; }
+    #lectura { padding:.6rem .9rem; border:1px dashed var(--brand); border-radius:6px; background:#fbfcfc; }
+    #lectura ul { margin:.2rem 0; padding-left:1.2rem; }
     @media (max-width:720px) {
       .index-grups, dl.recorregut, details.literal dl { grid-template-columns:1fr; }
       .cos { padding-left:0; }
@@ -90,7 +104,7 @@
   <header>
     <p class="crumb"><a href="../index.html">← Portal de l’Avaluador CEDIAL</a></p>
     <h1>Revisió de les regles</h1>
-    <p class="sub">Cada regla del motor explicada sense termes tècnics: què diu, d’on surten les dades que fa servir, què ha de revisar la persona revisora, què en fa el motor i què passa després. Hi pots aprovar cada regla, comentar-la i descarregar la correcció en md o pdf.</p>
+    <p class="sub">Cada regla del motor explicada sense termes tècnics: què diu, d’on surten les dades que fa servir, què ha de revisar la persona revisora, què en fa el motor i què passa després. Hi pots aprovar cada regla, comentar-la, proposar-ne de noves amb el seu marc lògic i descarregar la correcció en md o pdf.</p>
   </header>
   <main>
     <aside class="notice" role="note"><strong>Regles pendents d’aprovació.</strong> Les explicacions ajuden a revisar les regles, però no les substitueixen: el que s’aprova és la redacció de cada regla a la seva taula de decisió, que trobaràs al final de cada regla. Revisar-les en aquesta pàgina no canvia el motor.</aside>
@@ -129,12 +143,49 @@
 
     <div id="moduls"></div>
 
+    <section class="panel" id="noves" aria-labelledby="t-noves" hidden>
+      <h2 id="t-noves">Regles noves proposades</h2>
+      <p>Proposa una regla que no és a les taules: escriu-la en text lliure, crea les variables d’entrada que necessita i dibuixa’n el marc lògic. Queda a la correcció com una proposta per a la taula de decisió; el motor no l’aplica.</p>
+      <h3 id="t-llista-noves">Les propostes</h3>
+      <div id="llista-noves" aria-labelledby="t-llista-noves" role="region"></div>
+      <p><button type="button" id="nova">Proposa una regla nova</button></p>
+      <form id="editor" aria-labelledby="t-editor" novalidate hidden>
+        <h3 id="t-editor">Regla nova</h3>
+        <p class="camp"><label for="nova-modul">Mòdul</label><select id="nova-modul"></select></p>
+        <p class="camp"><label for="nova-titol">Títol</label><input id="nova-titol" maxlength="200" autocomplete="off"></p>
+        <p class="camp"><label for="nova-text">Text de la regla</label><textarea id="nova-text" rows="4"></textarea></p>
+        <fieldset>
+          <legend>Variables d’entrada</legend>
+          <p class="meta">Cada variable és una dada que la regla necessita: la pregunta que l’omple, de quin tipus és la resposta, qui la respon i què s’hi ha de revisar.</p>
+          <div id="llista-variables"></div>
+          <p class="accions"><button type="button" class="petit" id="afegeix-variable">Afegeix una variable</button></p>
+          <p class="camp"><label for="pregunta-existent">O parteix d’una pregunta del formulari d’aquest mòdul</label><select id="pregunta-existent"></select></p>
+          <p class="accions"><button type="button" class="petit" id="afegeix-de-pregunta">Afegeix-la com a variable</button></p>
+        </fieldset>
+        <fieldset>
+          <legend>Marc lògic</legend>
+          <p class="meta">Quan s’aplica la regla: grups de condicions sobre les variables, que es compleixen totes o alguna, com a molt en tres nivells.</p>
+          <div id="logica"></div>
+        </fieldset>
+        <p class="camp"><label for="nova-resultat">Llavors (què passa quan es compleix)</label><textarea id="nova-resultat" rows="2"></textarea></p>
+        <p class="camp"><label for="nova-altrament">Si no es compleix</label><textarea id="nova-altrament" rows="2"></textarea></p>
+        <p class="camp"><label for="nova-si-desconegut">Si falta una dada</label><textarea id="nova-si-desconegut" rows="2"></textarea></p>
+        <p class="camp"><label for="nova-fonts">Fonts</label><textarea id="nova-fonts" rows="2"></textarea></p>
+        <h4 id="t-lectura">Com es llegeix</h4>
+        <div id="lectura" aria-labelledby="t-lectura" role="region" aria-live="polite"></div>
+        <p id="error-editor" class="rebuig" role="alert" hidden></p>
+        <p class="accions"><button type="submit" id="desa-nova">Desa la regla</button> <button type="button" class="petit" id="cancel-la">Cancel·la</button></p>
+      </form>
+    </section>
+
     <footer class="meta">Avaluador CEDIAL · Clínic Barcelona. Les explicacions d’aquesta pàgina no són part de les regles: el motor aplica la redacció de les taules de decisió.</footer>
   </main>
   <script src="cataleg-regles.js"></script>
   <script src="correccio.js"></script>
   <script src="pdf.js"></script>
+  <script src="noves.js"></script>
   <script src="pagina.js"></script>
   <script src="revisio.js"></script>
+  <script src="editor.js"></script>
 </body>
 </html>

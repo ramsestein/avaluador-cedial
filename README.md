@@ -4,6 +4,7 @@ Aplicació web autocontinguda per avaluar software sanitari amb un motor determi
 
 - [Manual complet del projecte](MANUAL-CEDIAL.md): arquitectura, ús, controls i gestió de canvis normatius.
 - [Aplicació web](portal/README.md): pàgina d’entrada, formulari, revisor, expedient amb el [motor al navegador](motor/README.md) i un expedient d’exemple. Es construeix amb `python portal/construeix.py` i se serveix amb `python portal/serveix.py`, que també en desa l’expedient; servida com a lloc estàtic, l’expedient es queda al navegador.
+- [Revisió de les regles](regles/README.md): cada regla del motor explicada per a juristes. S’hi aprova amb un tic, s’hi deixa un comentari, s’hi proposen regles noves amb el seu marc lògic i la correcció es descarrega en md o pdf.
 - [Guia per a qui valida](GUIA-VALIDACIO.md): què s’hi pot comprovar i com, amb l’enllaç de l’aplicació i sense coneixements tècnics.
 - [Desplegament a Sliplane](portal/README.md#desplegar-la-a-sliplane): el servei es construeix des del repositori amb Railpack, i només si passen totes les proves.
 
@@ -58,7 +59,7 @@ Aquests documents són en castellà, com la resta de la documentació de Kodex. 
 
 | Carpeta o fitxer | Què hi ha |
 |---|---|
-| `index.html`, `formulari/`, `revisor/`, `motor/`, `pipeline/`, `demo/`, `marca/` | Les pàgines de l’aplicació: entrada, formulari, revisor, expedient amb el motor al navegador, circuit, expedient d’exemple i identitat del Clínic |
+| `index.html`, `formulari/`, `revisor/`, `motor/`, `pipeline/`, `regles/`, `demo/`, `marca/` | Les pàgines de l’aplicació: entrada, formulari, revisor, expedient amb el motor al navegador, circuit, revisió de les regles, expedient d’exemple i identitat del Clínic |
 | `motor_cedial/` | El motor determinista (M00–M18), els seus contractes i paquets de regles. No es modifica sense una versió nova del motor |
 | `portal/` | Construcció del lloc, servidor, còpia de l’expedient, comprovació del desplegament i obtenció de l’intèrpret del navegador |
 | `disseny/` | El disseny de cada mòdul i les decisions d’abast |
@@ -134,6 +135,7 @@ Els exemples són sintètics.
 - **L’entorn desplegat és obert i no conserva l’expedient.** Per decisió del responsable del 2026-12-15, el servei de Sliplane funciona sense contrasenya ni volum persistent:
   - qualsevol persona que en tingui l’adreça pot llegir, canviar i buidar l’expedient;
   - l’expedient es buida a cada desplegament, perquè cada versió s’engega en un contenidor nou, i es pot perdre també si la plataforma torna a crear el contenidor. Per conservar-lo, cal [fer-ne una còpia](portal/README.md#fer-una-còpia-de-lexpedient) abans.
+- **La correcció de les regles és una revisió, no una aprovació del motor.** Aprovar una regla amb el tic o proposar-ne una de nova queda a la correcció de qui revisa; el motor continua aplicant les taules tal com són. La correcció també es perd a cada desplegament, i qualsevol persona amb l’adreça hi pot afegir canvis i veure els noms de qui revisa: cal descarregar-la en md abans.
 - **Proves pendents de persones:** la prova d’acceptació amb usuaris, la prova de penetració i la verificació del desplegament real encara no s’han fet.
 - **Riscos de seguretat alts oberts** ([revisió de seguretat](docs/generada/revision_seguridad.md)):
   - la credencial viatja sense xifrar si l’adreça és `http://` i no és local;

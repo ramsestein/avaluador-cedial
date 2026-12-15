@@ -1002,6 +1002,8 @@ class EditorTests(unittest.TestCase):
         self.assertIn('«m08-q03» és «Només en part»', text_de(regla))
         self.assertIn('Proposada per Jurista A', text_de(regla))
         self.assertIn('checked', element(html, 'aprova-NOVA-001'))
+        # Una regla nova no té taula: el que s’aprova és la seva redacció.
+        self.assertIn('<label for="aprova-NOVA-001">Aprovo aquesta regla nova tal com està redactada</label>', regla)
         self.assertIn('Hi estic d’acord.', element(html, 'comentaris-NOVA-001'))
         historial = text_de(element(html, 'llista-canvis'))
         self.assertIn('Ha proposat la regla nova «NOVA-001 · Sistemes d’IA que fan triatge».', historial)

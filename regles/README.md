@@ -23,8 +23,21 @@ Sense nom no es desa res. Cada acció és un **canvi**: un fitxer md (`canvi-000
 - **On es desa.** Al servidor de l’aplicació (`portal/serveix.py`, carpeta `regles/`), si és ell qui serveix la pàgina; si no, a la pestanya del navegador, i es perd en tancar-la. La pàgina diu quin dels dos és. Al servidor desplegat tampoc no dura: es perd a cada desplegament.
 - **Si dues persones desen alhora**, la segona recull el canvi de la primera i desa el seu amb el número següent. Si el que volia fer ja és fet (aprovar una regla que l’altra persona acaba d’aprovar), no desa res.
 - **L’historial** mostra cada canvi: s’obre, es descarrega, s’hi pot descarregar la correcció tal com era en aquell punt (md o pdf) i s’hi pot **recuperar aquell punt**, que és un canvi més: l’historial no perd res.
-- **Descarregar la correcció.** «Descarrega la correcció» dona l’estat d’ara en md o en pdf: el resum, cada regla amb la seva aprovació i els seus comentaris, i l’historial. El md porta al final l’estat de la correcció, i «Carrega una correcció descarregada» el torna a posar com un canvi més. Així es conserva d’un desplegament a l’altre.
+- **Descarregar la correcció.** «Descarrega la correcció» dona l’estat d’ara en md o pdf: el resum, cada regla amb la seva aprovació i els seus comentaris, i l’historial. El md porta al final l’estat de la correcció, i «Carrega una correcció descarregada» el torna a posar com un canvi més. Així es conserva d’un desplegament a l’altre.
 - Un canvi de la sèrie que la pàgina no sap llegir, o que no es pot aplicar on és, no s’aplica, i la pàgina ho avisa.
+
+## Regles noves
+
+«Proposa una regla nova», al final de la pàgina, obre l’editor:
+
+- **el mòdul, el títol i el text lliure** de la regla;
+- **les variables d’entrada**: cada una amb un nom curt, la pregunta que l’omple, el tipus de resposta (sí o no, una de diverses opcions, un nombre o un text), qui la respon i què s’hi ha de revisar. Una variable pot partir d’una pregunta del formulari del mòdul;
+- **el marc lògic**, en blocs: grups de condicions sobre les variables que es compleixen totes o alguna, com a molt en tres nivells. Cada condició només ofereix el que té sentit per al tipus de la variable («és», «no és», «és més gran que», «conté», «no se sap»…);
+- **què passa** quan es compleix, quan no i quan falta una dada, i les fonts.
+
+Mentre s’escriu, la regla es llegeix en paraules a «Com es llegeix». En desar-la rep l’identificador `NOVA-001`, `NOVA-002`… Es pot editar (si estava aprovada, l’aprovació es treu, perquè era de la redacció d’abans) i retirar. Les regles noves es comenten i s’aproven amb el tic com les altres, i cada proposta, edició o retirada és un canvi md amb la regla sencera.
+
+Una regla nova és una proposta per a la taula de decisió. El motor no l’aplica: per fer-ho caldria una versió nova del motor i del seu paquet de regles (ADR-004).
 
 Aprovar una regla aquí és la revisió jurídica de la seva redacció: no canvia el motor ni la taula, que continuen pendents d’aprovació.
 
@@ -37,6 +50,8 @@ Aprovar una regla aquí és la revisió jurídica de la seva redacció: no canvi
 | [correccio.js](correccio.js) | El model de la correcció, sense pàgina: les operacions, el md de cada canvi, la reconstrucció de la sèrie, on es desa (servidor o pestanya), el md de la correcció i com es torna a carregar. |
 | [pdf.js](pdf.js) | Escriu la correcció en un pdf, sense cap biblioteca, amb les lletres estàndard Helvetica. |
 | [revisio.js](revisio.js) | El que hi fa la persona revisora: el nom, el tic i els comentaris de cada regla, l’historial, les descàrregues i la càrrega d’un md. |
+| [noves.js](noves.js) | El model de les regles noves: què ha de tenir una regla, les variables i el marc lògic, la lectura en paraules i les operacions per proposar-la, editar-la i retirar-la. |
+| [editor.js](editor.js) | L’editor de regles noves de la pàgina i la llista de les que s’han proposat. |
 | [explicacions.json](explicacions.json) | Els textos escrits a mà: el títol i l’explicació de cada regla, el que fa cada mòdul (la funció i el control principal són els de la taula que hi havia a la portada) i el recorregut de les seves dades. Per a les regles de M07 a M13, també quines preguntes l’alimenten (`dades`) i de quins mòduls anteriors fa servir el resultat (`antecedents`). |
 | [genera-cataleg.py](genera-cataleg.py) | Uneix les taules, les preguntes (`disseny/M*/formulari.json`), el mapa del motor, els apartats del formulari, els títols de les fonts (`referencies/`) i les explicacions. No canvia res de les taules. |
 | [cataleg-regles.js](cataleg-regles.js) | El que genera `genera-cataleg.py` i carrega la pàgina. Es publica tal com és al repositori. |

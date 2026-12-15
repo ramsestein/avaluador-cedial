@@ -69,6 +69,7 @@
     for (const [regla, nova] of Object.entries(estat.noves)) {
       id(regla);
       if (!esObjecte(nova)) falla('La regla nova ' + regla + ' no té el format esperat.');
+      estat.noves[regla] = validaNova({ ...nova, id: regla });
     }
     return estat;
   }
@@ -405,11 +406,15 @@
     }
   }
 
-  // Les regles noves les descriu regles/noves.js, si s’ha carregat; si no, només se’n diu el títol.
-  let descriuNova = (nova) => [nova.text];
+  /* Les regles noves les valida i les descriu regles/noves.js. Sense, una correcció amb regles noves no es carrega i
+     de cada una només se’n dona el text. */
+  let validaNova = () => falla('Aquesta pàgina no sap llegir regles noves.');
+  let descriuNova = nova => [{ tipus: 'paragraf', text: nova.text, nivell: 0 }];
   function blocsNova(afegeix, regla, nova, revisio) {
     afegeix('subapartat', regla + ' · ' + nova.titol + ' (' + nova.modul + ')' + (nova.retirada ? ' — retirada' : ''));
-    for (const linia of descriuNova(nova)) afegeix('paragraf', linia);
+    for (const bloc of descriuNova(nova)) afegeix(bloc.tipus, bloc.text, bloc.nivell);
+    afegeix('paragraf', 'Proposada per ' + nova.proposada.persona + ' el ' + dataLlegible(nova.proposada.data)
+      + (nova.editada ? '; editada per ' + nova.editada.persona + ' el ' + dataLlegible(nova.editada.data) : '') + '.');
     blocsRegla(afegeix, 'Revisió', revisio);
   }
 
@@ -448,6 +453,7 @@
     escriuCanvi, llegeixCanvi, reconstrueix, magatzemServidor, magatzemPestanya, desa,
     documentCorreccio, md, mdCorreccio, llegeixCorreccio,
     set descriuNova(funcio) { descriuNova = funcio; },
+    set validaNova(funcio) { validaNova = funcio; },
     resums, detalls,
   };
   if (typeof module === 'object' && module.exports) module.exports = api;

@@ -18,6 +18,8 @@
   let magatzem = null;
   let canvis = {};
   let ara = null;
+  // El que altres scripts de la pàgina (editor.js) hi pinten cada vegada que la correcció canvia.
+  const vistes = [];
   // Les accions es desen una darrere l’altra, en l’ordre en què es fan.
   let cua = Promise.resolve();
 
@@ -50,10 +52,10 @@
   // --- Desar -----------------------------------------------------------------------------------------------------
 
   /* Desa el que vol la persona. `vol(estat)` diu l’operació a partir de la correcció d’ara, o null si ja no cal.
-     Sense nom no es desa res. Torna false si no s’ha desat. */
-  function desa(vol) {
+     Sense nom no es desa res. Si no es desa, `avisa` diu per què. Torna false si no s’ha desat. */
+  function desa(vol, avisa = diuError) {
     if (!persona()) {
-      diuError('Escriu el teu nom abans de desar cap canvi.');
+      avisa('Escriu el teu nom abans de desar cap canvi.');
       $('persona').focus();
       return Promise.resolve(false);
     }
@@ -66,7 +68,7 @@
         return Boolean(fet.desat);
       } catch (error) {
         if (!(error instanceof C.ErrorCorreccio)) throw error;
-        diuError(error.message);
+        avisa(error.message);
         return false;
       } finally {
         mostra();
@@ -111,7 +113,8 @@
     boto.addEventListener('click', () => comenta(regla, camp));
     contenidor.replaceChildren(
       el('h4', null, 'La teva revisió'),
-      el('p', { class: 'tic' }, casella, ' ', el('label', { for: 'aprova-' + regla }, 'Aprovo aquesta regla tal com és a la taula de decisió')),
+      el('p', { class: 'tic' }, casella, ' ', el('label', { for: 'aprova-' + regla },
+        taula ? 'Aprovo aquesta regla tal com és a la taula de decisió' : 'Aprovo aquesta regla nova tal com està redactada')),
       el('p', { class: 'meta', id: 'estat-' + regla }),
       el('ul', { class: 'comentaris', id: 'comentaris-' + regla }),
       el('p', { class: 'camp' }, el('label', { for: 'comentari-' + regla }, 'Comentari'), camp),
@@ -120,7 +123,8 @@
 
   function mostraRegla(contenidor) {
     const regla = contenidor.getAttribute('data-regla');
-    const taula = contenidor.getAttribute('data-taula');
+    // Una regla nova no té taula: l’aprovació és de la seva redacció, i editar-la la treu.
+    const taula = contenidor.getAttribute('data-taula') || null;
     const aprovacio = aprovacioDe(regla);
     const revisio = ara.estat.regles[regla];
     const altraTaula = aprovacio && aprovacio.taula !== taula;
@@ -215,12 +219,19 @@
 
   function mostra() {
     ara = C.reconstrueix(canvis, cataleg);
+    vistes.forEach(vista => vista(ara));
+    document.querySelectorAll('.revisio[data-regla]:not([data-preparat])').forEach(contenidor => {
+      bloc(contenidor, contenidor.getAttribute('data-regla'), contenidor.getAttribute('data-taula') || null);
+      contenidor.setAttribute('data-preparat', '');
+    });
     document.querySelectorAll('.revisio[data-regla]').forEach(mostraRegla);
     const regles = cataleg.moduls.flatMap(modul => modul.regles);
     const aprovades = regles.filter(una => aprovacioDe(una.id)).length;
     const comentaris = Object.values(ara.estat.regles).reduce((suma, una) => suma + una.comentaris.length, 0);
+    const noves = Object.values(ara.estat.noves).filter(nova => !nova.retirada).length;
     $('recompte-correccio').textContent = aprovades + ' de ' + regles.length + ' regles aprovades · '
       + (comentaris === 1 ? '1 comentari' : comentaris + ' comentaris') + ' · '
+      + (!noves ? '' : noves === 1 ? '1 regla nova · ' : noves + ' regles noves · ')
       + (ara.historial.length === 1 ? '1 canvi desat' : ara.historial.length + ' canvis desats') + '.';
     $('avisos-correccio').replaceChildren(...ara.avisos.map(avis => el('li', null, avis)));
     $('avisos-correccio').hidden = !ara.avisos.length;
@@ -254,12 +265,10 @@
     $('baixa-md').addEventListener('click', () => baixaCorreccio(ara.seguent - 1, 'md'));
     $('baixa-pdf').addEventListener('click', () => baixaCorreccio(ara.seguent - 1, 'pdf'));
     $('carrega').addEventListener('change', () => carrega($('carrega')));
-    document.querySelectorAll('.revisio[data-regla]').forEach(contenidor => {
-      bloc(contenidor, contenidor.getAttribute('data-regla'), contenidor.getAttribute('data-taula'));
-    });
     mostra();
     $('correccio').hidden = false;
   }
 
+  window.CEDIAL_REVISIO = { desa, persona, el, afegeixVista: vista => vistes.push(vista), estat: () => ara };
   document.addEventListener('DOMContentLoaded', prepara);
 })();
