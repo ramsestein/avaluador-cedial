@@ -118,6 +118,7 @@ class PortalTests(unittest.TestCase):
                 'formulari',
                 'revisor',
                 'pipeline',
+                'regles',
                 'exemples',
                 'marca',
                 '.nojekyll',
@@ -151,7 +152,7 @@ class PortalTests(unittest.TestCase):
         self.assertNotIn('motor/', publicada.replace('python -m motor_cedial', ''))
         # A la portada de l’aplicació completa, el pas del motor és una pàgina, no una ordre que s’hagi d’executar.
         self.assertIn('<a class="button" href="motor/index.html">', original)
-        self.assertEqual(original.count('<li>'), 3)
+        self.assertEqual(original.count('<li>'), 4)
         self.assertEqual(circuit.count('<li>'), 4)
         for cas, contingut in [
             ('sense marques', '<html></html>'),
@@ -172,6 +173,19 @@ class PortalTests(unittest.TestCase):
         self.assertIn('python -m motor_cedial', circuit)
         self.assertIn('href="pipeline/index.html"', circuit)
 
+    def test_the_fourth_step_of_the_home_page_is_the_review_of_the_rules(self):
+        # P-005: el quart pas del circuit porta a la pàgina de regles, i la taula «Què fa cada mòdul» hi passa.
+        original = (ROOT / construeix.PORTADA).read_text(encoding='utf-8')
+        inici, fi = construeix.CIRCUIT
+        circuit = original.split(inici, 1)[1].split(fi, 1)[0]
+        passos = re.findall(r'<li>(.*?)</li>', circuit, re.S)
+        self.assertEqual(len(passos), 4)
+        self.assertIn('<a class="button" href="regles/index.html">', passos[3])
+        self.assertIn('<h3>Revisió de les regles</h3>', passos[3])
+        self.assertNotIn('Què fa cada mòdul', original)
+        self.assertNotIn('<table', original)
+        self.assertIn('regles/index.html', construeix.PUBLICAT)
+
     def test_every_link_resolves_inside_the_site_and_nothing_is_loaded_from_the_network(self):
         for rel in [path for path in files(self.site) if path.endswith('.html')]:
             text = (self.site / rel).read_text(encoding='utf-8')
@@ -189,7 +203,14 @@ class PortalTests(unittest.TestCase):
         pages = [path for path in files(self.site) if path.endswith('.html')]
         self.assertEqual(
             pages,
-            ['demo/index.html', 'formulari/index.html', 'index.html', 'pipeline/index.html', 'revisor/index.html'],
+            [
+                'demo/index.html',
+                'formulari/index.html',
+                'index.html',
+                'pipeline/index.html',
+                'regles/index.html',
+                'revisor/index.html',
+            ],
         )
         for rel in pages:
             with self.subTest(pagina=rel):
@@ -217,6 +238,8 @@ class PortalTests(unittest.TestCase):
             'motor/index.html',
             'motor/pont.js',
             'motor/expedient.js',
+            'regles/index.html',
+            'regles/pagina.js',
             construeix.SENSE_MOTOR,
         ]:
             with self.subTest(fitxer=rel):
