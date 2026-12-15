@@ -71,6 +71,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
+| 2026-12-15 | [`T-022_20261215-1150.md`](../../docs/logs/T-022_20261215-1150.md) | Propuesta: cumple. demana espera la línea de su petición; el fallo de Sliplane se reproduce con líneas retrasadas y desaparece (rojo ad2810a → verde 082b4ed). |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
