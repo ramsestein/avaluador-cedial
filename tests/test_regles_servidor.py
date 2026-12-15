@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from servidor_de_prova import demana, engega, lloc_de_prova
+from servidor_de_prova import demana, engega, envia_tal_qual, lloc_de_prova
 
 from portal import auditoria, construeix, serveix
 
@@ -121,8 +121,11 @@ class SerieTests(unittest.TestCase):
         self.assertEqual(
             self.demana('PUT', '/dades/regles/canvi-0001.md', b'\xff\xfe')[1][serveix.CODI_ERROR], 'DAD-400-UTF8'
         )
-        gran = b'x' * (serveix.LIMIT + 1)
-        self.assertEqual(self.demana('PUT', '/dades/regles/canvi-0001.md', gran)[1][serveix.CODI_ERROR], 'DAD-413')
+        # La mida es declara i el cos no s’envia: el servidor el refusa abans de llegir-lo i tanca la connexió, i un
+        # client que encara l’estigués enviant en perdria la resposta.
+        gran = 'PUT /dades/regles/canvi-0001.md HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Length: %d\r\n\r\n'
+        resposta = envia_tal_qual(self.servidor, (gran % (serveix.LIMIT + 1)).encode('ascii'))
+        self.assertIn(('\r\n%s: DAD-413\r\n' % serveix.CODI_ERROR).encode('ascii'), resposta)
         self.assertEqual(list((self.dades / 'regles').iterdir()), [])
         self.assertEqual(self.desa(1), (200, None))
 
