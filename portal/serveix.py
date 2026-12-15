@@ -563,6 +563,12 @@ def registre_de(entorn, lloc, sortida, errors=None):
     )
 
 
+def numero_canvi(nom):
+    """El número d’un canvi de la sèrie de les regles (canvi-0007.md → 7), o 0 si el nom no és el d’un canvi."""
+    trobat = CANVI.fullmatch(nom)
+    return int(trobat.group(1)) if trobat else 0
+
+
 class Magatzem:
     """Les carpetes de l’expedient. Només hi ha els fitxers de `CARPETES` i la sèrie `SERIE`, i cada un és text UTF-8."""
 
@@ -617,8 +623,7 @@ class Magatzem:
     @staticmethod
     def es_canvi(carpeta, nom):
         """Si «carpeta/nom» és un canvi de la sèrie de les regles: canvi-0001.md … canvi-9999.md."""
-        trobat = CANVI.fullmatch(nom) if carpeta == SERIE else None
-        return trobat is not None and 1 <= int(trobat.group(1)) <= MAXIM_CANVIS
+        return carpeta == SERIE and 1 <= numero_canvi(nom) <= MAXIM_CANVIS
 
     def noms_canvis(self):
         """Els noms dels canvis que hi ha a la sèrie, en ordre. Un altre fitxer no hi surt. Per a qui ja té el pany."""
@@ -642,7 +647,7 @@ class Magatzem:
 
     def darrer_canvi(self):
         """El número del darrer canvi de la sèrie, o 0 si no n’hi ha cap. Per a qui ja té el pany."""
-        return max((int(CANVI.fullmatch(nom).group(1)) for nom in self.noms_canvis()), default=0)
+        return max(map(numero_canvi, self.noms_canvis()), default=0)
 
     def llegeix(self, fitxer):
         with self.pany:
@@ -685,7 +690,7 @@ class Magatzem:
     def afegeix(self, fitxer, dades, anota=None):
         """Afegeix un canvi a la sèrie de les regles. `CanviNoSeguent` si no és el número següent al darrer."""
         with self.pany:
-            if int(CANVI.fullmatch(fitxer.name).group(1)) != self.darrer_canvi() + 1:
+            if numero_canvi(fitxer.name) != self.darrer_canvi() + 1:
                 raise CanviNoSeguent(fitxer.name)
             self.escriu_ara(fitxer, dades, anota)
 
