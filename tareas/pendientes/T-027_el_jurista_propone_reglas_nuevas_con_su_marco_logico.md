@@ -33,8 +33,8 @@ Cuando `T-026` está en `tareas/revision/` (ritmo de `P-001` §6).
 - Tareas de las que depende: T-026.
 
 ## Alcance
-- **Puede modificar:** `regles/` (`index.html`, `pagina.js`, `correccio.js`, `README.md`), `tests/test_regles_correccio.py`, `tests/test_regles.py`, `README.md`, `GUIA-VALIDACIO.md`, `MANUAL-CEDIAL.md`
-- **No debe modificar:** `motor_cedial/`, `disseny/` (ADR-004), `portal/`, `docs/RESUMEN_PROYECTO.md`, `docs/basic_specs/`, y cualquier fichero que no esté en la lista anterior
+- **Puede modificar:** `regles/` (`index.html`, `pagina.js`, `correccio.js`, `revisio.js`, `noves.js` y `editor.js` nuevos, `README.md`), `tests/test_regles_correccio.py`, `tests/test_regles.py`, `README.md`, `GUIA-VALIDACIO.md`, `MANUAL-CEDIAL.md`, `portal/construeix.py` (solo `PUBLICAT`), `portal/README.md` (solo el nombre del cuarto paso, que no coincide con el de la portada), `index.html` (solo el texto del cuarto paso)
+- **No debe modificar:** `motor_cedial/`, `disseny/` (ADR-004), el resto de `portal/`, `docs/RESUMEN_PROYECTO.md`, `docs/basic_specs/`, y cualquier fichero que no esté en la lista anterior
 
 ## Fuentes que debe leer
 - `regles/` tal como la deja `T-026`.

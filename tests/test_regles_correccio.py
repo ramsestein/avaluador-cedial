@@ -667,3 +667,384 @@ class PaginaTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+# --- T-027: les regles noves -------------------------------------------------------------------------------------
+
+# Una regla nova completa: tres variables (una que parteix d’una pregunta del formulari) i dos nivells de grups.
+REGLA_NOVA = r"""
+const N = require('./regles/noves.js');
+const regla = (canvis = {}) => ({
+  id: 'NOVA-001', modul: 'M08', titol: 'Sistemes d’IA que fan triatge',
+  text: 'Si el programari fa triatge de pacients amb IA, cal revisar si és d’alt risc.',
+  variables: [
+    { nom: 'usa-ia', pregunta: 'El producte fa servir un sistema d’IA?', tipus: 'si-no', qui: 'sollicitant',
+      revisio: 'Contrastar-ho amb la fitxa tècnica.' },
+    { nom: 'funcio', pregunta: 'Quina funció clínica fa?', tipus: 'opcions', opcions: ['Triatge', 'Diagnòstic', 'Altres'],
+      qui: 'revisor', origen: 'M08-Q01' },
+    { nom: 'pacients', pregunta: 'Quants pacients a l’any?', tipus: 'nombre', qui: 'sollicitant' },
+  ],
+  logica: { tipus: 'grup', mode: 'totes', condicions: [
+    { tipus: 'condicio', variable: 'usa-ia', operador: 'es', valor: true },
+    { tipus: 'grup', mode: 'alguna', condicions: [
+      { tipus: 'condicio', variable: 'funcio', operador: 'es', valor: 'Triatge' },
+      { tipus: 'condicio', variable: 'pacients', operador: 'mes-gran', valor: '1000' },
+    ] },
+  ] },
+  resultat: 'Revisar la classificació d’alt risc a M11.', altrament: 'No s’aplica.',
+  si_desconegut: 'Demanar la dada a la persona sol·licitant.', fonts: 'AI Act, article 6.',
+  ...canvis,
+});
+const error = funcio => { try { funcio(); return 'acceptada'; } catch (e) { return e.message; } };
+"""
+
+
+class ReglesNovesTests(unittest.TestCase):
+    """Una regla nova: mòdul, títol, text, variables, marc lògic i resultat. És una proposta: el motor no l’aplica."""
+
+    def test_a_new_rule_needs_a_module_a_title_a_text_and_a_result_and_gets_the_next_identifier(self):
+        resultat = en_node(
+            REGLA_NOVA
+            + r"""
+            const estat = C.buit();
+            const primera = N.seguentId(estat);
+            estat.noves['NOVA-001'] = { retirada: false };
+            estat.noves['NOVA-004'] = { retirada: true };
+            return {
+              primera, seguent: N.seguentId(estat), valida: N.valida(regla()),
+              errors: [{ modul: '' }, { modul: 'M19' }, { titol: '  ' }, { text: '' }, { resultat: '' }, { id: 'NOVA-1' },
+                { titol: 'x'.repeat(201) }].map(canvi => error(() => N.valida(regla(canvi)))),
+              senseOpcionals: N.valida(regla({ altrament: '', si_desconegut: null, fonts: undefined, logica: null })),
+            };
+            """
+        )
+        self.assertEqual((resultat['primera'], resultat['seguent']), ('NOVA-001', 'NOVA-005'))
+        self.assertEqual(
+            resultat['errors'],
+            [
+                'Tria el mòdul de la regla nova.',
+                'Tria el mòdul de la regla nova.',
+                'Falta el títol de la regla.',
+                'Falta el text de la regla.',
+                'Falta el resultat de la regla, el que passa quan es compleix.',
+                'La regla nova no té un identificador vàlid.',
+                'El títol de la regla és massa llarg.',
+            ],
+        )
+        self.assertEqual(resultat['valida']['logica']['condicions'][1]['condicions'][1]['valor'], 1000)
+        sense = resultat['senseOpcionals']
+        self.assertEqual(
+            (sense['altrament'], sense['si_desconegut'], sense['fonts'], sense['logica']), ('', '', '', None)
+        )
+
+    def test_variables_have_a_unique_name_a_question_a_type_and_their_options(self):
+        resultat = en_node(
+            REGLA_NOVA
+            + r"""
+            const amb = (lloc, canvi) => regla({ variables: regla().variables.map((una, i) => (i === lloc ? { ...una, ...canvi } : una)) });
+            return {
+              errors: [
+                amb(1, { nom: 'usa-ia' }), amb(0, { nom: 'Usa IA' }), amb(0, { pregunta: '' }), amb(0, { tipus: 'data' }),
+                amb(1, { opcions: ['Triatge'] }), amb(1, { opcions: ['Triatge', 'Triatge '] }), amb(1, { opcions: ['Triatge', ''] }),
+                amb(0, { qui: 'jurista' }), amb(1, { origen: '<b>' }),
+              ].map(una => error(() => N.valida(una))),
+              valida: N.valida(amb(0, { opcions: ['sobra'] })).variables,
+            };
+            """
+        )
+        self.assertEqual(
+            resultat['errors'],
+            [
+                'Hi ha dues variables que es diuen «usa-ia».',
+                'El nom de la variable «Usa IA» només pot tenir lletres minúscules sense accents, xifres i guionets, i ha '
+                'de començar per una lletra.',
+                'Falta la pregunta de la variable «usa-ia».',
+                'Tria de quin tipus és la variable «usa-ia».',
+                'La variable «funcio» és d’opcions i necessita almenys dues opcions diferents, cadascuna amb text.',
+                'La variable «funcio» és d’opcions i necessita almenys dues opcions diferents, cadascuna amb text.',
+                'La variable «funcio» és d’opcions i necessita almenys dues opcions diferents, cadascuna amb text.',
+                'Tria qui respon la pregunta de la variable «usa-ia».',
+                'La pregunta d’origen de «funcio» no és vàlida.',
+            ],
+        )
+        usa_ia, funcio, _ = resultat['valida']
+        # Una variable que no és d’opcions no en guarda cap; la que parteix d’una pregunta en guarda l’origen.
+        self.assertEqual(
+            (usa_ia['opcions'], usa_ia['origen'], usa_ia['revisio']), ([], None, 'Contrastar-ho amb la fitxa tècnica.')
+        )
+        self.assertEqual(
+            (funcio['opcions'], funcio['origen'], funcio['revisio']),
+            (['Triatge', 'Diagnòstic', 'Altres'], 'M08-Q01', ''),
+        )
+
+    def test_the_logic_uses_only_the_rule_s_variables_with_operators_and_values_of_their_type_and_three_levels(self):
+        resultat = en_node(
+            REGLA_NOVA
+            + r"""
+            const c = (variable, operador, valor) => ({ tipus: 'condicio', variable, operador, valor });
+            const g = (...condicions) => ({ tipus: 'grup', mode: 'totes', condicions });
+            const amb = logica => regla({ logica });
+            return {
+              errors: [
+                g(c('edat', 'es', 3)), g(c('usa-ia', 'mes-gran', 3)), g(c('usa-ia', 'es', 'sí')),
+                g(c('funcio', 'es', 'Cirurgia')), g(c('pacients', 'es', 'molts')), g(c('funcio', 'conte', 'Tri')), g(),
+                g(g(g(g(c('usa-ia', 'es', true))))), { tipus: 'grup', mode: 'cap', condicions: [c('usa-ia', 'es', true)] },
+              ].map(logica => error(() => N.valida(amb(logica)))),
+              tresNivells: error(() => N.valida(amb(g(g(g(c('usa-ia', 'desconegut', 'x'))))))),
+              desconegut: N.valida(amb(g(c('pacients', 'desconegut', 'x')))).logica.condicions[0],
+            };
+            """
+        )
+        self.assertEqual(
+            resultat['errors'],
+            [
+                'Una condició fa servir «edat», que no és cap variable de la regla.',
+                '«és més gran que» no es pot fer servir amb «usa-ia», que és sí o no.',
+                'Tria si la condició de «usa-ia» és sí o no.',
+                'Tria una de les opcions de «funcio» a la condició.',
+                'La condició de «pacients» necessita un nombre.',
+                '«conté» no es pot fer servir amb «funcio», que és una de diverses opcions.',
+                'Un grup del marc lògic no té cap condició.',
+                'El marc lògic té com a molt 3 nivells de grups.',
+                'Un grup del marc lògic no té el format esperat.',
+            ],
+        )
+        self.assertEqual(resultat['tresNivells'], 'acceptada')
+        self.assertEqual(
+            resultat['desconegut'],
+            {'tipus': 'condicio', 'variable': 'pacients', 'operador': 'desconegut', 'valor': None},
+        )
+
+    def test_the_rule_reads_in_words(self):
+        resultat = en_node(REGLA_NOVA + 'return N.llegeix(N.valida(regla())).map(b => [b.tipus, b.nivell, b.text]);')
+        self.assertEqual(
+            resultat,
+            [
+                ['paragraf', 0, 'Si el programari fa triatge de pacients amb IA, cal revisar si és d’alt risc.'],
+                ['paragraf', 0, 'Variables d’entrada:'],
+                [
+                    'element',
+                    0,
+                    '«usa-ia»: El producte fa servir un sistema d’IA? (sí o no; la respon la persona sol·licitant). '
+                    'Què s’ha de revisar: Contrastar-ho amb la fitxa tècnica.',
+                ],
+                [
+                    'element',
+                    0,
+                    '«funcio»: Quina funció clínica fa? (una de diverses opcions: «Triatge», «Diagnòstic», «Altres»; la '
+                    'respon la persona revisora; parteix de la pregunta M08-Q01).',
+                ],
+                ['element', 0, '«pacients»: Quants pacients a l’any? (un nombre; la respon la persona sol·licitant).'],
+                ['paragraf', 0, 'Quan s’aplica. Es compleixen totes aquestes condicions:'],
+                ['element', 0, '«usa-ia» és sí'],
+                ['element', 0, 'Alguna d’aquestes:'],
+                ['element', 1, '«funcio» és «Triatge»'],
+                ['element', 1, '«pacients» és més gran que 1000'],
+                ['paragraf', 0, 'Llavors: Revisar la classificació d’alt risc a M11.'],
+                ['paragraf', 0, 'Si no es compleix: No s’aplica.'],
+                ['paragraf', 0, 'Si falta una dada: Demanar la dada a la persona sol·licitant.'],
+                ['paragraf', 0, 'Fonts: AI Act, article 6.'],
+            ],
+        )
+
+    def test_proposing_editing_and_withdrawing_write_the_whole_rule_and_it_is_reviewed_like_the_others(self):
+        resultat = en_node(
+            REGLA_NOVA
+            + r"""
+            const canvis = serie([
+              ['Jurista A', { tipus: 'nova-regla', regla: regla() }],
+              ['Jurista B', { tipus: 'aprova', regla: 'NOVA-001', taula: null }],
+              ['Jurista B', { tipus: 'comenta', regla: 'NOVA-001', text: 'Falta el cas de l’urgència.' }],
+              ['Jurista A', { tipus: 'edita-regla', regla: regla({ titol: 'IA de triatge' }) }],
+              ['Jurista A', { tipus: 'retira-regla', regla: 'NOVA-001' }],
+              ['Jurista A', { tipus: 'edita-regla', regla: regla() }],
+              ['Jurista A', { tipus: 'nova-regla', regla: regla() }],
+            ]);
+            const r = C.reconstrueix(canvis, cataleg);
+            return {
+              textos: Object.values(canvis), avisos: r.avisos, nova: r.estat.noves['NOVA-001'], revisio: r.estat.regles['NOVA-001'],
+              fets: r.historial.map(c => c.fet),
+              md: C.mdCorreccio({ estat: r.estat, historial: r.historial, cataleg, fins: 7, ara: DATA(30) }),
+              carregat: C.llegeixCorreccio(C.mdCorreccio({ estat: r.estat, historial: r.historial, cataleg, fins: 7, ara: DATA(30) })),
+              estat: r.estat,
+            };
+            """
+        )
+        proposta, _, _, edicio, retirada = resultat['textos'][:5]
+        self.assertIn(
+            '- **Què ha fet:** Ha proposat la regla nova «NOVA-001 · Sistemes d’IA que fan triatge».', proposta
+        )
+        self.assertIn('## Regla proposada\n\nMòdul: M08.\n\nSi el programari fa triatge', proposta)
+        self.assertIn('- «usa-ia»: El producte fa servir un sistema d’IA?', proposta)
+        self.assertIn(
+            'Quan s’aplica. Es compleixen totes aquestes condicions:\n\n- «usa-ia» és sí\n- Alguna d’aquestes:\n'
+            '  - «funcio» és «Triatge»\n  - «pacients» és més gran que 1000\n',
+            proposta,
+        )
+        self.assertIn('Llavors: Revisar la classificació d’alt risc a M11.', proposta)
+        self.assertIn('Ha editat la regla nova «NOVA-001 · IA de triatge».', edicio)
+        self.assertIn('La regla estava aprovada: l’aprovació era de la redacció anterior i es treu.', edicio)
+        self.assertIn('Ha retirat la regla nova «NOVA-001 · IA de triatge».', retirada)
+        self.assertEqual(
+            resultat['avisos'],
+            [
+                'El canvi 0006 no s’ha aplicat. La regla nova NOVA-001 està retirada: no es pot editar.',
+                'El canvi 0007 no s’ha aplicat. Ja hi ha una regla nova amb l’identificador NOVA-001.',
+            ],
+        )
+        nova = resultat['nova']
+        self.assertEqual((nova['titol'], nova['retirada']), ('IA de triatge', True))
+        self.assertEqual(
+            (nova['proposada']['persona'], nova['editada']['persona'], nova['editada']['n']),
+            ('Jurista A', 'Jurista A', 4),
+        )
+        self.assertIsNone(resultat['revisio']['aprovacio'])
+        self.assertEqual([c['text'] for c in resultat['revisio']['comentaris']], ['Falta el cas de l’urgència.'])
+        self.assertIn('Ha aprovat la regla «NOVA-001 · Sistemes d’IA que fan triatge».', resultat['fets'][1])
+        md = resultat['md']
+        self.assertIn('- Regles noves proposades: 0.', md)
+        self.assertIn('## Regles noves proposades\n\n### NOVA-001 · IA de triatge (M08) — retirada\n', md)
+        self.assertIn(
+            'Proposada per Jurista A el 15/12/2026 10:00 UTC; editada per Jurista A el 15/12/2026 10:03 UTC.', md
+        )
+        self.assertIn('  - «funcio» és «Triatge»', md)
+        self.assertIn(
+            '- Revisió — pendent d’aprovació\n  - Jurista B, 15/12/2026 10:02 UTC: Falta el cas de l’urgència.', md
+        )
+        self.assertEqual(resultat['carregat'], resultat['estat'])
+
+    def test_a_downloaded_correction_with_a_broken_new_rule_is_refused(self):
+        resultat = en_node(
+            REGLA_NOVA
+            + r"""
+            const canvis = serie([['Jurista A', { tipus: 'nova-regla', regla: regla() }]]);
+            const r = C.reconstrueix(canvis, cataleg);
+            const md = C.mdCorreccio({ estat: r.estat, historial: r.historial, cataleg, fins: 1, ara: DATA(9) });
+            return error(() => C.llegeixCorreccio(md.replace('"usa-ia","pregunta"', '"usa ia","pregunta"')));
+            """
+        )
+        self.assertTrue(resultat.startswith('El nom de la variable «usa ia»'), resultat)
+
+
+def omple_regla_nova(*final):
+    """Les accions per proposar, des de la pàgina, la regla de `REGLA_NOVA` (sense la variable de nombre)."""
+    return amb_nom(
+        {'clic': '#nova'},
+        {'escriu': '#nova-modul', 'valor': 'M08'},
+        {'escriu': '#nova-titol', 'valor': 'Sistemes d’IA que fan triatge'},
+        {'escriu': '#nova-text', 'valor': 'Si el programari fa triatge amb IA, cal revisar si és d’alt risc.'},
+        {'clic': '#afegeix-variable'},
+        {'escriu': '#variable-0-nom', 'valor': 'usa-ia'},
+        {'escriu': '#variable-0-pregunta', 'valor': 'El producte fa servir un sistema d’IA?'},
+        {'escriu': '#pregunta-existent', 'valor': 'M08-Q03'},
+        {'clic': '#afegeix-de-pregunta'},
+        {'escriu': '#variable-1-tipus', 'valor': 'opcions'},
+        {'escriu': '#variable-1-opcions', 'valor': 'Sí, del tot\nNomés en part\nNo'},
+        {'clic': '#afegeix-condicio-g'},
+        {'clic': '#afegeix-grup-g'},
+        {'escriu': '#mode-g-1', 'valor': 'alguna'},
+        {'clic': '#afegeix-condicio-g-1'},
+        {'escriu': '#variable-g-1-0', 'valor': 'm08-q03'},
+        {'escriu': '#valor-g-1-0', 'valor': 'Només en part'},
+        {'clic': '#afegeix-grup-g-1'},
+        {'clic': '#afegeix-condicio-g-1-1'},
+        {'escriu': '#operador-g-1-1-0', 'valor': 'desconegut'},
+        {'escriu': '#nova-resultat', 'valor': 'Revisar la classificació <b>d’alt risc</b> a M11.'},
+        *final,
+    )
+
+
+class EditorTests(unittest.TestCase):
+    """La pàgina: l’editor de regles noves dibuixa el marc lògic en blocs i el llegeix en paraules."""
+
+    def test_the_editor_draws_the_logic_in_blocks_and_reads_it_in_words(self):
+        informe = escrita(omple_regla_nova())
+        self.assertEqual(informe['errors'], [])
+        html = informe['html']
+        logica = element(html, 'grup-g')
+        # Els grups es dibuixen un dins de l’altre, cadascun amb el seu «totes» o «alguna» i les seves condicions.
+        self.assertIn('id="grup-g-1"', logica)
+        self.assertIn('id="grup-g-1-1"', element(html, 'grup-g-1'))
+        self.assertIn('for="mode-g"', logica)
+        self.assertIn('id="afegeix-grup-g-1"', logica)
+        # El tercer nivell ja no pot tenir més grups.
+        self.assertNotIn('id="afegeix-grup-g-1-1"', logica)
+        self.assertIn('id="afegeix-condicio-g-1-1"', logica)
+        lectura = text_de(element(html, 'lectura'))
+        for text in [
+            'Quan s’aplica. Es compleixen totes aquestes condicions:',
+            '«usa-ia» és sí',
+            'Alguna d’aquestes:',
+            '«m08-q03» és «Només en part»',
+            'Totes aquestes:',
+            '«usa-ia» no se sap',
+            'parteix de la pregunta M08-Q03',
+            'El component avaluat és un sistema basat en màquina',
+            'Llavors: Revisar la classificació &lt;b&gt;d’alt risc&lt;/b&gt; a M11.',
+        ]:
+            self.assertIn(text, lectura)
+        self.assertEqual(text_de(element(html, 'llista-canvis')), '')
+
+    def test_saving_the_rule_writes_a_change_and_the_rule_is_reviewed_like_the_others(self):
+        informe = escrita(
+            omple_regla_nova(
+                {'clic': '#desa-nova'},
+                {'clic': '#aprova-NOVA-001'},
+                {'escriu': '#comentari-NOVA-001', 'valor': 'Hi estic d’acord.'},
+                {'clic': '#comenta-NOVA-001'},
+            )
+        )
+        self.assertEqual(informe['errors'], [])
+        html = informe['html']
+        self.assertIn(' hidden', element(html, 'editor').split('>', 1)[0])
+        regla = element(html, 'regla-NOVA-001')
+        self.assertIn('Sistemes d’IA que fan triatge', regla)
+        self.assertIn('«m08-q03» és «Només en part»', text_de(regla))
+        self.assertIn('Proposada per Jurista A', text_de(regla))
+        self.assertIn('checked', element(html, 'aprova-NOVA-001'))
+        self.assertIn('Hi estic d’acord.', element(html, 'comentaris-NOVA-001'))
+        historial = text_de(element(html, 'llista-canvis'))
+        self.assertIn('Ha proposat la regla nova «NOVA-001 · Sistemes d’IA que fan triatge».', historial)
+        self.assertIn('Ha aprovat la regla «NOVA-001', historial)
+        self.assertIn('1 regla nova', text_de(element(html, 'recompte-correccio')))
+
+    def test_a_rule_that_is_not_complete_is_not_saved_and_the_editor_says_why(self):
+        informe = escrita(amb_nom({'clic': '#nova'}, {'escriu': '#nova-modul', 'valor': 'M08'}, {'clic': '#desa-nova'}))
+        self.assertEqual(informe['errors'], [])
+        self.assertEqual(text_de(element(informe['html'], 'error-editor')), 'Falta el títol de la regla.')
+        self.assertEqual(text_de(element(informe['html'], 'llista-canvis')), '')
+        # Sense nom, tampoc: el diu l’editor, que és on es mira.
+        informe = escrita(omple_regla_nova({'escriu': '#persona', 'valor': ''}, {'clic': '#desa-nova'}))
+        self.assertEqual(text_de(element(informe['html'], 'error-editor')), NOM)
+
+    def test_the_rule_is_edited_and_withdrawn_from_the_page(self):
+        informe = escrita(
+            omple_regla_nova(
+                {'clic': '#desa-nova'},
+                {'clic': '#aprova-NOVA-001'},
+                {'clic': '#edita-NOVA-001'},
+                {'escriu': '#nova-titol', 'valor': 'IA de triatge'},
+                {'clic': '#treu-g-1'},
+                {'clic': '#desa-nova'},
+                {'clic': '#retira-NOVA-001'},
+            )
+        )
+        self.assertEqual(informe['errors'], [])
+        html = informe['html']
+        regla = element(html, 'regla-NOVA-001')
+        self.assertIn('IA de triatge', regla)
+        self.assertIn('Retirada', text_de(regla))
+        self.assertNotIn('Alguna d’aquestes', text_de(regla))
+        self.assertNotIn('id="edita-NOVA-001"', regla)
+        self.assertNotIn('checked', element(html, 'aprova-NOVA-001'))
+        historial = text_de(element(html, 'llista-canvis'))
+        self.assertIn('Ha editat la regla nova «NOVA-001 · IA de triatge».', historial)
+        self.assertIn('Ha retirat la regla nova «NOVA-001 · IA de triatge».', historial)
+        self.assertTrue([avis for avis in informe['avisos'] if avis.startswith('confirm: ') and 'NOVA-001' in avis])
+
+    def test_the_site_publishes_the_editor_and_the_home_page_says_new_rules_can_be_proposed(self):
+        for rel in ['regles/noves.js', 'regles/editor.js']:
+            self.assertIn(rel, construeix.PUBLICAT)
+        portada = (ROOT / construeix.PORTADA).read_text(encoding='utf-8')
+        pas = portada.split('<h3>Revisió de les regles</h3>', 1)[1].split('</li>', 1)[0]
+        self.assertIn('proposar-ne de noves amb el seu marc lògic', pas)

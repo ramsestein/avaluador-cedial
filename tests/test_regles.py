@@ -256,3 +256,19 @@ class PaginaTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class GuiesTests(unittest.TestCase):
+    """T-027: les guies del producte expliquen la pàgina de regles."""
+
+    def test_the_product_guides_explain_the_rules_page(self):
+        for guia in ['README.md', 'GUIA-VALIDACIO.md', 'MANUAL-CEDIAL.md', 'regles/README.md']:
+            text = (ROOT / guia).read_text(encoding='utf-8')
+            with self.subTest(guia=guia):
+                for paraula in ['Revisió de les regles', 'comentari', 'regles noves', 'marc lògic', 'md o pdf']:
+                    self.assertIn(paraula, text)
+                self.assertRegex(text, r'\btic\b')
+                self.assertIn('es perd a cada desplegament', text)
+        # El servidor anomena el pas com la portada.
+        self.assertNotIn('Revisa les regles', (ROOT / 'portal/README.md').read_text(encoding='utf-8'))
+        self.assertIn('«Revisió de les regles»', (ROOT / 'portal/README.md').read_text(encoding='utf-8'))
