@@ -44,6 +44,17 @@ def obre_per_a_la_classe(cls, context):
     return valor
 
 
+class SortidaLenta(io.StringIO):
+    """On escriu el registre de prova. Amb `retard`, cada escriptura tarda aquests segons, com en un servidor carregat."""
+
+    retard = 0.0
+
+    def write(self, text):
+        if self.retard:
+            threading.Event().wait(self.retard)
+        return super().write(text)
+
+
 class RegistreTests(unittest.TestCase):
     USUARI, CONTRASENYA, CLAU = prova.USUARI, prova.CONTRASENYA, prova.CLAU
 
@@ -52,7 +63,7 @@ class RegistreTests(unittest.TestCase):
         cls.tmp = Path(obre_per_a_la_classe(cls, tempfile.TemporaryDirectory()))
         cls.lloc = prova.lloc_de_prova(cls.tmp / 'lloc')
         cls.magatzem = serveix.Magatzem(cls.tmp / 'expedient')
-        cls.sortida = io.StringIO()
+        cls.sortida = SortidaLenta()
         cls.registre = serveix.Registre(cls.sortida, entorn='proves', versio='v-prova', nivell='DEBUG')
         cls.port = cls.engega(None, cls.registre)
         cls.tancat = cls.engega(prova.credencial_de_prova(), cls.registre)
@@ -93,6 +104,17 @@ class RegistreTests(unittest.TestCase):
                 break
             threading.Event().wait(0.01)
         return [json.loads(linia) for linia in linies]
+
+    def test_a_request_comes_back_when_its_line_is_already_in_the_log(self):
+        # El servidor escriu la línia en un altre fil, després de respondre. Si la prova no l’espera, la petició
+        # següent hi pot escriure abans i les dues línies queden al revés: va passar construint a Sliplane (P-003).
+        self.sortida.retard = 0.2
+        try:
+            self.demana('GET', '/')
+            self.assertEqual(len(self.sortida.getvalue().splitlines()), 1)
+        finally:
+            self.sortida.retard = 0.0
+            self.linies()
 
     def test_each_request_leaves_one_json_line_with_the_standard_fields(self):
         estat, _, cos = self.demana('GET', '/')
