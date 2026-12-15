@@ -80,6 +80,8 @@ class SerieTests(unittest.TestCase):
         self.assertEqual(self.desa(1), (200, None))
         estat, capcaleres, _ = self.demana('DELETE', '/dades/regles/canvi-0001.md')
         self.assertEqual((estat, capcaleres[serveix.CODI_ERROR]), (405, 'DAD-405'))
+        # Un 405 diu què s’hi pot fer: llegir-lo i desar el següent (RFC 9110 §15.5.6).
+        self.assertEqual(capcaleres['Allow'], 'GET, HEAD, PUT')
         self.assertEqual(self.demana('PUT', '/dades/revisio/revisio.json', b'{}')[0], 200)
         self.assertEqual(self.demana('DELETE', '/dades/')[0], 200)
         self.assertFalse((self.dades / 'revisio' / 'revisio.json').exists())
