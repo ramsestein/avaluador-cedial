@@ -81,8 +81,14 @@ class RegistreTests(unittest.TestCase):
         self.sortida.truncate()
 
     def demana(self, metode, ruta, cos=None, capcaleres=None, port=None, mida=None):
-        """Fa una petició. Amb `mida`, declara aquesta mida (o cap, amb '') i no envia cap cos."""
-        connexio = http.client.HTTPConnection('127.0.0.1', port or self.port, timeout=10)
+        """Fa una petició. Amb `mida`, declara aquesta mida (o cap, amb '') i no envia cap cos.
+
+        Als dos servidors de la classe, torna quan la línia de la petició ja és al registre: el servidor l’escriu
+        en un altre fil, després de respondre, i la de la petició següent hi podria arribar abans.
+        """
+        port = port or self.port
+        abans = len(self.sortida.getvalue().splitlines())
+        connexio = http.client.HTTPConnection('127.0.0.1', port, timeout=10)
         try:
             if mida is None:
                 connexio.request(metode, ruta, body=cos, headers=capcaleres or {})
@@ -92,9 +98,12 @@ class RegistreTests(unittest.TestCase):
                     connexio.putheader(nom, valor)
                 connexio.endheaders()
             resposta = connexio.getresponse()
-            return resposta.status, resposta.headers, resposta.read()
+            resultat = resposta.status, resposta.headers, resposta.read()
         finally:
             connexio.close()
+        if port in (self.port, self.tancat):
+            self.linies(abans + 1)
+        return resultat
 
     def linies(self, esperades=1):
         """Les línies del registre des de l’inici de la prova. El servidor escriu la línia en acabar de respondre."""
