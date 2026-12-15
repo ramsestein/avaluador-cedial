@@ -4,7 +4,7 @@ fase: incremento
 tipo: limpieza
 titulo: "Limpieza del incremento"
 controles: [CT-28]
-depende_de: [T-I01-04, T-001, T-002, T-003, T-004, T-005, T-006, T-007, T-008, T-009, T-010, T-011, T-012, T-013, T-014, T-015, T-016, T-017, T-019, T-020, T-022, T-023]   # T-I01-03 sustituyó aquí el marcador de la plantilla por los ID de las ocho tareas de implementación de I01; cada petición que añada tareas al incremento añade aquí su ID
+depende_de: [T-I01-04, T-001, T-002, T-003, T-004, T-005, T-006, T-007, T-008, T-009, T-010, T-011, T-012, T-013, T-014, T-015, T-016, T-017, T-019, T-020, T-022, T-023, T-024, T-025, T-026, T-027]   # T-I01-03 sustituyó aquí el marcador de la plantilla por los ID de las ocho tareas de implementación de I01; cada petición que añada tareas al incremento añade aquí su ID
 requisitos: []
 origen: incremento
 peticion: P-001            # petición que abrió el incremento (docs/peticiones/)
