@@ -85,6 +85,14 @@ SENSE_CARPETES = (
     '// Aquest lloc no el serveix portal/serveix.py: no hi ha carpetes de l’expedient al servidor,\n'
     '// i les pàgines desen l’expedient a la pestanya del navegador.\n'
 )
+# La sèrie de canvis de la correcció de les regles (P-005, ADR-011): el servidor de l’aplicació la serveix en aquesta
+# ruta. Al lloc hi ha aquest fitxer, que no defineix res: servida per un altre servidor, la pàgina de regles desa la
+# sèrie a la pestanya.
+SERIE_REGLES = 'dades/regles.js'
+SENSE_SERIE = (
+    '// Aquest lloc no el serveix portal/serveix.py: no hi ha sèrie de canvis de les regles al servidor,\n'
+    '// i la pàgina de regles la desa a la pestanya del navegador.\n'
+)
 AFEGITS = {
     'formulari/index.html': ('</body>', PONT),
     'revisor/index.html': ('</body>', PONT),
@@ -150,6 +158,7 @@ def lloc_motor(versio='', pyodide=None, lock=None):
         raise ErrorPortal(str(exc)) from exc
     fitxers = {rel: (ROOT / rel).read_bytes() for rel in MOTOR_PAGINA}
     fitxers[CARPETES] = SENSE_CARPETES.encode('utf-8')
+    fitxers[SERIE_REGLES] = SENSE_SERIE.encode('utf-8')
     for rel in AFEGITS:
         fitxers[rel] = amb_afegit(rel, (ROOT / rel).read_bytes())
     manifest = {'versio': versio, 'pyodide': {'versio': lock['versio'], 'python': lock['python']}, 'fitxers': []}

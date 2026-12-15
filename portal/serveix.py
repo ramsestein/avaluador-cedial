@@ -8,7 +8,7 @@
 
 El port és el de la variable d’entorn `PORT`, si n’hi ha; si no, el 8080.
 
-Fa dues coses, i només amb la biblioteca estàndard de Python:
+Fa tres coses, i només amb la biblioteca estàndard de Python:
 
 - Serveix el lloc. En engegar llegeix a memòria els fitxers de la carpeta i només respon amb aquests.
 - Desa l’expedient (`Magatzem`). És un conjunt tancat de carpetes, una per cada part del circuit, a `_dades/` o a
@@ -21,6 +21,10 @@ Fa dues coses, i només amb la biblioteca estàndard de Python:
   Les pàgines hi desen el que produeixen (`PUT`), cada pàgina hi recull el que li cal en obrir-se (`ESTAT`) i
   qualsevol fitxer es pot obrir amb la seva adreça. No hi ha usuaris: tothom qui entra a l’aplicació veu i
   canvia el mateix expedient. Està pensat per a dades fictícies.
+- Desa la correcció de les regles (`SERIE`): a `regles/`, un md per cada canvi que fa una persona revisora a la
+  pàgina de regles, `canvi-0001.md`, `canvi-0002.md`… La sèrie només creix: s’hi afegeix el número següent
+  (si no, `DAD-409`), un canvi no es treu (`DAD-405`) i buidar l’expedient no la toca. La pàgina de regles la
+  rep sencera a `SERIE_REGLES`.
 
 El servidor no executa res ni consulta cap altre servei: el motor s’executa al navegador.
 
@@ -113,6 +117,14 @@ CARPETES = {
     'revisio': ('revisio.json',),
     **{modul: ('entrada.json', 'resultat.json', 'informe.md', 'resum.txt') for modul in MODULS},
 }
+# La correcció de les regles (P-005, ADR-011): a part de la llista tancada, una sèrie de canvis que només creix,
+# regles/canvi-0001.md, canvi-0002.md… S’hi afegeix el número següent; no se sobreescriu ni es treu res, i buidar
+# l’expedient no la toca. La pàgina de regles la rep sencera a `SERIE_REGLES`; les altres pàgines no la carreguen.
+SERIE = 'regles'
+CANVI = re.compile(r'canvi-([0-9]{4})\.md')
+MAXIM_CANVIS = 9999
+SERIE_REGLES = API + 'regles.js'
+FORMAT_SERIE = 'cedial-canvis-regles-1.0'
 
 UTF8 = '; charset=utf-8'
 # Tipus de cada fitxer del lloc. No es deixa al sistema: el navegador no carrega el motor (.mjs, .wasm) si el
@@ -180,6 +192,8 @@ ERRORS = {
     'DAD-413': (413, 'WARN'),  # el fitxer passa de LIMIT
     'DAD-400-INCOMPLET': (400, 'WARN'),  # han arribat menys octets dels anunciats
     'DAD-400-UTF8': (400, 'WARN'),  # el fitxer no és text UTF-8
+    'DAD-409': (409, 'WARN'),  # el canvi no és el següent de la sèrie de les regles: ja hi és o deixaria un forat
+    'DAD-405': (405, 'WARN'),  # un canvi de la sèrie de les regles no es pot treure
     'DAD-500': (500, 'ERROR'),  # el sistema no deixa escriure a les carpetes
     'AUD-500': (500, 'ERROR'),  # l’acció no es pot anotar a l’auditoria, i per això no es fa
     'LIM-429': (429, 'WARN'),  # massa escriptures o massa intents d’entrada seguits des d’una adreça
@@ -241,6 +255,10 @@ Recurs = namedtuple('Recurs', 'tipus dades comprimit empremta')
 
 class ErrorServidor(Exception):
     pass
+
+
+class CanviNoSeguent(Exception):
+    """El canvi de la sèrie de les regles no és el número següent al darrer: ja hi és o deixaria un forat."""
 
 
 def carrega(carpeta):
@@ -546,7 +564,7 @@ def registre_de(entorn, lloc, sortida, errors=None):
 
 
 class Magatzem:
-    """Les carpetes de l’expedient. Només hi ha els fitxers de `CARPETES`, i cada un és text UTF-8."""
+    """Les carpetes de l’expedient. Només hi ha els fitxers de `CARPETES` i la sèrie `SERIE`, i cada un és text UTF-8."""
 
     def __init__(self, carpeta):
         self.carpeta = Path(carpeta).resolve()
@@ -557,7 +575,7 @@ class Magatzem:
         self.rellotge = time.monotonic
         self.s_hi_escrivia, self.provat = True, -math.inf
         try:
-            for nom in CARPETES:
+            for nom in (*CARPETES, SERIE):
                 (self.carpeta / nom).mkdir(parents=True, exist_ok=True)
             self.prova_d_escriure()
         except OSError as exc:
@@ -587,14 +605,44 @@ class Magatzem:
 
     def disponible(self):
         """Si ara mateix s’hi pot desar: hi ha totes les carpetes i s’hi pot escriure. És el que mira `SALUT`."""
-        return all((self.carpeta / nom).is_dir() for nom in CARPETES) and self.s_hi_pot_escriure()
+        return all((self.carpeta / nom).is_dir() for nom in (*CARPETES, SERIE)) and self.s_hi_pot_escriure()
 
     def fitxer(self, ruta):
-        """El fitxer d’una ruta com /dades/M05/entrada.json, o None si no és de la llista tancada."""
+        """El fitxer d’una ruta com /dades/M05/entrada.json, o None si no és de la llista tancada ni de la sèrie."""
         parts = ruta[len(API) :].split('/') if ruta.startswith(API) else []
-        if len(parts) == 2 and parts[1] in CARPETES.get(parts[0], ()):
+        if len(parts) == 2 and (parts[1] in CARPETES.get(parts[0], ()) or self.es_canvi(*parts)):
             return self.carpeta / parts[0] / parts[1]
         return None
+
+    @staticmethod
+    def es_canvi(carpeta, nom):
+        """Si «carpeta/nom» és un canvi de la sèrie de les regles: canvi-0001.md … canvi-9999.md."""
+        trobat = CANVI.fullmatch(nom) if carpeta == SERIE else None
+        return trobat is not None and 1 <= int(trobat.group(1)) <= MAXIM_CANVIS
+
+    def noms_canvis(self):
+        """Els noms dels canvis que hi ha a la sèrie, en ordre. Un altre fitxer no hi surt. Per a qui ja té el pany."""
+        try:
+            return sorted(
+                fitxer.name for fitxer in (self.carpeta / SERIE).iterdir() if self.es_canvi(SERIE, fitxer.name)
+            )
+        except OSError:
+            return []
+
+    def canvis(self):
+        """Nom → text dels canvis de la sèrie, en ordre."""
+        trobats = {}
+        with self.pany:
+            for nom in self.noms_canvis():
+                try:
+                    trobats[nom] = (self.carpeta / SERIE / nom).read_bytes().decode('utf-8')
+                except (OSError, UnicodeDecodeError):
+                    continue
+        return trobats
+
+    def darrer_canvi(self):
+        """El número del darrer canvi de la sèrie, o 0 si no n’hi ha cap. Per a qui ja té el pany."""
+        return max((int(CANVI.fullmatch(nom).group(1)) for nom in self.noms_canvis()), default=0)
 
     def llegeix(self, fitxer):
         with self.pany:
@@ -631,17 +679,28 @@ class Magatzem:
 
     def desa(self, fitxer, dades, anota=None):
         """Escriu el fitxer sencer o no el toca: qui el llegeix alhora no en veu mai la meitat."""
-        provisional = fitxer.with_name('.' + fitxer.name + '.nou')
         with self.pany:
-            try:
-                provisional.write_bytes(dades)
-                if anota:
-                    anota(self.empremta_ara(fitxer), hashlib.sha256(dades).hexdigest(), len(dades))
-                os.replace(provisional, fitxer)
-            finally:
-                # Si no s’ha arribat a posar al seu lloc, no en queda res.
-                with suppress(OSError):
-                    provisional.unlink()
+            self.escriu_ara(fitxer, dades, anota)
+
+    def afegeix(self, fitxer, dades, anota=None):
+        """Afegeix un canvi a la sèrie de les regles. `CanviNoSeguent` si no és el número següent al darrer."""
+        with self.pany:
+            if int(CANVI.fullmatch(fitxer.name).group(1)) != self.darrer_canvi() + 1:
+                raise CanviNoSeguent(fitxer.name)
+            self.escriu_ara(fitxer, dades, anota)
+
+    def escriu_ara(self, fitxer, dades, anota):
+        """Escriu un fitxer provisional i el posa al seu lloc. Per a qui ja té el pany."""
+        provisional = fitxer.with_name('.' + fitxer.name + '.nou')
+        try:
+            provisional.write_bytes(dades)
+            if anota:
+                anota(self.empremta_ara(fitxer), hashlib.sha256(dades).hexdigest(), len(dades))
+            os.replace(provisional, fitxer)
+        finally:
+            # Si no s’ha arribat a posar al seu lloc, no en queda res.
+            with suppress(OSError):
+                provisional.unlink()
 
     def treu(self, fitxer, anota=None):
         with self.pany:
@@ -685,6 +744,12 @@ class Magatzem:
         dades = {'format': FORMAT_CARPETES, 'limit': LIMIT, 'carpetes': self.tot()}
         # ensure_ascii: el text de les carpetes no pot tancar el script ni canviar-ne el sentit.
         return ('window.CEDIAL_DADES = ' + json.dumps(dades, ensure_ascii=True, sort_keys=True) + ';\n').encode('ascii')
+
+    def serie(self):
+        """El script que carrega la pàgina de regles: la sèrie de canvis, a window.CEDIAL_CANVIS_REGLES."""
+        dades = {'format': FORMAT_SERIE, 'limit': LIMIT, 'maxim': MAXIM_CANVIS, 'canvis': self.canvis()}
+        text = json.dumps(dades, ensure_ascii=True, sort_keys=True)
+        return ('window.CEDIAL_CANVIS_REGLES = ' + text + ';\n').encode('ascii')
 
 
 def credencial(entorn):
@@ -1030,7 +1095,7 @@ class Peticio(BaseHTTPRequestHandler):
             return self.salut(amb_cos) if ruta == SALUT else self.publica_metriques(amb_cos)
         amb_carpetes = self.server.magatzem is not None and ruta.startswith(API)
         if amb_carpetes:
-            self.operacio = 'carpetes.estat' if ruta == ESTAT else 'carpetes.llegeix'
+            self.operacio = {ESTAT: 'carpetes.estat', SERIE_REGLES: 'regles.serie'}.get(ruta, 'carpetes.llegeix')
         else:
             self.operacio = 'lloc.llegeix'
         if not self.autoritzada():
@@ -1063,10 +1128,12 @@ class Peticio(BaseHTTPRequestHandler):
         self.envia(200, recurs.tipus, recurs.comprimit if comprimit else recurs.dades, amb_cos, capcaleres)
 
     def carpetes(self, ruta, amb_cos):
-        """El que hi ha a les carpetes de l’expedient: tot alhora (`ESTAT`) o un fitxer."""
+        """El que hi ha a les carpetes de l’expedient: tot alhora (`ESTAT`), la sèrie de les regles o un fitxer."""
         magatzem = self.server.magatzem
         if ruta == ESTAT:
             cos, tipus = magatzem.estat(), TIPUS['.js']
+        elif ruta == SERIE_REGLES:
+            cos, tipus = magatzem.serie(), TIPUS['.js']
         else:
             fitxer = magatzem.fitxer(ruta)
             cos = magatzem.llegeix(fitxer) if fitxer else None
@@ -1093,6 +1160,12 @@ class Peticio(BaseHTTPRequestHandler):
         except UnicodeDecodeError:
             return 'DAD-400-UTF8', 'A les carpetes de l’expedient només s’hi desa text UTF-8.'
         return None
+
+    def refusa(self, accio, recurs, codi, missatge):
+        """Una escriptura que no es fa queda dita a l’auditoria; si no s’hi pot dir, la resposta és la del refús."""
+        with suppress(auditoria.ErrorAuditoria):
+            self.audita(accio, recurs, ERRORS[codi][0])
+        return self.error(codi, missatge, True)
 
     def canvia(self, desa):
         """Desa un fitxer a la seva carpeta (PUT) o el treu (DELETE). `DELETE /dades/` les buida totes.
@@ -1124,6 +1197,9 @@ class Peticio(BaseHTTPRequestHandler):
             )
         accio = 'desa' if desa else 'buida' if fitxer is None else 'treu'
         recurs = '*' if fitxer is None else fitxer.parent.name + '/' + fitxer.name
+        de_la_serie = fitxer is not None and fitxer.parent.name == SERIE
+        if de_la_serie and not desa:
+            return self.refusa(accio, recurs, 'DAD-405', 'Els canvis de la correcció de les regles no es poden treure.')
         rebuig = self.rebuig(mida, dades) if desa else None
         if rebuig:
             # Un fitxer que es rebutja també queda dit. Si no s’hi pot dir, la resposta és la del rebuig.
@@ -1135,12 +1211,19 @@ class Peticio(BaseHTTPRequestHandler):
             self.audita(accio, recurs, 200, abans, despres, escrits)
 
         try:
-            if desa:
+            if de_la_serie:
+                magatzem.afegeix(fitxer, dades, anota)
+            elif desa:
                 magatzem.desa(fitxer, dades, anota)
             elif fitxer is None:
                 magatzem.buida(anota)
             else:
                 magatzem.treu(fitxer, anota)
+        except CanviNoSeguent:
+            missatge = (
+                'Aquest canvi ja hi és o no és el següent: torna a carregar la sèrie i desa’l amb el número següent.'
+            )
+            return self.refusa(accio, recurs, 'DAD-409', missatge)
         except auditoria.ErrorAuditoria:
             return self.error('AUD-500', 'No s’ha pogut registrar l’acció i no s’ha fet.', True)
         except OSError as exc:

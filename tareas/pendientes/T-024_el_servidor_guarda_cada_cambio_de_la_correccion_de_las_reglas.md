@@ -28,7 +28,7 @@ En cuanto se registra `P-005`.
 - Tareas de las que depende, en `tareas/terminadas/`: T-I01-04.
 
 ## Alcance
-- **Puede modificar:** `portal/serveix.py`, `portal/construeix.py` (solo el fichero vacío `dades/regles.js` del sitio), `portal/README.md`, `tests/test_regles_servidor.py` (nuevo), `docs/specs/adr/ADR-011_serie_de_cambios_de_la_correccion_de_las_reglas.md` (nuevo, propuesto)
+- **Puede modificar:** `portal/serveix.py`, `portal/construeix.py` (solo el fichero vacío `dades/regles.js` del sitio), `portal/README.md`, `tests/test_regles_servidor.py` (nuevo), `tests/test_desplegament.py` (solo las dos aserciones que enumeran las carpetas de datos, que ahora tienen también `regles/`), `tests/test_motor_navegador.py` (solo la lista de ficheros que añade la construcción con motor, que ahora incluye `dades/regles.js`), `docs/specs/adr/ADR-011_serie_de_cambios_de_la_correccion_de_las_reglas.md` (nuevo, propuesto)
 - **No debe modificar:** `motor_cedial/` (ADR-004), `portal/copia.py`, la lista `CARPETES`, `docs/RESUMEN_PROYECTO.md`, `docs/basic_specs/`, y cualquier fichero que no esté en la lista anterior
 
 ## Fuentes que debe leer

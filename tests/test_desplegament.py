@@ -337,7 +337,9 @@ class CarpetesTests(unittest.TestCase):
             {('entrada.json', 'resultat.json', 'informe.md', 'resum.txt')},
         )
         # Les carpetes hi són des que el servidor s’engega, encara que no s’hi hagi desat res.
-        self.assertEqual(sorted(carpeta.name for carpeta in self.dades.iterdir()), sorted(serveix.CARPETES))
+        self.assertEqual(
+            sorted(carpeta.name for carpeta in self.dades.iterdir()), sorted([*serveix.CARPETES, serveix.SERIE])
+        )
         self.assertEqual(self.desats(), [])
         buit = self.carpetes()
         self.assertEqual(
@@ -396,7 +398,9 @@ class CarpetesTests(unittest.TestCase):
         self.assertEqual(self.demana('DELETE', serveix.API + 'M05/resultat.json')[0], 200)
         self.assertEqual(self.demana('DELETE', serveix.API)[::2], (200, b'tret\n'))
         self.assertEqual(self.desats(), [])
-        self.assertEqual(sorted(carpeta.name for carpeta in self.dades.iterdir()), sorted(serveix.CARPETES))
+        self.assertEqual(
+            sorted(carpeta.name for carpeta in self.dades.iterdir()), sorted([*serveix.CARPETES, serveix.SERIE])
+        )
         self.assertEqual(set(map(len, self.carpetes()['carpetes'].values())), {0})
 
     def test_nothing_but_the_files_of_the_circuit_can_be_stored(self):

@@ -130,6 +130,15 @@ Cada part del circuit desa el que produeix en una carpeta del servidor i hi recu
 - **Són compartides.** No hi ha usuaris ni versions anteriors: hi ha un sol expedient, tothom qui entra a l’aplicació el veu i el canvia, i si dues persones desen el mateix fitxer queda el de l’última. L’auditoria diu què ha canviat i quan, però no en guarda el contingut. **Està pensat per a casos ficticis**: no s’hi han de posar dades reals.
 - **En un lloc estàtic no n’hi ha.** A GitHub Pages, o amb qualsevol altre servidor, `dades/expedient.js` és un fitxer del lloc que no defineix res, i les pàgines desen l’expedient a la pestanya del navegador.
 
+### La correcció de les regles
+
+La pàgina de regles («4 · Revisa les regles») desa cada canvi que hi fa una persona revisora (aprovar o treure l’aprovació d’una regla, comentar-la, proposar-ne, editar-ne o retirar-ne una de nova, recuperar un estat anterior o importar una correcció) com un fitxer md a `regles/`: `canvi-0001.md`, `canvi-0002.md`… fins a `canvi-9999.md`. Cada fitxer diu qui l’ha fet (el nom que ha escrit la persona), quan i què ha fet, i porta el canvi en un comentari que la pàgina torna a llegir.
+
+- **La sèrie només creix.** `PUT /dades/regles/canvi-NNNN.md` només desa el número següent al darrer; si no ho és (algú n’ha desat un altre abans, o el número salta), respon `409` (`DAD-409`) i no toca res. Un canvi no es pot treure (`405`, `DAD-405`) i `DELETE /dades/` no buida aquesta carpeta.
+- **Com es llegeix.** `GET /dades/regles.js` és el que carrega la pàgina de regles en obrir-se: tota la sèrie, en ordre. Cada canvi també es pot obrir amb la seva adreça, per exemple `/dades/regles/canvi-0001.md`.
+- **Els mateixos controls que la resta.** Text UTF-8 de fins a 1 MB, el límit d’escriptures i l’auditoria, que també anota els canvis que es rebutgen. A Sliplane, sense volum, també es perd a cada desplegament: la pàgina permet descarregar la correcció en md o en pdf i tornar-la a importar.
+- **En un lloc estàtic** `dades/regles.js` no defineix res i la pàgina desa la correcció a la pestanya del navegador.
+
 ### Què fa el servidor
 
 [serveix.py](serveix.py) llegeix a memòria el lloc construït i només respon amb aquests fitxers; a part, llegeix i escriu les carpetes de l’expedient. No executa res i no consulta cap altre servei. A cada resposta:
@@ -173,7 +182,7 @@ python portal/copia.py comprova <fitxer.zip>
 python portal/copia.py restaura --copia <fitxer.zip> --desti <adreça o carpeta de dades> [--substitueix]
 ```
 
-El fitxer de `--sortida` no pot existir: `desa` no n’escriu cap al damunt i acaba amb codi 2. La còpia porta totes les carpetes de l’expedient i l’empremta de cada fitxer; no porta el registre d’auditoria ni l’esborrany del formulari que cada persona té al seu navegador, i no va xifrada. `comprova` no toca res. `restaura` no escriu sobre un expedient que no és buit si no s’hi afegeix `--substitueix`. Contra una adreça, la credencial surt de les variables `CEDIAL_USUARI` i `CEDIAL_CONTRASENYA`, i cada fitxer restaurat passa pels controls del servidor (la llista tancada, l’auditoria i el límit d’escriptures).
+El fitxer de `--sortida` no pot existir: `desa` no n’escriu cap al damunt i acaba amb codi 2. La còpia porta totes les carpetes de l’expedient i l’empremta de cada fitxer; no porta la correcció de les regles (es descarrega des de la seva pàgina), el registre d’auditoria ni l’esborrany del formulari que cada persona té al seu navegador, i no va xifrada. `comprova` no toca res. `restaura` no escriu sobre un expedient que no és buit si no s’hi afegeix `--substitueix`. Contra una adreça, la credencial surt de les variables `CEDIAL_USUARI` i `CEDIAL_CONTRASENYA`, i cada fitxer restaurat passa pels controls del servidor (la llista tancada, l’auditoria i el límit d’escriptures).
 
 ## Canviar la demostració
 

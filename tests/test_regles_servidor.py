@@ -10,8 +10,9 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+from servidor_de_prova import demana, engega, lloc_de_prova
+
 from portal import auditoria, construeix, serveix
-from tests.servidor_de_prova import demana, engega, lloc_de_prova
 
 CANVI = '# Canvi 0001 de la correcció de les regles\n\nAprovada la regla M05-R03 · «l’expedient»\n'
 
@@ -56,7 +57,7 @@ class SerieTests(unittest.TestCase):
     def auditats(self):
         fitxer = auditoria.fitxer_de(self.dades)
         linies = fitxer.read_text(encoding='utf-8').splitlines() if fitxer.exists() else []
-        return [(registre['accio'], registre['recurs'], registre['resultat']) for registre in map(json.loads, linies)]
+        return [(registre['accio'], registre['recurs'], registre['estat']) for registre in map(json.loads, linies)]
 
     def test_the_next_change_is_stored_and_read_back_as_it_was_sent(self):
         self.assertEqual(self.desa(1), (200, None))

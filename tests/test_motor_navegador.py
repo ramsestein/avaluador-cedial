@@ -273,7 +273,7 @@ class LlocAmbMotorTests(unittest.TestCase):
     def test_with_the_option_the_site_adds_only_the_page_the_package_and_the_interpreter(self):
         afegit = (
             set(PAGINA)
-            | {'motor/paquet.json', construeix.CARPETES}
+            | {'motor/paquet.json', construeix.CARPETES, construeix.SERIE_REGLES}
             | {'motor/paquet/' + rel for rel in self.paquet}
             | {'motor/pyodide/' + nom for nom in FALS}
         )
