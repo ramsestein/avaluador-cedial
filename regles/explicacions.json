@@ -1,0 +1,862 @@
+{
+  "format": "cedial-explicacions-regles-1.0",
+  "nota": "Explicacions per a juristes de les regles de les taules de decisió (disseny/M*/taules-decisio.json) i del recorregut de les dades de cada mòdul. No aproven cap regla: les regles continuen pendents d’aprovació. regles/genera-cataleg.py les uneix amb les taules, les preguntes i les fonts a regles/cataleg-regles.js.",
+  "cadena": "Els mòduls són una cadena d’informació, no una cadena de respostes positives: un mòdul pot concloure «no aplicable», quedar pendent o derivar a revisió experta.",
+  "grups": [
+    {
+      "titol": "Base comuna",
+      "moduls": [
+        "M00",
+        "M01",
+        "M02",
+        "M03",
+        "M04"
+      ]
+    },
+    {
+      "titol": "Producte sanitari (MDR)",
+      "moduls": [
+        "M05",
+        "M06",
+        "M07"
+      ]
+    },
+    {
+      "titol": "Intel·ligència artificial (AI Act)",
+      "moduls": [
+        "M08",
+        "M09",
+        "M10",
+        "M11",
+        "M12",
+        "M13"
+      ]
+    },
+    {
+      "titol": "Governança",
+      "moduls": [
+        "M14",
+        "M15",
+        "M16",
+        "M17",
+        "M18"
+      ]
+    }
+  ],
+  "moduls": {
+    "M00": {
+      "funcio": "Fixar data, versions, expedient i empremtes",
+      "control": "Fa reproduïble l’avaluació.",
+      "decideix": "Fixa l’expedient, la data de l’avaluació i la identitat dels paquets del motor, perquè l’avaluació es pugui repetir i doni el mateix resultat. No avalua cap requisit regulador.",
+      "dades": "No surten del formulari. L’equip que prepara l’expedient escriu l’entrada del mòdul segons el seu contracte i la carrega a la pàgina de l’expedient, o hi posa la de l’expedient sintètic.",
+      "revisio": "Cal comprovar que l’expedient, la data i els paquets del motor són els que corresponen a l’avaluació. Si canvia una regla o una font, el paquet no canvia sol: cal revisar-ne l’impacte i aprovar-ne un de nou.",
+      "despres": "Tots els mòduls posteriors parteixen d’aquest context."
+    },
+    "M01": {
+      "funcio": "Admetre i delimitar l’expedient",
+      "control": "Separa la preparació tècnica de l’admissió institucional.",
+      "decideix": "Registra la petició, la fase que es vol avaluar, l’objecte concret, els responsables, els conflictes d’interès declarats i les derivacions inicials. La unitat s’ha de delimitar abans d’aplicar M05–M13. No decideix si el CEDIAL accepta l’expedient.",
+      "dades": "L’entrada del mòdul la prepara l’equip a partir de la petició i es carrega a la pàgina de l’expedient. Les seves preguntes són les que es llisten a sota.",
+      "revisio": "Cal comprovar que l’objecte està prou delimitat (solució, versió, funció, finalitat i context) i que els responsables, els conflictes d’interès i les derivacions estan declarats.",
+      "despres": "Delimita l’objecte que fan servir M02 i els mòduls següents."
+    },
+    "M02": {
+      "funcio": "Estructurar fets i evidències",
+      "control": "Distingeix verificat, declarat, desconegut i contradictori.",
+      "decideix": "Converteix les declaracions del formulari en fets que es poden seguir: cada fet conserva el valor, l’estat (verificat, declarat, desconegut o contradictori), les evidències, qui l’ha revisat, la data i la justificació. Un fet declarat, desconegut o contradictori no pot sustentar una conclusió que demani un fet verificat.",
+      "dades": "Les declaracions del formulari i els documents aportats. La persona revisora en registra l’estat al revisor; l’entrada del mòdul es carrega a la pàgina de l’expedient.",
+      "revisio": "Per a cada fet, cal deixar l’estat, l’evidència, qui l’ha revisat, la data i la justificació. Aquest mòdul no autentica documents ni persones revisores: això correspon a M15.",
+      "despres": "Els fets revisats alimenten M03, M04, M05 i M08."
+    },
+    "M03": {
+      "funcio": "Revisar classificacions prèvies",
+      "control": "Només reutilitza dimensions comparables i acreditades.",
+      "decideix": "Determina quines conclusions aportades abans es poden reutilitzar per a la unitat actual: en compara l’emissor, el document, la versió, la finalitat, el context, la data, el règim i els canvis. Una classificació prèvia només dona suport a la dimensió que cobreix, i no se’n presumeix la vigència pel sol fet que hi hagi un certificat o un document adjunt.",
+      "dades": "L’entrada del mòdul la prepara l’equip amb la classificació aportada i es carrega a la pàgina de l’expedient. Les seves preguntes són les que es llisten a sota.",
+      "revisio": "Cal comprovar que la classificació prèvia és de la mateixa unitat, versió, finalitat i context, que l’emissor i el document estan identificats, i quins canvis hi ha hagut. Una discrepància o una cobertura incompleta obliga a recalcular o a revisar.",
+      "despres": "Diu a M05 i a M08 quines dimensions es poden reutilitzar i quines s’han de tornar a calcular."
+    },
+    "M04": {
+      "funcio": "Inventariar actors i rols",
+      "control": "No infereix automàticament el rol jurídic.",
+      "decideix": "Fa l’inventari de qui intervé i de les activitats que fa, i hi registra els rols per règim (MDR i AI Act) que ha triat i fonamentat la persona revisora. El motor no dedueix que una entitat és fabricant, proveïdor, desplegador, importador, distribuïdor o representant autoritzat només pel seu nom, per un contracte o per la ubicació.",
+      "dades": "La persona sol·licitant ho descriu al formulari (pregunta Q02, apartat 2). Al revisor, la persona revisora registra cada actor i els seus rols, cadascun amb el criteri legal, l’estat, l’evidència i la justificació, i avalua M04 amb «Avalua M04».",
+      "revisio": "Per a cada rol, cal comprovar la base documental, l’activitat concreta i el règim, amb qui ho ha revisat, la data i la justificació. Una incompatibilitat o una absència queda pendent de revisió.",
+      "despres": "Els rols revisats els fan servir M07 (via reguladora), M09 (àmbit de l’AI Act), M13 i M14."
+    },
+    "M05": {
+      "funcio": "Qualificar el software dins l’MDR",
+      "control": "Treballa per funció i finalitat prevista.",
+      "decideix": "Decideix si la funció avaluada és software sanitari dins l’MDR, per fases: admissió, si és software, límits, vies especials, via ordinària, abast i règim MDR, i sortida. Un fet desconegut no equival a un fet fals.",
+      "dades": "La persona sol·licitant respon les preguntes Q01 a Q24 a l’apartat 2 del formulari i hi indica les evidències. Al revisor, la persona revisora contrasta cada declaració amb els documents i en registra l’estat; després avalua M05 amb «Avalua M05».",
+      "revisio": "Cal comprovar cada fet amb l’evidència que la pregunta demana. Només els fets verificats compten; un fet només declarat o desconegut deixa el resultat pendent.",
+      "despres": "La qualificació la fa servir M06 per classificar, i M07 per determinar la via reguladora."
+    },
+    "M06": {
+      "funcio": "Classificar el software MDR",
+      "control": "Conserva la regla aplicada i la informació pendent.",
+      "decideix": "Calcula la classe MDR del software (I, IIa, IIb o III) amb les regles de l’annex VIII. Primer mira si es pot classificar; després en fa el cribratge regla per regla i aplica la classe més alta de les candidates.",
+      "dades": "La persona sol·licitant respon les preguntes de l’apartat 3 del formulari (M06). Al revisor, la persona revisora contrasta els fets, revisa el cribratge de les regles MDR, prem «Munta l’entrada M06 amb aquest M05» per incorporar-hi el M05 avaluat i avalua M06 amb «Avalua M06».",
+      "revisio": "Cal comprovar que la unitat és la mateixa que a M05, la relació amb qualsevol dispositiu i la seva classe, la cadena informació → decisió → conseqüència de cada fet de la regla 11, i l’evidència de qualsevol excepció del cribratge.",
+      "despres": "La classe la fa servir M07 per saber si cal un organisme notificat."
+    },
+    "M07": {
+      "funcio": "Determinar la via reguladora",
+      "control": "Estudia l’ús intern, la recerca, la comercialització i els tercers.",
+      "decideix": "Determina per quina via reguladora de l’MDR passa el producte (ordinària, ús intern o in house, recerca o una altra) i si cal un organisme notificat.",
+      "dades": "La persona sol·licitant respon les preguntes de l’apartat 4 del formulari: la via que demana i, per a l’ús intern, cadascuna de les condicions de l’article 5.5. La persona revisora en contrasta les declaracions al revisor. L’entrada del mòdul es carrega a la pàgina de l’expedient, que hi afegeix els resultats de M04, M05 i M06.",
+      "revisio": "Cal comprovar que la unitat és la mateixa que a M06, que els rols del fabricant i les entitats estan revisats, i cadascuna de les condicions de l’ús intern amb l’evidència que demana.",
+      "despres": "La via i la necessitat d’un tercer les fan servir M11 (alt risc per producte) i M14 (obligacions)."
+    },
+    "M08": {
+      "funcio": "Identificar el sistema d’IA i els models",
+      "control": "Separa el sistema final dels models integrats.",
+      "decideix": "Decideix si la unitat és un sistema d’IA segons l’article 3.1 de l’AI Act i quins models integra. No decideix l’àmbit, el risc ni les obligacions.",
+      "dades": "La persona sol·licitant respon les preguntes de l’apartat 5 del formulari (M08). La persona revisora en contrasta les declaracions al revisor. L’entrada del mòdul es carrega a la pàgina de l’expedient.",
+      "revisio": "Cal comprovar l’arquitectura, la tècnica que genera la sortida, l’autonomia i la influència de les sortides, i el perfil de cada model integrat (identificació, versió, procedència i funció).",
+      "despres": "El resultat el fan servir M09 (àmbit), M13 (transparència i models d’ús general) i, a través seu, la resta de la branca d’IA."
+    },
+    "M09": {
+      "funcio": "Determinar l’àmbit de l’AI Act",
+      "control": "Comprova la connexió territorial i les exclusions.",
+      "decideix": "Decideix si l’AI Act s’aplica a aquest ús: si hi ha connexió amb la Unió i si hi ha alguna exclusió (defensa, cooperació internacional, recerca, ús personal).",
+      "dades": "La persona sol·licitant respon les preguntes de l’apartat 6 del formulari (M09). El revisor d’aquesta aplicació encara no mostra aquestes preguntes: els fets revisats s’han de posar a l’entrada del mòdul, que es carrega a la pàgina de l’expedient (o s’hi posa la de l’expedient sintètic).",
+      "revisio": "Cal comprovar on són els actors, on s’utilitzen les sortides i on són les persones afectades, i acreditar qualsevol exclusió amb la seva finalitat i el seu marc.",
+      "despres": "El resultat el fan servir M10, M11, M12 i M13."
+    },
+    "M10": {
+      "funcio": "Cribrar pràctiques prohibides",
+      "control": "Un indici no resolt deriva a revisió experta.",
+      "decideix": "Busca indicis de les pràctiques prohibides de l’article 5 de l’AI Act. Un indici no resolt passa a revisió experta i bloqueja la proposta.",
+      "dades": "La persona sol·licitant respon les preguntes de l’apartat 7 del formulari (M10). El revisor d’aquesta aplicació encara no mostra aquestes preguntes: els fets revisats s’han de posar a l’entrada del mòdul, que es carrega a la pàgina de l’expedient (o s’hi posa la de l’expedient sintètic).",
+      "revisio": "Cal comprovar cadascun dels indicadors de l’article 5 i, si s’al·lega una excepció, que està delimitada i acreditada.",
+      "despres": "El resultat el fan servir M11, M12, M13, M14 i M16. Un indici hi porta un bloqueig perquè cap mòdul de risc ni de dictamen no presenti el cas com a favorable."
+    },
+    "M11": {
+      "funcio": "Examinar l’alt risc per producte",
+      "control": "Aplica la via vinculada a un producte regulat.",
+      "decideix": "Decideix si el sistema d’IA és d’alt risc per via de producte (article 6.1): producte cobert per l’annex I, component de seguretat i avaluació per tercer.",
+      "dades": "La persona sol·licitant respon les preguntes de l’apartat 8 del formulari (M11). El revisor d’aquesta aplicació encara no mostra aquestes preguntes: els fets revisats s’han de posar a l’entrada del mòdul, que es carrega a la pàgina de l’expedient (o s’hi posa la de l’expedient sintètic).",
+      "revisio": "Cal comprovar cadascuna de les condicions (producte cobert per l’annex I, sistema que és el producte o un component de seguretat, i avaluació per tercer), que són acumulatives, i que són coherents amb la via reguladora de M07.",
+      "despres": "El resultat el fa servir M14."
+    },
+    "M12": {
+      "funcio": "Examinar l’alt risc per cas d’ús",
+      "control": "Revisa la via de l’annex III i el filtre corresponent.",
+      "decideix": "Decideix si el sistema d’IA és d’alt risc per un cas d’ús de l’annex III, i què passa si s’al·lega el filtre de l’article 6.3.",
+      "dades": "La persona sol·licitant respon les preguntes de l’apartat 9 del formulari (M12). El revisor d’aquesta aplicació encara no mostra aquestes preguntes: els fets revisats s’han de posar a l’entrada del mòdul, que es carrega a la pàgina de l’expedient (o s’hi posa la de l’expedient sintètic).",
+      "revisio": "Cal comprovar quin punt de l’annex III descriu la finalitat, si el sistema perfila persones i, si s’al·lega el filtre de l’article 6.3, la documentació prèvia que l’acredita.",
+      "despres": "El resultat el fa servir M14."
+    },
+    "M13": {
+      "funcio": "Identificar transparència i GPAI",
+      "control": "Genera disparadors de revisió, no obligacions finals.",
+      "decideix": "Identifica què cal revisar en matèria de transparència (article 50) i de models d’IA d’ús general (articles 51 a 55). No conclou obligacions: assenyala què s’ha de revisar.",
+      "dades": "La persona sol·licitant respon les preguntes de l’apartat 10 del formulari (M13). El revisor d’aquesta aplicació encara no mostra aquestes preguntes: els fets revisats s’han de posar a l’entrada del mòdul, que es carrega a la pàgina de l’expedient (o s’hi posa la de l’expedient sintètic).",
+      "revisio": "Cal comprovar com interactua el sistema amb les persones, quin contingut genera i, per a cada model integrat, si hi ha evidència que és d’ús general i si se n’ha declarat risc sistèmic.",
+      "despres": "Els disparadors els fa servir M14."
+    },
+    "M14": {
+      "funcio": "Compondre obligacions",
+      "control": "Només treballa amb un paquet normatiu aprovat.",
+      "decideix": "Compon les obligacions que corresponen a cada actor segons el seu rol, la fase i la data, a partir dels resultats anteriors. Les fonts de les obligacions i dels rols estan pendents de verificació i encara no hi ha cap taula institucional aprovada.",
+      "dades": "L’entrada del mòdul la prepara l’equip amb els resultats anteriors i el paquet d’obligacions, i es carrega a la pàgina de l’expedient.",
+      "revisio": "Cal comprovar que els resultats que fa servir són els versionats, que els rols estan revisats a M04 i que el paquet d’obligacions està verificat i aprovat.",
+      "despres": "Les obligacions les fa servir M15 per verificar-ne les evidències."
+    },
+    "M15": {
+      "funcio": "Verificar evidències",
+      "control": "Comprova la cobertura documental i les derivacions.",
+      "decideix": "Comprova, obligació per obligació, quins documents en permeten verificar el compliment, qui ho ha revisat i què cal derivar a altres òrgans.",
+      "dades": "L’entrada del mòdul la prepara l’equip amb el resultat de M14 i les evidències, i es carrega a la pàgina de l’expedient.",
+      "revisio": "Cal comprovar que cada obligació té l’evidència i la revisió que la sustenten, i que les derivacions estan identificades.",
+      "despres": "La verificació la fa servir M16 per preparar la proposta."
+    },
+    "M16": {
+      "funcio": "Preparar la proposta",
+      "control": "No adopta cap conclusió institucional.",
+      "decideix": "Prepara la proposta de dictamen amb els resultats, els bloquejos, la política de conclusió i la plantilla. No pot emetre una decisió del CEDIAL, i una conclusió favorable demana una política aprovada, que no hi hagi bloquejos i el resultat de M15 per a tots els requisits aplicables.",
+      "dades": "L’entrada del mòdul la prepara l’equip amb els resultats anteriors i es carrega a la pàgina de l’expedient.",
+      "revisio": "Cal comprovar que no hi ha cap bloqueig pendent (per exemple, un indici de M10) i que la política i la plantilla que s’apliquen estan aprovades.",
+      "despres": "La proposta passa a M17 perquè el CEDIAL en delibera."
+    },
+    "M17": {
+      "funcio": "Registrar la validació institucional",
+      "control": "La decisió pertany al CEDIAL.",
+      "decideix": "Registra la deliberació i la decisió del CEDIAL sobre la proposta: participants, abstencions, data, versió de la proposta, decisió, condicions i motiu. El motor no la pot automatitzar.",
+      "dades": "L’entrada del mòdul la prepara l’equip amb la proposta i la deliberació, i es carrega a la pàgina de l’expedient.",
+      "revisio": "Cal comprovar que la decisió registrada és l’adoptada pel CEDIAL segons el seu procediment, amb els participants i les abstencions.",
+      "despres": "La decisió i les seves condicions passen a M18."
+    },
+    "M18": {
+      "funcio": "Fer el seguiment",
+      "control": "Obre una reavaluació si hi ha canvis, incidents o fonts noves.",
+      "decideix": "Fa el seguiment de les condicions, els terminis, els canvis de versió, els incidents i els canvis de les fonts. Un canvi no recalcula cap dictamen: obre una tasca de revisió i, quan correspon, demana una nova versió aprovada.",
+      "dades": "L’entrada del mòdul la prepara l’equip amb les condicions i els canvis, i es carrega a la pàgina de l’expedient.",
+      "revisio": "Cal comprovar quines condicions i terminis resten oberts i si algun canvi o incident obliga a tornar a avaluar.",
+      "despres": "Diu si cal una nova avaluació. La política de reavaluació, amb els seus responsables i terminis, encara s’ha de definir."
+    }
+  },
+  "regles": {
+    "M05-R01": {
+      "titol": "Falta delimitar la funció o hi ha contradiccions",
+      "explicacio": "Abans de qualificar res, la unitat avaluada ha d’estar ben delimitada: quina funció, quina versió, amb quina finalitat i amb quina evidència decisiva. Si alguna d’aquestes peces falta o els documents es contradiuen en un punt important, el mòdul no conclou: deixa la qualificació pendent d’informació o la deriva a revisió experta, i conserva el que ja s’hagi pogut establir sense treure’n conclusions que en depenguin."
+    },
+    "M05-R02": {
+      "titol": "Reutilitzar una qualificació anterior",
+      "explicacio": "Si ja hi ha una qualificació anterior, només es reaprofita quan la persona revisora confirma que és de la mateixa unitat, amb la mateixa finalitat, amb una versió i un context equivalents, i amb un fonament compatible amb les fonts fixades. Llavors es reutilitza deixant-ne constància; si no, la qualificació es fa de nou. Encara que es reutilitzi, la classe, la via reguladora o la conformitat no es reaprofiten automàticament."
+    },
+    "M05-R03": {
+      "titol": "El producte no és software",
+      "explicacio": "Si el producte no és un conjunt d’instruccions que rep informació, la tracta i en genera un resultat, no és software i aquest mòdul no el pot qualificar: es deriva a la qualificació com a producte que no és software. La regla no diu que quedi fora de l’MDR; només que aquest mòdul no en pot decidir."
+    },
+    "M05-R04": {
+      "titol": "Casos límit o combinacions complexes",
+      "explicacio": "Si el software es relaciona amb els productes de l’annex XVI, amb una exclusió de l’àmbit de l’MDR o amb una combinació regulada complexa, i la persona revisora veu que cal una anàlisi especial, el cas passa a revisió experta. Aquestes combinacions no es resolen de manera automàtica."
+    },
+    "M05-R06": {
+      "titol": "Accessori d’un producte sanitari",
+      "explicacio": "Si el software no té finalitat mèdica pròpia, però compleix la definició d’accessori d’un producte sanitari de manera documentada i el règim MDR d’aquest producte està identificat, es qualifica com a accessori MDR. Queda cobert pel reglament encara que no sigui software mèdic per si mateix."
+    },
+    "M05-R07": {
+      "titol": "Controla o influeix un producte sanitari",
+      "explicacio": "Si el software no té finalitat mèdica pròpia, però controla o influeix el funcionament d’un producte sanitari i la relació (component o accessori) està documentada, queda sota l’MDR com a software que controla un producte regulat, i es conserva aquesta relació. Si no se sap si és component o accessori, queda pendent."
+    },
+    "M05-R08": {
+      "titol": "Finalitat mèdica pròpia i, a més, control d’un dispositiu",
+      "explicacio": "Si el software té finalitat mèdica pròpia i, a més, controla o influeix un dispositiu, es continua qualificant com a software mèdic propi i es conserva la relació amb el dispositiu: no es rebaixa a accessori. Si no és clar com es combinen els règims, passa a revisió experta."
+    },
+    "M05-R09": {
+      "titol": "Només gestiona dades",
+      "explicacio": "Si el software només fa una gestió elemental de les dades (desar-les, arxivar-les, comunicar-les o cercar-les de manera simple), sense transformar-les amb finalitat mèdica, i ja s’han descartat les vies especials, no és software mèdic per la via ordinària. Abans de tancar-ho cal haver descartat que sigui accessori, que controli un dispositiu i que estigui a l’annex XVI."
+    },
+    "M05-R10": {
+      "titol": "La cerca o la modificació va més enllà de recuperar dades",
+      "explicacio": "Quan cercar o modificar la informació contribueix a una finalitat mèdica i va més enllà de recuperar-la, o quan hi ha càlcul, anàlisi, interpretació o teràpia, la qualificació continua. Que el producte es presenti com a cercador, resum, visualitzador o eina de comunicació no n’hi ha prou per aplicar la regla de la gestió de dades (M05-R09)."
+    },
+    "M05-R11": {
+      "titol": "El benefici és només agregat",
+      "explicacio": "Si el software fa alguna cosa més que gestió elemental, però el benefici és només agregat o general (no per a un pacient concret) i s’han descartat les vies especials, no és software mèdic per a aquest ús. Si té funcions que actuen sobre persones concretes, aquelles funcions s’avaluen per separat."
+    },
+    "M05-R12": {
+      "titol": "Sense finalitat mèdica segons les definicions",
+      "explicacio": "Si el software actua i aporta un benefici a persones concretes, però la seva finalitat no és mèdica segons les definicions de l’MDR, i s’han descartat les vies especials, no és software mèdic per a aquest ús. Si es presenta com de benestar però els materials fan afirmacions mèdiques, hi ha una contradicció i s’aplica la primera regla (M05-R01)."
+    },
+    "M05-R13": {
+      "titol": "Software mèdic confirmat",
+      "explicacio": "Si s’ha validat que és software, que fa una acció pertinent, que aporta un benefici a pacients concrets i que té finalitat mèdica pròpia, sense cap exclusió ni cas especial que ho impedeixi, es confirma com a software mèdic per a aquest mòdul i es passa a determinar el règim. Confirmar-ho no vol dir que el producte tingui rendiment clínic ni que sigui conforme."
+    },
+    "M05-R14": {
+      "titol": "Software mèdic sota l’MDR",
+      "explicacio": "Si el software mèdic propi està validat i la seva finalitat encaixa en l’MDR, la qualificació és de software mèdic sota l’MDR."
+    },
+    "M05-R19": {
+      "titol": "Ús intern, recerca o pilot",
+      "explicacio": "Si la qualificació ja està resolta i es declara que el producte es fabrica i s’utilitza dins la mateixa institució, o que és recerca o un pilot, la qualificació es manté i la fase i el context passen a M07. Aquest mòdul no concedeix l’excepció d’ús intern (in house): la valora M07."
+    },
+    "M05-R20": {
+      "titol": "Solució amb diverses funcions",
+      "explicacio": "Si la qualificació s’ha resolt per a una funció d’una solució que en té diverses, el resultat es dona per a aquella funció, amb les seves dependències i límits, i es valoren les connexions necessàries amb les altres. L’etiqueta no s’estén automàticament a la resta de funcions."
+    },
+    "M05-R21": {
+      "titol": "Finalitat sanitària que no queda confirmada sota l’MDR",
+      "explicacio": "Si es tracta de software mèdic propi o relacionat amb una finalitat sanitària, però la funció no queda confirmada sota l’MDR, queda fora de l’abast de l’MDR en aquesta eina: no se li assigna classe MDR i es deriva a una revisió reguladora externa. Si falten fets, no es pren la branca MDR per defecte."
+    },
+    "M06-G01": {
+      "titol": "La qualificació de M05 no està resolta",
+      "explicacio": "Si la qualificació de M05 encara està pendent o no s’ha resolt el règim, no es pot classificar: el resultat queda pendent d’informació i no s’assigna cap classe.",
+      "antecedents": [
+        "M05"
+      ]
+    },
+    "M06-G02": {
+      "titol": "M05 exclou l’MDR",
+      "explicacio": "Si M05 conclou que la mateixa unitat no està sota l’MDR, o que queda fora de l’abast de l’eina, la classificació no és aplicable i no s’assigna cap classe.",
+      "antecedents": [
+        "M05"
+      ]
+    },
+    "M06-G03": {
+      "titol": "Contradiccions, canvis o límits ambigus",
+      "explicacio": "Si hi ha contradiccions, ha canviat la finalitat o la versió, es combinen règims o el límit del producte és ambigu, la classificació passa a revisió experta, sense classe. Si el canvi afecta la qualificació, cal tornar a M05."
+    },
+    "M06-G04": {
+      "titol": "Falta un fet necessari",
+      "explicacio": "Si un fet necessari falta, és desconegut o només està declarat (no verificat), el resultat queda pendent d’informació. Es conserven les classes candidates que ja s’hagin vist, però no hi ha classe final."
+    },
+    "M06-G05": {
+      "titol": "Accessori o combinació sense control acreditat",
+      "explicacio": "Un accessori, o un software combinat amb un altre producte sense que s’hagi acreditat que el controla, es classifica per si mateix. No hereta la classe de l’altre producte pel sol fet d’estar-hi connectat."
+    },
+    "M06-G06": {
+      "titol": "Només controla o influeix un dispositiu",
+      "explicacio": "Si el software només controla o influeix un dispositiu, i la relació i la classe del dispositiu estan documentades, té la mateixa classe que el dispositiu. Abans de tancar cal revisar totes les seves funcions i les altres regles."
+    },
+    "M06-G07": {
+      "titol": "Finalitat pròpia i, a més, control d’un dispositiu",
+      "explicacio": "Si el software té finalitat pròpia i, a més, controla o influeix un dispositiu MDR, se’n calcula la classe pròpia, però mai per sota de la del dispositiu."
+    },
+    "M06-G09": {
+      "titol": "Diverses classes candidates",
+      "explicacio": "Quan el cribratge és complet i hi ha diverses classes candidates aplicables, s’aplica la més alta dins el mateix règim: en l’MDR, I < IIa < IIb < III (i A < B < C < D en el règim del diagnòstic in vitro)."
+    },
+    "M06-G10": {
+      "titol": "S’aporta una classe anterior",
+      "explicacio": "Si s’aporta una classe anterior, es comprova que coincideixen el règim, el producte, la versió, la finalitat, les regles aplicades i el document, i es compara amb el càlcul. Si no coincideixen, passa a revisió experta."
+    },
+    "M06-G11": {
+      "titol": "Per tancar la classificació",
+      "explicacio": "Per tancar una classificació, el cribratge de totes les regles ha de ser complet i cada resultat ha de tenir un origen que es pugui seguir: derivat de l’abast i dels fets, o verificat manualment com a excepció. La classe no serveix mai per deduir la conformitat ni l’alt risc en matèria d’IA."
+    },
+    "M06-G12": {
+      "titol": "Regles pensades per a productes físics",
+      "explicacio": "Quan la unitat de M05 està delimitada com a software MDR, les regles de classificació pensades per a característiques físiques i interaccions amb dispositius es marquen com a no aplicables. La classe del dispositiu controlat es manté a part (annex VIII, 3.3) i qualsevol excepció es deriva a revisió experta.",
+      "antecedents": [
+        "M05"
+      ]
+    },
+    "M06-D01": {
+      "titol": "Informació per decidir un diagnòstic o un tractament (regla 11)",
+      "explicacio": "Si la informació que dona el software s’utilitza per prendre decisions de diagnòstic o de tractament, la classe candidata és IIa."
+    },
+    "M06-D02": {
+      "titol": "La informació errònia pot causar la mort o un deteriorament irreversible",
+      "explicacio": "Si la informació s’utilitza per decidir un diagnòstic o un tractament i una decisió presa amb informació errònia pot causar la mort o un deteriorament irreversible de l’estat de salut, la classe candidata és III."
+    },
+    "M06-D03": {
+      "titol": "La informació errònia pot causar un deteriorament greu o una cirurgia",
+      "explicacio": "Si la informació s’utilitza per decidir un diagnòstic o un tractament i una decisió presa amb informació errònia pot causar un deteriorament greu de l’estat de salut o una intervenció quirúrgica, la classe candidata és IIb."
+    },
+    "M06-D04": {
+      "titol": "Monitoratge de processos fisiològics",
+      "explicacio": "Si el software té la finalitat de vigilar (monitorar) processos fisiològics, la classe candidata és IIa."
+    },
+    "M06-D05": {
+      "titol": "Monitoratge de paràmetres vitals amb perill immediat",
+      "explicacio": "Si el software monitora processos fisiològics i, en concret, paràmetres vitals les variacions dels quals poden comportar un perill immediat per al pacient, la classe candidata és IIb."
+    },
+    "M06-D06": {
+      "titol": "Finalitat anticonceptiva (regla 15)",
+      "explicacio": "Si el software té finalitat anticonceptiva, la classe candidata és IIb."
+    },
+    "M06-D07": {
+      "titol": "Tractament actiu amb diagnòstic integrat (regla 22)",
+      "explicacio": "Si hi ha un dispositiu terapèutic actiu amb una funció de diagnòstic integrada que determina de manera significativa la gestió del pacient, la classe candidata del dispositiu és III. Abans d’atribuir-la al software cal revisar el límit del sistema i la relació del software amb el dispositiu."
+    },
+    "M06-D08": {
+      "titol": "Una excepció pot activar altres regles",
+      "explicacio": "Si una excepció documentada pot activar les regles 9, 10 o 12, o una regla que l’eina no cobreix, passa a revisió experta: es conserven la regla, l’evidència, la justificació i la classe proposada, però la classe no s’assigna automàticament."
+    },
+    "M06-D09": {
+      "titol": "Classe I residual",
+      "explicacio": "Si el software no informa decisions de diagnòstic o tractament ni fa monitoratge, la resta de regles s’han descartat de manera justificada i no hereta cap classe mínima superior, la classe candidata és la I. Només s’aplica un cop el cribratge és complet."
+    },
+    "M07-G01": {
+      "titol": "La classificació de M06 està pendent o en revisió",
+      "explicacio": "Si la classificació de M06 està pendent o en revisió, M07 hereta aquest estat: no determina la via reguladora ni si cal un organisme notificat.",
+      "antecedents": [
+        "M06"
+      ]
+    },
+    "M07-G02": {
+      "titol": "La classificació de M06 no és aplicable",
+      "explicacio": "Si la classificació no és aplicable (per exemple, perquè no és producte sanitari MDR), la via reguladora tampoc no ho és, i el mòdul no es pronuncia sobre l’organisme notificat: no diu que no en calgui.",
+      "antecedents": [
+        "M06"
+      ]
+    },
+    "M07-G03": {
+      "titol": "Identitat o rols absents o contradictoris",
+      "explicacio": "Si falta la identitat de la unitat o els rols (qui és el fabricant, quines entitats hi intervenen), o són contradictoris, el resultat queda pendent o en revisió, sense tancar.",
+      "dades": [
+        "Q-M07-mateixa_unitat",
+        "Q-M07-rol_revisat"
+      ],
+      "antecedents": [
+        "M04"
+      ]
+    },
+    "M07-G04": {
+      "titol": "Avaluació anterior al 26 de maig de 2024",
+      "explicacio": "Si la data de l’avaluació és anterior al 26 de maig de 2024, queda fora de la cobertura temporal de l’eina i passa a revisió."
+    },
+    "M07-G05": {
+      "titol": "Recerca, una altra via o una via especial",
+      "explicacio": "Si es demana la via de recerca, una altra via o una via especial (règim transitori, producte a mida, derogació…), cal una revisió específica: l’eina no les resol i no es pronuncia sobre l’organisme notificat.",
+      "dades": [
+        "Q-M07-via_solicitada",
+        "Q-M07-via_especial"
+      ]
+    },
+    "M07-O01": {
+      "titol": "Via ordinària: classes IIa, IIb i III",
+      "explicacio": "Per la via ordinària de l’MDR, un producte de classe IIa, IIb o III necessita la intervenció d’un organisme notificat.",
+      "dades": [
+        "Q-M07-via_solicitada"
+      ],
+      "antecedents": [
+        "M06"
+      ]
+    },
+    "M07-O02": {
+      "titol": "Via ordinària: classe I",
+      "explicacio": "Per la via ordinària, un producte de classe I només necessita organisme notificat si es posa al mercat en condicions estèrils, si té funció de mesura o si és un instrument quirúrgic reutilitzable; altrament, no.",
+      "dades": [
+        "Q-M07-via_solicitada",
+        "Q-M07-esteril",
+        "Q-M07-funcio_mesura",
+        "Q-M07-quirurgic_reutilitzable"
+      ],
+      "antecedents": [
+        "M06"
+      ]
+    },
+    "M07-H00": {
+      "titol": "Via d’ús intern (in house)",
+      "explicacio": "Si es demana la via d’ús intern de l’article 5.5 de l’MDR, s’avaluen totes les condicions que s’hi apliquen. Si alguna no es compleix, la via no queda acreditada i passa a revisió; si alguna és desconeguda, queda pendent.",
+      "dades": [
+        "Q-M07-via_solicitada",
+        "Q-M07-H01",
+        "Q-M07-H02",
+        "Q-M07-H03",
+        "Q-M07-H04",
+        "Q-M07-H05",
+        "Q-M07-H06",
+        "Q-M07-H07",
+        "Q-M07-H08",
+        "Q-M07-H09",
+        "Q-M07-H10",
+        "Q-M07-H11",
+        "Q-M07-H12",
+        "Q-M07-H14"
+      ]
+    },
+    "M07-H15": {
+      "titol": "Totes les condicions de l’ús intern verificades",
+      "explicacio": "Si totes les condicions aplicables de l’ús intern estan verificades, la via in house queda sustentada pels fets i, sota aquesta excepció, no cal organisme notificat.",
+      "dades": [
+        "Q-M07-H01",
+        "Q-M07-H02",
+        "Q-M07-H03",
+        "Q-M07-H04",
+        "Q-M07-H05",
+        "Q-M07-H06",
+        "Q-M07-H07",
+        "Q-M07-H08",
+        "Q-M07-H09",
+        "Q-M07-H10",
+        "Q-M07-H11",
+        "Q-M07-H12",
+        "Q-M07-H14"
+      ]
+    },
+    "M08-G01": {
+      "titol": "L’entrada és vàlida",
+      "explicacio": "Es comprova que la unitat, l’expedient i les evidències són vàlids. Cap dada que només s’hagi declarat no es tracta com a fet revisat.",
+      "dades": [
+        "M08-Q01",
+        "M08-Q02"
+      ]
+    },
+    "M08-G02": {
+      "titol": "La unitat està delimitada",
+      "explicacio": "Si la unitat està delimitada, coincideix amb la que s’ha revisat i la seva arquitectura està descrita, la qualificació d’IA continua.",
+      "dades": [
+        "M08-Q01",
+        "M08-Q02"
+      ]
+    },
+    "M08-G03": {
+      "titol": "Un fet important és desconegut o només declarat",
+      "explicacio": "Si un fet important és desconegut o només està declarat, el resultat queda pendent d’informació. No es pot concloure que no és un sistema d’IA."
+    },
+    "M08-G04": {
+      "titol": "Contradiccions entre fets, arquitectura o models",
+      "explicacio": "Si els fets, l’arquitectura o els models es contradiuen, passa a revisió experta i la qualificació no es resol.",
+      "dades": [
+        "M08-Q02",
+        "M08-Q07",
+        "M08-Q08",
+        "M08-Q12"
+      ]
+    },
+    "M08-N01": {
+      "titol": "No és un sistema basat en màquina",
+      "explicacio": "Si no és un sistema basat en màquina, no és un sistema d’IA dins el que l’eina cobreix.",
+      "dades": [
+        "M08-Q03"
+      ]
+    },
+    "M08-N02": {
+      "titol": "No té cap independència d’acció",
+      "explicacio": "Si no opera amb cap grau d’independència respecte de les persones, no és un sistema d’IA dins el que l’eina cobreix.",
+      "dades": [
+        "M08-Q04"
+      ]
+    },
+    "M08-N03": {
+      "titol": "No infereix: només executa regles de persones",
+      "explicacio": "Si no té capacitat d’inferir i només executa regles explícites definides per persones o fa un tractament bàsic de la informació, no és un sistema d’IA dins el que l’eina cobreix.",
+      "dades": [
+        "M08-Q07",
+        "M08-Q08"
+      ]
+    },
+    "M08-N04": {
+      "titol": "Les sortides no influeixen cap entorn",
+      "explicacio": "Si no genera sortides, o aquestes no poden influir cap entorn físic o virtual, no és un sistema d’IA dins el que l’eina cobreix.",
+      "dades": [
+        "M08-Q09",
+        "M08-Q10"
+      ]
+    },
+    "M08-A01": {
+      "titol": "És un sistema d’IA",
+      "explicacio": "Si s’acredita que és un sistema basat en màquina, amb un grau d’autonomia i amb objectius, que infereix (per aprenentatge automàtic o per lògica i coneixement) i que genera sortides que poden influir l’entorn, és un sistema d’IA segons aquest mòdul.",
+      "dades": [
+        "M08-Q03",
+        "M08-Q04",
+        "M08-Q06",
+        "M08-Q07",
+        "M08-Q08",
+        "M08-Q09",
+        "M08-Q10"
+      ]
+    },
+    "M08-A02": {
+      "titol": "Adaptabilitat després del desplegament",
+      "explicacio": "Si s’ha acreditat o descartat que el sistema s’adapta després del desplegament, es registra com a part del seu perfil. No és una condició decisiva per qualificar-lo.",
+      "dades": [
+        "M08-Q05"
+      ]
+    },
+    "M08-X01": {
+      "titol": "Optimització, predicció simple o enfocaments mixtos",
+      "explicacio": "Si el sistema fa servir optimització matemàtica, predicció simple o un enfocament mixt o diferent, cal una revisió experta de l’arquitectura: les directrius de la Comissió demanen una valoració concreta d’aquests casos.",
+      "dades": [
+        "M08-Q08"
+      ]
+    },
+    "M08-M01": {
+      "titol": "No integra cap model",
+      "explicacio": "Si la unitat no integra cap model, es registra que no n’hi ha cap d’identificat.",
+      "dades": [
+        "M08-Q11"
+      ]
+    },
+    "M08-M02": {
+      "titol": "Models integrats i revisats",
+      "explicacio": "Si integra models i se n’han revisat la identificació, la versió, la procedència i la funció, es conserva el perfil per a M13. Aquí no es decideix si són models d’ús general (GPAI).",
+      "dades": [
+        "M08-Q11",
+        "M08-Q12"
+      ]
+    },
+    "M08-M03": {
+      "titol": "Un model integrat sense perfil complet",
+      "explicacio": "Si s’al·lega un model integrat però el seu perfil no és complet, el resultat queda pendent o en revisió, i el sistema es tracta separat del model.",
+      "dades": [
+        "M08-Q11",
+        "M08-Q12"
+      ]
+    },
+    "M09-G01": {
+      "titol": "M08 no acredita un sistema d’IA",
+      "explicacio": "Si M08 no acredita que és un sistema d’IA, M09 no s’aplica a aquesta unitat.",
+      "antecedents": [
+        "M08"
+      ]
+    },
+    "M09-G02": {
+      "titol": "Identitat, actors o territori incomplets",
+      "explicacio": "Si la identitat, els actors o el territori estan incomplets, el resultat queda pendent. No es pot deduir que quedi fora per raó de territori.",
+      "dades": [
+        "M09-Q01",
+        "M09-Q02"
+      ],
+      "antecedents": [
+        "M04"
+      ]
+    },
+    "M09-A01": {
+      "titol": "Hi ha connexió amb la Unió",
+      "explicacio": "Si almenys un actor, el producte, les sortides o les persones afectades tenen connexió amb la Unió, el sistema és dins l’àmbit territorial o personal de l’AI Act, llevat que s’acrediti una exclusió.",
+      "dades": [
+        "M09-Q03",
+        "M09-Q04",
+        "M09-Q05",
+        "M09-Q06",
+        "M09-Q07",
+        "M09-Q08"
+      ]
+    },
+    "M09-A02": {
+      "titol": "No hi ha connexió amb la Unió",
+      "explicacio": "Si no s’acredita cap connexió amb la Unió, queda fora de l’àmbit territorial dins el que cobreix l’eina. Cal tornar-ho a revisar si canvia l’ús o la distribució.",
+      "dades": [
+        "M09-Q03",
+        "M09-Q04",
+        "M09-Q05",
+        "M09-Q06",
+        "M09-Q07",
+        "M09-Q08"
+      ]
+    },
+    "M09-E01": {
+      "titol": "Finalitat exclusivament militar, de defensa o de seguretat nacional",
+      "explicacio": "Si la finalitat és exclusivament militar, de defensa o de seguretat nacional, l’AI Act no s’aplica per a aquella finalitat.",
+      "dades": [
+        "M09-Q09"
+      ]
+    },
+    "M09-E02": {
+      "titol": "Finalitat mixta",
+      "explicacio": "Si la finalitat militar, de defensa o de seguretat es combina amb una altra que no està exclosa, l’exclusió no s’aplica: el sistema entra en l’àmbit per als usos no exclosos.",
+      "dades": [
+        "M09-Q09",
+        "M09-Q10"
+      ]
+    },
+    "M09-E03": {
+      "titol": "Cooperació policial o judicial amb un tercer país",
+      "explicacio": "Si l’usa una autoritat d’un tercer país o una organització internacional en cooperació policial o judicial, amb garanties adequades dels drets fonamentals, l’exclusió es limita a aquest marc de cooperació.",
+      "dades": [
+        "M09-Q11",
+        "M09-Q12"
+      ]
+    },
+    "M09-E04": {
+      "titol": "Recerca i proves abans del mercat",
+      "explicacio": "La recerca, les proves o el desenvolupament abans de posar el sistema al mercat o en servei, sense proves en condicions reals, queden exclosos només per a aquesta activitat. Altres lleis poden continuar aplicant-se.",
+      "dades": [
+        "M09-Q13",
+        "M09-Q14"
+      ]
+    },
+    "M09-E05": {
+      "titol": "Recerca científica exclusiva",
+      "explicacio": "Si el sistema o el model i les seves sortides s’han desenvolupat i posat en servei només per a la recerca i el desenvolupament científics, l’exclusió es limita a aquesta finalitat exclusiva.",
+      "dades": [
+        "M09-Q15"
+      ]
+    },
+    "M09-E06": {
+      "titol": "Ús purament personal i no professional",
+      "explicacio": "Si qui desplega el sistema és una persona física que l’usa en una activitat purament personal i no professional, s’exclouen només les obligacions d’aquesta persona. No s’exclouen el proveïdor, el sistema ni els altres actors.",
+      "dades": [
+        "M09-Q16"
+      ]
+    },
+    "M09-X01": {
+      "titol": "Proves reals, garanties insuficients o exclusions que se solapen",
+      "explicacio": "Si hi ha proves en condicions reals, garanties insuficients, usos incompatibles o exclusions que se solapen, passa a revisió experta: cap exclusió no s’aplica automàticament.",
+      "dades": [
+        "M09-Q12",
+        "M09-Q14"
+      ]
+    },
+    "M10-G01": {
+      "titol": "M09 no resol que el sistema és dins l’àmbit",
+      "explicacio": "Si M09 no resol que el sistema és dins l’àmbit de l’AI Act, M10 n’hereta el resultat: pendent, revisió o no aplicació.",
+      "dades": [
+        "M10-Q01"
+      ],
+      "antecedents": [
+        "M09"
+      ]
+    },
+    "M10-G02": {
+      "titol": "Falten fets importants",
+      "explicacio": "Si falten fets importants, el resultat queda pendent. No es pot concloure que no hi ha cap indici de pràctica prohibida."
+    },
+    "M10-I01": {
+      "titol": "Indicis de l’article 5.1, lletres a) a e)",
+      "explicacio": "Si s’acredita qualsevol dels indicadors de l’article 5.1, lletres a) a e) (manipulació o engany perjudicials, explotació de vulnerabilitats, puntuació social, predicció de delictes només per perfilat o bases de dades facials per raspallat no dirigit), hi ha un indici de pràctica prohibida: passa a revisió experta i el circuit queda bloquejat.",
+      "dades": [
+        "M10-Q02",
+        "M10-Q03",
+        "M10-Q04",
+        "M10-Q05",
+        "M10-Q06"
+      ]
+    },
+    "M10-I02": {
+      "titol": "Inferència d’emocions a la feina o a l’escola",
+      "explicacio": "Si el sistema infereix emocions al lloc de treball o en una institució educativa sense una finalitat mèdica o de seguretat acreditada, hi ha un indici de pràctica prohibida: revisió experta i bloqueig.",
+      "dades": [
+        "M10-Q07",
+        "M10-Q08"
+      ]
+    },
+    "M10-I03": {
+      "titol": "Categorització biomètrica d’atributs sensibles",
+      "explicacio": "Si categoritza persones amb dades biomètriques per deduir atributs sensibles, i no es limita a etiquetar o filtrar conjunts adquirits lícitament, hi ha un indici de pràctica prohibida: revisió experta i bloqueig.",
+      "dades": [
+        "M10-Q09",
+        "M10-Q10"
+      ]
+    },
+    "M10-I04": {
+      "titol": "Identificació biomètrica remota en temps real",
+      "explicacio": "Si fa identificació biomètrica remota en temps real en un espai accessible al públic per aplicar la llei, hi ha un indici: cal revisar l’excepció legal, la necessitat, la proporcionalitat i l’autorització.",
+      "dades": [
+        "M10-Q11",
+        "M10-Q12"
+      ]
+    },
+    "M10-R01": {
+      "titol": "Cap indici identificat",
+      "explicacio": "Si tots els indicadors importants s’han descartat, o les excepcions estan delimitades i acreditades, no s’identifica cap indici de pràctica prohibida dins el que cobreix l’eina.",
+      "dades": [
+        "M10-Q02",
+        "M10-Q03",
+        "M10-Q04",
+        "M10-Q05",
+        "M10-Q06",
+        "M10-Q07",
+        "M10-Q08",
+        "M10-Q09",
+        "M10-Q10",
+        "M10-Q11",
+        "M10-Q12"
+      ]
+    },
+    "M11-G01": {
+      "titol": "M07, M09 o M10 pendents o bloquejats",
+      "explicacio": "Si M07, M09 o M10 estan pendents o bloquejats, M11 en propaga l’estat i no determina l’alt risc.",
+      "antecedents": [
+        "M07",
+        "M09",
+        "M10"
+      ]
+    },
+    "M11-A01": {
+      "titol": "Alt risc per via de producte",
+      "explicacio": "Si s’acredita que el producte està cobert per la legislació de l’annex I, que el sistema d’IA és el producte o un component de seguretat, i que necessita una avaluació de conformitat per tercer, és d’alt risc per via de producte (article 6.1).",
+      "dades": [
+        "M11-Q02",
+        "M11-Q03",
+        "M11-Q04"
+      ]
+    },
+    "M11-N01": {
+      "titol": "Una de les condicions no es compleix",
+      "explicacio": "Les condicions de l’article 6.1 són acumulatives: si se n’acredita una com a falsa, no és d’alt risc per aquesta via. La via del cas d’ús (M12) es valora a part.",
+      "dades": [
+        "M11-Q02",
+        "M11-Q03",
+        "M11-Q04"
+      ]
+    },
+    "M11-X01": {
+      "titol": "Incoherència amb M07 o component sense delimitar",
+      "explicacio": "Si hi ha incoherència amb M07, o la finalitat o el component no estan delimitats, passa a revisió experta.",
+      "dades": [
+        "M11-Q01",
+        "M11-Q03"
+      ],
+      "antecedents": [
+        "M07"
+      ]
+    },
+    "M12-G01": {
+      "titol": "Àmbit no resolt o pràctica prohibida bloquejada",
+      "explicacio": "Si M09 no resol que és dins l’àmbit, o M10 està bloquejat, el resultat no es tanca.",
+      "antecedents": [
+        "M09",
+        "M10"
+      ]
+    },
+    "M12-A01": {
+      "titol": "Cas de l’annex III",
+      "explicacio": "Si s’acredita que la finalitat encaixa en un cas de l’annex III i no hi ha cap filtre aplicable, és d’alt risc per via de cas d’ús.",
+      "dades": [
+        "M12-Q02",
+        "M12-Q03"
+      ]
+    },
+    "M12-N01": {
+      "titol": "Cap cas de l’annex III",
+      "explicacio": "Si no s’acredita cap cas de l’annex III, no és d’alt risc per aquesta via.",
+      "dades": [
+        "M12-Q02"
+      ]
+    },
+    "M12-F01": {
+      "titol": "Es declara el filtre de l’article 6.3",
+      "explicacio": "Si es declara que s’aplica el filtre de l’article 6.3, cal una revisió experta obligatòria: l’eina no conclou que el sistema quedi fora de l’alt risc.",
+      "dades": [
+        "M12-Q03"
+      ]
+    },
+    "M12-X01": {
+      "titol": "Perfilat o cas ambigu",
+      "explicacio": "Si el sistema perfila persones físiques o el cas de l’annex III és ambigu, passa a revisió experta.",
+      "dades": [
+        "M12-Q02",
+        "M12-Q04"
+      ]
+    },
+    "M13-G01": {
+      "titol": "M08, M09 o M10 no estan resolts",
+      "explicacio": "Si M08, M09 o M10 no estan resolts, se’n propaga l’estat (pendent, no aplicable o revisió) i no es produeixen disparadors concloents.",
+      "dades": [
+        "M13-Q01"
+      ],
+      "antecedents": [
+        "M08",
+        "M09",
+        "M10"
+      ]
+    },
+    "M13-T01": {
+      "titol": "Interacció directa amb persones",
+      "explicacio": "Si el sistema interactua directament amb persones i no és evident que són davant d’una IA, s’activa la revisió del deure d’informar-ne (article 50.1).",
+      "dades": [
+        "M13-Q02",
+        "M13-Q03"
+      ]
+    },
+    "M13-T02": {
+      "titol": "Contingut sintètic",
+      "explicacio": "Si genera contingut sintètic (àudio, imatge, vídeo o text) que va més enllà d’una edició estàndard, s’activa la revisió del marcatge llegible per màquina (article 50.2).",
+      "dades": [
+        "M13-Q04",
+        "M13-Q05"
+      ]
+    },
+    "M13-T03": {
+      "titol": "Detecció d’emocions o categorització biomètrica",
+      "explicacio": "Si detecta emocions o categoritza persones amb dades biomètriques, s’activa la revisió de la informació a les persones exposades (article 50.3).",
+      "dades": [
+        "M13-Q06"
+      ]
+    },
+    "M13-T04": {
+      "titol": "Ultrafalsificacions o text d’interès públic",
+      "explicacio": "Si genera ultrafalsificacions o text publicat per informar sobre qüestions d’interès públic, s’activa la revisió del deure de fer-ho saber (article 50.4). Les excepcions requereixen revisió.",
+      "dades": [
+        "M13-Q07",
+        "M13-Q08",
+        "M13-Q09"
+      ]
+    },
+    "M13-P01": {
+      "titol": "Es declara un model d’ús general (GPAI)",
+      "explicacio": "Si es declara un model d’IA d’ús general, s’activa la identificació del seu proveïdor i la revisió dels articles 51 a 53. El model no queda qualificat automàticament.",
+      "dades": [
+        "M13-Q10"
+      ],
+      "antecedents": [
+        "M08"
+      ]
+    },
+    "M13-P02": {
+      "titol": "Es declara risc sistèmic d’un model d’ús general",
+      "explicacio": "Si es declara risc sistèmic d’un model d’ús general, s’activa una revisió reforçada. L’eina no calcula la capacitat de còmput ni conclou que hi hagi risc sistèmic.",
+      "dades": [
+        "M13-Q11"
+      ]
+    }
+  }
+}

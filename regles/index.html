@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Les regles del motor de l’Avaluador CEDIAL explicades una a una per a la revisió jurídica.">
+  <title>Avaluador CEDIAL · Revisió de les regles</title>
+  <style>
+    :root { --ink:#141b3a; --muted:#5e6b7e; --line:#dce3ea; --paper:#fff; --wash:#f7f9fb; --brand:#34506e; --brand-dark:#263d57; --warning:#c0185a; --warning-bg:#fbeff4; --focus:#dfe3f7; --error:#c0185a; --error-bg:#fbeff4; }
+    * { box-sizing:border-box; }
+    [hidden] { display:none !important; }
+    body { margin:0; color:var(--ink); background:var(--wash); font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    header { background:var(--paper); padding:1.6rem max(1.2rem,calc((100vw - 980px)/2)) 2.2rem; }
+    header .crumb { margin:0 0 1rem; font-size:.92rem; }
+    header h1 { margin:0; font-size:clamp(1.65rem,3vw,2.3rem); letter-spacing:-.03em; }
+    header p.sub { max-width:760px; margin:.5rem 0 0; }
+    main { max-width:980px; padding:1.2rem 1.2rem 4rem; margin:auto; }
+    .notice { margin:1rem 0; padding:.9rem 1.1rem; border-left:4px solid var(--warning); border-radius:4px; background:var(--warning-bg); }
+    .panel { background:var(--paper); border:1px solid var(--line); border-radius:9px; padding:1.15rem 1.25rem; margin:1rem 0; }
+    .lead { color:var(--muted); margin:1rem 0; max-width:780px; }
+    h2 { margin:2rem 0 .6rem; font-size:1.3rem; }
+    .panel h2 { margin-top:0; font-size:1.1rem; }
+    h3 { margin:0 0 .4rem; font-size:1.12rem; }
+    h4 { margin:1rem 0 .35rem; font-size:.98rem; }
+    p { margin:.4rem 0; }
+    .meta { color:var(--muted); font-size:.9rem; }
+    main a { color:var(--brand-dark); }
+    .index-grups { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.4rem 1.6rem; }
+    .index-grups p { margin:.3rem 0 .1rem; font-weight:650; }
+    .index-grups ul { margin:0; padding-left:1.1rem; }
+    .modul { background:var(--paper); border:1px solid var(--line); border-radius:9px; padding:1.15rem 1.25rem; margin:1rem 0; }
+    .modul .control { color:var(--muted); }
+    dl.recorregut { display:grid; grid-template-columns:max-content minmax(0,1fr); gap:.35rem 1rem; margin:.7rem 0; }
+    dl.recorregut dt { color:var(--muted); font-size:.8rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; padding-top:.15rem; }
+    dl.recorregut dd { margin:0; }
+    .buit { font-style:italic; color:var(--muted); }
+    details.regla { border-top:1px solid var(--line); }
+    details.regla > summary { cursor:pointer; padding:.6rem 0; list-style-position:outside; }
+    details.regla > summary:focus-visible { outline:3px solid var(--focus); outline-offset:2px; }
+    details.regla[open] > summary { font-weight:650; }
+    .codi { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:.86em; color:var(--brand-dark); white-space:nowrap; }
+    .badge { display:inline-block; border-radius:999px; padding:.05rem .55rem; font-size:.78rem; font-weight:700; white-space:nowrap; vertical-align:.1em; }
+    .badge.warn { background:var(--warning-bg); color:var(--warning); }
+    .cos { padding:0 0 1rem 1.1rem; }
+    .explicacio { font-size:1.02rem; }
+    ol.passos { margin:.3rem 0; padding-left:1.3rem; }
+    ol.passos > li { margin:.5rem 0; }
+    ul.preguntes, ul.antecedents, ul.fonts { margin:.3rem 0; padding-left:1.2rem; }
+    ul.preguntes li, ul.antecedents li, ul.fonts li { margin:.3rem 0; }
+    .evidencia, .qui { display:block; color:var(--muted); font-size:.9rem; }
+    details.literal { margin:.8rem 0 0; padding:.5rem .8rem; border:1px solid var(--line); border-radius:6px; background:#fbfcfc; }
+    details.literal > summary { cursor:pointer; font-weight:650; font-size:.92rem; }
+    details.literal dl { display:grid; grid-template-columns:max-content minmax(0,1fr); gap:.3rem 1rem; margin:.5rem 0; }
+    details.literal dt { color:var(--muted); font-weight:700; font-size:.85rem; }
+    details.literal dd { margin:0; overflow-wrap:anywhere; }
+    .rebuig { padding:.8rem 1rem; border-left:4px solid var(--error); border-radius:4px; background:var(--error-bg); }
+    @media (max-width:720px) {
+      .index-grups, dl.recorregut, details.literal dl { grid-template-columns:1fr; }
+      .cos { padding-left:0; }
+    }
+  </style>
+  <link rel="stylesheet" href="../marca/clinic.css">
+</head>
+<body>
+  <div class="clinic-barra" id="clinic-barra">
+    <a class="clinic-marca" href="../index.html"><img src="../marca/clinic-barcelona.png" width="105" height="40" alt="Clínic Barcelona"><span>Avaluador CEDIAL</span></a>
+    <span class="clinic-estat">Regles pendents d’aprovació</span>
+  </div>
+  <header>
+    <p class="crumb"><a href="../index.html">← Portal de l’Avaluador CEDIAL</a></p>
+    <h1>Revisió de les regles</h1>
+    <p class="sub">Cada regla del motor explicada sense termes tècnics: què diu, d’on surten les dades que fa servir, què ha de revisar la persona revisora, què en fa el motor i què passa després.</p>
+  </header>
+  <main>
+    <aside class="notice" role="note"><strong>Regles pendents d’aprovació.</strong> Les explicacions ajuden a revisar les regles, però no les substitueixen: el que s’aprova és la redacció de cada regla a la seva taula de decisió, que trobaràs al final de cada regla. Revisar-les en aquesta pàgina no canvia el motor.</aside>
+
+    <p id="sense-cataleg" class="rebuig" role="alert" hidden>No s’ha pogut carregar el catàleg de les regles. Torna a carregar la pàgina; si continua passant, avisa qui manté l’aplicació.</p>
+
+    <nav class="panel" id="index" aria-labelledby="t-index" hidden>
+      <h2 id="t-index">Mòduls</h2>
+      <p id="cadena" class="meta"></p>
+      <div class="index-grups" id="index-grups"></div>
+    </nav>
+
+    <div id="moduls"></div>
+
+    <footer class="meta">Avaluador CEDIAL · Clínic Barcelona. Les explicacions d’aquesta pàgina no són part de les regles: el motor aplica la redacció de les taules de decisió.</footer>
+  </main>
+  <script src="cataleg-regles.js"></script>
+  <script src="pagina.js"></script>
+</body>
+</html>

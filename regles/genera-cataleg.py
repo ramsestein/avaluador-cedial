@@ -1,0 +1,202 @@
+"""Catàleg de les regles per a la pàgina de regles (P-005): regles/cataleg-regles.js.
+
+Uneix, sense canviar-ne res, el que ja hi ha al repositori:
+
+- les taules de decisió (`disseny/M*/taules-decisio.json`) i les preguntes de cada mòdul (`disseny/M*/formulari.json`);
+- el mapa del motor (`disseny/mapa-motor.json`): els mòduls, en ordre, i de quins depèn cadascun;
+- els apartats del formulari (`formulari/index.html`) i els títols de les fonts (`referencies/`);
+- les explicacions per a juristes de cada regla i de cada mòdul (`regles/explicacions.json`).
+
+No aprova ni canvia cap regla. Si una regla no té explicació, una explicació no té regla, una pregunta o un mòdul
+citats no existeixen o una font no es reconeix, s’atura i ho diu.
+
+    python regles/genera-cataleg.py            # escriu el catàleg a la sortida
+    python regles/genera-cataleg.py --escriu   # el desa a regles/cataleg-regles.js
+"""
+
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DESTI = ROOT / 'regles' / 'cataleg-regles.js'
+FORMAT = 'cedial-cataleg-regles-1.0'
+VARIABLE = 'window.CEDIAL_CATALEG_REGLES'
+# D’on ve cada regla, dit per a juristes. Les taules ho diuen a `naturalesa` (M06–M13) o a `tipus` (M05).
+ORIGENS = {
+    'normativa': 'Norma',
+    'normativa_i_guia': 'Norma i guia interpretativa',
+    'guia_interpretativa': 'Guia interpretativa',
+    'orientacio': 'Orientació',
+    'politica_interna': 'Criteri intern de l’eina',
+    'politica_operativa': 'Criteri intern de l’eina',
+}
+CAMPS_MODUL = ('funcio', 'control', 'decideix', 'dades', 'revisio', 'despres')
+APARTAT = re.compile(r'<summary>(\d+)\. (M\d\d) · ([^<]+)</summary>')
+
+
+class ErrorCataleg(Exception):
+    """Les fonts del catàleg no lliguen entre elles."""
+
+
+def llegeix(ruta):
+    return json.loads((ROOT / ruta).read_text(encoding='utf-8'))
+
+
+def carpetes_de_disseny():
+    """Mòdul → carpeta de disseny (M05 → disseny/M05-qualificacio-mdr-ivdr)."""
+    return {
+        carpeta.name[:3]: carpeta for carpeta in sorted((ROOT / 'disseny').glob('M[0-9][0-9]-*')) if carpeta.is_dir()
+    }
+
+
+def apartats_del_formulari():
+    """Mòdul → apartat del formulari on la persona sol·licitant en respon les preguntes."""
+    html = (ROOT / 'formulari' / 'index.html').read_text(encoding='utf-8')
+    return {modul: f'{numero}. {modul} · {titol}' for numero, modul, titol in APARTAT.findall(html)}
+
+
+def titols_de_fonts():
+    """Referència (S01, REF-DOC-007…) → títol de la font."""
+    titols = {font['id']: font['titol_aportat'] for font in llegeix('referencies/cataleg-fonts.json')['fonts']}
+    verificades = llegeix('referencies/04_notes/verificacio-m05-2026-09-17/fonts-verificades.json')
+    for clau, font in verificades.items():
+        titols[clau] = titols[font['ref']]
+    return titols
+
+
+def fonts_de(regla, titols):
+    """Les fonts d’una regla com a títol i lloc. M05 les dona en una llista de text; la resta, en `font` i `localitzador`."""
+    if 'fonts' in regla:
+        fonts = []
+        for text in regla['fonts']:
+            clau, _, lloc = text.partition(' ')
+            if clau not in titols:
+                raise ErrorCataleg(f'{regla["id"]}: no es reconeix la font «{text}».')
+            fonts.append({'titol': titols[clau], 'lloc': lloc})
+        return fonts
+    clau, lloc = regla.get('font'), regla.get('localitzador', '')
+    if clau is None:
+        return [{'titol': None, 'lloc': lloc}] if lloc else []
+    if clau not in titols:
+        raise ErrorCataleg(f'{regla["id"]}: no es reconeix la font «{clau}».')
+    return [{'titol': titols[clau], 'lloc': lloc}]
+
+
+def preguntes_de(carpeta):
+    """Les preguntes d’un mòdul, en ordre: id → text, evidència, qui la respon i les regles que cita (M06)."""
+    formulari = carpeta / 'formulari.json'
+    if not formulari.exists():
+        return {}
+    preguntes = {}
+    for pregunta in json.loads(formulari.read_text(encoding='utf-8')).get('preguntes') or []:
+        preguntes[pregunta['id']] = {
+            'text': pregunta['pregunta'],
+            'evidencia': pregunta.get('evidencia', ''),
+            'qui': 'revisor' if pregunta.get('responsable') == 'revisor' else 'sollicitant',
+            'regles': pregunta.get('regles', []),
+        }
+    return preguntes
+
+
+def preguntes_de_la_regla(regla, explicacio, preguntes):
+    """Les preguntes que alimenten una regla: les de la taula (M05), les que la citen (M06) i les de l’explicació."""
+    citades = list(regla.get('preguntes', []))
+    citades += [id_ for id_, pregunta in preguntes.items() if regla['id'] in pregunta['regles']]
+    citades += explicacio.get('dades', [])
+    vistes = []
+    for id_ in citades:
+        if id_ not in preguntes:
+            raise ErrorCataleg(f'{regla["id"]}: la pregunta {id_} no és del mòdul.')
+        if id_ not in vistes:
+            vistes.append(id_)
+    return vistes
+
+
+def regla_de(regla, explicacio, preguntes, dependencies, titols):
+    antecedents = explicacio.get('antecedents', [])
+    for modul in antecedents:
+        if modul not in dependencies:
+            raise ErrorCataleg(f'{regla["id"]}: {modul} no és un antecedent del mòdul.')
+    origen = regla.get('naturalesa') or regla.get('tipus')
+    if origen not in ORIGENS:
+        raise ErrorCataleg(f'{regla["id"]}: no es reconeix l’origen «{origen}».')
+    return {
+        'id': regla['id'],
+        'titol': explicacio['titol'],
+        'explicacio': explicacio['explicacio'],
+        'origen': ORIGENS[origen],
+        'fonts': fonts_de(regla, titols),
+        'preguntes': preguntes_de_la_regla(regla, explicacio, preguntes),
+        'antecedents': antecedents,
+        'si_falta': regla.get('si_desconegut', ''),
+        # El text de la taula tal com és: el que s’aprova és la regla, no l’explicació.
+        'literal': {'condicio': regla['condicio'], 'resultat': regla.get('resultat') or regla['efecte']},
+    }
+
+
+def modul_de(entrada, carpeta, explicacions, apartats, titols):
+    modul = entrada['id']
+    textos = explicacions['moduls'].get(modul)
+    if textos is None or any(not textos.get(camp) for camp in CAMPS_MODUL):
+        raise ErrorCataleg(f'{modul}: falten textos del mòdul a regles/explicacions.json.')
+    taula_json = carpeta / 'taules-decisio.json' if carpeta else None
+    taula = json.loads(taula_json.read_text(encoding='utf-8')) if taula_json and taula_json.exists() else None
+    preguntes = preguntes_de(carpeta) if carpeta else {}
+    regles = []
+    for regla in (taula or {}).get('regles', []):
+        explicacio = explicacions['regles'].get(regla['id'])
+        if explicacio is None:
+            raise ErrorCataleg(f'{regla["id"]}: no té explicació a regles/explicacions.json.')
+        regles.append(regla_de(regla, explicacio, preguntes, entrada['dependencies'], titols))
+    return {
+        'id': modul,
+        **{camp: textos[camp] for camp in CAMPS_MODUL},
+        'antecedents': entrada['dependencies'],
+        'apartat': apartats.get(modul),
+        'taula': {'versio': taula['versio'], 'estat': taula['estat']} if taula else None,
+        'preguntes': {id_: {k: v for k, v in pregunta.items() if k != 'regles'} for id_, pregunta in preguntes.items()},
+        'regles': regles,
+    }
+
+
+def construeix():
+    """El catàleg sencer, o `ErrorCataleg` si les fonts no lliguen."""
+    explicacions = llegeix('regles/explicacions.json')
+    carpetes, apartats, titols = carpetes_de_disseny(), apartats_del_formulari(), titols_de_fonts()
+    moduls = [
+        modul_de(entrada, carpetes.get(entrada['id']), explicacions, apartats, titols)
+        for entrada in llegeix('disseny/mapa-motor.json')['moduls']
+    ]
+    amb_regla = {regla['id'] for modul in moduls for regla in modul['regles']}
+    sobreres = sorted(set(explicacions['regles']) - amb_regla)
+    if sobreres:
+        raise ErrorCataleg('Explicacions sense regla a cap taula: ' + ', '.join(sobreres) + '.')
+    agrupats = [modul for grup in explicacions['grups'] for modul in grup['moduls']]
+    if agrupats != [modul['id'] for modul in moduls]:
+        raise ErrorCataleg('Els grups de regles/explicacions.json han de tenir cada mòdul una vegada i en ordre.')
+    return {'format': FORMAT, 'cadena': explicacions['cadena'], 'grups': explicacions['grups'], 'moduls': moduls}
+
+
+def javascript(cataleg):
+    # ensure_ascii: el catàleg no pot tancar un script ni canviar-ne el sentit, sigui on sigui que es carregui.
+    return VARIABLE + ' = ' + json.dumps(cataleg, ensure_ascii=True, separators=(',', ':')) + ';\n'
+
+
+def main(arguments):
+    try:
+        text = javascript(construeix())
+    except ErrorCataleg as exc:
+        print(f'No es pot generar el catàleg: {exc}', file=sys.stderr)
+        return 1
+    if '--escriu' in arguments:
+        DESTI.write_text(text, encoding='utf-8', newline='\n')
+    else:
+        sys.stdout.reconfigure(encoding='utf-8', newline='\n')
+        sys.stdout.write(text)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))

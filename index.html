@@ -22,7 +22,6 @@
     .lead { color:var(--muted); margin:0 0 1rem; max-width:780px; }
     .notice { margin:1.3rem 0; padding:1rem 1.1rem; border-left:4px solid var(--warning); border-radius:4px; background:var(--warning-bg); }
     .steps { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; counter-reset:pas; }
-    .steps.tres { grid-template-columns:repeat(3,minmax(0,1fr)); }
     .steps li { counter-increment:pas; background:var(--paper); border:1px solid var(--line); border-radius:9px; padding:1.2rem 1.25rem 1.3rem; display:flex; flex-direction:column; }
     .steps h3 { margin:0 0 .3rem; font-size:1.12rem; display:flex; align-items:center; }
     .steps h3::before { content:counter(pas); flex:none; display:inline-grid; place-items:center; width:1.9rem; height:1.9rem; margin-right:.6rem; border-radius:50%; background:var(--brand); color:#fff; font-size:.92rem; }
@@ -41,13 +40,8 @@
     .panel { background:var(--paper); border:1px solid var(--line); border-radius:9px; padding:1.15rem 1.25rem; }
     .panel p { margin:0 0 .8rem; }
     .panel p:last-child { margin-bottom:0; }
-    .table-wrap { overflow-x:auto; background:var(--paper); border:1px solid var(--line); border-radius:9px; }
-    table { border-collapse:collapse; width:100%; font-size:.95rem; }
-    th, td { text-align:left; padding:.6rem .95rem; border-top:1px solid var(--line); vertical-align:top; }
-    thead th { border-top:0; }
-    tbody th { white-space:nowrap; }
     footer { color:var(--muted); font-size:.88rem; margin-top:2.5rem; }
-    @media (max-width:900px) { .icones { display:none; } .steps.tres { grid-template-columns:minmax(0,1fr); } }
+    @media (max-width:900px) { .icones { display:none; } }
     @media (max-width:720px) { .steps { grid-template-columns:minmax(0,1fr); } }
   </style>
   <link rel="stylesheet" href="marca/clinic.css">
@@ -83,7 +77,7 @@
     <!-- circuit -->
     <h2>Com es tramita un expedient</h2>
     <p class="lead">El motor s’executa en aquest navegador, sense instal·lacions: és el mateix codi que la línia d’ordres i dona els mateixos resultats, byte a byte. El que produeix cada part del circuit es desa a l’expedient i la part següent ho recull: no cal descarregar ni tornar a carregar fitxers. Quan l’aplicació la serveix el seu servidor, l’expedient és en carpetes del servidor, compartides entre totes les persones que hi entren; si no, es queda a la pestanya del navegador.</p>
-    <ol class="steps tres">
+    <ol class="steps">
       <li>
         <h3>Formulari</h3>
         <p class="who">Persona sol·licitant</p>
@@ -102,6 +96,12 @@
         <p>Aplica regles versionades i escriu el resultat, la traça i un informe llegible. Cada mòdul conserva la seva entrada i el seu resultat: la pàgina mostra què s’ha avaluat i què es pot avaluar ara, i incorpora a cada mòdul els resultats dels anteriors.</p>
         <p class="action"><a class="button" href="motor/index.html">Obre l’expedient</a></p>
       </li>
+      <li>
+        <h3>Revisió de les regles</h3>
+        <p class="who">Persona jurista</p>
+        <p>Cada regla del motor explicada sense termes tècnics: què diu, el recorregut de les dades des que s’introdueixen fins al resultat, què s’ha de revisar, les fonts i la redacció de la seva taula de decisió.</p>
+        <p class="action"><a class="button" href="regles/index.html">Obre les regles</a></p>
+      </li>
     </ol>
     <!-- /circuit -->
 
@@ -110,39 +110,6 @@
       <p>Un cas fictici recorregut pels 19 mòduls, amb l’informe que el motor genera a cada pas i els fitxers d’entrada i de resultat. Mostra què es resol i què queda pendent expressament mentre les regles no estiguin aprovades.</p>
       <p><a class="button" href="demo/index.html">Mostra l’expedient d’exemple</a></p>
       <p>Per provar el circuit sense omplir el formulari hi ha el <a href="exemples/formulari-peticionari-complet-sintetic.json" download>formulari sintètic complet</a>. A l’aplicació completa es carrega amb un botó del formulari; també es pot descarregar i importar al formulari o carregar al revisor.</p>
-    </div>
-
-    <h2>Què fa cada mòdul</h2>
-    <p class="lead">Els mòduls són una cadena d’informació, no una cadena de respostes positives: un mòdul pot concloure «no aplicable», quedar pendent o derivar a revisió experta.</p>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th scope="col">Mòdul</th><th scope="col">Funció</th><th scope="col">Control principal</th></tr></thead>
-        <tbody>
-          <tr class="group"><th colspan="3" scope="colgroup">Base comuna</th></tr>
-          <tr><th scope="row">M00</th><td>Fixar data, versions, expedient i empremtes</td><td>Fa reproduïble l’avaluació.</td></tr>
-          <tr><th scope="row">M01</th><td>Admetre i delimitar l’expedient</td><td>Separa la preparació tècnica de l’admissió institucional.</td></tr>
-          <tr><th scope="row">M02</th><td>Estructurar fets i evidències</td><td>Distingeix verificat, declarat, desconegut i contradictori.</td></tr>
-          <tr><th scope="row">M03</th><td>Revisar classificacions prèvies</td><td>Només reutilitza dimensions comparables i acreditades.</td></tr>
-          <tr><th scope="row">M04</th><td>Inventariar actors i rols</td><td>No infereix automàticament el rol jurídic.</td></tr>
-          <tr class="group"><th colspan="3" scope="colgroup">Producte sanitari (MDR)</th></tr>
-          <tr><th scope="row">M05</th><td>Qualificar el software dins l’MDR</td><td>Treballa per funció i finalitat prevista.</td></tr>
-          <tr><th scope="row">M06</th><td>Classificar el software MDR</td><td>Conserva la regla aplicada i la informació pendent.</td></tr>
-          <tr><th scope="row">M07</th><td>Determinar la via reguladora</td><td>Estudia l’ús intern, la recerca, la comercialització i els tercers.</td></tr>
-          <tr class="group"><th colspan="3" scope="colgroup">Intel·ligència artificial (AI Act)</th></tr>
-          <tr><th scope="row">M08</th><td>Identificar el sistema d’IA i els models</td><td>Separa el sistema final dels models integrats.</td></tr>
-          <tr><th scope="row">M09</th><td>Determinar l’àmbit de l’AI Act</td><td>Comprova la connexió territorial i les exclusions.</td></tr>
-          <tr><th scope="row">M10</th><td>Cribrar pràctiques prohibides</td><td>Un indici no resolt deriva a revisió experta.</td></tr>
-          <tr><th scope="row">M11</th><td>Examinar l’alt risc per producte</td><td>Aplica la via vinculada a un producte regulat.</td></tr>
-          <tr><th scope="row">M12</th><td>Examinar l’alt risc per cas d’ús</td><td>Revisa la via de l’annex III i el filtre corresponent.</td></tr>
-          <tr><th scope="row">M13</th><td>Identificar transparència i GPAI</td><td>Genera disparadors de revisió, no obligacions finals.</td></tr>
-          <tr class="group"><th colspan="3" scope="colgroup">Governança</th></tr>
-          <tr><th scope="row">M14</th><td>Compondre obligacions</td><td>Només treballa amb un paquet normatiu aprovat.</td></tr>
-          <tr><th scope="row">M15</th><td>Verificar evidències</td><td>Comprova la cobertura documental i les derivacions.</td></tr>
-          <tr><th scope="row">M16</th><td>Preparar la proposta</td><td>No adopta cap conclusió institucional.</td></tr>
-          <tr><th scope="row">M17</th><td>Registrar la validació institucional</td><td>La decisió pertany al CEDIAL.</td></tr>
-          <tr><th scope="row">M18</th><td>Fer el seguiment</td><td>Obre una reavaluació si hi ha canvis, incidents o fonts noves.</td></tr>
-        </tbody>
-      </table>
     </div>
 
     <footer>Avaluador CEDIAL · Clínic Barcelona. Les comprovacions tècniques no substitueixen l’aprovació jurídica i institucional de les regles.</footer>
