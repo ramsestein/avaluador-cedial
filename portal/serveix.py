@@ -1161,11 +1161,11 @@ class Peticio(BaseHTTPRequestHandler):
             return 'DAD-400-UTF8', 'A les carpetes de l’expedient només s’hi desa text UTF-8.'
         return None
 
-    def refusa(self, accio, recurs, codi, missatge):
+    def refusa(self, accio, recurs, codi, missatge, capcaleres=()):
         """Una escriptura que no es fa queda dita a l’auditoria; si no s’hi pot dir, la resposta és la del refús."""
         with suppress(auditoria.ErrorAuditoria):
             self.audita(accio, recurs, ERRORS[codi][0])
-        return self.error(codi, missatge, True)
+        return self.error(codi, missatge, True, capcaleres)
 
     def canvia(self, desa):
         """Desa un fitxer a la seva carpeta (PUT) o el treu (DELETE). `DELETE /dades/` les buida totes.
@@ -1199,7 +1199,8 @@ class Peticio(BaseHTTPRequestHandler):
         recurs = '*' if fitxer is None else fitxer.parent.name + '/' + fitxer.name
         de_la_serie = fitxer is not None and fitxer.parent.name == SERIE
         if de_la_serie and not desa:
-            return self.refusa(accio, recurs, 'DAD-405', 'Els canvis de la correcció de les regles no es poden treure.')
+            missatge = 'Els canvis de la correcció de les regles no es poden treure.'
+            return self.refusa(accio, recurs, 'DAD-405', missatge, [('Allow', 'GET, HEAD, PUT')])
         rebuig = self.rebuig(mida, dades) if desa else None
         if rebuig:
             # Un fitxer que es rebutja també queda dit. Si no s’hi pot dir, la resposta és la del rebuig.
