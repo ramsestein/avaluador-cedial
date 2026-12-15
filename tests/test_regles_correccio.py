@@ -1,0 +1,667 @@
+"""La correcció de les regles (P-005, T-026, ADR-011): el tic, els comentaris, l’historial i les descàrregues.
+
+La persona revisora escriu el seu nom i, a cada regla, l’aprova amb un tic o hi deixa comentaris. Cada acció és un
+canvi md de la sèrie (`regles/canvi-NNNN.md`) que diu qui, quan i què, i porta l’operació que el torna a aplicar.
+La correcció és el que queda d’aplicar la sèrie en ordre: es pot recuperar un punt anterior, que és un canvi més, i
+es descarrega en md (que es pot tornar a carregar) o en pdf, d’ara o d’un punt anterior.
+
+El model (`regles/correccio.js`) i el pdf (`regles/pdf.js`) s’executen amb Node; la pàgina, amb el DOM mínim
+(`tests/dom_minim.js`); i dues persones que desen alhora, contra el servidor de l’aplicació (`portal/serveix.py`).
+"""
+
+import base64
+import json
+import re
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from servidor_de_prova import engega, lloc_de_prova
+
+from portal import auditoria, construeix, serveix
+
+ROOT = Path(__file__).resolve().parents[1]
+DOM = ROOT / 'tests' / 'dom_minim.js'
+PAGINA = 'regles/index.html'
+NOM = 'Escriu el teu nom abans de desar cap canvi.'
+
+# El que tenen en comú els programes de Node de les proves: el model, el pdf, el catàleg i una sèrie feta a mà.
+PREAMBUL = r"""
+const fs = require('fs');
+const C = require('./regles/correccio.js');
+const P = require('./regles/pdf.js');
+const cataleg = JSON.parse(fs.readFileSync('regles/cataleg-regles.js', 'utf8').replace(/^[^=]*= /, '').trim().replace(/;$/, ''));
+const DATA = minut => '2026-12-15T10:' + String(minut).padStart(2, '0') + ':00.000Z';
+// La sèrie de [persona, operació]: cada canvi, escrit amb la correcció tal com era abans d’ell.
+function serie(passos, canvis = {}) {
+  for (const [persona, op] of passos) {
+    const { estat, seguent } = C.reconstrueix(canvis, cataleg);
+    canvis[C.nomCanvi(seguent)] = C.escriuCanvi({ n: seguent, data: DATA(seguent - 1), persona, op }, cataleg, estat);
+  }
+  return canvis;
+}
+const titol = id => C.trobaRegla(cataleg, id).regla.titol;
+"""
+
+
+def en_node(codi, **dades):
+    """El que torna `codi` (el cos d’una funció asíncrona) executat amb Node, amb `DADES` a l’abast."""
+    programa = (
+        PREAMBUL
+        + 'const DADES = '
+        + json.dumps(dades)
+        + ';\n(async () => {\n'
+        + codi
+        + '\n})().then(r => process.stdout.write(JSON.stringify(r === undefined ? null : r)),'
+        + ' e => { process.stderr.write(String(e && e.stack || e)); process.exit(1); });\n'
+    )
+    acabat = subprocess.run(
+        ['node', '-'],
+        cwd=ROOT,
+        input=programa,
+        capture_output=True,
+        text=True,
+        encoding='utf-8',
+        timeout=120,
+    )
+    if acabat.returncode:
+        raise AssertionError('Node ha fallat:\n' + acabat.stderr)
+    return json.loads(acabat.stdout)
+
+
+def serie_js(canvis):
+    return 'window.CEDIAL_CANVIS_REGLES = ' + json.dumps({'canvis': canvis, 'format': serveix.FORMAT_SERIE}) + ';\n'
+
+
+def escrita(accions=(), fitxers=None, servidor=False):
+    """La pàgina de regles després de les accions. Amb `servidor`, la del lloc amb motor (que carrega la sèrie)."""
+    html = (ROOT / PAGINA).read_bytes()
+    if servidor:
+        html = construeix.amb_afegit(PAGINA, html)
+    entrada = {
+        'html': html.decode('utf-8'),
+        'pagina': PAGINA,
+        'arrel': str(ROOT),
+        'publicats': construeix.PUBLICAT + construeix.MOTOR_PAGINA,
+        'fitxers': {construeix.SERIE_REGLES: construeix.SENSE_SERIE, **(fitxers or {})},
+        'accions': list(accions),
+    }
+    acabat = subprocess.run(
+        ['node', str(DOM)],
+        cwd=ROOT,
+        input=json.dumps(entrada),
+        capture_output=True,
+        text=True,
+        encoding='utf-8',
+        timeout=180,
+        check=True,
+    )
+    return json.loads(acabat.stdout)
+
+
+def element(html, id_):
+    """L’element amb aquest id, des de la seva etiqueta d’obertura fins a la de tancament que li correspon."""
+    inici = re.search(r'<(\w+)[^>]* id="%s"' % re.escape(id_), html)
+    if not inici:
+        raise AssertionError('No hi ha cap element amb id="%s"' % id_)
+    nom, profunditat = inici.group(1), 0
+    if nom in BUITS:
+        return html[inici.start() : html.index('>', inici.start()) + 1]
+    for marca in re.finditer(r'<(/?)%s\b[^>]*>' % nom, html[inici.start() :]):
+        profunditat += -1 if marca.group(1) else 1
+        if not profunditat:
+            return html[inici.start() : inici.start() + marca.end()]
+    return html[inici.start() :]
+
+
+BUITS = {'input', 'img', 'br', 'hr', 'meta', 'link'}
+
+
+def text_de(html):
+    return re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', html)).strip()
+
+
+def amb_nom(*accions):
+    return [{'escriu': '#persona', 'valor': 'Jurista A'}, *accions]
+
+
+def textos_del_pdf(test, octets):
+    """Comprova que és un PDF ben format i torna el text de cada línia i el nombre de pàgines."""
+    test.assertTrue(octets.startswith(b'%PDF-1.4\n'))
+    test.assertTrue(octets.endswith(b'%%EOF\n'))
+    xref = int(re.search(rb'startxref\n(\d+)\n%%EOF\n$', octets).group(1))
+    capcalera = re.match(rb'xref\n0 (\d+)\n', octets[xref:])
+    test.assertIsNotNone(capcalera)
+    total = int(capcalera.group(1))
+    entrades = octets[xref + capcalera.end() :].split(b'\n')[:total]
+    test.assertEqual(entrades[0], b'0000000000 65535 f ')
+    for numero, entrada in enumerate(entrades[1:], start=1):
+        test.assertTrue(octets[int(entrada[:10]) :].startswith(b'%d 0 obj\n' % numero), numero)
+    for longitud, cos in re.findall(rb'<< /Length (\d+) >>\nstream\n(.*?)\nendstream', octets, re.S):
+        test.assertEqual(int(longitud), len(cos))
+    pagines = len(re.findall(rb'/Type /Page /Parent', octets))
+    test.assertEqual(int(re.search(rb'/Type /Pages /Kids \[[^\]]*\] /Count (\d+)', octets).group(1)), pagines)
+    linies = re.findall(rb'\(((?:\\.|[^\\)])*)\) Tj', octets)
+    return [re.sub(rb'\\(.)', rb'\1', linia).decode('cp1252') for linia in linies], pagines
+
+
+def en_winansi(text):
+    """El text tal com el pot escriure el pdf: un caràcter que no hi cap és «?»."""
+    return ''.join(c if c.encode('cp1252', errors='ignore') else '?' for c in text)
+
+
+class CanvisTests(unittest.TestCase):
+    """Cada acció de la persona revisora és un canvi md que diu qui, quan i què, i que es torna a aplicar."""
+
+    def test_without_the_reviewer_s_name_nothing_is_saved(self):
+        resultat = en_node(r"""
+            const desats = [];
+            const magatzem = { desa: async nom => { desats.push(nom); return 'desat'; }, llegeix: async () => null };
+            const errors = [];
+            for (const persona of ['', '   ', null, undefined]) {
+              try {
+                await C.desa({ magatzem, canvis: {}, persona, cataleg, ara: () => DATA(0),
+                  vol: () => ({ tipus: 'aprova', regla: 'M05-R03', taula: '0.2.0' }) });
+                errors.push('desat');
+              } catch (error) {
+                errors.push([error instanceof C.ErrorCorreccio, error.message]);
+              }
+            }
+            return { desats, errors };
+        """)
+        self.assertEqual(resultat['desats'], [])
+        self.assertEqual(resultat['errors'], [[True, NOM]] * 4)
+
+    def test_approving_withdrawing_and_commenting_write_who_when_what_and_the_operation(self):
+        resultat = en_node(r"""
+            const ops = [
+              { tipus: 'aprova', regla: 'M05-R03', taula: '0.2.0' },
+              { tipus: 'treu-aprovacio', regla: 'M05-R03' },
+              { tipus: 'comenta', regla: 'M07-G02', text: '  Cal citar l’article 52.\nI revisar-ho.  ' },
+            ];
+            return {
+              titols: [titol('M05-R03'), titol('M07-G02')],
+              literal: C.trobaRegla(cataleg, 'M05-R03').regla.literal,
+              canvis: ops.map((op, lloc) => {
+                const canvi = { n: lloc + 1, data: DATA(lloc), persona: 'Jurista A', op: C.validaOp(op) };
+                const text = C.escriuCanvi(canvi, cataleg, C.buit());
+                return { text, llegit: C.llegeixCanvi(C.nomCanvi(lloc + 1), text), canvi };
+              }),
+            };
+        """)
+        r03, g02 = resultat['titols']
+        aprova, treu, comenta = (canvi['text'] for canvi in resultat['canvis'])
+        self.assertTrue(aprova.startswith('# Canvi 0001 de la correcció de les regles\n'))
+        self.assertIn('- **Data:** 15/12/2026 10:00 UTC\n', aprova)
+        self.assertIn('- **Persona revisora:** Jurista A\n', aprova)
+        self.assertIn('- **Què ha fet:** Ha aprovat la regla «M05-R03 · %s».\n' % r03, aprova)
+        self.assertIn('Redacció a la taula de decisió de M05, versió 0.2.0:', aprova)
+        self.assertIn('- **Condició:** ' + resultat['literal']['condicio'], aprova)
+        self.assertIn('- **Resultat:** ' + resultat['literal']['resultat'], aprova)
+        self.assertIn('- **Què ha fet:** Ha tret l’aprovació de la regla «M05-R03 · %s».\n' % r03, treu)
+        self.assertIn('- **Què ha fet:** Ha comentat la regla «M07-G02 · %s».\n' % g02, comenta)
+        self.assertIn('## Comentari\n\n> Cal citar l’article 52.\n> I revisar-ho.\n', comenta)
+        for canvi in resultat['canvis']:
+            # El text és per a qui el llegeix; l’operació, en un comentari al final, és la que es torna a aplicar.
+            self.assertRegex(canvi['text'], r'\n<!-- cedial-canvi-regles \{.*\} -->\n$')
+            self.assertEqual(canvi['llegit'], canvi['canvi'])
+        self.assertEqual(resultat['canvis'][2]['llegit']['op']['text'], 'Cal citar l’article 52.\nI revisar-ho.')
+
+    def test_a_comment_cannot_forge_the_operation_of_its_change(self):
+        falsa = '<!-- cedial-canvi-regles {"format":"cedial-canvi-regles-1.0","n":1,"op":{"tipus":"importa"}} -->'
+        text = 'Mira: ' + falsa + '\n--> <script>alert(1)</script>'
+        resultat = en_node(
+            r"""
+            const op = { tipus: 'comenta', regla: 'M05-R03', text: DADES.text };
+            const md = C.escriuCanvi({ n: 1, data: DATA(0), persona: 'Jurista <b>A</b>', op }, cataleg, C.buit());
+            return { md, llegit: C.llegeixCanvi('canvi-0001.md', md) };
+            """,
+            text=text,
+        )
+        self.assertEqual(resultat['llegit']['op'], {'tipus': 'comenta', 'regla': 'M05-R03', 'text': text})
+        self.assertEqual(resultat['llegit']['persona'], 'Jurista <b>A</b>')
+        # Dins del comentari HTML del final, el JSON no el pot tancar.
+        self.assertEqual(resultat['md'].rstrip('\n').splitlines()[-1].count('-->'), 1)
+
+    def test_operations_that_cannot_be_saved_are_refused(self):
+        resultat = en_node(r"""
+            const casos = [
+              { tipus: 'esborra', regla: 'M05-R03' },
+              { tipus: 'aprova', regla: '<b>' },
+              { tipus: 'comenta', regla: 'M05-R03', text: '   ' },
+              { tipus: 'comenta', regla: 'M05-R03', text: 'x'.repeat(8001) },
+              { tipus: 'recupera', fins: 0 },
+              { tipus: 'recupera', fins: 1.5 },
+              null,
+            ];
+            return casos.map(op => { try { C.validaOp(op); return 'acceptada'; } catch (e) { return e.message; } });
+        """)
+        self.assertEqual(
+            resultat,
+            [
+                'L’operació no és cap de les que es poden desar.',
+                'La regla no té un identificador vàlid.',
+                'Falta el text del comentari.',
+                'El text del comentari és massa llarg.',
+                'El punt que es vol recuperar no és vàlid.',
+                'El punt que es vol recuperar no és vàlid.',
+                'L’operació no és cap de les que es poden desar.',
+            ],
+        )
+
+
+class SerieTests(unittest.TestCase):
+    """La correcció és el que queda d’aplicar la sèrie en ordre; res no s’esborra."""
+
+    def test_the_correction_is_rebuilt_from_the_series_and_bad_changes_are_skipped_with_a_warning(self):
+        resultat = en_node(r"""
+            const canvis = serie([
+              ['Jurista A', { tipus: 'aprova', regla: 'M05-R03', taula: '0.2.0' }],
+              ['Jurista B', { tipus: 'comenta', regla: 'M05-R03', text: 'Hi estic d’acord.' }],
+            ]);
+            canvis['canvi-0003.md'] = '# Un canvi escrit a mà\n';
+            canvis['canvi-0004.md'] = C.escriuCanvi(
+              { n: 5, data: DATA(3), persona: 'Jurista B', op: { tipus: 'aprova', regla: 'M06-D08', taula: '0.2.0' } },
+              cataleg, C.buit());
+            canvis['canvi-0006.md'] = C.escriuCanvi(
+              { n: 6, data: DATA(5), persona: 'Jurista A', op: { tipus: 'aprova', regla: 'M06-D08', taula: '0.2.0' } },
+              cataleg, C.buit());
+            canvis['canvi-0007.md'] = C.escriuCanvi(
+              { n: 7, data: DATA(6), persona: 'Jurista B', op: { tipus: 'treu-aprovacio', regla: 'M05-R03' } },
+              cataleg, C.buit());
+            canvis['canvi-0008.md'] = C.escriuCanvi(
+              { n: 8, data: DATA(7), persona: 'Jurista B', op: { tipus: 'recupera', fins: 8 } }, cataleg, C.buit());
+            canvis['notes.md'] = 'No és de la sèrie.';
+            const { estat, historial, avisos, seguent } = C.reconstrueix(canvis, cataleg);
+            return { estat, avisos, seguent, historial: historial.map(c => [c.n, c.persona, c.fet]) };
+        """)
+        self.assertEqual(
+            resultat['avisos'],
+            [
+                'El canvi 0003 no s’ha aplicat. No porta cap canvi que la pàgina sàpiga llegir.',
+                'El canvi 0004 no s’ha aplicat. Diu que és el canvi 5, i no ho és.',
+                'Falta el canvi 0005 de la sèrie.',
+                'El canvi 0008 no s’ha aplicat. Només es pot recuperar un punt anterior al canvi.',
+            ],
+        )
+        self.assertEqual([canvi[0] for canvi in resultat['historial']], [1, 2, 6, 7])
+        self.assertEqual(resultat['seguent'], 9)
+        r03 = resultat['estat']['regles']['M05-R03']
+        self.assertIsNone(r03['aprovacio'])
+        self.assertEqual(
+            r03['comentaris'],
+            [{'n': 2, 'persona': 'Jurista B', 'data': '2026-12-15T10:01:00.000Z', 'text': 'Hi estic d’acord.'}],
+        )
+        self.assertEqual(
+            resultat['estat']['regles']['M06-D08']['aprovacio'],
+            {'n': 6, 'persona': 'Jurista A', 'data': '2026-12-15T10:05:00.000Z', 'taula': '0.2.0'},
+        )
+
+    def test_if_someone_else_saved_that_number_first_the_change_goes_after_theirs(self):
+        resultat = en_node(r"""
+            // El servidor ja té el canvi 0001 d’una altra persona, que aquesta pàgina encara no ha vist.
+            const servidor = serie([['Jurista B', { tipus: 'comenta', regla: 'M05-R03', text: 'Primer.' }]]);
+            const intents = [];
+            const magatzem = {
+              desa: async (nom, text) => { intents.push(nom); if (nom in servidor) return 'conflicte'; servidor[nom] = text; return 'desat'; },
+              llegeix: async nom => (nom in servidor ? servidor[nom] : null),
+            };
+            const comenta = await C.desa({ magatzem, canvis: {}, persona: 'Jurista A', cataleg, ara: () => DATA(9),
+              vol: () => ({ tipus: 'comenta', regla: 'M05-R03', text: 'Segon.' }) });
+            // Les dues aproven la mateixa regla: la segona veu que ja ho està i no desa res.
+            const aprova = estat => (estat.regles['M06-D08'] && estat.regles['M06-D08'].aprovacio
+              ? null : { tipus: 'aprova', regla: 'M06-D08', taula: '0.2.0' });
+            const primera = await C.desa({ magatzem, canvis: comenta.canvis, persona: 'Jurista B', cataleg, ara: () => DATA(10), vol: aprova });
+            const segona = await C.desa({ magatzem, canvis: comenta.canvis, persona: 'Jurista A', cataleg, ara: () => DATA(11), vol: aprova });
+            return {
+              intents, servidor: Object.keys(servidor),
+              comenta: comenta.desat && comenta.desat.n, canvisDeLaPagina: Object.keys(comenta.canvis),
+              primera: primera.desat && primera.desat.n, segona: segona.desat,
+              comentaris: C.reconstrueix(servidor, cataleg).estat.regles['M05-R03'].comentaris.map(c => c.text),
+            };
+        """)
+        self.assertEqual(resultat['comenta'], 2)
+        self.assertEqual(resultat['canvisDeLaPagina'], ['canvi-0001.md', 'canvi-0002.md'])
+        self.assertEqual(resultat['primera'], 3)
+        self.assertIsNone(resultat['segona'])
+        self.assertEqual(resultat['intents'], ['canvi-0001.md', 'canvi-0002.md', 'canvi-0003.md', 'canvi-0003.md'])
+        self.assertEqual(resultat['servidor'], ['canvi-0001.md', 'canvi-0002.md', 'canvi-0003.md'])
+        self.assertEqual(resultat['comentaris'], ['Primer.', 'Segon.'])
+
+    def test_recovering_an_earlier_point_is_one_more_change_and_deletes_nothing(self):
+        resultat = en_node(r"""
+            const canvis = serie([
+              ['Jurista A', { tipus: 'aprova', regla: 'M05-R03', taula: '0.2.0' }],
+              ['Jurista A', { tipus: 'comenta', regla: 'M05-R03', text: 'Cal mirar-ho.' }],
+              ['Jurista B', { tipus: 'aprova', regla: 'M06-D08', taula: '0.2.0' }],
+              ['Jurista B', { tipus: 'recupera', fins: 1 }],
+            ]);
+            const { estat, historial, anteriors } = C.reconstrueix(canvis, cataleg);
+            return { estat, despresDe1: anteriors[1], fets: historial.map(c => c.fet), noms: Object.keys(canvis) };
+        """)
+        self.assertEqual(resultat['estat'], resultat['despresDe1'])
+        self.assertEqual(resultat['noms'], ['canvi-0001.md', 'canvi-0002.md', 'canvi-0003.md', 'canvi-0004.md'])
+        self.assertEqual(resultat['fets'][3], 'Ha recuperat la correcció tal com era després del canvi 0001.')
+
+    def test_in_the_tab_the_series_only_grows_too(self):
+        resultat = en_node(r"""
+            const dades = new Map();
+            const emmagatzematge = { getItem: clau => dades.get(clau) ?? null, setItem: (clau, valor) => dades.set(clau, valor) };
+            const pestanya = C.magatzemPestanya(emmagatzematge, 'cedial-correccio-regles');
+            const respostes = [
+              await pestanya.desa('canvi-0001.md', 'u'), await pestanya.desa('canvi-0001.md', 'altre'),
+              await pestanya.desa('canvi-0003.md', 'tres'), await pestanya.desa('canvi-0002.md', 'dos'),
+            ];
+            return { respostes, tots: pestanya.tots(), llegit: await pestanya.llegeix('canvi-0002.md'),
+              cap: await pestanya.llegeix('canvi-0009.md'), clau: [...dades.keys()] };
+        """)
+        self.assertEqual(resultat['respostes'], ['desat', 'conflicte', 'conflicte', 'desat'])
+        self.assertEqual(resultat['tots'], {'canvi-0001.md': 'u', 'canvi-0002.md': 'dos'})
+        self.assertEqual((resultat['llegit'], resultat['cap']), ('dos', None))
+        self.assertEqual(resultat['clau'], ['cedial-correccio-regles'])
+
+
+class ServidorTests(unittest.TestCase):
+    """Dues persones que desen alhora al servidor de l’aplicació: cap canvi no es perd ni se sobreescriu."""
+
+    def setUp(self):
+        patch = mock.patch.object(serveix.Peticio, 'log_message', lambda *args: None)
+        patch.start()
+        self.addCleanup(patch.stop)
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dades = Path(tmp.name) / 'dades'
+        self.dades.mkdir()
+        lloc = Path(tmp.name) / 'lloc'
+        lloc.mkdir()
+        self.servidor = engega(
+            self.addCleanup,
+            lloc_de_prova(lloc),
+            magatzem=serveix.Magatzem(self.dades),
+            auditoria=auditoria.Auditoria(self.dades),
+        )
+
+    def test_two_reviewers_with_the_same_old_series_both_keep_their_change(self):
+        base = 'http://127.0.0.1:%d/dades/regles/' % self.servidor.server_address[1]
+        resultat = en_node(
+            r"""
+            const magatzem = C.magatzemServidor(fetch, DADES.base);
+            const vol = text => () => ({ tipus: 'comenta', regla: 'M05-R03', text });
+            const a = await C.desa({ magatzem, canvis: {}, persona: 'Jurista A', cataleg, ara: () => DATA(0), vol: vol('De la A.') });
+            const b = await C.desa({ magatzem, canvis: {}, persona: 'Jurista B', cataleg, ara: () => DATA(1), vol: vol('De la B.') });
+            const serie = await (await fetch(DADES.base.replace(/regles\/$/, 'regles.js'))).text();
+            const window = {};
+            new Function('window', serie)(window);
+            const { estat } = C.reconstrueix(window.CEDIAL_CANVIS_REGLES.canvis, cataleg);
+            return { a: a.desat.n, b: b.desat.n, comentaris: estat.regles['M05-R03'].comentaris.map(c => [c.persona, c.text]) };
+            """,
+            base=base,
+        )
+        self.assertEqual((resultat['a'], resultat['b']), (1, 2))
+        self.assertEqual(resultat['comentaris'], [['Jurista A', 'De la A.'], ['Jurista B', 'De la B.']])
+        self.assertEqual(
+            sorted(path.name for path in (self.dades / 'regles').iterdir()), ['canvi-0001.md', 'canvi-0002.md']
+        )
+
+
+class DescarregaTests(unittest.TestCase):
+    """La correcció es descarrega en md (que es torna a carregar) i en pdf, d’ara o d’un punt anterior."""
+
+    PASSOS = r"""
+        const canvis = serie([
+          ['Jurista A', { tipus: 'aprova', regla: 'M05-R03', taula: '0.2.0' }],
+          ['Jurista B', { tipus: 'comenta', regla: 'M05-R03', text: 'Línia u (amb parèntesis) i \\ barra.\nLínia dos.' }],
+          ['Jurista B', { tipus: 'aprova', regla: 'M06-D08', taula: '0.2.0' }],
+        ]);
+        const r = C.reconstrueix(canvis, cataleg);
+        const ara = '2026-12-15T12:00:00.000Z';
+        const dades = fins => ({ estat: r.anteriors[fins], historial: r.historial, cataleg, fins, ara });
+    """
+
+    def test_the_md_of_the_correction_says_what_was_reviewed_and_loads_back(self):
+        resultat = en_node(
+            self.PASSOS
+            + r"""
+            const md = C.mdCorreccio(dades(3));
+            const errors = [];
+            for (const text of ['# Una altra cosa\n', md.replace('"M05-R03"', '"<b>"')]) {
+              try { C.llegeixCorreccio(text); errors.push('acceptat'); } catch (e) { errors.push(e.message); }
+            }
+            return { md, abans: C.mdCorreccio(dades(1)), carregat: C.llegeixCorreccio(md), estat: r.estat, errors,
+              r03: titol('M05-R03'), d08: titol('M06-D08') };
+            """
+        )
+        md = resultat['md']
+        self.assertTrue(md.startswith('# Correcció de les regles del motor CEDIAL\n\nEstat després del canvi 0003. '))
+        self.assertIn('Descarregada el 15/12/2026 12:00 UTC.', md)
+        self.assertIn('- Regles aprovades a la revisió: 2 de 93.\n- Comentaris: 1.\n', md)
+        self.assertIn('- Canvis desats: 3.', md)
+        self.assertIn(
+            '- M05-R03 · %s — aprovada per Jurista A el 15/12/2026 10:00 UTC (taula 0.2.0)\n' % resultat['r03'], md
+        )
+        self.assertIn('  - Jurista B, 15/12/2026 10:01 UTC: Línia u (amb parèntesis) i \\ barra.\n    Línia dos.\n', md)
+        self.assertIn('- M06-D08 · %s — aprovada per Jurista B' % resultat['d08'], md)
+        self.assertIn('pendent d’aprovació', md)
+        self.assertIn('## Historial de canvis\n\n- 0001 · 15/12/2026 10:00 UTC · Jurista A · Ha aprovat la regla', md)
+        self.assertEqual(resultat['carregat'], resultat['estat'])
+        # D’un punt anterior: el que hi havia llavors, i l’historial fins llavors.
+        abans = resultat['abans']
+        self.assertIn('Estat després del canvi 0001.', abans)
+        self.assertIn('- Regles aprovades a la revisió: 1 de 93.\n- Comentaris: 0.\n', abans)
+        self.assertNotIn('- 0002 ·', abans)
+        self.assertEqual(
+            resultat['errors'],
+            [
+                'Aquest fitxer no és una correcció de les regles descarregada d’aquesta pàgina.',
+                'La regla no té un identificador vàlid.',
+            ],
+        )
+
+    def test_loading_a_downloaded_correction_is_one_more_change(self):
+        resultat = en_node(
+            self.PASSOS
+            + r"""
+            const md = C.mdCorreccio(dades(3));
+            const nova = serie([['Jurista C', { tipus: 'importa', origen: 'correccio-regles-0003.md', estat: C.llegeixCorreccio(md) }]]);
+            const { estat, historial } = C.reconstrueix(nova, cataleg);
+            return { estat, esperat: r.estat, text: nova['canvi-0001.md'], fet: historial[0].fet };
+            """
+        )
+        self.assertEqual(resultat['estat'], resultat['esperat'])
+        self.assertEqual(resultat['fet'], 'Ha carregat una correcció descarregada («correccio-regles-0003.md»).')
+        self.assertIn(
+            'Substitueix la correcció que hi havia: 2 regles aprovades, 1 comentari i 0 regles noves.', resultat['text']
+        )
+
+    def test_the_pdf_is_a_valid_document_with_the_same_content(self):
+        resultat = en_node(
+            self.PASSOS
+            + r"""
+            const blocs = C.documentCorreccio(dades(3));
+            const octets = P.pdf(blocs, 'Correcció de les regles');
+            const ample = 595.28 - 2 * 56;
+            const parts = P.parteix('Paraula ' + 'x'.repeat(400) + ' final', ample, 10, false);
+            return { pdf: Buffer.from(octets).toString('base64'), blocs: blocs.map(b => b.text),
+              parts, mides: parts.map(l => P.mesura(l, 10, false)), ample };
+            """
+        )
+        linies, pagines = textos_del_pdf(self, base64.b64decode(resultat['pdf']))
+        self.assertGreater(pagines, 1)
+        self.assertEqual(linies[-1], 'Pàgina %d de %d' % (pagines, pagines))
+        seguit = re.sub(r'\s+', '', ''.join(linies))
+        for text in resultat['blocs']:
+            self.assertIn(re.sub(r'\s+', '', en_winansi(text)), seguit)
+        self.assertTrue(all(mida <= resultat['ample'] for mida in resultat['mides']))
+        self.assertEqual(resultat['parts'][0], 'Paraula')
+        self.assertEqual(''.join(resultat['parts'][1:-1]), 'x' * 400)
+
+
+class PaginaTests(unittest.TestCase):
+    """La pàgina: el nom, el tic i els comentaris de cada regla, l’historial i les descàrregues."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.serie = en_node(r"""
+            const canvis = serie([
+              ['Jurista A', { tipus: 'aprova', regla: 'M05-R03', taula: '0.2.0' }],
+              ['Jurista B', { tipus: 'comenta', regla: 'M05-R03', text: '<img src=x onerror=alert(1)> Revisar.' }],
+              ['Jurista B', { tipus: 'aprova', regla: 'M06-D08', taula: '0.1.0' }],
+            ]);
+            canvis['canvi-0004.md'] = '# Un canvi escrit a mà\n';
+            const r = C.reconstrueix(canvis, cataleg);
+            return { canvis, md: C.mdCorreccio({ estat: r.estat, historial: r.historial, cataleg, fins: 4, ara: DATA(20) }) };
+        """)
+
+    def sense_errors(self, informe):
+        self.assertEqual(informe['errors'], [])
+        self.assertEqual(informe['mancances'], [])
+
+    def test_each_rule_has_its_tick_and_comment_box_and_the_page_says_where_it_saves(self):
+        informe = escrita()
+        self.sense_errors(informe)
+        html = informe['html']
+        panell = element(html, 'correccio')
+        self.assertNotIn(' hidden', panell.split('>', 1)[0])
+        self.assertIn('<label for="persona">El teu nom</label>', panell)
+        self.assertIn('es desa només en aquesta pestanya', text_de(element(html, 'on-es-desa')))
+        self.assertIn('El teu nom queda escrit a cada canvi', text_de(panell))
+        ids = re.findall(r'<details class="regla" id="regla-([^"]+)"', html)
+        self.assertEqual(len(ids), 93)
+        for id_ in ids:
+            with self.subTest(regla=id_):
+                self.assertIn('<input type="checkbox" id="aprova-%s">' % id_, html)
+                self.assertIn(
+                    '<label for="aprova-%s">Aprovo aquesta regla tal com és a la taula de decisió</label>' % id_, html
+                )
+                self.assertIn('<textarea id="comentari-%s"' % id_, html)
+                self.assertIn('<button type="button" id="comenta-%s">Afegeix el comentari</button>' % id_, html)
+        self.assertIn('0 de 93 regles aprovades', text_de(element(html, 'recompte-correccio')))
+
+    def test_without_a_name_the_tick_saves_nothing(self):
+        informe = escrita([{'clic': '#aprova-M05-R03'}])
+        self.sense_errors(informe)
+        html = informe['html']
+        self.assertEqual(text_de(element(html, 'error-correccio')), NOM)
+        self.assertNotIn('checked', element(html, 'aprova-M05-R03'))
+        self.assertEqual(text_de(element(html, 'llista-canvis')), '')
+
+    def test_in_the_tab_the_reviewer_approves_comments_and_withdraws(self):
+        informe = escrita(
+            amb_nom(
+                {'clic': '#aprova-M05-R03'},
+                {'escriu': '#comentari-M05-R03', 'valor': 'Cal <b>citar</b> la font.'},
+                {'clic': '#comenta-M05-R03'},
+                {'clic': '#aprova-M06-D08'},
+                {'clic': '#aprova-M06-D08'},
+            )
+        )
+        self.sense_errors(informe)
+        html = informe['html']
+        self.assertIn('checked', element(html, 'aprova-M05-R03'))
+        self.assertNotIn('checked', element(html, 'aprova-M06-D08'))
+        self.assertRegex(
+            text_de(element(html, 'estat-M05-R03')), r'^Aprovada per Jurista A el \d\d/\d\d/\d{4} \d\d:\d\d UTC\.$'
+        )
+        self.assertEqual(text_de(element(html, 'insignia-M05-R03')), 'Aprovada a la revisió')
+        self.assertEqual(text_de(element(html, 'insignia-M06-D08')), 'Pendent d’aprovació')
+        comentaris = element(html, 'comentaris-M05-R03')
+        self.assertIn('Cal &lt;b&gt;citar&lt;/b&gt; la font.', comentaris)
+        self.assertIn('Jurista A', comentaris)
+        self.assertEqual(text_de(element(html, 'comentari-M05-R03')), '')
+        historial = text_de(element(html, 'llista-canvis'))
+        for numero in ['0001', '0002', '0003', '0004']:
+            self.assertIn(numero, historial)
+        self.assertIn('Ha tret l’aprovació de la regla «M06-D08', historial)
+        self.assertIn('1 de 93 regles aprovades', text_de(element(html, 'recompte-correccio')))
+        self.assertIn('4 canvis desats', text_de(element(html, 'recompte-correccio')))
+
+    def test_on_the_application_server_the_page_shows_the_series_and_saves_the_next_number_there(self):
+        fitxers = {construeix.SERIE_REGLES: serie_js(self.serie['canvis'])}
+        informe = escrita(amb_nom({'clic': '#aprova-M07-G02'}), fitxers, servidor=True)
+        self.sense_errors(informe)
+        html = informe['html']
+        self.assertIn('al servidor de l’aplicació', text_de(element(html, 'on-es-desa')))
+        self.assertIn('checked', element(html, 'aprova-M05-R03'))
+        self.assertIn('&lt;img src=x onerror=alert(1)&gt; Revisar.', element(html, 'comentaris-M05-R03'))
+        self.assertNotIn('<img src=x', html)
+        self.assertIn('El canvi 0004 no s’ha aplicat.', text_de(element(html, 'avisos-correccio')))
+        # La regla aprovada sobre una altra versió de la taula s’ha de tornar a revisar.
+        self.assertEqual(text_de(element(html, 'insignia-M06-D08')), 'Cal tornar-la a revisar')
+        self.assertIn('versió 0.1.0', text_de(element(html, 'estat-M06-D08')))
+        # El DOM mínim no desa res: la pàgina ho prova amb el número següent i diu que no s’ha pogut.
+        self.assertIn('petició PUT ../dades/regles/canvi-0005.md, sense resposta', informe['avisos'])
+        self.assertEqual(text_de(element(html, 'error-correccio')), 'El servidor no ha desat el canvi (404).')
+        self.assertNotIn('checked', element(html, 'aprova-M07-G02'))
+
+    def test_served_by_another_server_the_page_saves_in_the_tab(self):
+        informe = escrita(amb_nom({'clic': '#aprova-M05-R03'}), servidor=True)
+        self.sense_errors(informe)
+        self.assertIn('es desa només en aquesta pestanya', text_de(element(informe['html'], 'on-es-desa')))
+        self.assertIn('checked', element(informe['html'], 'aprova-M05-R03'))
+        self.assertFalse([avis for avis in informe['avisos'] if avis.startswith('petició PUT')])
+
+    def test_the_history_opens_downloads_and_recovers_each_change(self):
+        informe = escrita(
+            amb_nom(
+                {'clic': '#aprova-M05-R03'},
+                {'escriu': '#comentari-M05-R03', 'valor': 'Primer comentari.'},
+                {'clic': '#comenta-M05-R03'},
+                {'clic': '#obre-0001'},
+                {'clic': '#baixa-0001'},
+                {'clic': '#md-0001'},
+                {'clic': '#pdf-0001'},
+                {'clic': '#recupera-0001'},
+            )
+        )
+        self.sense_errors(informe)
+        html = informe['html']
+        self.assertTrue(text_de(element(html, 'text-canvi')).startswith('# Canvi 0001 de la correcció de les regles'))
+        for nom in ['canvi-0001.md', 'correccio-regles-0001.md', 'correccio-regles-0001.pdf']:
+            self.assertIn('descàrrega de ' + nom, informe['avisos'])
+        self.assertTrue([avis for avis in informe['avisos'] if avis.startswith('confirm: ') and '0001' in avis])
+        # Recuperar és un canvi més: el comentari ja no hi és, i l’historial el conserva.
+        historial = text_de(element(html, 'llista-canvis'))
+        self.assertIn('Ha recuperat la correcció tal com era després del canvi 0001.', historial)
+        self.assertIn('Ha comentat la regla', historial)
+        self.assertNotIn('Primer comentari.', element(html, 'comentaris-M05-R03'))
+        self.assertIn('checked', element(html, 'aprova-M05-R03'))
+
+    def test_the_whole_correction_downloads_now_in_md_and_pdf(self):
+        informe = escrita([{'clic': '#baixa-md'}, {'clic': '#baixa-pdf'}])
+        self.sense_errors(informe)
+        self.assertIn('descàrrega de correccio-regles-0000.md', informe['avisos'])
+        self.assertIn('descàrrega de correccio-regles-0000.pdf', informe['avisos'])
+
+    def test_a_downloaded_correction_loads_back_as_a_change_and_another_file_is_refused(self):
+        fitxers = {'proves/correccio-regles-0004.md': self.serie['md'], 'proves/altre.md': '# Notes\n'}
+        informe = escrita(amb_nom({'fitxer': '#carrega', 'ruta': 'proves/correccio-regles-0004.md'}), fitxers)
+        self.sense_errors(informe)
+        html = informe['html']
+        self.assertIn('checked', element(html, 'aprova-M05-R03'))
+        self.assertIn(
+            'Ha carregat una correcció descarregada («correccio-regles-0004.md»).',
+            text_de(element(html, 'llista-canvis')),
+        )
+        informe = escrita(amb_nom({'fitxer': '#carrega', 'ruta': 'proves/altre.md'}), fitxers)
+        self.sense_errors(informe)
+        self.assertEqual(
+            text_de(element(informe['html'], 'error-correccio')),
+            'Aquest fitxer no és una correcció de les regles descarregada d’aquesta pàgina.',
+        )
+        self.assertEqual(text_de(element(informe['html'], 'llista-canvis')), '')
+
+    def test_the_site_with_the_engine_loads_the_series_and_the_home_page_says_what_can_be_done(self):
+        amb_motor = construeix.amb_afegit(PAGINA, (ROOT / PAGINA).read_bytes()).decode('utf-8')
+        self.assertIn('<script src="../dades/regles.js"></script>', amb_motor)
+        for rel in ['regles/correccio.js', 'regles/pdf.js', 'regles/revisio.js']:
+            self.assertIn(rel, construeix.PUBLICAT)
+        portada = (ROOT / construeix.PORTADA).read_text(encoding='utf-8')
+        pas = portada.split('<h3>Revisió de les regles</h3>', 1)[1].split('</li>', 1)[0]
+        for text in ['aprovar cada regla', 'comentar-la', 'descarregar la correcció en md o pdf']:
+            self.assertIn(text, pas)
+
+
+if __name__ == '__main__':
+    unittest.main()

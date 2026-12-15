@@ -28,7 +28,7 @@ Cuando `T-024` y `T-025` están en `tareas/revision/` (ritmo de `P-001` §6).
 - Tareas de las que depende: T-024, T-025.
 
 ## Alcance
-- **Puede modificar:** `regles/` (`index.html`, `pagina.js`, `correccio.js` y `pdf.js` nuevos, `README.md`), `portal/construeix.py` (`PUBLICAT`, `AFEGITS`), `tests/test_regles.py`, `tests/test_regles_correccio.py` (nuevo)
+- **Puede modificar:** `regles/` (`index.html`, `pagina.js`, `correccio.js`, `pdf.js` y `revisio.js` nuevos, `README.md`), `portal/construeix.py` (`PUBLICAT`, `AFEGITS`), `tests/test_regles.py`, `tests/test_regles_correccio.py` (nuevo), `index.html` (solo el texto del cuarto paso), `tests/test_accessibilitat.py` (solo el fichero `dades/regles.js` vacío que reciben las páginas), `tests/test_expedient_navegador.py` (solo la lista de páginas que reciben `AFEGITS`)
 - **No debe modificar:** `motor_cedial/`, `disseny/` (ADR-004), `portal/serveix.py`, `docs/RESUMEN_PROYECTO.md`, `docs/basic_specs/`, y cualquier fichero que no esté en la lista anterior
 
 ## Fuentes que debe leer
