@@ -71,6 +71,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
+| 2026-12-15 | [`T-024_20261215-1925.md`](../../docs/logs/T-024_20261215-1925.md) | PENDING propuesto para CT-30: rojo → verde en el log §5.1; puerta completa en verde sobre c1a0274 |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
