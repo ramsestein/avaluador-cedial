@@ -41,7 +41,6 @@
     .panel { background:var(--paper); border:1px solid var(--line); border-radius:9px; padding:1.15rem 1.25rem; }
     .panel p { margin:0 0 .8rem; }
     .panel p:last-child { margin-bottom:0; }
-    .fora { margin-top:1rem; }
     .table-wrap { overflow-x:auto; background:var(--paper); border:1px solid var(--line); border-radius:9px; }
     table { border-collapse:collapse; width:100%; font-size:.95rem; }
     th, td { text-align:left; padding:.6rem .95rem; border-top:1px solid var(--line); vertical-align:top; }
@@ -104,11 +103,6 @@
         <p class="action"><a class="button" href="motor/index.html">Obre l’expedient</a></p>
       </li>
     </ol>
-    <div class="clinic-nota fora">
-      <p><strong>Fora del navegador.</strong> No cal Python per fer servir l’aplicació. Qui vulgui reproduir o auditar una avaluació pot executar el mateix motor des d’una còpia del repositori, amb Python 3.9 o posterior, i obtindrà el mateix resultat:</p>
-      <pre><code>python -m motor_cedial entrada.json --modul M05 --sortida sortides/expedient/M05</code></pre>
-      <p>El <a href="pipeline/index.html">pipeline</a> llegeix el resultat d’un mòdul i indica quins mòduls segueixen i amb quina ordre s’executen.</p>
-    </div>
     <!-- /circuit -->
 
     <h2>Expedient d’exemple</h2>
