@@ -2,7 +2,8 @@
 
    Una secció per mòdul, agrupada com a la portada, i un desplegable per regla amb l’explicació, el recorregut de
    les dades (on s’introdueixen, què s’ha de revisar, què en fa el motor i què passa després), les fonts i la
-   redacció de la taula de decisió. Tot el que ve del catàleg s’hi escriu com a text, mai com a HTML. */
+   redacció de la taula de decisió. Tot el que ve del catàleg s’hi escriu com a text, mai com a HTML. Al final de
+   cada regla deixa el lloc on revisio.js hi posa el tic i els comentaris. */
 'use strict';
 (function () {
   const QUI = {
@@ -60,7 +61,8 @@
     return el('details', { class: 'regla', id: 'regla-' + una.id },
       el('summary', null,
         el('span', { class: 'codi' }, una.id), ' ', el('span', { class: 'titol' }, una.titol), ' ',
-        el('span', { class: 'badge warn' }, 'Pendent d’aprovació')),
+        el('span', { class: 'badge warn', id: 'insignia-' + una.id }, 'Pendent d’aprovació'), ' ',
+        el('span', { class: 'badge', id: 'quants-' + una.id, hidden: true })),
       el('div', { class: 'cos' },
         el('p', { class: 'explicacio' }, una.explicacio),
         el('p', { class: 'meta' }, 'Origen: ' + una.origen + '.'),
@@ -76,7 +78,9 @@
           el('dl', null,
             el('dt', null, 'Condició'), el('dd', null, una.literal.condicio),
             el('dt', null, 'Resultat'), el('dd', null, una.literal.resultat)),
-          el('p', { class: 'meta' }, taula))));
+          el('p', { class: 'meta' }, taula)),
+        // El tic i els comentaris els hi posa revisio.js.
+        el('div', { class: 'revisio', 'data-regla': una.id, 'data-taula': modul.taula.versio })));
   }
 
   function seccio(modul, perId) {

@@ -58,6 +58,9 @@ PUBLICAT = [
     'regles/index.html',
     'regles/pagina.js',
     'regles/cataleg-regles.js',
+    'regles/correccio.js',
+    'regles/pdf.js',
+    'regles/revisio.js',
     'exemples/formulari-peticionari-complet-sintetic.json',
     'marca/clinic-barcelona.png',
     'marca/clinic.css',
@@ -100,6 +103,8 @@ AFEGITS = {
     'formulari/index.html': ('</body>', PONT),
     'revisor/index.html': ('</body>', PONT),
     'pipeline/index.html': ('</body>', '<script src="../revisor/antecedents.js"></script>\n' + PONT),
+    # La pàgina de regles rep la sèrie de canvis de la correcció (ADR-011): sense, la desa a la pestanya.
+    'regles/index.html': ('</body>', '<script src="../dades/regles.js"></script>\n'),
 }
 # La portada del repositori és la de l’aplicació completa. Sense motor, el que hi ha entre aquestes dues marques
 # (el circuit al navegador) se substitueix pel circuit amb el motor a la línia d’ordres.

@@ -495,7 +495,9 @@ class DescarregaTests(unittest.TestCase):
             self.assertIn(re.sub(r'\s+', '', en_winansi(text)), seguit)
         self.assertTrue(all(mida <= resultat['ample'] for mida in resultat['mides']))
         self.assertEqual(resultat['parts'][0], 'Paraula')
-        self.assertEqual(''.join(resultat['parts'][1:-1]), 'x' * 400)
+        # Una paraula que no cap sola en una línia es talla, i el que en queda continua amb la paraula següent.
+        self.assertGreater(len(resultat['parts']), 2)
+        self.assertEqual(''.join(resultat['parts']).replace(' ', ''), 'Paraula' + 'x' * 400 + 'final')
 
 
 class PaginaTests(unittest.TestCase):

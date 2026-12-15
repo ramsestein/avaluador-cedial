@@ -54,6 +54,27 @@
     details.literal dt { color:var(--muted); font-weight:700; font-size:.85rem; }
     details.literal dd { margin:0; overflow-wrap:anywhere; }
     .rebuig { padding:.8rem 1rem; border-left:4px solid var(--error); border-radius:4px; background:var(--error-bg); }
+    .badge.ok { background:#e7f4ec; color:#1d6b3a; }
+    .badge:not(.ok):not(.warn) { background:var(--focus); color:var(--brand-dark); }
+    .camp label { display:block; font-weight:650; margin-bottom:.2rem; }
+    .camp input:not([type]), .camp input[type=text], .camp textarea { width:100%; max-width:36rem; font:inherit; padding:.4rem .5rem; border:1px solid var(--line); border-radius:6px; }
+    .camp textarea { max-width:none; }
+    button, .button { font:inherit; cursor:pointer; border:1px solid var(--brand); border-radius:6px; background:var(--brand); color:#fff; padding:.35rem .8rem; }
+    button.petit { padding:.15rem .55rem; font-size:.86rem; background:var(--paper); color:var(--brand-dark); }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline:3px solid var(--focus); outline-offset:2px; }
+    .accions { display:flex; flex-wrap:wrap; gap:.4rem .6rem; align-items:center; }
+    #avisos-correccio { margin:.6rem 0; padding:.6rem 1rem .6rem 2rem; border-left:4px solid var(--warning); background:var(--warning-bg); }
+    #llista-canvis { list-style:none; padding-left:0; }
+    #llista-canvis li { margin:.5rem 0; padding:.3rem 0; border-top:1px solid var(--line); }
+    #llista-canvis p { margin:.2rem 0; }
+    #text-canvi { white-space:pre-wrap; overflow-wrap:anywhere; background:var(--wash); border:1px solid var(--line); border-radius:6px; padding:.7rem .9rem; font-size:.88rem; }
+    .revisio { margin-top:1rem; padding:.7rem .9rem; border:1px solid var(--line); border-radius:6px; background:var(--wash); }
+    .revisio h4 { margin-top:0; }
+    .revisio .tic { font-weight:650; }
+    .revisio .tic input { width:1.1rem; height:1.1rem; vertical-align:-.15rem; }
+    ul.comentaris { margin:.3rem 0; padding-left:1.2rem; }
+    ul.comentaris li { margin:.35rem 0; }
+    ul.comentaris .text { display:block; white-space:pre-wrap; overflow-wrap:anywhere; }
     @media (max-width:720px) {
       .index-grups, dl.recorregut, details.literal dl { grid-template-columns:1fr; }
       .cos { padding-left:0; }
@@ -69,12 +90,36 @@
   <header>
     <p class="crumb"><a href="../index.html">← Portal de l’Avaluador CEDIAL</a></p>
     <h1>Revisió de les regles</h1>
-    <p class="sub">Cada regla del motor explicada sense termes tècnics: què diu, d’on surten les dades que fa servir, què ha de revisar la persona revisora, què en fa el motor i què passa després.</p>
+    <p class="sub">Cada regla del motor explicada sense termes tècnics: què diu, d’on surten les dades que fa servir, què ha de revisar la persona revisora, què en fa el motor i què passa després. Hi pots aprovar cada regla, comentar-la i descarregar la correcció en md o pdf.</p>
   </header>
   <main>
     <aside class="notice" role="note"><strong>Regles pendents d’aprovació.</strong> Les explicacions ajuden a revisar les regles, però no les substitueixen: el que s’aprova és la redacció de cada regla a la seva taula de decisió, que trobaràs al final de cada regla. Revisar-les en aquesta pàgina no canvia el motor.</aside>
 
     <p id="sense-cataleg" class="rebuig" role="alert" hidden>No s’ha pogut carregar el catàleg de les regles. Torna a carregar la pàgina; si continua passant, avisa qui manté l’aplicació.</p>
+
+    <section class="panel" id="correccio" aria-labelledby="t-correccio" hidden>
+      <h2 id="t-correccio">La teva revisió</h2>
+      <p>A cada regla, aprova-la amb el tic o deixa-hi un comentari. Cada canvi es desa com un fitxer md amb el teu nom, la data i el que has fet, i queda a l’historial, d’on el pots tornar a obrir, descarregar o recuperar.</p>
+      <p class="camp"><label for="persona">El teu nom</label><input id="persona" name="persona" autocomplete="name" maxlength="120" aria-describedby="sobre-el-nom"></p>
+      <p class="meta" id="sobre-el-nom">El teu nom queda escrit a cada canvi que desis. Aquest navegador el recorda per a la propera vegada.</p>
+      <p class="meta" id="on-es-desa"></p>
+      <p id="error-correccio" class="rebuig" role="alert" hidden></p>
+      <ul id="avisos-correccio" aria-label="Canvis de la sèrie que no s’han aplicat" hidden></ul>
+      <p id="recompte-correccio" role="status"></p>
+      <div class="accions">
+        <button type="button" id="baixa-md">Descarrega la correcció (md)</button>
+        <button type="button" id="baixa-pdf">Descarrega la correcció (pdf)</button>
+      </div>
+      <p class="camp"><label for="carrega">Carrega una correcció descarregada (md)</label><input type="file" id="carrega" accept=".md,text/markdown,text/plain"></p>
+      <details id="historial">
+        <summary>Historial de canvis (<span id="nombre-canvis">0</span>)</summary>
+        <ol id="llista-canvis"></ol>
+        <div id="canvi-obert" hidden>
+          <h3 id="t-canvi-obert"></h3>
+          <pre id="text-canvi"></pre>
+        </div>
+      </details>
+    </section>
 
     <nav class="panel" id="index" aria-labelledby="t-index" hidden>
       <h2 id="t-index">Mòduls</h2>
@@ -87,6 +132,9 @@
     <footer class="meta">Avaluador CEDIAL · Clínic Barcelona. Les explicacions d’aquesta pàgina no són part de les regles: el motor aplica la redacció de les taules de decisió.</footer>
   </main>
   <script src="cataleg-regles.js"></script>
+  <script src="correccio.js"></script>
+  <script src="pdf.js"></script>
   <script src="pagina.js"></script>
+  <script src="revisio.js"></script>
 </body>
 </html>

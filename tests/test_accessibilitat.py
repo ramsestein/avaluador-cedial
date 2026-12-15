@@ -972,7 +972,7 @@ def escrita(pagina, accions=()):
         'pagina': pagina.origen or pagina.nom,
         'arrel': str(ROOT),
         'publicats': construeix.PUBLICAT + construeix.MOTOR_PAGINA,
-        'fitxers': {construeix.CARPETES: construeix.SENSE_CARPETES},
+        'fitxers': {construeix.CARPETES: construeix.SENSE_CARPETES, construeix.SERIE_REGLES: construeix.SENSE_SERIE},
         'accions': list(accions),
     }
     node = ['node', str(DOM)]

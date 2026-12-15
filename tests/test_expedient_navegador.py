@@ -92,9 +92,11 @@ class LlocEnllacatTests(unittest.TestCase):
                     )
 
     def test_with_the_engine_the_three_tools_get_one_addition_and_nothing_else(self):
-        # T-020: el pipeline també rep el pont, per llegir el recorregut de l’expedient.
+        # T-020: el pipeline també rep el pont, per llegir el recorregut de l’expedient. P-005: la pàgina de
+        # regles rep la sèrie de canvis de la correcció.
         self.assertEqual(
-            sorted(construeix.AFEGITS), ['formulari/index.html', 'pipeline/index.html', 'revisor/index.html']
+            sorted(construeix.AFEGITS),
+            ['formulari/index.html', 'pipeline/index.html', 'regles/index.html', 'revisor/index.html'],
         )
         for rel, (davant, afegit) in construeix.AFEGITS.items():
             with self.subTest(fitxer=rel):

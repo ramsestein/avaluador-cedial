@@ -11,12 +11,32 @@ Cada regla és un desplegable amb:
 
 Els mòduls que encara no tenen regles (M00–M04, sense taula, i M14–M18, amb la taula buida) també hi són, amb el que fan i el recorregut de les seves dades.
 
+## La revisió
+
+La persona revisora escriu el seu nom a dalt de la pàgina (el navegador el recorda) i, al final de cada regla:
+
+- **l’aprova amb el tic** («Aprovo aquesta regla tal com és a la taula de decisió»), o li treu l’aprovació desmarcant-lo. L’aprovació queda lligada a la versió de la taula: si la taula canvia, la regla diu «Cal tornar-la a revisar»;
+- **hi deixa comentaris**, que s’hi mostren amb el nom i la data.
+
+Sense nom no es desa res. Cada acció és un **canvi**: un fitxer md (`canvi-0001.md`, `canvi-0002.md`…) que diu qui l’ha fet, quan i què ha fet, en text, i porta al final, en un comentari, l’operació que el torna a aplicar. La correcció és el que queda d’aplicar els canvis en ordre; res no s’esborra.
+
+- **On es desa.** Al servidor de l’aplicació (`portal/serveix.py`, carpeta `regles/`), si és ell qui serveix la pàgina; si no, a la pestanya del navegador, i es perd en tancar-la. La pàgina diu quin dels dos és. Al servidor desplegat tampoc no dura: es perd a cada desplegament.
+- **Si dues persones desen alhora**, la segona recull el canvi de la primera i desa el seu amb el número següent. Si el que volia fer ja és fet (aprovar una regla que l’altra persona acaba d’aprovar), no desa res.
+- **L’historial** mostra cada canvi: s’obre, es descarrega, s’hi pot descarregar la correcció tal com era en aquell punt (md o pdf) i s’hi pot **recuperar aquell punt**, que és un canvi més: l’historial no perd res.
+- **Descarregar la correcció.** «Descarrega la correcció» dona l’estat d’ara en md o en pdf: el resum, cada regla amb la seva aprovació i els seus comentaris, i l’historial. El md porta al final l’estat de la correcció, i «Carrega una correcció descarregada» el torna a posar com un canvi més. Així es conserva d’un desplegament a l’altre.
+- Un canvi de la sèrie que la pàgina no sap llegir, o que no es pot aplicar on és, no s’aplica, i la pàgina ho avisa.
+
+Aprovar una regla aquí és la revisió jurídica de la seva redacció: no canvia el motor ni la taula, que continuen pendents d’aprovació.
+
 ## Fitxers
 
 | Fitxer | Què és |
 |---|---|
 | [index.html](index.html) | La pàgina. |
 | [pagina.js](pagina.js) | La pinta a partir del catàleg. Tot el text del catàleg s’hi escriu com a text, mai com a HTML. |
+| [correccio.js](correccio.js) | El model de la correcció, sense pàgina: les operacions, el md de cada canvi, la reconstrucció de la sèrie, on es desa (servidor o pestanya), el md de la correcció i com es torna a carregar. |
+| [pdf.js](pdf.js) | Escriu la correcció en un pdf, sense cap biblioteca, amb les lletres estàndard Helvetica. |
+| [revisio.js](revisio.js) | El que hi fa la persona revisora: el nom, el tic i els comentaris de cada regla, l’historial, les descàrregues i la càrrega d’un md. |
 | [explicacions.json](explicacions.json) | Els textos escrits a mà: el títol i l’explicació de cada regla, el que fa cada mòdul (la funció i el control principal són els de la taula que hi havia a la portada) i el recorregut de les seves dades. Per a les regles de M07 a M13, també quines preguntes l’alimenten (`dades`) i de quins mòduls anteriors fa servir el resultat (`antecedents`). |
 | [genera-cataleg.py](genera-cataleg.py) | Uneix les taules, les preguntes (`disseny/M*/formulari.json`), el mapa del motor, els apartats del formulari, els títols de les fonts (`referencies/`) i les explicacions. No canvia res de les taules. |
 | [cataleg-regles.js](cataleg-regles.js) | El que genera `genera-cataleg.py` i carrega la pàgina. Es publica tal com és al repositori. |
@@ -32,5 +52,7 @@ Els mòduls que encara no tenen regles (M00–M04, sense taula, i M14–M18, amb
 
    Sense `--escriu`, l’escriu a la sortida i no toca res. Si una regla no té explicació, una explicació no té regla, una pregunta o un antecedent no són del mòdul o una font no es reconeix, s’atura amb codi 1 i diu quina.
 3. `tests/test_regles.py` comprova que el catàleg publicat és el que es genera ara, que cada regla té explicació i que la pàgina mostra, per a cada regla, l’explicació, el recorregut, les fonts i la redacció de la taula.
+
+`tests/test_regles_correccio.py` prova la revisió: el model i el pdf amb Node, la pàgina amb el DOM mínim i dues persones que desen alhora al servidor.
 
 Canviar una taula de decisió no és cosa d’aquesta pàgina: les taules són part del motor i de les empremtes dels seus resultats (ADR-004).
