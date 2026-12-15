@@ -75,6 +75,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
+| 2026-12-15 | [`T-027_20261215-2000.md`](../../docs/logs/T-027_20261215-2000.md) | Implementada con test primero: 12 pruebas en rojo (00c50b1) y en verde (0d94dd6); puerta completa en verde sobre 0d94dd6 (608 pruebas, 95,0 %). |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
