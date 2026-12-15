@@ -72,6 +72,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
+| 2026-12-15 | [`T-023_20261215-1215.md`](../../docs/logs/T-023_20261215-1215.md) | Propuesta: cumple. La portada de la aplicación completa ya no lleva el bloque «Fora del navegador»; la portada sin motor no cambia (rojo e3c142c → verde 4a13742). El pipeline queda sin enlace en el sitio con motor. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
