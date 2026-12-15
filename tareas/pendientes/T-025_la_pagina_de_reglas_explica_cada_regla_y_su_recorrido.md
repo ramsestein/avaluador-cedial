@@ -28,7 +28,7 @@ En cuanto se registra `P-005`.
 - Tareas de las que depende, en `tareas/terminadas/`: T-I01-04.
 
 ## Alcance
-- **Puede modificar:** `regles/` (nueva: `index.html`, `pagina.js`, `explicacions.json`, `genera-cataleg.py`, `cataleg-regles.js`, `README.md`), `index.html`, `portal/construeix.py` (`PUBLICAT` y `AFEGITS`), `tests/test_regles.py` (nuevo), `tests/test_portal.py`
+- **Puede modificar:** `regles/` (nueva: `index.html`, `pagina.js`, `explicacions.json`, `genera-cataleg.py`, `cataleg-regles.js`, `README.md`), `index.html`, `portal/construeix.py` (`PUBLICAT` y `AFEGITS`), `tests/test_regles.py` (nuevo), `tests/test_portal.py`, `tests/test_expedient_navegador.py` (solo la lista de páginas del sitio completo, que ahora incluye `regles/index.html`)
 - **No debe modificar:** `motor_cedial/` y `disseny/` (ADR-004: las tablas son fuente de huellas publicadas), `portal/circuit-sense-motor.html`, `docs/RESUMEN_PROYECTO.md`, `docs/basic_specs/`, y cualquier fichero que no esté en la lista anterior
 
 ## Fuentes que debe leer

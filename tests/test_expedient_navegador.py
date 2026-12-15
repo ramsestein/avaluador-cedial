@@ -148,6 +148,7 @@ class LlocEnllacatTests(unittest.TestCase):
                 'index.html',
                 'motor/index.html',
                 'pipeline/index.html',
+                'regles/index.html',
                 'revisor/index.html',
             ],
         )
