@@ -3,6 +3,7 @@
 Una entrada escrita seguint el contracte no s’ha de rebutjar per la versió de l’esquema. Les entrades vàlides
 dels 19 mòduls són les de l’expedient sintètic del portal, que el motor executa sense rebutjar-ne cap.
 """
+
 import re
 import unittest
 from pathlib import Path

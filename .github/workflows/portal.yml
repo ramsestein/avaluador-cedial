@@ -17,19 +17,20 @@ jobs:
   construeix:
     name: Construeix el lloc
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: read
       pages: read
     outputs:
       publica: ${{ steps.pages.outputs.publica }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
       # El lloc és l’aplicació completa, amb el motor: no es publica sense la bateria en verd. A les pull
       # requests no es publica res, i la bateria ja la passa el workflow «Proves».
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: github.event_name != 'pull_request'
         with:
           node-version: '24'
@@ -49,6 +50,17 @@ jobs:
       # visita. Publica el codi del motor i les fonts que els seus paquets verifiquen (portal/README.md).
       - name: Construeix el lloc
         run: python portal/construeix.py --sortida _site
+      # El lloc construït de cada versió es desa amb el nom del commit: es pot baixar per comparar-lo o per
+      # tornar a una versió anterior. És el que construeix GitHub Actions i el que publicaria GitHub Pages; no
+      # és el que serveix Sliplane, que torna a construir el lloc des del repositori (railpack.json).
+      - name: Desa el lloc d’aquesta versió
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lloc-${{ github.sha }}
+          path: _site
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 90
       # El lloc només es publica des de main i si una persona administradora ha activat GitHub Pages
       # amb l’origen «GitHub Actions». Si no, el workflow acaba bé i deixa un avís.
       - name: Comprova si GitHub Pages està activat
@@ -66,7 +78,7 @@ jobs:
           fi
       - name: Prepara l’artefacte de GitHub Pages
         if: steps.pages.outputs.publica == 'true'
-        uses: actions/upload-pages-artifact@v5
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: _site
 
@@ -75,6 +87,7 @@ jobs:
     needs: construeix
     if: needs.construeix.outputs.publica == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       pages: write
       id-token: write
@@ -84,4 +97,31 @@ jobs:
     steps:
       - name: Publica
         id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  # Procedència del lloc que construeix GitHub Actions: una atestació signada (Sigstore, a través de GitHub)
+  # que lliga l’empremta de cada fitxer de l’artefacte «lloc-<commit>» amb el commit i l’execució que l’han
+  # construït. Es verifica amb «gh attestation verify <fitxer> --repo <repositori>». El que se signa és aquest
+  # artefacte, no el que Sliplane construeix i serveix: Sliplane torna a construir el lloc pel seu compte i
+  # aquesta atestació no en diu res. Només se signa el que s’ha integrat a main: en una pull request el commit
+  # és una fusió provisional, i una execució manual es pot llançar des de qualsevol branca.
+  procedencia:
+    name: Certifica la procedència del lloc
+    needs: construeix
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: lloc-${{ github.sha }}
+          path: _site
+      - name: Calcula l’empremta de cada fitxer del lloc
+        run: cd _site && find . -type f -printf '%P\0' | sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/lloc.sha256"
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-checksums: ${{ runner.temp }}/lloc.sha256

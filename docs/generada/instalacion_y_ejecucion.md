@@ -1,164 +1,133 @@
-# Instalación y ejecución
+# Instalación y ejecución — Avaluador CEDIAL
 
-> **Estado:** BORRADOR generado desde el código, fuera del flujo de tareas de Kodex (sin tarea, log ni aprobación del responsable técnico). No cierra ningún control de `docs/CHECKLIST_TECNICO.md`.
-> **Describe:** `ailabclinic/avaluador-cedial` @ `4de2ff5` (rama `feat/portal-web`).
-> **Documento(s) de la matriz documental:** n.º 29 y 32
-> **Fuentes:** solo el código y la documentación del repositorio; cada afirmación cita `ruta:líneas`. Lo que no existe se indica como «No encontrado en el código ni en specs».
-> **Nota del 2026-12-09:** este borrador describe el commit `4de2ff5`. Después, el alcance pasó a ser una aplicación web completa, con el motor ejecutándose en el navegador ([README de docs](../README.md), «Actualización del 2026-12-09»), y las Pull Requests #3 a #7 se integraron en la rama principal. Lo que aquí se afirma sobre el portal sin motor y sobre la línea de órdenes como único modo de evaluar está superado; el resto no se ha revisado contra el código actual.
+> **Estado:** propuesto, pendiente de aprobación del responsable técnico (`T-F08-02`, petición `P-001`).
+> **Código descrito:** commit `5c089f8` (último cambio de código: `44207d0`). Toda cita es `ruta:líneas @ 5c089f8`.
+> Sustituye al documento del 2026-12-06 (commit `0e73312`), que describía el repositorio anterior.
+> Los comandos de §2 a §5 se han ejecutado en esta tarea salvo los que se indican como «no ejecutado» (§8).
 
-Los resultados de comandos se citan como «ejecución local, 2026-12-06, Windows 11, Python 3.12.10, node 24.15.0». En los comandos, `<repo>` es la raíz del clon y `<carpeta de salida>` una carpeta nueva situada fuera de él.
+## 1. Estructura real del repositorio
 
-## 1. Qué se instala
+La estructura no es la canónica de Kodex y se conserva (ADR-002; `AGENTS.md` §17). Ficheros versionados por carpeta de primer nivel, contados con `git ls-files` a `5c089f8`.
 
-| Pieza | Cómo se usa | Fuente |
+| Ruta | Ficheros | Qué es |
 |---|---|---|
-| Motor `motor_cedial/` (módulos M00–M18) | CLI `python -m motor_cedial`; Python 3.9 o posterior y solo biblioteca estándar, sin red, cuenta ni modelo de IA | `motor_cedial/README.md:5`, `motor_cedial/__main__.py:8` |
-| Herramientas HTML y página de entrada | Ficheros locales que se abren en un navegador | `MANUAL-CEDIAL.md:282`, `MANUAL-CEDIAL.md:295` |
-| Portal estático | Se construye con `portal/construeix.py` | `portal/README.md:25-32` |
-| Tests | `unittest`; las tres herramientas HTML se ejecutan con `node` | `MANUAL-CEDIAL.md:299-303` |
+| `motor_cedial/` | 64 | El motor determinista, módulos `m00.py` … `m18.py`, y su línea de órdenes (`__main__.py`). Solo biblioteca estándar. **No se toca** (ADR-004): su texto fija la huella `motor_sha256` de cada resultado |
+| `disseny/` | 88 | Tablas de decisión y diseño por módulo (`M00-context` …); el motor las lee y las verifican sus paquetes |
+| `portal/` | 11 | Construcción y servidor: `construeix.py` (escribe `_site/`), `serveix.py` (sirve el sitio y guarda el expediente), `obte_pyodide.py` + `pyodide.lock.json`, `auditoria.py`, `copia.py` (copia y restauración), `fum.py` (prueba de humo), `expedient_demo.py`, `README.md` |
+| `formulari/`, `revisor/`, `motor/`, `pipeline/`, `demo/`, `marca/` | 2, 12, 6, 1, 1, 2 | Las páginas: HTML y JavaScript sin framework ni paso de compilación (`AGENTS.md` §2) |
+| `scripts/` | 2 | `qualitat.py` (comprobaciones de calidad) y `sbom.py` (inventario de componentes). Solo desarrollo |
+| `tests/` | 52 | La batería (`test_*.py`, 545 pruebas), ayudantes (`servidor_de_prova.py`, `dom_minim.js`, `m06_fixtures.py`) y `performance/carrega.py` (carga, fuera de la batería) |
+| `exemples/`, `sortides/` | 31, 33 | Entradas de ejemplo y salidas publicadas del motor; las comprueba `tests/test_exemples.py` |
+| `referencies/` | 61 | Documentos y fichas de fuentes normativas; los paquetes del motor verifican algunas |
+| `assets/` | 4 | Imágenes de presentación |
+| `docs/` | 161 | Capa Kodex, en español: resumen, controles, specs, auditorías, logs, documentación generada (`docs/generada/`) |
+| `tareas/` | 75 | Tablero `pendientes/`, `revision/`, `terminadas/` |
+| `.github/` | 6 | Cinco flujos de CI y la plantilla de Pull Request |
+| Raíz | — | `AGENTS.md`, `CLAUDE.md` (importa `AGENTS.md`), `README.md`, `MANUAL-CEDIAL.md`, `GUIA-VALIDACIO.md`, `index.html`, `railpack.json`, `pyproject.toml`, `requirements-dev.in/.txt`, `.env.example`, `.gitattributes`, `.gitignore` |
 
-No hay dependencias que instalar. `git ls-files` no contiene `requirements.txt`, `pyproject.toml`, `setup.py`, `Pipfile`, `package.json` ni `Dockerfile` («ejecución local, 2026-12-06, Windows 11, Python 3.12.10, node 24.15.0»). Gestor de dependencias y fichero de bloqueo de versiones: «No encontrado en el código ni en specs».
+Carpetas que genera la ejecución y Git ignora: `_site/` (sitio construido), `_dades/` (expediente), `.pyodide/` (intérprete), `_qualitat/` (informes), cachés de `ruff` y `mypy` (`.gitignore`). `infra/` no existe y no hay `Dockerfile` ni `docker-compose` (ADR-003).
 
-## 2. Estructura real del repositorio
+## 2. Requisitos
 
-Árbol de primer y segundo nivel obtenido con `git ls-files` (342 ficheros versionados; «ejecución local, 2026-12-06, Windows 11, Python 3.12.10, node 24.15.0»). La columna «Función» procede de la documentación citada.
-
-| Ruta | Segundo nivel (contenido versionado) | Función | Fuente |
+| Qué | Para qué | Versión | Cita |
 |---|---|---|---|
-| `.github/` | `workflows/tests.yml`, `workflows/portal.yml` | CI de pruebas y construcción/publicación del portal | `.github/workflows/tests.yml:1`, `.github/workflows/portal.yml:1` |
-| `.gitattributes`, `.gitignore` | — | Finales de línea LF en todos los sistemas; ficheros ignorados | `.gitattributes:1-3`, `.gitignore:1-3` |
-| `README.md` | — | Índice del proyecto y enlaces a cada módulo | `README.md:8-30` |
-| `MANUAL-CEDIAL.md` | — | Manual de arquitectura, operación y gobernanza | `MANUAL-CEDIAL.md:7` |
-| `AGENTS.md` | — | Indicaciones sobre la base documental para trabajos de clasificación | `AGENTS.md:1-3` |
-| `index.html` | — | Página de entrada del portal | `portal/README.md:9` |
-| `build_patient_discovery_dictamen.py`, `build_veuclin_cat_dictamen.py` | — | Función: «No encontrado en el código ni en specs» (ningún documento los menciona; véase la discordancia 7) | `build_patient_discovery_dictamen.py:4`, `build_veuclin_cat_dictamen.py:14` |
-| `assets/` | `presentacio-cedial/` (3 PNG), `trayectoria-profesional/` (1 PNG) | «No encontrado en el código ni en specs» | — |
-| `demo/` | `index.html` | Visor del expediente sintético; sus datos solo existen en el sitio construido | `portal/README.md:11`, `portal/README.md:34` |
-| `disseny/` | `README.md`, `mapa-general-motor-cedial.md`, `mapa-motor.json`, `connexions-formulari-revisor-motor.md`, `decisions/` (15 ficheros), 19 carpetas `M00-context/` … `M18-seguiment/` | «Mapa del motor, formularis, taules de decisió, casos i decisions»; ADR en `decisions/` | `MANUAL-CEDIAL.md:73-74` |
-| `exemples/` | 11 carpetas `M00/`, `M04/`–`M08/`, `M14/`–`M18/` (22 JSON), 3 JSON de formulario/revisor, `M14-18-README.md` | «Entrades sintètiques per provar cada mòdul» | `MANUAL-CEDIAL.md:77` |
-| `formulari/` | `index.html`, `README.md` | Formulario HTML local de declaraciones y evidencias | `MANUAL-CEDIAL.md:76` |
-| `motor_cedial/` | `__init__.py`, `__main__.py`, `m00.py` … `m18.py`, 19 `contracte-*.md`, 19 `paquet-mXX.lock.json`, `versions/0.1.0/` (4 locks), `README.md` | «Codi executable, contractes d’entrada i locks de paquets» | `MANUAL-CEDIAL.md:75` |
-| `pipeline/` | `index.html` | Indica el módulo siguiente, sus antecedentes y el campo de huella | `MANUAL-CEDIAL.md:278` |
-| `portal/` | `construeix.py`, `expedient_demo.py`, `__init__.py`, `README.md` | Constructor del sitio estático y expediente de demostración | `portal/__init__.py:1` |
-| `referencies/` | `01_documents/` (10 PDF), `02_eines/`, `03_aportacions/`, `04_notes/`, `fitxes/` (24), `cataleg-fonts.json`, `cataleg-mdr-ivdr-ia.md`, `README.md` | «Fonts, fitxes, PDFs locals, eines aportades i notes de verificació» | `MANUAL-CEDIAL.md:72` |
-| `revisor/` | `index.html`, 6 ficheros `.js`, `genera-guia.py`, `GUIA-EXTRACCIO.md`, `README.md` | Prototipo local de supervisión humana | `revisor/README.md:11` |
-| `sortides/` | `M05/`, `M06/`, `M07/` con 11 carpetas `demo-*-v0.2.0/` (`entrada.json`, `resultat.json`, `informe.md`) | Resultados publicados; cada uno proviene de un ejemplo | `MANUAL-CEDIAL.md:79`, `tests/actualitza_exemples.py:30-43` |
-| `tests/` | 30 `test_*.py`, `actualitza_exemples.py`, `m06_fixtures.py`, `casos_m05.json` | «Proves unitàries i de regressió» | `MANUAL-CEDIAL.md:78` |
+| Python | Todo: motor, servidor, construcción | 3.9 o posterior (3.12 en el despliegue y en la CI principal) | `AGENTS.md` §2; `railpack.json:5`; `.github/workflows/tests.yml:24-27` |
+| Node | Solo las pruebas de las páginas y las del motor con Pyodide, y el control `js` de calidad | 24 | `railpack.json:6`; `.github/workflows/tests.yml:34-36` |
+| Pyodide 314.0.8 (6,76 MB el archivo) | Ejecutar el motor en el navegador; se descarga a `.pyodide/` | Fijado por `portal/pyodide.lock.json` | `portal/pyodide.lock.json:1-10` |
+| Herramientas de calidad (`ruff`, `mypy`, `coverage`, `pylint`, `pip-audit`) | Solo desarrollo y CI | Las de `requirements-dev.txt`, con huellas | `requirements-dev.in:4-8` |
+| Navegador actual | Usar la aplicación | — | `AGENTS.md` §2 |
 
-## 3. Requisitos
+La aplicación no instala nada: no hay dependencias en ejecución (ADR-007). Máquina de esta comprobación: Python 3.12.10, Node 24.15.0.
 
-| Requisito | Versión que consta | Dónde consta |
+## 3. Instalar
+
+Desde la raíz del repositorio:
+
+```sh
+python -m pip install --require-hashes -r requirements-dev.txt   # opcional: solo para calidad
+python portal/obte_pyodide.py                                    # el intérprete del navegador
+```
+
+- `obte_pyodide.py` descarga solo de la dirección del lock (`https://github.com/pyodide/pyodide/releases/download/314.0.8/…`), comprueba tamaño y huella del archivo y de cada fichero, extrae solo los que el lock enumera y no ejecuta nada (`portal/obte_pyodide.py:1-17`). Escribe en `.pyodide/`. `--arxiu FICHERO` usa un archivo ya descargado, sin red; `--desti CARPETA` cambia el destino.
+- Sin Pyodide el sitio completo no se puede construir; con `python portal/construeix.py --sense-motor` se construye solo con las herramientas y la demostración (`portal/construeix.py:1-27`, `:254-259`).
+- Comprobado: `.pyodide/` existía ya en la máquina de esta tarea (`pyodide-lock.json`, `pyodide.asm.mjs`, `pyodide.asm.wasm`, `pyodide.mjs`, `python_stdlib.zip`). La descarga de red **no se ha vuelto a ejecutar**.
+
+## 4. Ejecutar en local
+
+```sh
+python portal/construeix.py          # escribe el sitio en _site/
+python portal/serveix.py             # http://127.0.0.1:8080/ ; guarda el expediente en _dades/
+```
+
+Comandos de `AGENTS.md` §2, que existen. Variantes, todas comprobadas con `--help`:
+
+| Orden | Efecto | Cita |
 |---|---|---|
-| Python | 3.9 o posterior | `MANUAL-CEDIAL.md:229`, `motor_cedial/README.md:5` |
-| Python probado en CI | 3.9 y 3.12 | `.github/workflows/tests.yml:22-26` |
-| Python con el que se construye el portal en CI | 3.12 | `.github/workflows/portal.yml:27-29` |
-| Paquetes Python de terceros | Ninguno para el motor | `motor_cedial/README.md:5` |
-| `node` (solo para los tests) | 24 en CI | `.github/workflows/tests.yml:32-35` |
-| Versión mínima de `node` | «No encontrado en el código ni en specs» | — |
-| Fichero que fije versiones (`.python-version`, `.nvmrc`, `pyproject.toml`) | «No encontrado en el código ni en specs» | — |
-| Navegador (versión mínima) | «No encontrado en el código ni en specs»; el formulario solo pide «un navegador» | `formulari/README.md:3` |
-| Red o cuenta externa | No se necesitan para ejecutar el motor | `MANUAL-CEDIAL.md:229` |
+| `python portal/construeix.py --sortida CARPETA --versio ID` | Construye en otra carpeta y escribe la versión en el sitio (por defecto, los 7 primeros caracteres de `GITHUB_SHA`) | `portal/construeix.py:243-270` |
+| `python portal/serveix.py --lloc CARPETA --dades CARPETA --adreca 0.0.0.0 --port N` | Sitio, carpeta del expediente, dirección y puerto | `portal/serveix.py:1197-1211` |
+| `python -m http.server --directory _site` | Alternativa: cualquier servidor de ficheros; entonces el expediente queda en la pestaña del navegador | `portal/README.md:29` |
 
-Versiones presentes en la máquina de la verificación: `python --version` devolvió `Python 3.12.10` y `node --version` devolvió `v24.15.0` («ejecución local, 2026-12-06, Windows 11, Python 3.12.10, node 24.15.0»). Python 3.9 no se ha verificado localmente.
+Abrir `_site/index.html` con doble clic **no funciona**: el navegador no carga el intérprete (`portal/README.md:29`).
 
-## 4. Instalación desde cero
+Ejecutado en esta tarea (construcción a una carpeta temporal fuera del repositorio): `python portal/construeix.py --sortida <carpeta>` → `203 fitxers`, 1,6 s. Servidor con `--port 0`, `CEDIAL_ENTORN=validacio CEDIAL_VERSIO=exemple-1 CEDIAL_NIVELL=DEBUG`: la primera línea es
 
-1. **Obtener el código con git.** Comando de clonado o URL: «No encontrado en el código ni en specs». No verificado: el clon ya estaba hecho y la tarea no permite descargas.
-2. **Conservar los finales de línea LF** que impone `.gitattributes:1-3`. Verificado: `git ls-files --eol` mostró 327 ficheros de texto con LF en índice y copia de trabajo y 15 binarios («ejecución local, 2026-12-06, Windows 11, Python 3.12.10, node 24.15.0»). El motivo se explica en `configuracion_entornos.md`.
-3. **Comprobar `python` y `node`** (apartado 3). Verificado.
-4. **No hay paso de instalación de paquetes.** Verificado: la CLI, el constructor del portal y los tests se ejecutaron sobre el clon sin instalar nada («ejecución local, 2026-12-06, Windows 11, Python 3.12.10, node 24.15.0»).
-5. **Situarse en la raíz del repositorio**: la documentación da todos los comandos «des de l’arrel» (`motor_cedial/README.md:43`, `portal/README.md:27`).
+```json
+{"timestamp": "2026-12-14T15:38:24.671Z", "level": "INFO", "service": "avaluador-cedial", "environment": "validacio", "version": "exemple-1", "message": "Servei engegat a http://127.0.0.1:40314/: 203 fitxers, obert.", "correlation_id": "7e130108dd9753113ec6aec2f65b3c96", "trace_id": "7e130108dd9753113ec6aec2f65b3c96", "operation": "servei.engega", "address": "http://127.0.0.1:40314/", "files": 203, "access": "obert", "data_folder": "<carpeta de datos, ruta abreviada aquí>", "audit_records": 0}
+```
 
-La documentación del repo escribe `python3`; indica que en Windows suele ser `python` (`MANUAL-CEDIAL.md:245`). Aquí se usó `python`; `python3` no se ha verificado.
+`GET /salut` → `200 ok`; `PUT /dades/M05/entrada.json` → `200 desat`; `GET /metriques` → 200; `python portal/auditoria.py verifica <carpeta de datos>` → «és íntegre: 1 registres», código 0. Un servidor de esta comprobación se paró a mano y no dejó ficheros en el repositorio.
 
-## 5. Ejecución local
+Línea de órdenes del motor (sin servidor): `python -m motor_cedial ENTRADA.json --modul MXX --sortida CARPETA_NUEVA`; la carpeta de salida debe ser nueva y recibe `entrada.json`, `resultat.json` e `informe.md` (`MANUAL-CEDIAL.md:225-253`).
 
-### 5.1 CLI del motor
+### Si el arranque falla
 
-Forma general (`MANUAL-CEDIAL.md:239-243`): `python -m motor_cedial ENTRADA.json --modul MXX --sortida CARPETA_NOVA`.
+Una sola línea JSON con `error_code: ENG-001` por la salida de errores y código de salida 2. Causas (cada una comprobada ejecutándola con la variable mal puesta): `PORT` no válido; `CEDIAL_ESCRIPTURES_PER_MINUT` fuera de 1–100000; `CEDIAL_NIVELL` desconocido; solo una de `CEDIAL_USUARI`/`CEDIAL_CONTRASENYA`; usuario con `:`; falta `_site/index.html` (hay que construir antes); carpeta de datos no escribible; cadena de auditoría que no se puede continuar (`portal/serveix.py:246-250`, `:1212-1228`; `portal/auditoria.py:133-155`). Detalle de cada variable: `docs/generada/configuracion_entornos.md`.
 
-- `--modul` admite `M00`–`M18` y por defecto es `M05` (`motor_cedial/__main__.py:8`, `motor_cedial/__main__.py:76`); `--sortida` es obligatoria (`motor_cedial/__main__.py:77`).
-- La carpeta de salida debe ser nueva: se crea con `exist_ok=False` (`motor_cedial/__main__.py:82`) y el programa no sobrescribe (`MANUAL-CEDIAL.md:247`).
-- Escribe `entrada.json`, `resultat.json` e `informe.md` en UTF-8 con LF (`motor_cedial/__main__.py:69-71`, `motor_cedial/__main__.py:83-85`).
-- Imprime una línea con estado y conclusión y otra con la huella SHA-256 del resultado (`motor_cedial/__main__.py:87-89`); ante un error escribe en stderr y devuelve 2 (`motor_cedial/__main__.py:90-92`).
+## 5. Herramientas de copia, prueba de humo y rendimiento
 
-Comandos ejecutados desde `<repo>`, todos con `--sortida <carpeta de salida>/<módulo>`. Fuente de la columna «Resultado»: «ejecución local, 2026-12-06, Windows 11, Python 3.12.10, node 24.15.0».
+| Orden | Para qué | Cita |
+|---|---|---|
+| `python portal/copia.py desa --origen <dirección o carpeta> --sortida FICHERO.zip` | Copia del expediente | `portal/copia.py:1-40` |
+| `python portal/copia.py comprova FICHERO.zip` | Comprueba una copia sin tocar nada | `portal/copia.py:1-40` |
+| `python portal/copia.py restaura --copia FICHERO.zip --desti <dirección o carpeta> [--substitueix]` | Restaura; sin `--substitueix` no escribe si ya hay expediente | `portal/copia.py:1-40` |
+| `python portal/fum.py https://servicio [--escriu] [--exigeix-moduls N]` | Prueba de humo del servicio desplegado: nueve comprobaciones | `portal/fum.py:1-40` |
+| `python portal/auditoria.py verifica <carpeta de datos>` | Comprueba la cadena de auditoría | `portal/auditoria.py:218-232` |
+| `python tests/performance/carrega.py [--estres] [--escenari E] [--adreca URL]` | Medida de carga; fuera de la batería | `tests/performance/carrega.py:1-60` |
 
-| Comando (sin el argumento `--sortida`) | Documentado en | Estado | Resultado (primera línea de salida, código) |
-|---|---|---|---|
-| `python -m motor_cedial exemples/M00/context-sintetic.json --modul M00` | `motor_cedial/README.md:12` | verificado | `resolt: context_fixat / base comuna. Prototip no aprovat.`, 0 |
-| `python -m motor_cedial exemples/M04/entrada-actors-rols.json --modul M04` | `exemples/M04/README.md:11` | verificado | `resolt: rols_revisats / base comuna.`, 0 |
-| `python -m motor_cedial exemples/M05/diagnostic-sintetic.json --modul M05` | `MANUAL-CEDIAL.md:239-243` (forma general) | verificado | `resolt: mdsw_propi / MDR.`, 0 |
-| `python -m motor_cedial exemples/M05/diagnostic-sintetic.json` (sin `--modul`) | `motor_cedial/README.md:46` | verificado | Igual que la anterior, misma huella, 0 |
-| `python -m motor_cedial exemples/M06/diagnostic-III.json --modul M06` | `motor_cedial/README.md:87` | verificado | `resolt: III / MDR.`, 0 |
-| `python -m motor_cedial exemples/M07/ordinaria-IIa.json --modul M07` | `motor_cedial/README.md:100` | verificado | `resolt: ordinaria / MDR.`, 0 |
-| `python -m motor_cedial exemples/M08/sistema-ia-ml.json --modul M08` | `motor_cedial/README.md:109` | verificado | `sistema_ia: sistema_ia / AI Act.`, 0 |
-| `python -m motor_cedial exemples/M14/obligacions-pendent.json --modul M14` | `MANUAL-CEDIAL.md:260-261` | verificado | `pendent_informacio` … `MDR + AI Act.`, 0 |
-| `python -m motor_cedial exemples/M15/evidencies-pendent.json --modul M15` | `MANUAL-CEDIAL.md:263-264` | verificado | `pendent_informacio`, 0 |
-| `python -m motor_cedial exemples/M16/proposta-pendent.json --modul M16` | `MANUAL-CEDIAL.md:266-267` | verificado | `pendent_informacio`, 0 |
-| `python -m motor_cedial exemples/M17/validacio-pendent.json --modul M17` | `MANUAL-CEDIAL.md:269-270` | verificado | `pendent_informacio`, 0 |
-| `python -m motor_cedial exemples/M18/seguiment-sense-canvis.json --modul M18` | `MANUAL-CEDIAL.md:272-273` | verificado | `seguiment_actiu: seguiment_actiu / MDR + AI Act.`, 0 |
-| Repetición del comando de M05 sobre la misma carpeta de salida | `motor_cedial/README.md:49` | verificado | Mensaje de error en stderr, código 2, carpeta intacta |
+`copia.py` y `fum.py` toman la credencial de `CEDIAL_USUARI` y `CEDIAL_CONTRASENYA`. Salidas: 0 bien, 1 fallo, 2 uso incorrecto (`portal/copia.py:36-40`; `portal/fum.py:15-17`).
 
-Otras comprobaciones de la misma sesión («ejecución local, 2026-12-06, Windows 11, Python 3.12.10, node 24.15.0»):
+## 6. Qué ejecuta Railpack en Sliplane (`railpack.json`)
 
-- Cada carpeta de salida contiene exactamente `entrada.json`, `informe.md` y `resultat.json`.
-- Los resultados de M14–M17 quedan pendientes y M18 devuelve `seguiment_actiu`, como anuncia `MANUAL-CEDIAL.md:276`.
-- `resultat.json` de M05 y de M07 y `informe.md` de M06 son idénticos (`diff` sin diferencias) a los publicados en `sortides/M05/demo-diagnostic-v0.2.0/`, `sortides/M07/demo-ordinaria-IIa-v0.2.0/` y `sortides/M06/demo-diagnostic-III-v0.2.0/`.
-- Con la salida capturada por una tubería y sin la variable `PYTHONUTF8`, los caracteres no ASCII de la línea de resumen se vieron mal codificados en la terminal; los ficheros escritos no se ven afectados. El test de la CLI fija esa variable al lanzar el proceso (`tests/test_cli.py:17`).
+```json
+"packages": {"python": "3.12", "node": "24"},
+"build": ["...", "python portal/obte_pyodide.py",
+          "env CEDIAL_EXIGEIX_PYODIDE=1 python -m unittest discover -s tests",
+          "python portal/construeix.py --sortida _site"],
+"deploy": {"startCommand": "python portal/serveix.py --adreca 0.0.0.0"}
+```
 
-No verificado: los mismos comandos con `python3` y con las carpetas `sortides/...` que propone la documentación, porque en esta tarea las salidas debían quedar fuera del repositorio.
+(`railpack.json:4-20 @ 5c089f8`)
 
-### 5.2 Herramientas HTML
+1. Instala Python 3.12 y Node 24.
+2. `"..."`: los pasos propios de Railpack para un proyecto Python. **No se ven en el repositorio**: qué hacen exactamente es «No encontrado en el código ni en specs». Como no hay `requirements.txt`, no se espera ninguna instalación de dependencias.
+3. Obtiene Pyodide, verificado contra el lock.
+4. Pasa la batería entera con `CEDIAL_EXIGEIX_PYODIDE=1`: si falla una prueba o faltan `node` o Pyodide, la construcción falla y Sliplane deja la versión anterior (`tests/test_desplegament.py:43-57`; `portal/README.md:72-80`).
+5. Construye el sitio en `_site/`.
+6. Arranca el servidor escuchando en todas las direcciones; el puerto sale de `PORT`.
 
-| Herramienta | Cómo se abre | Fuente | Estado |
-|---|---|---|---|
-| `formulari/index.html` | Directamente en un navegador; sin red ni servidor; guarda un borrador local y descarga/importa un JSON | `MANUAL-CEDIAL.md:282`, `formulari/README.md:3-5` | no verificado en navegador |
-| `revisor/index.html` | Directamente en el navegador; carga seis scripts de su carpeta | `revisor/README.md:11`, `revisor/index.html:53-57`, `revisor/index.html:404` | no verificado en navegador |
-| `pipeline/index.html` | Fichero HTML local | `MANUAL-CEDIAL.md:295` | no verificado en navegador |
-| `index.html` | Página de entrada que enlaza las tres herramientas y la demostración | `index.html:63`, `index.html:69`, `index.html:82`, `index.html:89` | no verificado en navegador |
+Reglas del proyecto: sin `Dockerfile` ni `docker-compose` (Sliplane los usaría en lugar de `railpack.json`; un test falla si aparecen) y no se prueba Docker en local (ADR-003; `AGENTS.md` §17; `tests/test_desplegament.py:69-80`). Comprobación de salud de la plataforma: `/salut` (`portal/README.md:91`). Sin volumen en `CEDIAL_DADES`, el expediente se vacía en cada despliegue (`portal/README.md:120`). Rollback: «No encontrado en el código ni en specs» como procedimiento probado; Sliplane conserva la versión anterior si la construcción falla (`portal/README.md:80`). Los flujos y el despliegue en `docs/generada/despliegue.md`.
 
-- El formulario carga dos scripts de `../revisor/` (`formulari/index.html:175-176`): debe abrirse conservando la estructura de carpetas del repo.
-- Abierto `index.html` desde la raíz del repo, la demostración no está disponible porque `demo/dades.js` solo existe en el sitio construido (`portal/README.md:34`, `demo/index.html:69`).
-- No deben introducirse datos identificativos de pacientes (`MANUAL-CEDIAL.md:291`).
-- Motivo de «no verificado»: en esta tarea no se ha abierto ningún navegador. El JavaScript de las tres herramientas sí se ejecutó con `node` dentro de la batería de tests (apartado 6).
+## 7. Cómo se prueba
 
-### 5.3 Portal
+Ver `docs/generada/testing.md`: batería (`python -m unittest discover -s tests`), calidad (`python scripts/qualitat.py`), carga y los cinco flujos de CI.
 
-| Comando | Documentado en | Estado | Resultado o motivo |
-|---|---|---|---|
-| `python portal/construeix.py --sortida <carpeta de salida>/portal-sitio` | `portal/construeix.py:6` | verificado | Imprime `70 fitxers a <carpeta de salida>/portal-sitio`, código 0, unos 4 s; en disco hay 72 ficheros («ejecución local, 2026-12-06, Windows 11, Python 3.12.10, node 24.15.0») |
-| `python portal/construeix.py` (escribe en `_site/`) | `portal/README.md:30`, `portal/construeix.py:109` | no verificado | Escribiría dentro del repositorio (`_site/` está ignorado: `.gitignore:12`) |
-| `python -m http.server 8765 --directory _site` | `portal/README.md:31` | no verificado | La tarea no permite arrancar servidores |
-| Abrir `_site/index.html` sin servidor | `portal/README.md:34` | no verificado | No se ha abierto navegador |
-| `python portal/expedient_demo.py` | `portal/README.md:48-50` | no verificado | Fuera de los comandos permitidos en esta tarea; su función `executa()` sí corrió durante la construcción (`portal/construeix.py:54`) |
+## 8. Lo que no se ha ejecutado o verificado
 
-- Los 72 ficheros son los 12 de `PUBLICAT` (`portal/construeix.py:30-43`), 58 generados de `demo/` (`portal/construeix.py:56-67`) y los dos auxiliares `.portal-cedial` y `.nojekyll` (`portal/construeix.py:96-97`); el programa solo cuenta los 70 primeros (`portal/construeix.py:104`, `portal/construeix.py:118`).
-- El constructor se niega a escribir sobre el repositorio o sobre una carpeta no vacía que no haya creado él (`portal/construeix.py:71-80`, `portal/construeix.py:92-93`).
-- `--versio` toma por defecto los siete primeros caracteres de `GITHUB_SHA` (`portal/construeix.py:110`); en la construcción local el campo `versio` de `demo/dades.js` quedó vacío («ejecución local, 2026-12-06, Windows 11, Python 3.12.10, node 24.15.0»).
-
-## 6. Tests
-
-| Comando | Documentado en | Estado | Resultado o motivo |
-|---|---|---|---|
-| `python -m unittest discover -s tests -v` | `MANUAL-CEDIAL.md:299-301`, `.github/workflows/tests.yml:36-37` | verificado (una ejecución) | `Ran 195 tests in 99.416s`, `OK`, código 0 («ejecución local, 2026-12-06, Windows 11, Python 3.12.10, node 24.15.0») |
-| `python tests/actualitza_exemples.py` | `tests/actualitza_exemples.py:1-10`, `motor_cedial/README.md:70` | no verificado | Reescribe ejemplos y salidas dentro del repositorio |
-
-- `node` debe estar en el PATH: ocho ficheros de test lo invocan con `node -e` (`tests/test_escapament_html.py:49`, `tests/test_formulari_respostes.py:92`, `tests/test_formulari_revisor.py:111`, `tests/test_guia_revisor.py:64`, `tests/test_pipeline.py:38`, `tests/test_portal.py:125`, `tests/test_revisor_actors.py:37`, `tests/test_revisor_exportacions.py:122`). No verificado qué ocurre sin `node`.
-- Se lanza desde la raíz: varios tests importan `tests.test_m09` como paquete (`tests/test_m10.py:4`, `tests/test_m12.py:6-7`). No verificado desde otro directorio.
-- Antes de aceptar un cambio deben ejecutarse todas las pruebas (`MANUAL-CEDIAL.md:303`).
-- Inmediatamente después de la ejecución, `git status --short` (también con `--ignored`) no mostraba ningún fichero nuevo: los tests no dejaron residuos en el repositorio. La sesión tenía `PYTHONDONTWRITEBYTECODE=1`, así que esa ejecución no generó `__pycache__/`; si se genera, está ignorado (`.gitignore:2-3`) («ejecución local, 2026-12-06, Windows 11, Python 3.12.10, node 24.15.0»).
-
-El detalle por fichero y el pipeline de CI están en `testing.md`, en esta misma carpeta.
-
-## 7. Discordancias detectadas
-
-No se resuelven aquí; solo se anotan.
-
-1. **Tabla de carpetas del manual incompleta.** `MANUAL-CEDIAL.md:70-79` enumera ocho carpetas; `git ls-files` muestra además `revisor/`, `pipeline/`, `portal/`, `demo/`, `assets/`, `.github/` y dos scripts en la raíz («ejecución local, 2026-12-06, Windows 11, Python 3.12.10, node 24.15.0»).
-2. **Ruta absoluta de otra máquina.** El único comando del apartado de requisitos del manual es un `cd` a una ruta absoluta local de quien lo redactó (`MANUAL-CEDIAL.md:231-233`); no es aplicable a otro clon. No se reproduce aquí.
-3. **`node` no figura entre los requisitos.** El apartado de requisitos solo cita Python y la biblioteca estándar (`MANUAL-CEDIAL.md:227-229`), pero la batería completa necesita `node` (`MANUAL-CEDIAL.md:303`, `.github/workflows/tests.yml:32-35`).
-4. **Carpeta de salida de los ejemplos frente a un test.** La documentación propone salidas dentro de `sortides/MXX/` (`motor_cedial/README.md:12`, `motor_cedial/README.md:46`, `motor_cedial/README.md:87`, `pipeline/index.html:69`), carpeta que no está ignorada por git (`.gitignore:1-20`). `tests/test_exemples.py:21-23` exige que las carpetas `sortides/M*/*/` con `resultat.json` sean exactamente las de `SORTIDES` (`tests/actualitza_exemples.py:31-43`). Deducido de la lectura del código; no verificado por ejecución.
-5. **«Un único fichero».** `formulari/README.md:3` dice que el formulario es un único fichero; `formulari/index.html:175-176` carga dos scripts de la carpeta `revisor/`. No verificado en navegador qué ocurre si faltan.
-6. **Versiones del motor.** `motor_cedial/README.md:1` y `motor_cedial/__init__.py:2` dicen «0.1.0» y `exemples/M04/README.md:6` dice «motor 0.2.0»; los resultados ejecutados informan `versio_motor` 0.2.0 en M05 (`motor_cedial/m05.py:10`) y 0.3.0 en M04 (`motor_cedial/m04.py:8`) («ejecución local, 2026-12-06, Windows 11, Python 3.12.10, node 24.15.0»). Ese mismo título habla de «M05–M18», mientras que la CLI acepta `M00`–`M18` (`motor_cedial/__main__.py:8`).
-7. **Scripts con dependencia externa.** El manual afirma que el prototipo funciona con la biblioteca estándar (`MANUAL-CEDIAL.md:229`); los dos scripts de la raíz importan `docx` (`build_patient_discovery_dictamen.py:4`, `build_veuclin_cat_dictamen.py:4`) y un módulo que se busca en una ruta absoluta ajena al repo (`build_patient_discovery_dictamen.py:17-22`). No se han ejecutado; ningún test, workflow ni documento los referencia.
+| Qué | Motivo | Quién lo cierra |
+|---|---|---|
+| Despliegue real en Sliplane (variables, volumen, `/salut` como comprobación) | El servicio no existe todavía; el responsable pidió no tocar el repositorio remoto | Responsable de operación, `T-F09-05` |
+| `python portal/obte_pyodide.py` con descarga de red | Pyodide ya estaba en `.pyodide/`; no se vuelve a descargar | Se ejecuta en cada construcción de CI y de Sliplane |
+| `python -m pip install --require-hashes -r requirements-dev.txt` | Herramientas ya instaladas en un entorno aparte de la máquina | CI |
+| `copia.py`, `fum.py` contra un servicio desplegado | No hay servicio desplegado; sus pruebas locales están en `tests/test_copia.py` y `tests/test_fum.py` | `T-F09-04`, `T-F09-05` |
+| Python 3.9 | No se ha comprobado con 3.9 en esta tarea (solo 3.12); lo comprueba la matriz de `tests.yml` cuando se ejecute en GitHub | CI |
+| Los pasos `"..."` de Railpack | No están en el repositorio | Primer despliegue |

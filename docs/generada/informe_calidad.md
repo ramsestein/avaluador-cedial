@@ -1,256 +1,229 @@
 # Informe de calidad — Avaluador CEDIAL
 
-> **Estado:** BORRADOR generado desde el código, fuera del flujo de tareas de Kodex (sin tarea, log ni aprobación del responsable técnico). No cierra ningún control de `docs/CHECKLIST_TECNICO.md`.
-> **Describe:** `ailabclinic/avaluador-cedial` @ `4de2ff5` (rama `feat/portal-web`).
-> **Documento(s) de la matriz documental:** n.º 48–52
-> **Fuentes:** solo el código y la documentación del repositorio; cada afirmación cita `ruta:líneas`. Lo que no existe se indica como «No encontrado en el código ni en specs».
-> **Nota del 2026-12-09:** este borrador describe el commit `4de2ff5`. Después, el alcance pasó a ser una aplicación web completa, con el motor ejecutándose en el navegador ([README de docs](../README.md), «Actualización del 2026-12-09»), y las Pull Requests #3 a #7 se integraron en la rama principal. Lo que aquí se afirma sobre el portal sin motor y sobre la línea de órdenes como único modo de evaluar está superado; el resto no se ha revisado contra el código actual.
+> **Estado:** propuesto, pendiente de aprobación del responsable técnico. Tarea `T-F06-02` (controles CT-35 y CT-36). Sustituye entero al borrador del 2026-12-06 (commit `4de2ff5`, repositorio anterior).
+> **Describe:** el commit congelado `5c089f8` (rama `kodex/arranque-y-cierre`). Su último cambio de código es `44207d0`; desde él solo han entrado documentos y movimientos del tablero, así que las mediciones de `44207d0` valen para `5c089f8` (comprobado con `git diff --stat 44207d0 5c089f8 -- . ":!docs" ":!tareas"` sin salida de código; ver §1).
+> **Documentos de la matriz documental:** n.º 48 a 52.
+> **Fuentes:** `scripts/qualitat.py`, `pyproject.toml`, `docs/specs/estrategia_testing.md`, los logs de las tareas y las mediciones que se citan en §1. Cada cifra dice quién la midió y dónde.
 
-## 1. Alcance, entorno y método
+## 1. Origen de las cifras, entorno y método
 
-- **Commit medido:** `4de2ff5`, árbol de trabajo sin cambios en ficheros versionados (`git status --short` antes y después de las ejecuciones; lo único sin versionar es la carpeta `docs/`).
-- **Entorno de todas las ejecuciones de este informe:** ejecución local, 2026-12-06, Windows 11, Python 3.12.10, node 24.15.0. No se instaló ni descargó nada.
-- **Ejecución de CI de origen:** GitHub Actions sobre el mismo commit (§2.4). Los artefactos de CI no existen (§5.2), así que las cifras de este informe proceden de la ejecución local.
-- **Salidas en bruto:** se guardaron fuera del repositorio (`<tmp>/agente-calidad/`: `tests_v.txt`, `trace_out.txt`, `trace2_out.txt`, carpetas `cov/` y `cov2/`, `estatico.txt`, `build.txt`). No están versionadas: quien audite debe repetir los comandos, que se dan literales.
-- **Umbrales de referencia (Kodex):** cobertura ≥ 80 % global y ≥ 90 % en lógica crítica (Estándar §5.5; control CT-35); linter, tipos y análisis estático sin errores críticos (Estándar §5.6; control CT-36); build reproducible y artefacto versionado (Estándar §9.1).
+**No hay ejecución de CI de origen.** La rama `kodex/arranque-y-cierre` no se ha subido a GitHub (el responsable dijo «No toques el repo»): ninguno de los cinco flujos de `.github/workflows/` se ha ejecutado, así que no existen artefactos de CI. Todas las cifras proceden de ejecuciones locales. Está pendiente de que el responsable suba la rama (Q-044).
 
-## 2. Resultados de tests (n.º 49)
+| Medida | Quién y cuándo | Cómo |
+|---|---|---|
+| Batería, cobertura, `lint`, `tipus`, `motor`, `duplicacio`, `js`, `dependencies`, `llicencies`, `sbom` | El agente que coordina, el 2026-12-15, en el árbol de trabajo de `44207d0` (el mismo código que `5c089f8`) | `python scripts/qualitat.py` completo, código de salida 0. La salida íntegra se guardó fuera del repositorio. Las mediciones previas de la limpieza (534 pruebas, 95,0 %) están en `docs/generada/informe_limpieza.md:20-24` |
+| Recuento de pruebas por fichero y tipo | Esta tarea, con `ast` sobre `git show 5c089f8:tests/…` | 545 métodos `test*` en 46 ficheros, igual que lo que ejecuta la batería |
+| Construcción reproducible | Esta tarea, dos construcciones seguidas del sitio completo a carpetas fuera del repositorio | `python portal/construeix.py --sortida <carpeta> --versio 5c089f8`; huella SHA-256 de rutas y contenidos de cada árbol |
 
-### 2.1. Ejecución completa
+- **Entorno:** Windows 11, Python 3.12.10, node 24.15.0 (`docs/generada/informe_limpieza.md:16`, medido en la copia de `75224f2`; no se volvió a medir en `44207d0`), con las herramientas de `requirements-dev.txt`: `ruff` 0.17.7, `mypy` 2.4.1, `coverage` 7.18.0, `pylint` 4.2.0 y `pip-audit` 2.10.1 (`requirements-dev.in:4-8`).
+- **El árbol de trabajo tiene documentos sin confirmar de otros agentes** mientras se escribe esto; ninguno es código. El código no cambia desde `44207d0`.
+- **Umbrales:** cobertura ≥ 80 % global y ≥ 90 % en la lógica crítica (`scripts/qualitat.py:50-51`, `docs/specs/estrategia_testing.md` §5); complejidad ciclomática ≤ 15 y ≤ 50 sentencias por función fuera del motor (`pyproject.toml:27-34`); ningún bloque repetido de 8 líneas o más fuera del motor (`scripts/qualitat.py:70`).
 
-Comando (el mismo que documenta el repo en `motor_cedial/README.md:66-68` y `MANUAL-CEDIAL.md:299-301`, y el que lanza el CI en `.github/workflows/tests.yml:36-37`):
+## 2. Resumen
 
-```sh
-python -m unittest discover -s tests -v
-```
+| Comprobación | Resultado | Umbral | Estado propuesto |
+|---|---|---|---|
+| Batería (`python -m unittest discover -s tests`) | 545 pruebas, 545 bien, 0 fallos, 0 errores, sin omitidas; 166,0 s | todas bien | `PASS` propuesto |
+| Cobertura global (líneas y ramas) | 95,0 % (3944 sentencias, 170 sin ejecutar; 1232 ramas, 83 parciales) | ≥ 80 % | `PASS` propuesto |
+| Cobertura de la lógica crítica (10 ficheros) | de 92,4 % (`m06`) a 100 % (`m11`, `m12`) | ≥ 90 % por fichero | `PASS` propuesto |
+| `ruff check` y `ruff format --check` | «All checks passed!»; 317 ficheros con formato | 0 incidencias | `PASS` propuesto |
+| `mypy` | «no issues found in 31 source files» | 0 errores | `PASS` propuesto |
+| Motor frente a la línea base | 57 / 13 / 163 / 12 / 4, igual que la base | no empeorar | `PASS` propuesto |
+| Duplicación fuera del motor | 0 bloques de 8 líneas o más | 0 | `PASS` propuesto |
+| Sintaxis de JavaScript | 19 scripts, todos válidos | todos | `PASS` propuesto |
+| Dependencias (`pip-audit`) | «No known vulnerabilities found» | 0 conocidas | `PASS` propuesto |
+| Licencias | 43 componentes, 43 con licencia admitida | todas | `PASS` propuesto |
+| SBOM | «L’inventari de components és vigent» | vigente | `PASS` propuesto |
+| Build reproducible | Dos construcciones, misma huella (§7) | idéntica | `PASS` propuesto |
+| CI en GitHub | **No ejecutado** | — | `PENDING` (depende de Q-044) |
+| Python 3.9 y Linux | **No medidos** | — | `PENDING` |
 
-| Métrica | Valor |
-|---|---|
-| Tests ejecutados | 195 |
-| Pasados | 195 |
-| Fallidos | 0 |
-| Errores | 0 |
-| Omitidos (`skip`) | 0 |
-| Duración (unittest) | 94,323 s (1 min 36 s de reloj) |
-| Resultado | `OK`, código de salida 0 |
+## 3. Resultados de las pruebas por tipo
 
-Fuente: ejecución local, 2026-12-06, Windows 11, Python 3.12.10, node 24.15.0; líneas finales de la salida: «Ran 195 tests in 94.323s» y «OK». La batería se ejecutó dos veces más bajo `trace` (§3) con el mismo resultado: 195 tests, `OK` (206,167 s y 233,386 s).
+La batería es una sola ejecución: 545 pruebas, todas bien. **El resultado no se obtuvo por tipo**: unittest dio un total. El reparto por tipo es el recuento de pruebas de los ficheros que `docs/specs/estrategia_testing.md` §3 asigna a cada tipo, y «superadas» vale lo mismo que «ejecutadas» porque no hubo ningún fallo ni error ni prueba omitida (la salida termina en `OK`, sin `skipped=`).
 
-En `tests/` hay 195 métodos `def test_` y ningún marcador `skip` ni `expectedFailure` (búsqueda con `grep` sobre `tests/*.py`, ejecución local). Varios tests agrupan casos con `subTest` (por ejemplo `tests/test_exemples.py:14-19` y `tests/test_pipeline.py:69-75`); unittest los cuenta como un solo test.
+| Tipo (estrategia §3) | Tipo del `CA` en el resumen | Ficheros | Ejecutadas | Superadas | Fallidas |
+|---|---|---:|---:|---:|---:|
+| Unitaria (módulos del motor y contratos de entrada) | Unit (CA-001…CA-019, CA-025) | 20 | 150 | 150 | 0 |
+| Integración: línea de órdenes y ejemplos | Integración (CA-008, CA-020) | 2 | 14 | 14 | 0 |
+| Integración: HTTP contra un servidor real en un puerto libre | Integración (CA-027…CA-029) | 5 | 107 | 107 | 0 |
+| Integración: páginas con DOM simulado bajo `node` | Integración, DOM simulado (CA-021…CA-023, CA-026) | 11 | 124 | 124 | 0 |
+| E2E: sitio construido y motor con el intérprete real bajo `node` (no es un navegador) | E2E (CA-024, CA-026) | 2 | 35 | 35 | 0 |
+| Operación: copia, restauración y prueba de humo contra un servidor local | Integración y E2E local (CA-030, CA-031) | 2 | 39 | 39 | 0 |
+| Accesibilidad (subconjunto comprobable de WCAG 2.1 AA) | Sin CA; RNF-006 | 1 | 23 | 23 | 0 |
+| Configuración y herramientas de desarrollo (leen los flujos, `railpack.json`, simulan `ruff`, `mypy`…) | Sin CA; RNF-008, INT-001 | 3 | 53 | 53 | 0 |
+| **Total** | | **46** | **545** | **545** | **0** |
 
-### 2.2. Por fichero de test
+- **Evolución de la batería** (logs de las tareas): 338 pruebas en `73e21de` (`docs/specs/estrategia_testing.md:10`); 430 tras `T-009` (`docs/logs/T-009_20261214-2257.md:71`); 543 tras `T-012` (log de `T-012`); 537 tras `T-013` (`docs/logs/T-013_20261214-2345.md:92`); 534 en la copia limpia de `75224f2`; 545 en `44207d0` (medición del agente que coordina, §1). La cifra de 534 es la de la copia limpia de `75224f2` (`docs/generada/informe_limpieza.md:20`).
+- **Fuera de la batería:** `tests/performance/carrega.py` (medida de carga, `T-007`) se ejecuta aparte y no cuenta; su informe es `T-F06-04`.
+- **Pruebas que necesitan el intérprete del navegador y `node`:** con `CEDIAL_EXIGEIX_PYODIDE=1` omitirlas es un error (`tests/test_motor_navegador.py:37`, `:434`); sin la variable se omiten. En la medición congelada estaban presentes y no se omitió ninguna.
+- **Clasificación por tipo en el código:** no existe (todas comparten carpeta y ejecutor); la de arriba es de este informe. Lo mismo que el borrador del 2026-12-06 decía, ahora con la estrategia aprobable como guía.
 
-Tipo de ejecución: **M** = llama al motor Python en el mismo proceso; **N** = ejecuta con `node` el JavaScript real de las herramientas HTML sobre un DOM simulado; **C** = lanza la CLI en un subproceso; **E** = comprueba el texto de un fichero.
+## 4. Cobertura
 
-| Fichero | Tests | Pasados | Tipo | Clase de test |
-|---|---:|---:|---|---|
-| `tests/test_cli.py` | 2 | 2 | C | `tests/test_cli.py:20` |
-| `tests/test_escapament_html.py` | 2 | 2 | N | `tests/test_escapament_html.py:46` |
-| `tests/test_exemples.py` | 4 | 4 | M | `tests/test_exemples.py:10` |
-| `tests/test_formulari.py` | 6 | 6 | E | `tests/test_formulari.py:11` |
-| `tests/test_formulari_respostes.py` | 5 | 5 | N | `tests/test_formulari_respostes.py:89` |
-| `tests/test_formulari_revisor.py` | 9 | 9 | N + M | `tests/test_formulari_revisor.py:116` |
-| `tests/test_guia_revisor.py` | 6 | 6 | N + subproceso Python | `tests/test_guia_revisor.py:13` |
-| `tests/test_m00.py` | 2 | 2 | M | `tests/test_m00.py:12` |
-| `tests/test_m01.py` | 3 | 3 | M | `tests/test_m01.py:11` |
-| `tests/test_m02.py` | 3 | 3 | M | `tests/test_m02.py:23` |
-| `tests/test_m03.py` | 3 | 3 | M | `tests/test_m03.py:20` |
-| `tests/test_m04.py` | 7 | 7 | M | `tests/test_m04.py:13` |
-| `tests/test_m05.py` | 22 | 22 | M | `tests/test_m05.py:15` |
-| `tests/test_m06.py` | 23 | 23 | M + C (1 test) | `tests/test_m06.py:15` |
-| `tests/test_m07.py` | 14 | 14 | M + C (1 test) | `tests/test_m07.py:33` |
-| `tests/test_m08.py` | 11 | 11 | M | `tests/test_m08.py:40` |
-| `tests/test_m09.py` | 6 | 6 | M | `tests/test_m09.py:44` |
-| `tests/test_m10.py` | 4 | 4 | M | `tests/test_m10.py:11` |
-| `tests/test_m11.py` | 3 | 3 | M | `tests/test_m11.py:59` |
-| `tests/test_m12.py` | 3 | 3 | M | `tests/test_m12.py:24` |
-| `tests/test_m13.py` | 3 | 3 | M | `tests/test_m13.py:30` |
-| `tests/test_m14.py` | 6 | 6 | M | `tests/test_m14.py:18` |
-| `tests/test_m15.py` | 9 | 9 | M | `tests/test_m15.py:26` |
-| `tests/test_m16.py` | 5 | 5 | M | `tests/test_m16.py:29` |
-| `tests/test_m17.py` | 2 | 2 | M | `tests/test_m17.py:7` |
-| `tests/test_m18.py` | 2 | 2 | M | `tests/test_m18.py:7` |
-| `tests/test_pipeline.py` | 7 | 7 | N + M | `tests/test_pipeline.py:42` |
-| `tests/test_portal.py` | 7 | 7 | M + N (1 test) | `tests/test_portal.py:50` |
-| `tests/test_revisor_actors.py` | 6 | 6 | N + M | `tests/test_revisor_actors.py:41` |
-| `tests/test_revisor_exportacions.py` | 10 | 10 | N + M | `tests/test_revisor_exportacions.py:119` |
-| **Total** | **195** | **195** | | |
+Medida con `coverage` 7.18.0, de **líneas y ramas** (`branch = true`, `pyproject.toml:80`), sobre `motor_cedial/` y `portal/` (`pyproject.toml:82`), con los subprocesos incluidos (`patch = ["subprocess"]`, `pyproject.toml:84`). Ejecución: la batería entera dentro de `python scripts/qualitat.py cobertura`.
 
-Fuente del recuento: salida de `python -m unittest discover -s tests -v` (ejecución local, 2026-12-06, Windows 11, Python 3.12.10, node 24.15.0), agrupando las líneas «... ok» por módulo.
+**Global: 95,0 %** (3944 sentencias, 170 sin ejecutar; 1232 ramas, 83 parciales) frente a ≥ 80 %: cumple.
 
-### 2.3. Por tipo de test (unitario / integración / E2E)
+### 4.1. Lógica crítica (≥ 90 % por fichero)
 
-Clasificación de los tests por tipo: No encontrado en el código ni en specs. El repo solo distingue «Proves unitàries i de regressió» (`MANUAL-CEDIAL.md:78`) y todos los tests comparten carpeta y ejecutor. Agrupación de hecho, por cómo se ejecutan (tabla anterior):
+Definición: los módulos M05 a M12 (`RF-006…RF-013`), la línea de órdenes que verifica los paquetes (`motor_cedial/__main__.py`, `RF-025`) y el servidor que guarda el expediente (`portal/serveix.py`, `RF-027`) (`scripts/qualitat.py:52-57`; `docs/specs/estrategia_testing.md` §5). La lista de requisitos críticos es propuesta (Q-006, Q-034).
 
-- 131 tests en los 19 ficheros `test_m00.py`–`test_m18.py`, sobre el motor en proceso; dos de ellos lanzan además la CLI (`tests/test_m06.py:195-207`, `tests/test_m07.py:159-167`).
-- 52 tests en los 8 ficheros que ejecutan JavaScript con `node` (por ejemplo `tests/test_escapament_html.py:49`, `tests/test_revisor_exportacions.py:122`, `tests/test_pipeline.py:38`).
-- 12 tests restantes: CLI (2), ejemplos y salidas publicadas (4) y texto del formulario (6).
-- Tests en un navegador real, de rendimiento, de carga o de accesibilidad: No encontrado en el código ni en specs. Los tests de las herramientas HTML usan un DOM simulado, no un navegador (`tests/test_formulari_respostes.py:3-4`, `tests/test_revisor_exportacions.py:3-4`).
+| Fichero | Cobertura | Sentencias | Sin ejecutar | Ramas parciales | Líneas sin ejecutar |
+|---|---:|---:|---:|---:|---|
+| `motor_cedial/m05.py` | 95,2 % | 270 | 11 | 8 | 109, 117, 121, 157, 206-207, 214, 238-240, 286 |
+| `motor_cedial/m06.py` | 92,4 % | 298 | 20 | 11 | 45, 60, 67, 223-225, 245-247, 259-261, 264, 283, 316, 318, 327-328, 343-344 |
+| `motor_cedial/m07.py` | 97,2 % | 160 | 3 | 3 | 27, 31, 37, 74->76 |
+| `motor_cedial/m08.py` | 94,6 % | 137 | 5 | 5 | 27, 34, 38, 45, 97->99, 138 |
+| `motor_cedial/m09.py` | 93,9 % | 165 | 7 | 7 | 102, 108, 111, 113, 122, 134, 146 |
+| `motor_cedial/m10.py` | 97,5 % | 55 | 1 | 1 | 19, 40->42 |
+| `motor_cedial/m11.py` | 100,0 % | no listado por la herramienta | 0 | 0 | — |
+| `motor_cedial/m12.py` | 100,0 % | no listado por la herramienta | 0 | 0 | — |
+| `motor_cedial/__main__.py` | 97,5 % | 119 | 2 | 2 | 29, 55->40, 66 |
+| `portal/serveix.py` | 98,1 % | 688 | 12 | 5 | 81, 346, 352-354, 648->650, 733-734, 758, 806, 946-951, 1194 |
 
-### 2.4. CI de este commit
+Los 10 ficheros pasan el umbral; el más bajo es `motor_cedial/m06.py` (92,4 %). `m11` y `m12` estaban en 88,0 % y 88,1 % cuando la puerta nacía en rojo (`docs/auditorias/T-F04-07.md:276`, H-02); `T-008` los llevó a 100 % solo con pruebas (`docs/logs/T-008_20261214-2258.md`).
 
-El workflow «Proves» ejecuta la batería en cuatro combinaciones (`.github/workflows/tests.yml:22-26`) en cada pull request y en cada push a `main` (`.github/workflows/tests.yml:3-6`). Para `4de2ff5` (ejecuciones n.º 47532555492, «Proves», y n.º 47532555493, «Portal»): las cuatro combinaciones terminaron en `SUCCESS`; el job «Construeix el lloc» del workflow «Portal» terminó en `SUCCESS` y «Publica a GitHub Pages» en `SKIPPED` (GitHub, PR #3, consultado el 2026-12-06).
+### 4.2. Resto de ficheros medidos
 
-## 3. Cobertura (n.º 50)
+| Fichero | Cobertura | Sentencias | Sin ejecutar | Líneas sin ejecutar |
+|---|---:|---:|---:|---|
+| `motor_cedial/m00.py` | 95,2 % | 36 | 2 | 26-27 |
+| `motor_cedial/m01.py` | 95,9 % | 45 | 2 | 25-26 |
+| `motor_cedial/m02.py` | 97,2 % | 58 | 2 | 27-28 |
+| `motor_cedial/m03.py` | 95,5 % | 68 | 3 | 26-27, 32 |
+| `motor_cedial/m04.py` | 97,8 % | 75 | 2 | 25-26 |
+| `motor_cedial/m13.py` | 87,4 % | 123 | 11 | 39-40, 45, 106->108, 115, 117, 121, 123, 132, 142, 146-147, 150->152 |
+| `motor_cedial/m14.py` | 93,0 % | 35 | 2 | 21, 41 |
+| `motor_cedial/m15.py` | 88,6 % | 100 | 9 | 24-25, 51-52, 74, 76, 85-88 |
+| `motor_cedial/m16.py` | 98,2 % | 51 | 1 | 22 |
+| `motor_cedial/m17.py` | 96,8 % | 27 | 1 | 16 |
+| `motor_cedial/m18.py` | 94,2 % | 44 | 2 | 16, 43 |
+| `portal/auditoria.py` | 89,1 % | 116 | 12 | 124-125, 145-146, 148, 207, 209-215 |
+| `portal/construeix.py` | 84,9 % | 128 | 19 | 38, 117, 199, 200->204, 246-276 |
+| `portal/copia.py` | 97,0 % | 352 | 10 | 171-172, 180-181, 263, 276, 281->294, 375-379 |
+| `portal/expedient_demo.py` | 97,7 % | 80 | 1 | 17 |
+| `portal/fum.py` | 93,7 % | 362 | 17 | 56, 263, 275, 284, 317, 328, 338, 340, 365-366, 375, 377-378, 444, 467, 479, 490 |
+| `portal/obte_pyodide.py` | 88,1 % | 85 | 13 | 129-144 |
 
-### 3.1. Método
+La herramienta no lista 4 ficheros porque están al 100 % (`4 files skipped due to complete coverage`); entre ellos están `m11` y `m12`. Cinco ficheros quedan por debajo del 90 % sin incumplir nada, porque no son lógica crítica: `portal/construeix.py` 84,9 %, `motor_cedial/m13.py` 87,4 %, `portal/obte_pyodide.py` 88,1 %, `motor_cedial/m15.py` 88,6 % y `portal/auditoria.py` 89,1 %. Si se ampliara la lista de críticos (Q-034), `m13` y `m15` y `auditoria.py` no pasarían.
 
-`coverage.py` no está instalado (`python -m coverage --version` → «No module named coverage») y no se instaló. Se midió cobertura **de líneas** con el módulo `trace` de la biblioteca estándar, en dos ejecuciones:
+### 4.3. Exclusiones y lo que la cobertura no mide, con su justificación
 
-```sh
-# Ejecución A (la indicada): ignora la biblioteca estándar
-python -m trace --count --summary --missing -C <tmp>/cov --ignore-dir '$prefix' --module unittest discover -s tests
-# Ejecución B: sin --ignore-dir (traza también la biblioteca estándar)
-python -m trace --count --summary --missing -C <tmp>/cov2 --module unittest discover -s tests
-```
+| Qué no se mide | Dónde se declara | Justificación | Riesgo |
+|---|---|---|---|
+| `scripts/` (herramientas de desarrollo) | `pyproject.toml:82` | No son la aplicación. Tienen pruebas propias (`tests/test_qualitat.py`, `tests/test_sbom.py`) pero quedan fuera de la medida (Q-076) | Bajo |
+| Las líneas `if __name__ == "__main__":` | `pyproject.toml:92` | Solo arrancan el programa; los subprocesos de las pruebas sí se miden | Ninguno |
+| El JavaScript de las páginas y de `motor/` | ADR-010 (propuesto); `docs/specs/estrategia_testing.md` §5 | No hay herramienta de cobertura de JavaScript en el proyecto; se prueba ejecutándolo bajo `node`. Incluye el código de `RF-026` (crítico) | **Medio:** el código crítico del navegador no tiene cifra (hueco H-3 de la matriz de trazabilidad) |
+| `tests/performance/` | estrategia §5 | Guion de medida, fuera de la batería | Bajo |
+| Cualquier ejecución en un navegador real | `docs/specs/estrategia_testing.md` §1 | No hay ninguna prueba automática en un navegador real | **Medio** (H-2 de la matriz) |
+| Cobertura de ramas de `motor_cedial/` | no excluida | Sí se mide: 95,0 % global incluye ramas | — |
 
-Fuente: ejecución local, 2026-12-06, Windows 11, Python 3.12.10, node 24.15.0. `'$prefix'` lo expande el propio `trace` al directorio de la biblioteca estándar. Ambas terminaron con código 0 en unos 3,5 y 4 minutos. Los ficheros `.cover` se escribieron fuera del repo; dentro no quedó ninguno.
+No hay ficheros sacados de la medida con `omit`; la lista de fuentes es `motor_cedial` y `portal` (`pyproject.toml:82`).
 
-**Por qué hay dos ejecuciones.** En la ejecución A, `motor_cedial/__init__.py`, `motor_cedial/__main__.py` y `portal/__init__.py` no aparecen en el resumen ni generan `.cover`, aunque los tests sí los ejecutan en proceso (`tests/actualitza_exemples.py:22`, `portal/construeix.py:26`, `portal/expedient_demo.py:110`). Es un límite de `trace`: decide qué ignorar por el nombre base del módulo y lo memoriza, de modo que al ignorar `__init__` y `__main__` de la biblioteca estándar ignora también los del repo (el propio fuente de `trace` lo avisa: «_modname() doesn't work right for packages»). La ejecución B no ignora nada y sí los mide. Para los otros 21 ficheros, A y B dan exactamente las mismas cifras línea a línea. La tabla usa la ejecución B.
+## 5. Linter, tipos y análisis estático
 
-El resumen de `trace` trunca el porcentaje a entero; los porcentajes de la tabla se recalcularon desde los `.cover` (líneas con contador frente a líneas marcadas `>>>>>>`).
+### 5.1. Resultados por severidad
 
-### 3.2. Resultado por fichero (`motor_cedial/` y `portal/`)
+| Herramienta | Qué comprueba | Críticas / errores | Altas | Medias | Bajas | Cómo se obtiene |
+|---|---|---:|---:|---:|---:|---|
+| `ruff check` (`E4`, `E7`, `E9`, `F`, `B`, `S`, `C901`, `PLR0915`, `PLE`, `RUF100`) | Sintaxis, `pyflakes`, errores probables (`flake8-bugbear`), seguridad (`bandit`, reglas `S`), complejidad ≤ 15, ≤ 50 sentencias, errores de `pylint`, supresiones sobrantes (`pyproject.toml:27`) | 0 | 0 | 0 | 0 | «All checks passed!» |
+| `ruff format --check` | Formato (excluye `motor_cedial/`, ADR-004) | — | — | — | — | 317 ficheros ya con formato |
+| `mypy` | Tipos de `motor_cedial`, `portal` y `scripts` (31 ficheros) | 0 | — | — | — | «Success: no issues found in 31 source files» |
+| `pylint` (solo `duplicate-code`) | Bloques repetidos de 8 líneas o más fuera del motor | 0 | — | — | — | 0 bloques |
+| `node --check` | Sintaxis de todo el JavaScript, también el que va dentro de las páginas | 0 | — | — | — | 19 scripts |
 
-| Fichero | Líneas ejecutables | Ejecutadas | % líneas |
+Las herramientas no clasifican por severidad: devuelven incidencias o no. Aquí no hay ninguna, así que todas las columnas de severidad valen 0. El análisis estático de seguridad que se ha ejecutado es el de las reglas `S` de `ruff` (equivalente a `bandit`).
+
+### 5.2. Motor: línea base que no puede empeorar
+
+El texto de `motor_cedial/` forma parte de la huella de cada resultado (ADR-004): no se reformatea, no se anota con tipos y no se refactoriza; sus medidas no pueden empeorar (`scripts/qualitat.py:59-70`).
+
+| Medida | Hoy | Línea base | Umbral del resto del código |
 |---|---:|---:|---:|
-| `motor_cedial/__init__.py` | 2 | 2 | 100,0 |
-| `motor_cedial/__main__.py` | 79 | 57 | 72,2 |
-| `motor_cedial/m00.py` | 50 | 48 | 96,0 |
-| `motor_cedial/m01.py` | 46 | 44 | 95,7 |
-| `motor_cedial/m02.py` | 83 | 81 | 97,6 |
-| `motor_cedial/m03.py` | 71 | 68 | 95,8 |
-| `motor_cedial/m04.py` | 80 | 78 | 97,5 |
-| `motor_cedial/m05.py` | 312 | 301 | 96,5 |
-| `motor_cedial/m06.py` | 349 | 328 | 94,0 |
-| `motor_cedial/m07.py` | 185 | 182 | 98,4 |
-| `motor_cedial/m08.py` | 142 | 137 | 96,5 |
-| `motor_cedial/m09.py` | 179 | 172 | 96,1 |
-| `motor_cedial/m10.py` | 53 | 52 | 98,1 |
-| `motor_cedial/m11.py` | 174 | 160 | 92,0 |
-| `motor_cedial/m12.py` | 170 | 157 | 92,4 |
-| `motor_cedial/m13.py` | 157 | 146 | 93,0 |
-| `motor_cedial/m14.py` | 37 | 35 | 94,6 |
-| `motor_cedial/m15.py` | 109 | 100 | 91,7 |
-| `motor_cedial/m16.py` | 52 | 51 | 98,1 |
-| `motor_cedial/m17.py` | 28 | 27 | 96,4 |
-| `motor_cedial/m18.py` | 45 | 43 | 95,6 |
-| `portal/__init__.py` | 1 | 1 | 100,0 |
-| `portal/construeix.py` | 74 | 59 | 79,7 |
-| `portal/expedient_demo.py` | 159 | 156 | 98,1 |
+| Complejidad ciclomática de la función mayor | 57 | 57 | 15 |
+| Funciones por encima de 15 | 13 | 13 | 0 |
+| Sentencias de la función mayor | 163 | 163 | 50 |
+| Funciones por encima de 50 sentencias | 12 | 12 | 0 |
+| Bloques repetidos de 8 líneas o más | 4 | 4 | 0 |
 
-| Agregado (ponderado por líneas) | Líneas ejecutables | Ejecutadas | % líneas |
-|---|---:|---:|---:|
-| Módulos del motor `m00.py`–`m18.py` | 2 322 | 2 210 | 95,18 |
-| `motor_cedial/` completo | 2 403 | 2 269 | 94,42 |
-| `portal/` completo | 234 | 216 | 92,31 |
-| **Global `motor_cedial/` + `portal/`** | **2 637** | **2 485** | **94,24** |
+El motor incumple por diseño los umbrales de calidad que se exigen al resto: es una **excepción declarada** (ADR-004, propuesto), no un incumplimiento oculto. Su corrección exige una versión nueva del motor.
 
-Qué queda sin ejecutar en proceso: los puntos de entrada de línea de órdenes (`motor_cedial/__main__.py:73-93`, `portal/construeix.py:107-119`), ramas de error de paquete (`motor_cedial/m05.py:109`, `motor_cedial/m06.py:45`, `motor_cedial/m00.py:26-27`) y ramas de regla sin caso de test (`motor_cedial/m05.py:206-207`, `motor_cedial/m06.py:223-225`, `motor_cedial/m11.py:124-132`, `motor_cedial/m15.py:74-76`).
+### 5.3. Exclusiones de la configuración y su justificación
 
-### 3.3. Límites de la medición
-
-1. **No mide ramas.** Es cobertura de líneas. En `motor_cedial/` y `portal/` hay 145 líneas físicas con más de una sentencia y 507 expresiones condicionales u operadores booleanos (recuento con `ast`, ejecución local, 2026-12-06, Windows 11, Python 3.12.10, node 24.15.0); una línea cuenta como cubierta aunque solo se recorra una de sus ramas. Ejemplos: `motor_cedial/m15.py:74` (tres sentencias en una línea), `motor_cedial/m10.py:57` y `motor_cedial/m08.py:141` (una línea de 1 194 caracteres). La cifra de líneas sobreestima la cobertura real de decisiones.
-2. **No cuenta los subprocesos.** La CLI se prueba lanzando `python -m motor_cedial` en otro proceso (`tests/test_cli.py:15-17`); por eso `main()` figura como no ejecutada (`motor_cedial/__main__.py:73-93`) aunque cuatro tests la ejercitan. Lo mismo ocurre con `revisor/genera-guia.py`, que solo se ejecuta en subproceso (`tests/test_guia_revisor.py:15-16`) y queda sin medir.
-3. **No mide JavaScript.** La lógica de `formulari/index.html`, `revisor/index.html`, `pipeline/index.html`, `demo/index.html` y los seis `.js` de `revisor/` la ejecutan 52 tests con `node`, pero su cobertura no se mide en absoluto. Herramienta de cobertura de JavaScript: No encontrado en el código ni en specs.
-4. **El ámbito lo fija este informe, no el repo.** Configuración de cobertura (ámbito, exclusiones, umbral): No encontrado en el código ni en specs. Quedan fuera de la tabla `build_patient_discovery_dictamen.py` y `build_veuclin_cat_dictamen.py` (788 líneas ejecutables que ningún test importa) y `revisor/genera-guia.py` (119). Si se contaran con cero líneas ejecutadas, el global de Python bajaría a 2 485 de 3 544 líneas, un 70,12 %.
-5. **Herramienta distinta de la habitual.** `trace` cuenta como ejecutable la línea del docstring de módulo y no admite configuración de exclusiones; las cifras no son comparables una a una con las de `coverage.py`.
-6. **No se mide en CI.** El workflow solo ejecuta los tests (`.github/workflows/tests.yml:27-37`); no hay informe de cobertura como artefacto.
-
-### 3.4. Comparación con los umbrales de Kodex
-
-| Umbral | Medido | ¿Se alcanza? |
+| Exclusión | Dónde | Justificación |
 |---|---|---|
-| Global ≥ 80 % | 94,24 % de líneas en `motor_cedial/` + `portal/` | Sí para ese ámbito y solo en líneas. No se puede afirmar para el producto completo: el JavaScript no se mide y, con todos los `.py` del repo, la cifra sería 70,12 %. |
-| Lógica crítica ≥ 90 % | Cada módulo `m00.py`–`m18.py` está entre 91,7 % y 98,4 % de líneas; conjunto 95,18 % | Sí en líneas, módulo a módulo. Definición de «lógica crítica» en el repo: No encontrado en el código ni en specs. Sin cobertura de ramas no se puede afirmar el umbral en sentido estricto. |
-| Exclusiones justificadas | No hay exclusiones declaradas | Las exclusiones de hecho son las del punto 4 de §3.3. |
+| `motor_cedial/*.py` fuera del formateo | `pyproject.toml:17` | Cambiar el formato cambia la huella de todos los resultados publicados (ADR-004) |
+| `motor_cedial/*.py`: `C901`, `PLR0915`, `E401`, `E701`, `E702`, `E731` | `pyproject.toml:40` | Complejidad y estilo: se vigila con la línea base de §5.2. Medido en la limpieza: 142 `E702`, 63 `E701`, 13 `C901`, 12 `PLR0915`, 6 `E401` y 1 `E731` en el motor (`docs/generada/informe_limpieza.md:36`) |
+| `m08` `F401`, `m10` `F841`, `m13` `F841` | `pyproject.toml:41-43` | Importación y variables sin uso en el motor, anotadas para su próxima versión |
+| `tests/*.py`: `S101`, `S311`, `S603`, `S607`, `C901`, `PLR0915` | `pyproject.toml:46` | Las pruebas usan `assert`, lanzan procesos y tienen datos complejos |
+| `mypy` con `check_untyped_defs = false` en el motor; `call-overload` desactivado en `m06` | `pyproject.toml:64-77` | El motor no lleva anotaciones y no se le pueden añadir |
+| `mypy` con `python_version = "3.10"` | `pyproject.toml:50` | `mypy` ya no admite 3.9 como objetivo; que el código funciona en 3.9 lo debe comprobar la batería en CI, que **no se ha ejecutado** (§8) |
+| `E501` (longitud de línea 120) no está activada | `pyproject.toml:7-9` | El formateador ajusta a 120 pero nada falla por una línea larga: la regla se reescribió en `T-010` en lugar de endurecerla (Q-077) |
+| Anotaciones de tipos exigidas solo en `scripts/` | `pyproject.toml:70-71` | `portal/` tiene 110 funciones sin anotar (`docs/logs/T-010_20261214-2337.md`, «Qué tienes que revisar»; Q-077) |
+| `tests/` sin umbral de complejidad | `pyproject.toml:46` | RNF-008 fija ≤ 30 y nada lo comprueba (Q-021) |
 
-## 4. Linter, formatter, tipos y análisis estático (n.º 51)
+## 6. Dependencias, licencias e inventario
 
-### 4.1. Configuración en el repo
-
-Se buscaron, entre los 342 ficheros versionados (`git ls-files`, ejecución local): `pyproject.toml`, `setup.cfg`, `setup.py`, `.flake8`, `ruff.toml`, `mypy.ini`, `tox.ini`, `.pylintrc`, `.eslintrc*`, `eslint.config.*`, `package.json`, `.pre-commit-config.yaml`, `.editorconfig`, `.prettierrc`, `.coveragerc`, `requirements*.txt`. Resultado: ninguno existe.
-
-- Linter, formatter, comprobación de tipos y análisis estático configurados: No encontrado en el código ni en specs.
-- Lo más parecido son comentarios `# noqa: E402` en dos ficheros (`portal/construeix.py:26-27`, `tests/actualitza_exemples.py:22-23`), sin herramienta que los interprete.
-
-### 4.2. En CI
-
-El workflow de tests tiene cuatro pasos: checkout, Python, Node y la batería (`.github/workflows/tests.yml:27-37`). El del portal construye el sitio (`.github/workflows/portal.yml:31-32`). Ninguno ejecuta linter, tipos, análisis estático, escaneo de dependencias ni de secretos: No encontrado en el código ni en specs.
-
-### 4.3. Herramientas disponibles en el entorno
-
-`python -m pyflakes --version`, `ruff`, `mypy`, `flake8`, `pylint`, `pycodestyle`, `bandit` y `black` devolvieron «No module named …»; `eslint` no está en el `PATH` (ejecución local, 2026-12-06, Windows 11, Python 3.12.10, node 24.15.0). No se instalaron. **No hay análisis estático configurado ni disponible.**
-
-### 4.4. Comprobaciones hechas con lo disponible
-
-| Comando | Resultado | Qué demuestra |
+| Comprobación | Resultado | Cómo |
 |---|---|---|
-| `python -m compileall -q motor_cedial portal tests` | código 0, sin salida | Todo el Python de esas carpetas compila (sintaxis). |
-| `python -W error -m compileall -q -f motor_cedial portal tests` | código 0, sin salida | Compila sin `SyntaxWarning`. |
-| `python -W error -c "import motor_cedial"` | código 0, sin salida | El paquete se importa sin avisos. |
-| `python -m py_compile build_patient_discovery_dictamen.py build_veuclin_cat_dictamen.py revisor/genera-guia.py` | código 0 | El resto del Python compila. |
-| `node --check` sobre los seis `revisor/*.js` | código 0 en los seis | Sintaxis JavaScript válida. |
+| Vulnerabilidades conocidas de las herramientas de desarrollo | «No known vulnerabilities found» | `pip-audit` 2.10.1; necesita red, se ejecutó con ella |
+| Licencias | 43 componentes, 43 con licencia admitida | `scripts/qualitat.py llicencies` (incluye Pyodide 314.0.8, MPL-2.0, y las herramientas) |
+| SBOM | Vigente: coincide con `docs/generada/sbom.json` (CycloneDX 1.5, 43 componentes) | `scripts/sbom.py`; el inventario declara su alcance desde `T-010` |
+| Dependencias de la aplicación | Ninguna: solo biblioteca estándar (ADR-007) | `requirements-dev.in` solo lista herramientas |
 
-Fuente: ejecución local, 2026-12-06, Windows 11, Python 3.12.10, node 24.15.0. Son comprobaciones de sintaxis e importación: **no sustituyen** a un linter, a un comprobador de tipos ni a un análisis de seguridad. No se puede informar de hallazgos «por severidad» porque no se ha ejecutado ningún analizador.
+Límites: el SBOM no incluye el intérprete de Python ni `node` (H-23 de `T-F04-07`; Q-079); `pip-tools` no está fijado y `railpack.json` no fija versiones exactas (Q-079). Las huellas de las acciones de GitHub están fijadas por commit desde `T-010`, pero nadie actualizará las versiones (Q-078).
 
-### 4.5. Indicadores de formato medidos
+## 7. Build reproducible y versión del artefacto
 
-Sobre las 3 056 líneas físicas de `motor_cedial/` y `portal/`: 255 superan 120 caracteres y 60 superan 200; la más larga tiene 1 194 (`motor_cedial/m08.py:141`), seguida de `motor_cedial/m04.py:88` con 1 049 (recuento con Python, ejecución local, 2026-12-06, Windows 11, Python 3.12.10, node 24.15.0). Es coherente con la ausencia de formatter. Anotaciones de tipos y umbral de complejidad: No encontrado en el código ni en specs.
+El artefacto es el sitio que construye `python portal/construeix.py` (`portal/construeix.py:213`). La versión es el identificador que se le pasa con `--versio`, que queda escrita en `demo/dades.js` y en `motor/paquet.json` del sitio (`portal/construeix.py:153`, `:182`); si no se da, el servidor deriva un nombre de las huellas de los ficheros (`portal/serveix.py:267-272`).
 
-## 5. Build reproducible y artefacto versionado (n.º 48)
-
-### 5.1. Qué hay
-
-- **Sin dependencias que instalar.** El motor usa solo la biblioteca estándar con Python 3.9 o posterior (`motor_cedial/README.md:5`, `MANUAL-CEDIAL.md:229`); el CI no tiene paso de instalación (`.github/workflows/tests.yml:27-37`).
-- **Finales de línea fijados** para que las huellas no dependan del sistema (`.gitattributes:1-3`), con Windows en la matriz de CI para comprobarlo (`.github/workflows/tests.yml:18-19`).
-- **Huellas de los paquetes.** Cada módulo tiene un lock con el SHA-256 de sus ficheros (`motor_cedial/paquet-m05.lock.json:5-38`) y el motor se detiene si alguno cambia (`motor_cedial/m05.py:118-123`); hay tests de ello (`tests/test_m05.py:142-153`, `tests/test_m07.py:147-157`).
-- **Resultados reproducibles.** Cada resultado incluye las huellas de la entrada, del paquete y del código del motor (`motor_cedial/m05.py:307-309`); la serialización ordena las claves (`motor_cedial/__main__.py:24-25`) y escribe en UTF-8 con LF (`motor_cedial/__main__.py:69-71`). Tests de determinismo y de ausencia de red: `tests/test_m05.py:64-73`, `tests/test_m07.py:140-145`, `tests/test_m14.py:56-57`.
-- **Salidas de ejemplo reproducibles.** Un test recalcula las 11 salidas publicadas y exige igualdad exacta (`tests/test_exemples.py:25-30`, `tests/actualitza_exemples.py:31-43`) y otro que no contengan rutas de máquina (`tests/test_exemples.py:32-36`).
-- **Portal reproducible.** Un test construye el sitio dos veces y compara todos los ficheros byte a byte (`tests/test_portal.py:100-109`); otro exige que el sitio contenga solo la lista cerrada y la demostración (`tests/test_portal.py:62-70`). El CI construye el sitio en cada pull request (`.github/workflows/portal.yml:31-32`).
-- **Comprobación adicional de este informe.** `python portal/construeix.py --sortida <tmp>/sitio_a --versio 4de2ff5` y lo mismo en `<tmp>/sitio_b`: «70 fitxers» en ambas; 72 ficheros en disco (los 70 más los dos marcadores de `portal/construeix.py:96-97`), 984 903 bytes, y manifiestos de ruta + SHA-256 idénticos (ejecución local, 2026-12-06, Windows 11, Python 3.12.10, node 24.15.0).
-
-### 5.2. Qué no hay
-
-- **Versión única del producto.** Hay varias y no coinciden: `motor_cedial/__init__.py:2` declara `'0.1.0'`, igual que el título de `motor_cedial/README.md:1`, mientras cada módulo lleva la suya (`motor_cedial/m05.py:10` `'0.2.0'`, `motor_cedial/m04.py:8` `'0.3.0'`, `motor_cedial/m12.py:11` `'0.1.1'`) y cada lock otra (`motor_cedial/paquet-m05.lock.json:2`). Ningún código lee `__version__` (búsqueda con `grep`, ejecución local).
-- **Paquete instalable** (metadatos de empaquetado, wheel, imagen): No encontrado en el código ni en specs. El manual lo describe solo como posibilidad futura (`MANUAL-CEDIAL.md:371-383`).
-- **Etiquetas y releases:** 0 etiquetas git (`git tag`, ejecución local) y 0 releases (GitHub, API del repositorio, consultado el 2026-12-06).
-- **Artefacto publicado por el CI:** 0 artefactos en GitHub Actions (GitHub, API del repositorio, consultado el 2026-12-06). El único paso que sube un artefacto es condicional a que GitHub Pages esté activado (`.github/workflows/portal.yml:48-52`) y no se ha ejecutado: el job de publicación quedó en `SKIPPED` (GitHub, PR #3, consultado el 2026-12-06). La propia PR declara «No verificat: la publicació real a GitHub Pages» (GitHub, PR #3, consultado el 2026-12-06).
-- **Identificador de build en el artefacto:** el sitio admite un identificador de versión que por defecto es el commit en CI (`portal/construeix.py:110-111`), pero el test lo fija a un valor de prueba (`tests/test_portal.py:55`).
-- **Entorno de build fijado:** las acciones se referencian por etiqueta mayor, no por SHA (`.github/workflows/tests.yml:28-33`); SBOM y procedencia del artefacto: No encontrado en el código ni en specs.
-
-## 6. Evidencias de validación (n.º 52)
-
-| Afirmación | Evidencia |
+| Medida (esta tarea) | Resultado |
 |---|---|
-| Los 195 tests pasan en este commit en Windows | §2.1; comando `python -m unittest discover -s tests -v`, ejecución local, 2026-12-06, Windows 11, Python 3.12.10, node 24.15.0 |
-| Pasan también en Linux y Windows con Python 3.9 y 3.12 | GitHub, PR #3, consultado el 2026-12-06; matriz en `.github/workflows/tests.yml:22-26` |
-| Cobertura de líneas del Python medido: 94,24 % | §3.2; ejecución B de `trace` |
-| El JavaScript se prueba pero no se mide su cobertura | §3.3 punto 3; `tests/test_revisor_exportacions.py:122` |
-| No hay linter, tipos ni análisis estático | §4.1–§4.3; `.github/workflows/tests.yml:27-37` |
-| El código compila y se importa sin avisos | §4.4 |
-| El portal se construye dos veces igual | `tests/test_portal.py:100-109` y §5.1 (doble construcción local) |
-| Las salidas publicadas coinciden con el motor | `tests/test_exemples.py:25-30` (pasa, §2.2) |
-| No hay artefacto versionado ni publicado | §5.2 |
-| El propio registro de verificación del repo está desfasado | `disseny/M05-qualificacio-mdr-ivdr/verificacio-tecnica.md:7` dice «140 proves correctes»; hoy son 195 (§2.1). `disseny/M06-classificacio-mdr-ivdr/verificacio-tecnica.md:7` dice 21 tests de M06; hoy son 23 (§2.2) |
-| Los tests no validan jurídicamente las reglas | Lo declara el repo: `disseny/M05-qualificacio-mdr-ivdr/verificacio-tecnica.md:17` |
+| Orden | `python portal/construeix.py --sortida <carpeta> --versio 5c089f8`, dos veces, a dos carpetas distintas fuera del repositorio |
+| Ficheros publicados | 203 (205 en disco con `.nojekyll` y la marca `MARCA`) |
+| Tamaño | 22 327 641 bytes |
+| Huella SHA-256 de rutas y contenidos | `7a7300cfa3dab0b5847353cb89797c6aea3f689c6d0e965bd9b6ed886703eb1e` en las dos construcciones |
+| Versión del artefacto | `5c089f8` (en `demo/dades.js` y `motor/paquet.json`); intérprete Pyodide 314.0.8 |
+| Veredicto | **Reproducible en esta máquina**: dos construcciones, mismo árbol, byte a byte |
 
-### 6.1. Dictamen de calidad propuesto
+Además, la batería lo comprueba en cada ejecución: `tests/test_portal.py:227` `test_build_is_reproducible_and_embeds_no_machine_paths`. Lo que **no** se ha comprobado: que dos máquinas distintas (Windows y Linux) den la misma huella, y que lo que construye Sliplane sea lo mismo que lo que construiría el CI (`docs/auditorias/T-F04-07.md` H-12; Q-047). No hay procedencia firmada de este commit: se firma solo en un `push` a `main` de un flujo que no se ha ejecutado (`.github/workflows/portal.yml:102-117`).
 
-Valoración de quien redacta, aspecto por aspecto, pendiente de la decisión del responsable técnico. No es el estado de ningún control: «Se cumple, sin formalizar» no equivale a un `PASS` de Kodex, que exige una tarea y la confirmación del responsable técnico.
+## 8. Lo que no se ha medido
 
-| Aspecto (n.º de la matriz) | Dictamen | Motivo |
+| Qué | Por qué | Quién lo cierra |
 |---|---|---|
-| Resultados de tests (49) | Se cumple, sin formalizar | 195 de 195 en local y CI en verde en cuatro combinaciones. Falta la clasificación por tipo de test. |
-| Cobertura (50) | `PENDING` | En líneas de Python se superan ambos umbrales, pero no hay cobertura de ramas, no se mide el JavaScript, el ámbito y la «lógica crítica» no están definidos y no se mide en CI. No se puede afirmar el cumplimiento para el producto completo. |
-| Linter, tipos y análisis estático (51) | `FAIL` | No hay ninguna herramienta configurada ni ejecutada en CI; solo se ha comprobado sintaxis. |
-| Build reproducible (48, primera parte) | Se cumple, sin formalizar | Tests de reproducibilidad en verde y doble construcción local idéntica. |
-| Artefacto versionado y publicado (48, segunda parte) | `FAIL` | Sin versión única, sin paquete, sin etiquetas ni releases y sin artefactos de CI. |
-| Evidencias de validación (52) | `PENDING` | Existen para tests y reproducibilidad; faltan para análisis estático y artefacto, y las salidas en bruto no están versionadas. |
+| **Python 3.9** | No hay intérprete 3.9 en la máquina de desarrollo. El proyecto lo declara como versión mínima (`AGENTS.md` §2); el CI lo prueba en Ubuntu 24.04 y Windows (`.github/workflows/tests.yml:22-26`). Allí, las pruebas del motor con el intérprete del navegador se omiten (`.github/workflows/tests.yml:37-39`). En 3.9 `socket.timeout` no es `TimeoutError` (T-011) | Subir la rama (Q-044) |
+| **Linux** | Todo se midió en Windows 11. La prueba de la descarga lenta (`T-011`) solo puede fallar en Linux; la cola de escucha de 128 la recorta el sistema si su máximo es menor (`T-013`) | Subir la rama (Q-044) |
+| **CI en GitHub** (`Proves`, `Qualitat`, `CodeQL`, `Portal`, `Verifica el desplegament`) | La rama no se ha subido. Incluye `CodeQL`, la búsqueda de secretos (`gitleaks`) y el análisis dinámico (ZAP): **ningún análisis estático de CodeQL, de secretos ni dinámico se ha ejecutado** | Responsable (Q-044) |
+| Cobertura del JavaScript | ADR-010 | Matriz de trazabilidad, H-3 |
+| Pruebas en navegador real, lector de pantalla | No hay | `T-F06-05` |
+| Rendimiento en el entorno desplegado | La medida de `T-007` es local (`docs/logs/T-007_20261214-2332.md`) | `T-F06-04`, `T-F09-05` |
+| Mutaciones (que las pruebas fallen si el código cambia) | No se hizo, salvo la que declara `T-008` para 21 líneas de `m11`/`m12`, declarada por un agente auxiliar y no repetida (`docs/logs/T-008_20261214-2258.md:10`) | — |
+| Variación de la cobertura de `portal/serveix.py` | Da 98,1 % o 98,2 % según la ejecución (`docs/generada/informe_limpieza.md:112`); no se ha investigado qué sentencia cambia | — |
 
-### 6.2. No verificado
+## 9. Estado propuesto de los controles
 
-- Python 3.9 y Linux: solo constan por el CI; en local se usó Python 3.12.10 en Windows.
-- Comportamiento de las herramientas HTML en un navegador real: la PR lo declara probado a mano (GitHub, PR #3, consultado el 2026-12-06); no hay test automatizado que lo repita.
-- Cobertura de ramas y cobertura del JavaScript: no medibles con lo disponible sin instalar nada.
-- La publicación real en GitHub Pages y el job «Publica a GitHub Pages».
+| Control | Estado | Evidencia |
+|---|---|---|
+| CT-35 Resultados por tipo y cobertura ≥ 80 % global y ≥ 90 % en lógica crítica, sin exclusiones injustificadas | `PENDING`. Propuesto `PASS` | §3 y §4: 545 de 545; 95,0 % global; los 10 críticos entre 92,4 % y 100 %; exclusiones listadas y justificadas (§4.3). Reservas: el desglose por tipo es por fichero y no una medición; el JavaScript crítico no se mide (ADR-010); no hay ejecución de CI |
+| CT-36 Linter, tipos y análisis estático sin errores críticos | `PENDING`. Propuesto `PASS` para lo ejecutado en local | §5: `ruff` (con reglas de seguridad `S`), `mypy`, `pylint`, `node --check` y `pip-audit` sin incidencias. Reserva: CodeQL, `gitleaks` y ZAP no se han ejecutado (§8), y el motor queda como excepción declarada (§5.2) |
+
+Preguntas relacionadas, abiertas: Q-044 (subir la rama), Q-006 y Q-034 (qué es crítico), Q-076 y Q-077 (cobertura de `scripts/` y reglas de longitud y tipos), Q-079 (SBOM y versiones). Propuesta: `Q-164` (ver el log de la tarea). Segunda medición con el intérprete exigido: §10.
+
+## 10. Segunda medición: puerta completa con el intérprete del navegador exigido (2026-12-15)
+
+Responde a N-5 de la auditoría de testing (`docs/auditorias/T-F06-07.md`, `Q-185`): la primera medición solo constaba resumida y la puerta local no exige el intérprete del navegador (`scripts/qualitat.py:276`, `CEDIAL_EXIGEIX_PYODIDE` vale `'0'` si no se da). Esta vez se dio `CEDIAL_EXIGEIX_PYODIDE=1`, como hacen el despliegue y el CI (`tests/test_desplegament.py:52`, `tests/test_workflows.py:64`), y la salida íntegra está en el log de esta ejecución (`docs/logs/T-F06-02_20261215-0149.md` §5).
+
+| Medición | Commit | Resultado |
+|---|---|---|
+| Batería sola, `CEDIAL_EXIGEIX_PYODIDE=1 python -m unittest discover -s tests` (Python 3.12.10, node 24.15.0) | `a7dee0e` (código idéntico a `44207d0`) | «Ran 545 tests in 135.097s» · «OK», sin `skipped`: 0 fallos, 0 errores, **0 omitidas**; código 0 |
+| Puerta completa, `CEDIAL_EXIGEIX_PYODIDE=1 python scripts/qualitat.py` | `42f4619` | Todas las etapas «bé» **salvo `lint`**: 545 pruebas OK bajo cobertura (157,1 s), 95,0 % global, críticos de 92,4 % a 100 %, `mypy` sin incidencias en 31 ficheros, motor igual que la línea base, 0 duplicados, 19 scripts, «No known vulnerabilities found», 43 de 43 licencias admitidas, inventario vigente. Código 1 |
+| Causa del fallo de `lint` | — | `ruff format --check` también comprueba los bloques de Python de los Markdown, y el guion de `docs/generada/matriz_trazabilidad_tests.md` (documentación de `T-F06-01`, no código del producto) no tenía su formato: «1 file would be reformatted, 402 files already formatted» |
+| Etapa `lint` repetida tras corregir la matriz (`3e10a04`) | `81e04b7` | «All checks passed!» · «414 files already formatted» · «lint: bé» |
+
+**Lo que cambia respecto a §2:**
+
+- «Sin omitidas» ya tiene registro versionado, y con el intérprete exigido: las pruebas del motor en el navegador (Pyodide bajo node) se ejecutaron todas.
+- El número de ficheros con formato pasa de 317 (§2, medido en `44207d0`) a 414: son los documentos Markdown de Kodex que han entrado desde entonces, que `ruff` también formatea. **Un documento con un bloque de Python sin formato rompe la puerta de calidad** (y el flujo `Qualitat` del CI cuando se suba la rama); quien escriba documentación con guiones tiene que pasar `ruff format --check` sobre sus ficheros.
+- La puerta completa con código 0 no se ha ejecutado de una sola vez después de la corrección: la batería, la cobertura y el resto de etapas son de `42f4619` y el `lint` de `81e04b7`. Entre los dos commits solo cambian documentos (`git diff --stat 42f4619 81e04b7 -- . ":!docs" ":!tareas"`: `portal/README.md` y `GUIA-VALIDACIO.md`, de `T-015`).

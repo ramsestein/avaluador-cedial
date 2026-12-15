@@ -21,3 +21,19 @@ presentation-output/
 .codex/
 .agents/
 .aws/
+
+# Kodex: entorno local y secretos
+.env
+.env.*
+!.env.example
+.venv/
+node_modules/
+
+# Mesura de cobertura
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+_qualitat/
+.mypy_cache/
+.ruff_cache/

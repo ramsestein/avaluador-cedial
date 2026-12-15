@@ -4,7 +4,7 @@
 - [Manifest de mòduls](mapa-motor.json): dependències, entrades, sortides i fonts per al futur desenvolupament. No executable.
 - [Base documental](../referencies/README.md): fonts i estat de verificació.
 
-Estat: proposta de disseny pendent de validació; no hi ha regles jurídiques aprovades; hi ha prototips executables M05–M18 per a proves, amb M17 institucionalment no automatitzable.
+Estat: proposta de disseny pendent de validació; no hi ha regles jurídiques aprovades; el motor executa els mòduls M00–M18 per a proves, amb M17 institucionalment no automatitzable.
 
 ## Mòduls desenvolupats
 

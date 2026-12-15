@@ -1,154 +1,101 @@
-# Configuración de entornos
+# Configuración de entornos — Avaluador CEDIAL
 
-> **Estado:** BORRADOR generado desde el código, fuera del flujo de tareas de Kodex (sin tarea, log ni aprobación del responsable técnico). No cierra ningún control de `docs/CHECKLIST_TECNICO.md`.
-> **Describe:** `ailabclinic/avaluador-cedial` @ `4de2ff5` (rama `feat/portal-web`).
-> **Documento(s) de la matriz documental:** n.º 30
-> **Fuentes:** solo el código y la documentación del repositorio; cada afirmación cita `ruta:líneas`. Lo que no existe se indica como «No encontrado en el código ni en specs».
-> **Nota del 2026-12-09:** este borrador describe el commit `4de2ff5`. Después, el alcance pasó a ser una aplicación web completa, con el motor ejecutándose en el navegador ([README de docs](../README.md), «Actualización del 2026-12-09»), y las Pull Requests #3 a #7 se integraron en la rama principal. Lo que aquí se afirma sobre el portal sin motor y sobre la línea de órdenes como único modo de evaluar está superado; el resto no se ha revisado contra el código actual.
+> **Estado:** propuesto, pendiente de aprobación del responsable técnico (`T-F08-02`, petición `P-001`).
+> **Código descrito:** commit `5c089f8` (último cambio de código: `44207d0`). Toda cita es `ruta:líneas @ 5c089f8`.
+> Sustituye al documento del 2026-12-06 (commit `0e73312`), que describía el repositorio anterior.
+> **Vocabulario:** el único entorno desplegado es el «entorno de validación con datos ficticios» (ADR-009, resumen §12). No hay producción. Las reglas del motor están pendientes de aprobación.
+> **Actualización de `T-021` (`P-002`, 2026-12-15):** el entorno de validación ya existe en Sliplane (`docs/generada/despliegue.md`, nota de cabecera) y va **sin contraseña y sin volumen**, por decisión del responsable: «No pondremos contraseña ni disco persistente.» (`ramsestein`, 2026-12-15; `docs/peticiones/P-002_20261215-0501.md` §6). Lo que este documento propone para él (credencial definida y volumen para `CEDIAL_DADES`, §1 y §2) queda como configuración posible, no como la vigente.
 
-Los resultados de comandos se citan como «ejecución local, 2026-12-06, Windows 11, Python 3.12.10, node 24.15.0».
+## 1. Entornos
 
-## 1. Entornos que existen
+| Entorno | ¿Existe? | Dónde y cómo | Datos | Fuente |
+|---|---|---|---|---|
+| Local | Sí | `python portal/construeix.py` y `python portal/serveix.py` (http://127.0.0.1:8080/) | Ficticios | `portal/serveix.py:5-7 @ 5c089f8`; `AGENTS.md` §2; ADR-009 |
+| Pruebas (CI) | Sí, definido; **no ejecutado todavía en GitHub** (la rama no se ha subido) | Cinco flujos de `.github/workflows/`; cuatro combinaciones de sistema y Python en `tests.yml` | Ficticios | `.github/workflows/tests.yml:22-27 @ 5c089f8`; `docs/generada/testing.md` |
+| Validación | **Previsto, no desplegado** | Un servicio de Sliplane, una instancia, que construye desde GitHub con Railpack (`railpack.json`) y un volumen para `CEDIAL_DADES` | Ficticios | Resumen §12; ADR-009; `railpack.json:1-21 @ 5c089f8`; `portal/README.md:72-97 @ 5c089f8` |
+| Producción | **N/A propuesto** | No existe mientras las reglas no estén aprobadas (resumen §12; ADR-009) | — | Resumen §12 |
 
-| Entorno | Qué es | Dónde se define |
-|---|---|---|
-| Local | La máquina de quien ejecuta el motor, abre las herramientas HTML o lanza los tests | `MANUAL-CEDIAL.md:227-229`, `MANUAL-CEDIAL.md:295` |
-| CI «Proves» | GitHub Actions: la batería de tests en cuatro combinaciones de sistema y Python | `.github/workflows/tests.yml:11-26` |
-| CI «Portal» (job `construeix`) | GitHub Actions: construye el sitio estático | `.github/workflows/portal.yml:16-32` |
-| GitHub Pages (entorno `github-pages`) | Sitio estático público donde se publica el portal | `.github/workflows/portal.yml:54-68` |
+Coincide con el resumen §12 (criterio de aceptación de la tarea): local, pruebas y validación sí; producción `N/A` propuesto. «Staging» del resumen es el entorno de validación.
 
-Entornos de staging, preproducción o producción del motor: «No encontrado en el código ni en specs». El manual declara que el proyecto no es todavía un producto en producción (`MANUAL-CEDIAL.md:9`) y describe un servicio interno solo como posibilidad futura (`MANUAL-CEDIAL.md:358-369`).
+Qué distingue a un entorno de otro en el código: solo variables de entorno. `CEDIAL_ENTORN` es una etiqueta que sale en cada línea del registro y en la métrica `cedial_info`; no cambia el comportamiento (`portal/serveix.py:534-545`, `:447-452 @ 5c089f8`). Valores previstos: `local`, `proves`, `validacio` (ADR-009); el código acepta cualquier texto no vacío.
 
-## 2. Entorno local
+**No ejecutado en Sliplane:** nadie ha creado todavía el servicio ni fijado sus variables. Lo que sigue sobre Sliplane es lo que el repositorio pide que se haga (`portal/README.md:88-95`), no algo observado. Cierra `T-F09-05`.
 
-| Aspecto | Configuración | Fuente |
-|---|---|---|
-| Intérprete | Python 3.9 o posterior, biblioteca estándar; sin red ni cuenta externa | `MANUAL-CEDIAL.md:229` |
-| `node` | Solo para los tests que ejecutan las herramientas HTML | `MANUAL-CEDIAL.md:303` |
-| Navegador | Las herramientas se abren directamente, sin servidor ni red | `formulari/README.md:3`, `revisor/README.md:11` |
-| Ficheros de configuración | Ninguno. Fichero `.env` o de configuración por entorno: «No encontrado en el código ni en specs» | — |
-| Estado que guardan las herramientas | Un borrador en el `localStorage` del navegador de cada persona | `portal/README.md:23`, `formulari/index.html:456` |
-| Salidas del motor | La carpeta que se pasa en `--sortida`, que es obligatoria | `motor_cedial/__main__.py:77` |
-| Salida del portal | `_site/` por defecto, ignorada por git | `portal/construeix.py:109`, `.gitignore:12` |
+## 2. Variables de entorno
 
-Verificado en un único entorno local: la batería completa terminó con `Ran 195 tests in 99.416s` y `OK` («ejecución local, 2026-12-06, Windows 11, Python 3.12.10, node 24.15.0»). La documentación indica `python3` para macOS y Linux (`portal/README.md:27`); esos sistemas no se han verificado localmente.
+Diez variables, todas opcionales (`.env.example:1-3 @ 5c089f8`). Las leen `portal/serveix.py`, `portal/construeix.py`, `tests/test_motor_navegador.py`, `scripts/qualitat.py` y, por reutilizar `serveix.credencial`, `portal/copia.py`, `portal/fum.py` y `tests/performance/carrega.py`. No hay otras: búsqueda de `environ` y `getenv` en `portal/`, `scripts/`, `tests/` y `motor_cedial/` a ese commit.
 
-## 3. Entorno de CI «Proves»
+| Variable | Qué hace | Valor por defecto | Quién la fija en Sliplane | Si el valor no es válido |
+|---|---|---|---|---|
+| `PORT` | Puerto donde escucha el servidor (`--port` manda sobre ella) | `8080` | La persona administradora del servicio, al crearlo: `8080` (`portal/README.md:92`) | No arranca: «La variable PORT ha de ser un número de port». Vale solo de 1 a 65535 en cifras planas, hasta 6 cifras (`portal/serveix.py:223`, `:708-714`). Línea JSON `ENG-001` por la salida de errores y código de salida 2 (`:1221-1228`) |
+| `CEDIAL_USUARI` | Usuario que pide el sitio | Vacío: el sitio es abierto | Persona administradora (secreto del servicio); opcional (`portal/README.md:93`) | Con una sola de las dos variables no arranca (`ENG-001`). Un usuario con `:` tampoco (`portal/serveix.py:690-700`) |
+| `CEDIAL_CONTRASENYA` | Contraseña que pide el sitio. **Es un secreto**: no se escribe en ningún fichero del repositorio | Vacía: el sitio es abierto | Persona administradora (secreto) | Igual que `CEDIAL_USUARI`: hacen falta las dos o ninguna |
+| `CEDIAL_DADES` | Carpeta donde se guarda el expediente (`--dades` manda sobre ella) | `_dades/` junto al sitio | Persona administradora: la ruta donde monte el volumen (por ejemplo `/dades`); sin volumen el expediente se vacía en cada despliegue (`portal/README.md:94`, `:120`) | Si no existe y no se puede crear, o no se puede escribir en ella, no arranca: `ENG-001` con el motivo del sistema (`portal/serveix.py:551-567`, `:703-705`) |
+| `CEDIAL_ESCRIPTURES_PER_MINUT` | Escrituras por minuto que cada dirección puede hacer antes de recibir `429` (`LIM-429`) | `300` (en el código, `LIMIT_ESCRIPTURES = (300, 60)`) | Persona administradora, si hace falta subirla: evaluar un expediente entero son unas 76 escrituras (`portal/README.md:95`; `.env.example:20-23`) | Debe ser un entero de 1 a 100000; con `0`, `100001`, texto o signos no arranca (`ENG-001`) (`portal/serveix.py:99`, `:208`, `:717-724`). Comprobado ejecutando `CEDIAL_ESCRIPTURES_PER_MINUT=0` y `=100001` |
+| `CEDIAL_ENTORN` | Nombre del entorno en el registro y en `cedial_info` | `local` | Persona administradora: `validacio` (valor previsto en ADR-009; `.env.example:27`) | Cualquier texto no vacío vale; vacío o solo espacios equivale a no definirla. En la métrica los caracteres fuera de `A-Za-z0-9.+_-` se sustituyen por `_` (`portal/serveix.py:446`, `:541`) |
+| `CEDIAL_VERSIO` | Nombre de la versión en el registro y en `cedial_info` | `lloc-` y 12 hexadecimales de una huella del sitio servido (`versio_del_lloc`); `desconeguda` solo en un arranque fallido | Persona administradora. **No se sabe** si Sliplane expone el commit; `Q-047` pregunta si se usa `CEDIAL_VERSIO` para ligar despliegue y commit | Cualquier texto; mismo saneado en la métrica (`portal/serveix.py:267-272`, `:542`, `:1224`) |
+| `CEDIAL_NIVELL` | Nivel mínimo del registro: `DEBUG`, `INFO`, `WARN`, `ERROR` (acepta minúsculas) | `INFO` | Persona administradora; opcional | No arranca: «ha de ser una de: DEBUG, INFO, WARN, ERROR» (`ENG-001`) (`portal/serveix.py:167`, `:536-538`). Comprobado con `CEDIAL_NIVELL=XX` |
+| `CEDIAL_EXIGEIX_PYODIDE` | Solo para pruebas: con `1`, la batería falla en lugar de saltarse las pruebas del motor en el navegador si faltan `node` o Pyodide | No definida: se saltan | No se fija en Sliplane como variable del servicio: `railpack.json` la antepone al ejecutar la batería de la construcción (`railpack.json:13`). Los flujos de CI la fijan en `.github/workflows/tests.yml:44`, `portal.yml:47` y `qualitat.yml:41` | Solo el texto exacto `1` la activa; cualquier otro valor equivale a no definirla (`tests/test_motor_navegador.py:37`, `:427-434`). `scripts/qualitat.py` la pasa a la cobertura con `0` si no está definida (`:276`) |
+| `GITHUB_SHA` | Solo al construir el sitio: sus 7 primeros caracteres son la versión escrita en el sitio si no se da `--versio` | Vacía: la versión del sitio queda vacía | La define GitHub Actions por sí solo. **No se ha verificado** si Sliplane o Railpack la definen | Cualquier texto; no se valida (`portal/construeix.py:248-252`; `.env.example:37-40`) |
 
-| Aspecto | Configuración | Fuente |
-|---|---|---|
-| Disparadores | `push` a `main` y cualquier `pull_request` | `.github/workflows/tests.yml:3-6` |
-| Permisos del token | Solo lectura de contenidos | `.github/workflows/tests.yml:8-9` |
-| Matriz | `ubuntu-latest` + 3.12, `windows-latest` + 3.12, `ubuntu-24.04` + 3.9, `windows-latest` + 3.9 | `.github/workflows/tests.yml:22-26` |
-| Por qué Windows | Comprueba que las huellas de los paquetes no dependen de los finales de línea; los ejecutores de Windows hacen el checkout con `core.autocrlf=true` | `.github/workflows/tests.yml:18-19` |
-| Por qué `ubuntu-24.04` para 3.9 | 3.9 es la versión mínima documentada y `ubuntu-latest` ya no la proporciona | `.github/workflows/tests.yml:20-21` |
-| Herramientas | `actions/checkout@v7`, `actions/setup-python@v7` con la versión de la matriz, `actions/setup-node@v7` con node 24 | `.github/workflows/tests.yml:28-35` |
-| Comando | `python -m unittest discover -s tests -v` | `.github/workflows/tests.yml:36-37` |
-| Variables de entorno y secretos | Ninguno definido en el workflow | `.github/workflows/tests.yml:1-37` |
+Observaciones:
 
-Caché de dependencias, servicios auxiliares o contenedores en este workflow: «No encontrado en el código ni en specs».
+- Una credencial se pasa a `portal/copia.py`, `portal/fum.py` y `tests/performance/carrega.py` por `CEDIAL_USUARI` y `CEDIAL_CONTRASENYA`, nunca por la línea de órdenes ni dentro de la dirección; una dirección con credencial a dentro se rechaza (`portal/copia.py:307-329`, `portal/fum.py:167-177`, `tests/performance/carrega.py:412`, `:435`, `:487 @ 5c089f8`). El flujo `desplegament.yml` las toma de los secretos del repositorio (`.github/workflows/desplegament.yml:47-48`); los secretos los crea el responsable, nadie lo ha hecho.
+- Un arranque fallido escribe una sola línea JSON con `error_code: ENG-001` por la salida de errores y sale con 2; el primer fallo que encuentra es el que se dice (`portal/serveix.py:1212-1228`). Orden de comprobación: puerto, límites, sitio y credencial, nivel del registro, carpeta de datos, auditoría.
+- `CEDIAL_ENTORN`, `CEDIAL_VERSIO` y `CEDIAL_NIVELL` ya constan en `.env.example`; el diseño de `docs/specs/modelo_datos.md:163` los marcaba «a construir» y están construidos.
+- Los valores que la plataforma ofrece por sí misma (qué `PORT` inyecta Sliplane, si lo hace) **No encontrado en el código ni en specs**.
 
-## 4. Entorno de CI «Portal» (construcción)
+### Valores propuestos para el entorno de validación
 
-| Aspecto | Configuración | Fuente |
-|---|---|---|
-| Disparadores | `push` a `main`, `pull_request` y ejecución manual (`workflow_dispatch`) | `.github/workflows/portal.yml:3-7` |
-| Ejecutor e intérprete | `ubuntu-latest`, Python 3.12; ningún paso instala `node` | `.github/workflows/portal.yml:19`, `.github/workflows/portal.yml:25-52` |
-| Comando | `python portal/construeix.py --sortida _site` | `.github/workflows/portal.yml:31-32` |
-| Permisos | Por defecto, lectura de contenidos; el job añade lectura de Pages | `.github/workflows/portal.yml:9-10`, `.github/workflows/portal.yml:20-22` |
-| Concurrencia | Un grupo por referencia, sin cancelar la ejecución en curso | `.github/workflows/portal.yml:12-14` |
-| Variable `GH_TOKEN` | El token automático del workflow, para consultar con `gh api` si Pages está activado | `.github/workflows/portal.yml:38-41` |
-| Identificador de versión | El constructor lee `GITHUB_SHA`, que aporta el ejecutor | `portal/construeix.py:110` |
+Propuesta, no verificada (ADR-009; `.env.example`; `portal/README.md:88-95`):
 
-## 5. Entorno GitHub Pages
-
-| Aspecto | Configuración | Fuente |
-|---|---|---|
-| Nombre del entorno | `github-pages`, con la URL que devuelve el paso de publicación | `.github/workflows/portal.yml:62-64` |
-| Activación | Una persona administradora debe elegir «GitHub Actions» en Settings → Pages → Build and deployment → Source | `portal/README.md:42` |
-| Mientras no esté activado | El workflow termina bien y deja un aviso | `portal/README.md:40`, `.github/workflows/portal.yml:44-46` |
-| Desde dónde se publica | Solo desde `main` y nunca en un `pull_request` | `.github/workflows/portal.yml:37` |
-| Permisos del job que publica | Escritura en Pages y `id-token` | `.github/workflows/portal.yml:59-61` |
-| Visibilidad | El sitio es público aunque el repositorio sea privado; en un repositorio privado Pages requiere un plan de pago | `portal/README.md:21` |
-| Qué se ejecuta | Todo corre en el navegador de quien visita; ninguna página envía datos a un servidor; el motor no se ejecuta en el portal | `portal/README.md:13` |
-| URL del sitio | Solo un patrón con la organización sin concretar | `portal/README.md:3` |
-
-- URL real del sitio, dominio propio y reglas de protección del entorno `github-pages` (revisores, esperas): «No encontrado en el código ni en specs».
-- No verificado: si GitHub Pages está activado en el repositorio (no se ha consultado GitHub).
-- En el clon local, `git log origin/main -- .github/workflows/portal.yml` no devuelve ningún commit y `git log -- .github/workflows/portal.yml` devuelve solo `4de2ff5`: el workflow del portal existe en la rama `feat/portal-web` y no en `origin/main` («ejecución local, 2026-12-06, Windows 11, Python 3.12.10, node 24.15.0»).
-
-## 6. Variables de entorno y secretos
-
-Búsqueda de `os.environ`, `getenv`, `process.env`, `secrets.`, `GITHUB_`, `GH_TOKEN` y `PYTHONUTF8` en los ficheros `.py`, `.yml`, `.js`, `.html` y `.md` versionados: solo aparecen las de la tabla («ejecución local, 2026-12-06, Windows 11, Python 3.12.10, node 24.15.0»).
-
-| Variable | Dónde se usa | Quién la define | ¿Hay que configurarla? |
-|---|---|---|---|
-| `GITHUB_SHA` | Valor por defecto de `--versio` (siete primeros caracteres) | El ejecutor de GitHub Actions | No. Sin ella la versión queda vacía (`portal/construeix.py:110`); así ocurrió en la construcción local |
-| `GH_TOKEN` | Paso que consulta la configuración de Pages | El workflow, a partir de `github.token` | No (`.github/workflows/portal.yml:38-39`) |
-| `GITHUB_REPOSITORY` | Ruta de la consulta `gh api` | El ejecutor | No (`.github/workflows/portal.yml:41`) |
-| `GITHUB_OUTPUT` | Salida `publica` del job | El ejecutor | No (`.github/workflows/portal.yml:43-45`) |
-| `PYTHONUTF8` | El test de la CLI la fija a `1` al lanzar el subproceso | El propio test | No (`tests/test_cli.py:15-17`) |
-
-- **Secretos del repositorio:** ningún workflow referencia `secrets.`; el único token es el automático (`.github/workflows/portal.yml:39`).
-- **Secretos de aplicación** (claves de API, credenciales, cadenas de conexión): «No encontrado en el código ni en specs». El motor no necesita red ni cuenta externa (`MANUAL-CEDIAL.md:229`).
-- **`.env.example`:** «No encontrado en el código ni en specs». `.gitignore` tampoco contiene una regla para `.env` (`.gitignore:1-20`).
-- **Gestor de secretos:** «No encontrado en el código ni en specs». La autenticación, el cifrado y el registro de accesos figuran en el manual como cosas que habría que añadir antes de un despliegue institucional (`MANUAL-CEDIAL.md:534-547`).
-
-## 7. Configuración de git
-
-### 7.1 Finales de línea y huellas
-
-`.gitattributes` impone LF a todos los ficheros de texto en todos los sistemas (`.gitattributes:3`) y marca como binarios `pdf`, `png`, `jpg`, `xlsx` y `docx` (`.gitattributes:5-9`). El propio fichero da el motivo: los paquetes del motor fijan huellas SHA-256 de los bytes de los ficheros (`.gitattributes:1-2`). En el código:
-
-- Cada `paquet-mXX.lock.json` guarda el SHA-256 de cada fichero del paquete; el motor lo recalcula con `read_bytes()` y se detiene si no coincide (`motor_cedial/m05.py:118-123`, `MANUAL-CEDIAL.md:49`).
-- Cada resultado incluye `motor_sha256`, el SHA-256 de los bytes del fichero del módulo (`motor_cedial/m05.py:307-309`), y los módulos siguientes deben declarar la huella del resultado antecedente (`MANUAL-CEDIAL.md:278`).
-- La CLI, el constructor del portal y el actualizador de ejemplos escriben siempre con `newline='\n'` (`motor_cedial/__main__.py:69-71`, `portal/construeix.py:83-86`, `tests/actualitza_exemples.py:87-90`).
-- Los tests comparan texto y bytes exactos: las salidas publicadas con lo que calcula el motor (`tests/test_exemples.py:25-30`) y los ficheros del portal con sus originales (`tests/test_portal.py:72-75`).
-- La matriz de CI incluye Windows para comprobar precisamente esto (`.github/workflows/tests.yml:18-19`).
-
-Verificado: `git ls-files --eol` mostró 327 ficheros de texto con LF en índice y copia de trabajo y 15 sin atributo de texto; el clon tenía `core.autocrlf=false`; los 195 tests, incluidos los de integridad de paquetes, pasaron en Windows («ejecución local, 2026-12-06, Windows 11, Python 3.12.10, node 24.15.0»). No verificado: un clon con `core.autocrlf=true`.
-
-### 7.2 Ficheros ignorados relevantes
-
-| Patrón | Qué deja fuera | Fuente |
-|---|---|---|
-| `__pycache__/`, `*.py[cod]` | Bytecode de Python | `.gitignore:2-3` |
-| `tmp/`, `*-build/`, `output/` | Artefactos temporales y generados | `.gitignore:6-11` |
-| `_site/` | Salida por defecto del constructor del portal | `.gitignore:12` |
-| `presentations-output/`, `*.pptx` | Presentaciones generadas | `.gitignore:13-15` |
-| `.codex/`, `.agents/`, `.aws/` | Metadatos locales y de editor | `.gitignore:17-20` |
-
-`sortides/` no está ignorada: sus once carpetas de demostración están versionadas y un test las compara con el motor (`tests/actualitza_exemples.py:30-43`, `tests/test_exemples.py:21-30`).
-
-### 7.3 Otros elementos de git
-
-Hooks, `pre-commit`, `.editorconfig`, `CODEOWNERS` y reglas de protección de ramas definidas en ficheros: «No encontrado en el código ni en specs».
-
-## 8. Separación entre entornos
-
-- **Mismo código en todos.** No hay perfiles ni indicadores por entorno; la única variable de entorno que lee el código Python de la aplicación es `GITHUB_SHA` (`portal/construeix.py:110`).
-- **Qué llega al sitio público.** Solo la lista cerrada `PUBLICAT` y la demostración generada; no se publican el código del motor, las fuentes, el diseño, las salidas ni los tests (`portal/README.md:17`, `portal/construeix.py:8-13`).
-- **Quién puede publicar.** Solo el job `publica`, que tiene permiso de escritura en Pages (`.github/workflows/portal.yml:59-61`) y se ejecuta únicamente si el job anterior marcó `publica` (`.github/workflows/portal.yml:57`); los *pull requests* solo construyen (`portal/README.md:40`).
-- **CI de pruebas sin permisos de escritura** (`.github/workflows/tests.yml:8-9`).
-- **Datos.** No hay base de datos ni servicio: el borrador de cada persona queda en su navegador (`portal/README.md:23`) y los ejemplos del repositorio son sintéticos (`README.md:38`). Bases de datos o datos de prueba separados por entorno: «No encontrado en el código ni en specs».
-- **El motor no se despliega.** El portal no despliega ningún servicio y el motor sigue ejecutándose en local (`MANUAL-CEDIAL.md:356`).
-
-## 9. Lo que el estándar pide y el repositorio no tiene
-
-| Elemento | Situación |
+| Variable | Valor propuesto |
 |---|---|
-| `.env.example` versionado | «No encontrado en el código ni en specs» |
-| Variables distintas por entorno (desarrollo, pruebas, producción) | «No encontrado en el código ni en specs» |
-| Entorno de staging o preproducción | «No encontrado en el código ni en specs» |
-| Entorno de producción del motor | «No encontrado en el código ni en specs»; el manual lo plantea como opción futura (`MANUAL-CEDIAL.md:358-398`) |
-| Versión de Python fijada | «No encontrado en el código ni en specs»; el manual la recomienda para una primera implantación local controlada (`MANUAL-CEDIAL.md:343-348`) |
-| Contenedores | «No encontrado en el código ni en specs»; opción futura (`MANUAL-CEDIAL.md:371-383`) |
-| Logs centralizados, monitorización y copias de seguridad | «No encontrado en el código ni en specs»; las copias de seguridad figuran como requisito previo a un despliegue institucional (`MANUAL-CEDIAL.md:536-544`) |
+| `PORT` | `8080` |
+| `CEDIAL_USUARI` / `CEDIAL_CONTRASENYA` | Ninguna, por decisión del 2026-12-15: el sitio es abierto. Lo avisa `portal/fum.py` y es una alerta propuesta (AL-14 de `docs/specs/observabilidad.md`). Si se ponen, las dos (secretos del servicio) |
+| `CEDIAL_DADES` | Sin fijar, por decisión del 2026-12-15: no hay volumen y cada despliegue vacía el expediente. Con volumen, su ruta de montaje (por ejemplo `/dades`) |
+| `CEDIAL_ENTORN` | `validacio` |
+| `CEDIAL_VERSIO` | El commit desplegado, si la persona administradora lo puede fijar; si no, el valor automático |
+| `CEDIAL_NIVELL` | `INFO` (por defecto) |
+| `CEDIAL_ESCRIPTURES_PER_MINUT` | `300` salvo que varias personas validen a la vez detrás de una misma dirección (`Q-119`) |
 
-## 10. Discordancias detectadas
+## 3. Qué hay en el repositorio sobre configuración
 
-No se resuelven aquí; solo se anotan.
+| Fichero | Contenido | Cita |
+|---|---|---|
+| `.env.example` | Las diez variables, todas comentadas, sin valores secretos | `.env.example:1-40` |
+| `.gitignore` | Ignora `.env`, `.env.*` (salvo el ejemplo), `_site/`, `_dades/`, `.pyodide/`, `_qualitat/` y las cachés de las herramientas | `.gitignore` |
+| `railpack.json` | Versiones (Python 3.12, Node 24), pasos de construcción y orden de arranque | `railpack.json:1-21` |
+| `pyproject.toml` | Configuración de `ruff`, `mypy` y `coverage`; solo herramientas de desarrollo | `pyproject.toml:1-92` |
+| `requirements-dev.in` / `.txt` | Herramientas de calidad fijadas con huellas; la aplicación no depende de ellas | `requirements-dev.in:1-8` |
+| `portal/pyodide.lock.json` | Versión (314.0.8), origen, tamaño y huella de Pyodide y de cada fichero que se usa | `portal/pyodide.lock.json:1-10` |
+| `.gitattributes` | Finales de línea LF en todos los sistemas, porque los paquetes del motor fijan huellas de bytes | `.gitattributes:1-5` |
+| `infra/` | **No existe** en el repositorio: no hay `Dockerfile` ni `docker-compose` por decisión (ADR-003); un test falla si aparece alguno (`tests/test_desplegament.py:69-80`) |
 
-1. **`node` no figura entre los requisitos del manual.** El apartado de requisitos cita solo Python y la biblioteca estándar (`MANUAL-CEDIAL.md:227-229`), pero el entorno de CI instala node 24 porque los tests del revisor y del pipeline lo necesitan (`.github/workflows/tests.yml:32-35`).
-2. **Publicación descrita frente a estado de las ramas.** `portal/README.md:40` describe que el workflow publica en `main`; en el clon local `origin/main` no contiene `.github/workflows/portal.yml` («ejecución local, 2026-12-06, Windows 11, Python 3.12.10, node 24.15.0»). En el commit descrito el entorno GitHub Pages está definido en la rama, no en `main`.
-3. **Carpeta de salida propuesta y no ignorada.** Los ejemplos de la documentación escriben en `sortides/MXX/` (`motor_cedial/README.md:46`), carpeta que git no ignora (`.gitignore:1-20`) y que un test recorre (`tests/test_exemples.py:21-23`). Deducido de la lectura; no verificado por ejecución.
+Sin base de datos (ADR-006): el expediente son ficheros en la lista cerrada de carpetas de `serveix.CARPETES` (`portal/serveix.py:93-115`); no hay cadena de conexión ni migraciones.
+
+## 4. Valores fijos del servidor que no se configuran
+
+No son variables de entorno: están en el código y cambiar uno exige cambiar el código.
+
+| Valor | Constante | Cita |
+|---|---|---|
+| Tamaño máximo de cada fichero del expediente: 1 MiB | `LIMIT` | `portal/serveix.py:108` |
+| Intentos con credencial no esperada: 10 cada 300 s por dirección | `LIMIT_ENTRADES` | `portal/serveix.py:209` |
+| Direcciones recordadas por los límites: 10000 | `ADRECES` | `portal/serveix.py:211` |
+| Tiempo máximo total de una petición recibida: 30 s | `TEMPS_CONNEXIO` | `portal/serveix.py:214`, `:737-764` |
+| Cola de conexiones en escucha: 128 | `Servidor.request_queue_size` | `portal/serveix.py:1165` |
+| Memoria de la comprobación de escritura de `/salut`: 5 s | `MEMORIA_SALUT` | `portal/serveix.py:226` |
+| Dirección de escucha por defecto: `127.0.0.1` (en Sliplane, `--adreca 0.0.0.0`) | `--adreca` | `portal/serveix.py:1205-1209`; `railpack.json:19` |
+
+## 5. Secretos
+
+Ninguna variable con valor real figura en el repositorio (`.env.example` solo trae líneas comentadas). Las dos credenciales se fijan en la plataforma (Sliplane → Environment) o en un `.env` local ignorado por Git (`.env.example:1-3`). El servidor guarda la credencial en memoria y no la escribe en el registro, la auditoría ni las métricas (`portal/serveix.py:1171-1172`; `tests/test_observabilitat.py:279`).
+
+## 6. Lo que queda `PENDING`
+
+| Qué | De quién depende | Cómo se cierra |
+|---|---|---|
+| Valores reales de las variables en Sliplane y qué inyecta la plataforma (`PORT`, commit) | Responsable de operación (`ramsestein`) | `T-F09-05`: crear el servicio, fijar las variables de §2, capturar la pantalla de variables sin secretos |
+| `Q-047`: ligar el despliegue a un commit | Responsable técnico | Decidir si se fija `CEDIAL_VERSIO` |
+| `Q-119`: valor de `CEDIAL_ESCRIPTURES_PER_MINUT` en validación | Responsable funcional (cuántos validadores a la vez y si comparten dirección) | Responder; fijarla en Sliplane |

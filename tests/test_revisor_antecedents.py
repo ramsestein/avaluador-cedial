@@ -9,6 +9,7 @@ El revisor es carrega a node amb els scripts de la pàgina i en el mateix ordre,
 files de fets (les edicions es fan sobre l’estat, `snapshot`), però sí les files d’evidències, els fitxers triats i
 les descàrregues, de manera que es proven els botons reals de muntar i d’exportar.
 """
+
 import hashlib
 import json
 import os
@@ -183,23 +184,53 @@ const out={};
 })().then(()=>process.stdout.write(JSON.stringify(out)),error=>{console.error(error);process.exit(1)});
 '''
 
-M06_KEYS = {'schema_version', 'expedient', 'data_avaluacio', 'unitat', 'entrada_m05', 'resultat_m05_sha256', 'evidencies',
-            'fets', 'cribratge'}
-M06_FACTS = {'mateixa_unitat', 'relacio', 'decisio_diagnostic_terapia', 'impacte_mort_irreversible', 'impacte_greu_cirurgia',
-             'monitoratge_fisiologic', 'monitoratge_vital_perill_immediat', 'contracepcio', 'bucle_tancat'}
+M06_KEYS = {
+    'schema_version',
+    'expedient',
+    'data_avaluacio',
+    'unitat',
+    'entrada_m05',
+    'resultat_m05_sha256',
+    'evidencies',
+    'fets',
+    'cribratge',
+}
+M06_FACTS = {
+    'mateixa_unitat',
+    'relacio',
+    'decisio_diagnostic_terapia',
+    'impacte_mort_irreversible',
+    'impacte_greu_cirurgia',
+    'monitoratge_fisiologic',
+    'monitoratge_vital_perill_immediat',
+    'contracepcio',
+    'bucle_tancat',
+}
 
 
 def node(script, payload):
-    result = subprocess.run(['node', '-e', script], cwd=ROOT, input=json.dumps(payload, ensure_ascii=False),
-                            capture_output=True, text=True, encoding='utf-8')
+    result = subprocess.run(
+        ['node', '-e', script],
+        cwd=ROOT,
+        input=json.dumps(payload, ensure_ascii=False),
+        capture_output=True,
+        text=True,
+        encoding='utf-8',
+    )
     if result.returncode:
         raise AssertionError(result.stderr)
     return json.loads(result.stdout)
 
 
 def cli(*args):
-    return subprocess.run([sys.executable, '-m', 'motor_cedial'] + [str(arg) for arg in args], cwd=ROOT,
-                          capture_output=True, text=True, encoding='utf-8', env={**os.environ, 'PYTHONUTF8': '1'})
+    return subprocess.run(
+        [sys.executable, '-m', 'motor_cedial'] + [str(arg) for arg in args],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        encoding='utf-8',
+        env={**os.environ, 'PYTHONUTF8': '1'},
+    )
 
 
 def text_of(value):
@@ -236,28 +267,74 @@ class EmpremtaTests(unittest.TestCase):
         rnd = random.Random(20261205)
         floats = [struct.unpack('<d', struct.pack('<Q', rnd.getrandbits(64)))[0] for _ in range(4000)]
         floats = [x for x in floats if x == x and abs(x) != float('inf')]
-        floats += [0.1, 1.0, -0.0, 1e15, 1e16, 9999999999999998.0, 1e-4, 1e-5, 0.000123, 123456.789, 5e-324,
-                   1.7976931348623157e308, 1e21, 1e22, 2.0 ** 53 + 2, 1.5e300, 100.0, 1e-7, 0.3, 2.5e-5]
+        floats += [
+            0.1,
+            1.0,
+            -0.0,
+            1e15,
+            1e16,
+            9999999999999998.0,
+            1e-4,
+            1e-5,
+            0.000123,
+            123456.789,
+            5e-324,
+            1.7976931348623157e308,
+            1e21,
+            1e22,
+            2.0**53 + 2,
+            1.5e300,
+            100.0,
+            1e-7,
+            0.3,
+            2.5e-5,
+        ]
         texts['decimals'] = json.dumps(floats)
-        texts['enters'] = json.dumps([0, -1, 2 ** 53, 2 ** 53 + 1, -(2 ** 64), 10 ** 40, 7])
-        texts['lexemes'] = '[1.0, 1E2, 1e2, -0, -0.0, 0e0, 1.50, 12345678901234567890123456789, 1e-7, 2.5e+3, 0.1e1, 123e-2]'
+        texts['enters'] = json.dumps([0, -1, 2**53, 2**53 + 1, -(2**64), 10**40, 7])
+        texts['lexemes'] = (
+            '[1.0, 1E2, 1e2, -0, -0.0, 0e0, 1.50, 12345678901234567890123456789, 1e-7, 2.5e+3, 0.1e1, 123e-2]'
+        )
         # Cadenes i claus: no ASCII sense escapar, controls escapats i ordre de claus per punt de codi.
-        texts['cadenes'] = json.dumps({'a b': 'x\u007f ', 'é': 'ç·’«»', 'z': '\x00\x01\x1f\b\f\n\r\t"\\/',
-                                       'traça': ['avís', {'à': None, 'a': True, 'A': False}]}, ensure_ascii=False)
-        texts['claus'] = json.dumps({'\U0001F600': 1, '￿': 2, '': 3, '퟿': 4, 'a': 5, '\U00010000': 6, '': 7},
-                                    ensure_ascii=False)
+        texts['cadenes'] = json.dumps(
+            {
+                'a b': 'x\u007f ',
+                'é': 'ç·’«»',
+                'z': '\x00\x01\x1f\b\f\n\r\t"\\/',
+                'traça': ['avís', {'à': None, 'a': True, 'A': False}],
+            },
+            ensure_ascii=False,
+        )
+        texts['claus'] = json.dumps(
+            {'\U0001f600': 1, '￿': 2, '': 3, '퟿': 4, 'a': 5, '\U00010000': 6, '': 7}, ensure_ascii=False
+        )
         texts['escapaments'] = r'{"é😀":"\/A\n ", "￿":1, "😀":2, "a":[ ], "b":{ }}'
         cls.texts = texts
         # El que Python no pot digerir tampoc s’accepta al navegador.
-        cls.rejected = {'clau duplicada': '{"a": 1, "a": 2}', 'substitut aïllat': r'{"a": "\ud800"}',
-                        'fora de rang': '[1e999]', 'incomplet': '{"a": [1, 2', 'cua': '{} x', 'NaN': '[NaN]',
-                        'coma final': '[1,]', 'zero inicial': '[01]', 'control': '"a\tb"', 'buit': ''}
-        hashes = ['', 'abc', 'ç\U0001F600'] + ['x' * n for n in range(50, 131)] + ['é' * 1000]
+        cls.rejected = {
+            'clau duplicada': '{"a": 1, "a": 2}',
+            'substitut aïllat': r'{"a": "\ud800"}',
+            'fora de rang': '[1e999]',
+            'incomplet': '{"a": [1, 2',
+            'cua': '{} x',
+            'NaN': '[NaN]',
+            'coma final': '[1,]',
+            'zero inicial': '[01]',
+            'control': '"a\tb"',
+            'buit': '',
+        }
+        hashes = ['', 'abc', 'ç\U0001f600'] + ['x' * n for n in range(50, 131)] + ['é' * 1000]
         cls.hashes = hashes
         # Antecedents de tots els mòduls que n’incorporen, a partir de l’expedient de demostració.
-        fields = {target: {modul: {'entrada': text_of(cls.passos[modul]['entrada']), 'resultat': text_of(cls.passos[modul]['resultat'])}
-                           for modul in needs}
-                  for target, needs in expedient_antecedents(cls.passos).items()}
+        fields = {
+            target: {
+                modul: {
+                    'entrada': text_of(cls.passos[modul]['entrada']),
+                    'resultat': text_of(cls.passos[modul]['resultat']),
+                }
+                for modul in needs
+            }
+            for target, needs in expedient_antecedents(cls.passos).items()
+        }
         m05_entry, m05_result = cls.passos['M05']['entrada'], cls.passos['M05']['resultat']
         other = json.loads((ROOT / 'exemples/M05/diagnostic-sintetic.json').read_text(encoding='utf-8'))
         lossy = '{"schema_version": "2.0", "pes": 1.0}'
@@ -269,10 +346,22 @@ class EmpremtaTests(unittest.TestCase):
             'dos resultats': ['M05', text_of(m05_result), text_of(m05_result)],
             'cap resultat': ['M05', text_of(m05_entry), text_of(m05_entry)],
             'llista': ['M05', '[1]', text_of(m05_result)],
-            'nombres': ['M05', lossy, json.dumps({'modul': 'M05', 'reproduccio': {'entrada_sha256': digest(json.loads(lossy))}})],
+            'nombres': [
+                'M05',
+                lossy,
+                json.dumps({'modul': 'M05', 'reproduccio': {'entrada_sha256': digest(json.loads(lossy))}}),
+            ],
         }
-        cls.out = node(EMPREMTA, {'texts': {**texts, **cls.rejected}, 'values': cls.files, 'hashes': hashes,
-                                  'fields': {**fields, 'M05': {}, 'M06 sense fitxers': {}}, 'pairs': pairs})
+        cls.out = node(
+            EMPREMTA,
+            {
+                'texts': {**texts, **cls.rejected},
+                'values': cls.files,
+                'hashes': hashes,
+                'fields': {**fields, 'M05': {}, 'M06 sense fitxers': {}},
+                'pairs': pairs,
+            },
+        )
 
     def test_canonical_text_and_digest_match_python_on_every_example_and_output(self):
         self.assertGreaterEqual(len(self.files), 40)
@@ -288,17 +377,27 @@ class EmpremtaTests(unittest.TestCase):
         folders = sorted(path.parent for path in (ROOT / 'sortides').rglob('resultat.json'))
         self.assertGreaterEqual(len(folders), 10)
         for folder in folders:
-            entrada, resultat = [(folder / name).relative_to(ROOT).as_posix() for name in ['entrada.json', 'resultat.json']]
+            entrada, resultat = [
+                (folder / name).relative_to(ROOT).as_posix() for name in ['entrada.json', 'resultat.json']
+            ]
             with self.subTest(sortida=folder.name):
                 declared = json.loads(self.texts[resultat])['reproduccio']['entrada_sha256']
                 self.assertEqual(self.out['texts'][entrada]['digest'], declared)
 
     def test_numbers_strings_and_key_order_are_written_as_python_writes_them(self):
-        canonical = {name: self.out['texts'][name]['canonical'] for name in ['lexemes', 'claus', 'escapaments', 'enters']}
-        self.assertEqual(canonical['lexemes'], '[1.0,100.0,100.0,0,-0.0,0.0,1.5,12345678901234567890123456789,1e-07,2500.0,1.0,1.23]')
-        self.assertEqual(canonical['enters'], '[0,-1,9007199254740992,9007199254740993,-18446744073709551616,' + str(10 ** 40) + ',7]')
-        self.assertEqual([key for key in json.loads(canonical['claus'])], ['', 'a', '퟿', '', '￿', '\U00010000', '\U0001F600'])
-        self.assertEqual(canonical['escapaments'], '{"a":[],"b":{},"é\U0001F600":"/A\\n ","￿":1,"\U0001F600":2}')
+        canonical = {
+            name: self.out['texts'][name]['canonical'] for name in ['lexemes', 'claus', 'escapaments', 'enters']
+        }
+        self.assertEqual(
+            canonical['lexemes'], '[1.0,100.0,100.0,0,-0.0,0.0,1.5,12345678901234567890123456789,1e-07,2500.0,1.0,1.23]'
+        )
+        self.assertEqual(
+            canonical['enters'], '[0,-1,9007199254740992,9007199254740993,-18446744073709551616,' + str(10**40) + ',7]'
+        )
+        self.assertEqual(
+            [key for key in json.loads(canonical['claus'])], ['', 'a', '퟿', '', '￿', '\U00010000', '\U0001f600']
+        )
+        self.assertEqual(canonical['escapaments'], '{"a":[],"b":{},"é\U0001f600":"/A\\n ","￿":1,"\U0001f600":2}')
 
     def test_what_python_cannot_digest_is_rejected(self):
         for name in self.rejected:
@@ -331,9 +430,13 @@ class EmpremtaTests(unittest.TestCase):
             with self.subTest(modul=target):
                 found = self.out['fields'][target]
                 self.assertEqual(found['camps'], {clau: entrada[clau] for clau in found['camps']})
-                self.assertEqual(set(found['camps']), {'entrada_' + modul.lower() for modul in needs} | set(needs.values()))
-                self.assertEqual({modul: resultat['estat'] for modul, resultat in found['resultats'].items()},
-                                 {modul: self.passos[modul]['resultat']['estat'] for modul in needs})
+                self.assertEqual(
+                    set(found['camps']), {'entrada_' + modul.lower() for modul in needs} | set(needs.values())
+                )
+                self.assertEqual(
+                    {modul: resultat['estat'] for modul, resultat in found['resultats'].items()},
+                    {modul: self.passos[modul]['resultat']['estat'] for modul in needs},
+                )
         self.assertIn('no incorpora antecedents', self.out['fields']['M05']['error'])
         self.assertIn('no incorpora antecedents', self.out['fields']['M06 sense fitxers']['error'])
 
@@ -344,9 +447,14 @@ class EmpremtaTests(unittest.TestCase):
             with self.subTest(cas=name):
                 self.assertEqual(pairs[name]['entrada'], m05_pas['entrada'])
                 self.assertEqual(pairs[name]['empremta'], digest(m05_pas['resultat']))
-        expected = {'una altra entrada': 'no correspon a aquesta entrada de M05', 'un altre mòdul': 'és del mòdul M06, no de M05',
-                    'dos resultats': 'Els dos fitxers són resultats', 'cap resultat': 'Cap dels dos fitxers és un resultat.json',
-                    'llista': 'no conté un objecte JSON', 'nombres': 'conté nombres que el navegador no pot tornar a escriure'}
+        expected = {
+            'una altra entrada': 'no correspon a aquesta entrada de M05',
+            'un altre mòdul': 'és del mòdul M06, no de M05',
+            'dos resultats': 'Els dos fitxers són resultats',
+            'cap resultat': 'Cap dels dos fitxers és un resultat.json',
+            'llista': 'no conté un objecte JSON',
+            'nombres': 'conté nombres que el navegador no pot tornar a escriure',
+        }
         for name, message in expected.items():
             with self.subTest(cas=name):
                 self.assertIn(message, pairs[name].get('error', ''))
@@ -356,12 +464,16 @@ def expedient_antecedents(passos):
     """Antecedents i camps d’empremta que porta cada entrada de l’expedient de demostració, acceptada pel motor."""
     table = {}
     for modul, pas in passos.items():
-        incorporats = sorted(clau[len('entrada_'):].upper() for clau in pas['entrada'] if clau.startswith('entrada_m'))
+        incorporats = sorted(clau[len('entrada_') :].upper() for clau in pas['entrada'] if clau.startswith('entrada_m'))
         if incorporats:
             camps = {}
             for anterior in incorporats:
                 empremta = digest(passos[anterior]['resultat'])
-                camps[anterior] = [clau for clau, valor in pas['entrada'].items() if valor == empremta and not clau.startswith('entrada_')]
+                camps[anterior] = [
+                    clau
+                    for clau, valor in pas['entrada'].items()
+                    if valor == empremta and not clau.startswith('entrada_')
+                ]
             assert all(len(found) == 1 for found in camps.values()), camps
             table[modul] = {anterior: found[0] for anterior, found in camps.items()}
     return table
@@ -385,17 +497,26 @@ class RevisorM06Tests(unittest.TestCase):
         resultat = (folder / 'M05/resultat.json').read_text(encoding='utf-8')
         cls.m05_result = json.loads(resultat)
         # Un resultat d’una altra entrada, un resultat d’un altre mòdul i un M05 que queda pendent.
-        altre, _ = evaluate_module('M05', json.loads((ROOT / 'exemples/M05/diagnostic-sintetic.json').read_text(encoding='utf-8')))
+        altre, _ = evaluate_module(
+            'M05', json.loads((ROOT / 'exemples/M05/diagnostic-sintetic.json').read_text(encoding='utf-8'))
+        )
         pendent = json.loads(cls.first['m05']['text'])
         pendent['fets']['finalitat_mdr'] = {'valor': None, 'estat': 'desconegut'}
         cls.pendent_result, _ = evaluate_module('M05', pendent)
-        cls.out = node(REVISOR, {
-            'entrada': cls.first['m05']['text'], 'resultat': resultat,
-            'copiaEntrada': (folder / 'M05/entrada.json').read_text(encoding='utf-8'),
-            'altreResultat': text_of(altre),
-            'resultatM06': (ROOT / 'sortides/M06/demo-diagnostic-III-v0.2.0/resultat.json').read_text(encoding='utf-8'),
-            'entradaPendent': text_of(pendent), 'resultatPendent': text_of(cls.pendent_result),
-        })
+        cls.out = node(
+            REVISOR,
+            {
+                'entrada': cls.first['m05']['text'],
+                'resultat': resultat,
+                'copiaEntrada': (folder / 'M05/entrada.json').read_text(encoding='utf-8'),
+                'altreResultat': text_of(altre),
+                'resultatM06': (ROOT / 'sortides/M06/demo-diagnostic-III-v0.2.0/resultat.json').read_text(
+                    encoding='utf-8'
+                ),
+                'entradaPendent': text_of(pendent),
+                'resultatPendent': text_of(cls.pendent_result),
+            },
+        )
 
     def entry(self, name):
         exported = self.out[name]
@@ -408,8 +529,10 @@ class RevisorM06Tests(unittest.TestCase):
 
     def test_entry_built_from_the_form_session_is_resolved_by_the_command_line(self):
         self.assertTrue(self.out['sameM05'])
-        self.assertTrue(self.out['keptMessage'].startswith('Entrada M06 preparada per a l’expedient EXP-SINTETIC-CEDIAL-2026-001.'),
-                        self.out['keptMessage'])
+        self.assertTrue(
+            self.out['keptMessage'].startswith('Entrada M06 preparada per a l’expedient EXP-SINTETIC-CEDIAL-2026-001.'),
+            self.out['keptMessage'],
+        )
         fingerprint = self.m05_run.stdout.splitlines()[1].rsplit(' ', 1)[1]
         self.assertIn(fingerprint, self.out['keptMessage'])
         entry = self.entry('kept')
@@ -423,9 +546,17 @@ class RevisorM06Tests(unittest.TestCase):
         self.assertEqual(set(entry['fets']), M06_FACTS)
         self.assertEqual(set(entry['cribratge']['MDR']), set(m06.SCREEN['MDR']))
         # La comparació d’identitat de M06-Q01 és el fet «mateixa_unitat» del motor, amb la revisió de la fila.
-        self.assertEqual(entry['fets']['mateixa_unitat'], {'valor': True, 'estat': 'verificat', 'evidencies': ['E01'],
-                                                          'revisor': 'REVISOR-PROVA', 'data_revisio': '2026-12-04',
-                                                          'justificacio': 'Contrastat amb la documentació.'})
+        self.assertEqual(
+            entry['fets']['mateixa_unitat'],
+            {
+                'valor': True,
+                'estat': 'verificat',
+                'evidencies': ['E01'],
+                'revisor': 'REVISOR-PROVA',
+                'data_revisio': '2026-12-04',
+                'justificacio': 'Contrastat amb la documentació.',
+            },
+        )
         folder = Path(self.tmp.name)
         path = folder / self.out['kept']['name']
         path.write_text(self.out['kept']['text'], encoding='utf-8')
@@ -444,8 +575,10 @@ class RevisorM06Tests(unittest.TestCase):
     def test_entry_built_from_the_two_files_alone_is_accepted(self):
         self.assertIn('Entrada M06 preparada per a l’expedient EXP-NET.', self.out['cleanMessage'])
         self.assertNotIn('conservat', self.out['cleanMessage'])
-        self.assertEqual(set(self.out['cleanFacts']),
-                         M06_FACTS - {'mateixa_unitat'} | {'unitat', 'dispositiu_controlat', 'classe_previa', 'cribratge_mdr'})
+        self.assertEqual(
+            set(self.out['cleanFacts']),
+            M06_FACTS - {'mateixa_unitat'} | {'unitat', 'dispositiu_controlat', 'classe_previa', 'cribratge_mdr'},
+        )
         self.assertEqual(self.out['cleanEvidence'], self.m05_entry['evidencies'])
         # Sense cap revisió, l’entrada ja compleix el contracte: el motor la deixa pendent, no la rebutja.
         untouched = self.entry('untouched')
@@ -469,10 +602,14 @@ class RevisorM06Tests(unittest.TestCase):
     def test_files_that_do_not_belong_together_are_refused_and_the_session_is_kept(self):
         prefix = 'No s’ha muntat l’entrada M06: '
         expected = {
-            'missingFiles': 'tria els dos fitxers', 'missingExpedient': 'Indica l’identificador de l’expedient',
-            'mismatch': 'El resultat no correspon a aquesta entrada de M05', 'wrongModule': 'El resultat carregat és del mòdul M06, no de M05.',
-            'twoResults': 'Els dos fitxers són resultats del motor', 'noResult': 'Cap dels dos fitxers és un resultat.json del motor',
-            'notJson': 'El fitxer del resultat de M05 no és un JSON vàlid', 'unreadable': 'no s’ha pogut llegir entrada-m05.json',
+            'missingFiles': 'tria els dos fitxers',
+            'missingExpedient': 'Indica l’identificador de l’expedient',
+            'mismatch': 'El resultat no correspon a aquesta entrada de M05',
+            'wrongModule': 'El resultat carregat és del mòdul M06, no de M05.',
+            'twoResults': 'Els dos fitxers són resultats del motor',
+            'noResult': 'Cap dels dos fitxers és un resultat.json del motor',
+            'notJson': 'El fitxer del resultat de M05 no és un JSON vàlid',
+            'unreadable': 'no s’ha pogut llegir entrada-m05.json',
         }
         for name, message in expected.items():
             with self.subTest(cas=name):
@@ -497,8 +634,10 @@ class RevisorM06Tests(unittest.TestCase):
 
     def test_session_of_another_unit_is_replaced(self):
         self.assertIn('La sessió anterior era d’una altra unitat i s’ha substituït.', self.out['replacedMessage'])
-        self.assertEqual(set(self.out['replacedFacts']),
-                         M06_FACTS - {'mateixa_unitat'} | {'unitat', 'dispositiu_controlat', 'classe_previa', 'cribratge_mdr'})
+        self.assertEqual(
+            set(self.out['replacedFacts']),
+            M06_FACTS - {'mateixa_unitat'} | {'unitat', 'dispositiu_controlat', 'classe_previa', 'cribratge_mdr'},
+        )
 
 
 if __name__ == '__main__':

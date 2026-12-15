@@ -1,47 +1,29 @@
-# docs/ — el Avaluador CEDIAL frente al estándar Kodex
+# docs/ — la capa de Kodex del Avaluador CEDIAL
 
-Esta carpeta mide el proyecto contra **Kodex**, la plantilla y las normas de desarrollo de proyectos (`ailabclinic/kodex` @ `6b201fb`), y deja la documentación que esas normas piden en las rutas que ellas fijan.
+Esta carpeta guarda lo que pide **Kodex**, la plantilla y las normas de desarrollo de proyectos: el resumen funcional, los controles técnicos, el diseño, la documentación generada desde el código, las auditorías, los registros de cada ejecución y las peticiones del responsable. El proyecto adoptó el flujo de Kodex el 2026-12-14, con la petición [`P-001`](peticiones/P-001_20261214-2108.md) (`ADR-001`). Está en español, como las normas; el producto está en catalán.
 
-**Respuesta corta: el proyecto no cumple Kodex hoy.** No nació de la plantilla y no ha pasado ninguna de sus puertas. De los 82 controles, ninguno está superado, 8 se incumplen de forma verificable y 74 están pendientes. El detalle está en [auditorias/DIAGNOSTICO_KODEX_20261206.md](auditorias/DIAGNOSTICO_KODEX_20261206.md).
+**Estado:** todas las tareas que se pueden hacer sin otras personas están ejecutadas y esperan la aprobación del responsable técnico (`ramsestein`), que eligió revisarlas al final. **Nada está aprobado todavía:** ninguna tarea está en `tareas/terminadas/` y ningún control está en `PASS`. Lo que falta para cerrar, y quién lo hace, está en la [revisión final](generada/revision_final.md) §4 y en la [evidencia de entrega](auditorias/T-F11-03_evidencia_entrega.md).
 
 ## Qué es cada cosa
 
-| Fichero o carpeta | Qué es | Estado |
-|---|---|---|
-| [auditorias/DIAGNOSTICO_KODEX_20261206.md](auditorias/DIAGNOSTICO_KODEX_20261206.md) | El diagnóstico: qué cumple, qué no, qué documentos existen y un plan para llegar | Para leer primero |
-| [CHECKLIST_TECNICO.md](CHECKLIST_TECNICO.md) | Los 82 controles de Kodex con su situación real y su evidencia | Diagnóstico inicial |
-| [RESUMEN_PROYECTO.md](RESUMEN_PROYECTO.md) | El formulario funcional de Kodex, pre-rellenado con lo que el repositorio ya dice y con 17 preguntas para los responsables | Borrador v0.2 (alcance actualizado el 2026-12-09); puerta 1 no superada |
-| [MATRIZ_DOCUMENTAL.md](MATRIZ_DOCUMENTAL.md) | Los 95 documentos que exige Kodex y dónde debe quedar cada uno | Copia literal de Kodex |
-| [PREGUNTAS.md](PREGUNTAS.md) | Registro de preguntas `Q-xxx` de Kodex | Vacío: antes de la puerta 1 las preguntas viven en el resumen §16 |
-| [generada/](generada/) | Documentación que describe **lo que hay de verdad** en el código: repositorio, arquitectura, diseño funcional, datos, interfaz, instalación, entornos, pruebas, despliegue, calidad, defectos, revisión de código, seguridad y uso de IA | Borradores |
+| Fichero o carpeta | Qué es |
+|---|---|
+| [RESUMEN_PROYECTO.md](RESUMEN_PROYECTO.md) | Especificación funcional y contrato del proyecto: objetivos, requisitos, usuarios, responsables. Borrador v0.3; la puerta 1 no está superada |
+| [CHECKLIST_TECNICO.md](CHECKLIST_TECNICO.md) | Los 82 controles técnicos, con su estado, la tarea que los cierra y su evidencia. Al final, el resumen de estados |
+| [PREGUNTAS.md](PREGUNTAS.md) | Registro único de preguntas `Q-xxx`, con quién debe responderlas y qué bloquean |
+| [MATRIZ_DOCUMENTAL.md](MATRIZ_DOCUMENTAL.md) | Los 95 documentos que exige Kodex y la ruta exacta de cada uno |
+| [basic_specs/](basic_specs/README.md) | Las normas de Kodex y su orden de precedencia. No se modifican |
+| [prompts/](prompts/README.md) | Plantillas de tarea, de petición, de log y del ciclo de incremento |
+| [peticiones/](peticiones/) | Cada petición del responsable que crea tareas, con su texto literal |
+| [specs/](specs/) | El diseño: arquitectura, modelo de datos, API, observabilidad, seguridad, estrategia de pruebas, los ADR (`specs/adr/`), el [mapa de incrementos](specs/mapa_incrementos.md) y el diseño del incremento I01 (`specs/incrementos/I01/`) |
+| [generada/](generada/) | Documentación escrita desde el código: instalación, entornos, despliegue y rollback, operación y [runbooks](generada/runbooks/), observabilidad, informes de pruebas, calidad, seguridad, la [trazabilidad completa](generada/trazabilidad_completa.md), la [revisión final](generada/revision_final.md) y los informes del incremento (`generada/incrementos/I01/`) |
+| [auditorias/](auditorias/) | Los dictámenes de cada puerta de control y la auditoría de cierre con la evidencia de entrega |
+| [logs/](logs/) | Un registro por cada ejecución de una tarea: qué se pidió, qué se hizo, qué salió y qué revisar |
+| [../tareas/](../tareas/README.md) | El tablero de tareas: `pendientes/`, `revision/` y `terminadas/` |
 
 ## Cómo leer estos documentos
 
-- **Son borradores hechos fuera del flujo de Kodex.** Los ha escrito un agente de IA el 2026-12-06 a petición de un miembro del equipo. No hay tarea, log ni aprobación de un responsable técnico detrás de ninguno, así que **no cierran ningún control**. Sirven para que la primera vez que se ejecute cada tarea de Kodex no se parta de cero.
-- **Describen un commit concreto:** `4de2ff5` (rama `feat/portal-web`). Si el código cambia, hay que revisarlos. **Ha cambiado:** véase «Actualización del 2026-12-09».
-- **Cada afirmación cita su fuente** como `ruta:líneas`. Las más de 2.900 citas se han comprobado con un script (el fichero existe y tiene esas líneas) y una muestra se ha leído a mano; no todas se han leído una por una.
-- **Las valoraciones de los borradores no son estados de control.** Algunos documentos valoran criterio a criterio lo que encuentran; el estado de cada control es el de [CHECKLIST_TECNICO.md](CHECKLIST_TECNICO.md) y solo cambia con una tarea y la confirmación del responsable técnico.
-- **Lo que no existe se dice.** Donde Kodex pide algo que el repositorio no tiene, el documento pone «No encontrado en el código ni en specs» en lugar de rellenarlo.
-- **Están en español**, como las normas de Kodex, aunque el resto del repositorio está en catalán. Los fragmentos citados se dejan en su idioma. Es una de las preguntas abiertas (Q-015).
-
-## Actualización del 2026-12-09: alcance
-
-A petición de un miembro del equipo, el alcance del proyecto pasa a ser una **aplicación web completa y autocontenida, no una maqueta**: el formulario, la revisión y la evaluación se hacen en el navegador, con el mismo motor que la línea de órdenes y sin servidor. Está recogido en [RESUMEN_PROYECTO.md](RESUMEN_PROYECTO.md) v0.2 (bloque 2 y los que dependen de él; su historial los enumera).
-
-- **Qué hay ahora en la rama principal** que estos documentos no describen: el motor en el navegador (`motor/`), el montaje de las entradas de M06 en el revisor, una identidad visual común (`marca/clinic.css`) y un constructor que, por defecto, construye la aplicación completa (`portal/README.md`).
-- **Los borradores de [generada/](generada/) y el diagnóstico no se han rehecho.** Siguen describiendo `4de2ff5`. Donde dicen que el motor no se ejecuta en el portal, que el sitio no publica el código del motor o que la línea de órdenes es el único modo de evaluar, están superados. Cada uno lleva una nota al principio.
-- **El cumplimiento de Kodex no cambia.** Ningún control pasa a estar superado. La decisión de alcance no la ha confirmado el responsable del proyecto (Q-002 sigue sin responder) y Q-008 queda con respuesta parcial.
-- **Dos cuestiones nuevas que debe decidir una persona:** si el código del motor y las fuentes pueden ser públicos al publicar la aplicación (riesgo R-004) y la autorización para usar el logotipo del hospital (riesgo R-009).
-
-## Qué no se ha traído de Kodex, y por qué
-
-No se han copiado las normas (`docs/basic_specs/`), las plantillas (`docs/prompts/`), el tablero de tareas (`tareas/`) ni el `AGENTS.md` de Kodex. Traerlos cambia la forma de trabajar de todo el equipo y de cualquier agente que abra el repositorio, que además ya tiene un `AGENTS.md` propio. Es una decisión de los responsables (pregunta Q-017 del resumen), no de quien redacta la documentación.
-
-Por eso las referencias a «Estándar §…», «Playbook» o «`T-F00-01`» apuntan a Kodex, no a ficheros de este repositorio.
-
-## Qué hacer ahora
-
-1. Revisar los doce hallazgos urgentes del [diagnóstico](auditorias/DIAGNOSTICO_KODEX_20261206.md) (§4.3). No dependen de adoptar Kodex.
-2. Los responsables responden las preguntas del [resumen §16](RESUMEN_PROYECTO.md). Las tres que más condicionan el resto: quién es cada responsable (Q-002), dónde se aloja y quién opera la aplicación (Q-008, con respuesta parcial) y si se adopta el flujo de Kodex (Q-017).
-3. Una persona administradora protege la rama principal y activa el escaneo de secretos ([generada/repositorio.md](generada/repositorio.md) §9).
-4. Con eso, el plan del diagnóstico (§7) indica el orden del resto.
+- **Todo es propuesta hasta que el responsable lo aprueba.** Los estados «Propuesto `PASS`» o «dictamen propuesto» de las tareas y auditorías no son estados de control; el estado de cada control es el de [CHECKLIST_TECNICO.md](CHECKLIST_TECNICO.md) y solo cambia con la aprobación del responsable técnico.
+- **Cada afirmación cita su fuente**, como `ruta:líneas` y, en las auditorías, `@ commit`. Lo que no existe se dice: «No encontrado en el código ni en specs».
+- **El despliegue es un entorno de validación con datos ficticios** (`ADR-009`). No hay producción, y las reglas del motor están pendientes de aprobación jurídica e institucional.
+- **[auditorias/DIAGNOSTICO_KODEX_20261206.md](auditorias/DIAGNOSTICO_KODEX_20261206.md) es histórico:** el diagnóstico de 2026-12-06, anterior a la adopción de Kodex, que describe el commit `4de2ff5`. Sus cifras y su plan ya no son el estado del proyecto.

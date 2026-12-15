@@ -1,4 +1,5 @@
 """El revisor i el pipeline carreguen JSON aportats per tercers: cap valor pot arribar sense escapar a innerHTML."""
+
 import json
 import subprocess
 import unittest
@@ -75,14 +76,29 @@ class EscapamentHtmlTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         # Una entrada amb la forma de M05 i un «resultat» que en declara l’empremta: el revisor els dona per aparellats.
-        entrada = {'schema_version': '2.0', 'data_avaluacio': '2026-12-05', 'unitat': {clau: EVIL for clau in
-                   ['id', 'solucio', 'versio', 'funcio', 'finalitat', 'context_us']},
-                   'evidencies': [{'id': EVIL, 'referencia': EVIL, 'localitzador': EVIL}], 'fets': {}, EVIL: EVIL}
+        entrada = {
+            'schema_version': '2.0',
+            'data_avaluacio': '2026-12-05',
+            'unitat': {clau: EVIL for clau in ['id', 'solucio', 'versio', 'funcio', 'finalitat', 'context_us']},
+            'evidencies': [{'id': EVIL, 'referencia': EVIL, 'localitzador': EVIL}],
+            'fets': {},
+            EVIL: EVIL,
+        }
         resultat = {'modul': 'M05', 'estat': EVIL, 'reproduccio': {'entrada_sha256': digest(entrada)}}
-        payload = {'entrada': json.dumps(entrada), 'resultat': json.dumps(resultat),
-                   'rebutjat': json.dumps({**resultat, 'modul': EVIL})}
-        result = subprocess.run(['node', '-e', NODE, EVIL], cwd=ROOT, input=json.dumps(payload), capture_output=True, text=True,
-                                encoding='utf-8', check=True)
+        payload = {
+            'entrada': json.dumps(entrada),
+            'resultat': json.dumps(resultat),
+            'rebutjat': json.dumps({**resultat, 'modul': EVIL}),
+        }
+        result = subprocess.run(
+            ['node', '-e', NODE, EVIL],
+            cwd=ROOT,
+            input=json.dumps(payload),
+            capture_output=True,
+            text=True,
+            encoding='utf-8',
+            check=True,
+        )
         cls.markup = json.loads(result.stdout)
 
     def test_revisor_escapa_els_valors_carregats(self):
@@ -96,7 +112,10 @@ class EscapamentHtmlTests(unittest.TestCase):
         # Els camps de text, els desplegables amb un valor fora de la llista, la llista de regles i els avisos.
         self.assertIn('data-key="id" value="' + escapat + '"', html)
         self.assertIn('<option value="' + escapat + '" selected>' + escapat + ' (no admès pel motor)</option>', html)
-        self.assertIn('<textarea data-key="regles" placeholder="Per exemple: Annex VIII, regla 11">&lt;/textarea&gt;' + escapat, html)
+        self.assertIn(
+            '<textarea data-key="regles" placeholder="Per exemple: Annex VIII, regla 11">&lt;/textarea&gt;' + escapat,
+            html,
+        )
         self.assertIn('camps que el motor no admet: <code>' + escapat + '</code>', html)
         self.assertIn('fins que omplis o buidis els camps: <code>' + escapat + '</code>', html)
 

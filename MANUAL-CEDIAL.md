@@ -73,10 +73,18 @@ Les carpetes tenen funcions diferents:
 | `disseny/` | Mapa del motor, formularis, taules de decisió, casos i decisions. |
 | `disseny/decisions/` | ADR i decisions de política, implementació i governança. |
 | `motor_cedial/` | Codi executable, contractes d’entrada i locks de paquets. |
-| `formulari/` | Formulari HTML local per preparar declaracions i evidències. |
+| `formulari/` | Formulari HTML per preparar declaracions i evidències. |
+| `revisor/` | Revisor de fets i evidències, que avalua M04, M05 i M06. |
+| `motor/` | Pàgina de l’expedient: executa el motor al navegador amb Pyodide. |
+| `pipeline/` | Orientació del pas següent: a l’aplicació, el recorregut de l’expedient i l’enllaç per avaluar els mòduls següents; amb un fitxer del motor, els mòduls que segueixen i l’ordre per executar-los. |
+| `demo/` | Pàgina de l’expedient d’exemple, generada en construir el lloc. |
+| `marca/`, `index.html` | Identitat del Clínic i pàgina d’entrada. |
+| `portal/` | Construcció del lloc, servidor que desa l’expedient, còpia, comprovació del desplegament i obtenció de Pyodide. |
+| `scripts/` | Comprovacions de qualitat i llista de components. |
 | `exemples/` | Entrades sintètiques per provar cada mòdul. |
 | `tests/` | Proves unitàries i de regressió. |
 | `sortides/` | Resultats locals: entrada conservada, JSON de resultat i informe Markdown. |
+| `docs/`, `tareas/` | La capa de l’estàndard Kodex: especificacions, documentació, auditories, registres i tauler de tasques (en castellà). |
 
 Els documents de `referencies/02_eines/` són material pendent d’auditoria. No són criteris aprovats pel simple fet d’estar al repositori.
 
@@ -228,8 +236,10 @@ M16 prepara un esborrany quan no hi ha bloquejos, hi ha plantilla i política ap
 
 L’aplicació web només necessita un navegador (secció 9.1). La línia d’ordres, que serveix per reproduir i auditar una avaluació, funciona amb Python 3.9 o posterior i la biblioteca estàndard. No necessita xarxa ni un compte extern per executar el motor.
 
+Les ordres d’aquest manual s’executen des de la carpeta del projecte, la que conté aquest fitxer:
+
 ```sh
-cd "/Users/xborrat/Documents/Avaluador CEDIAL"
+cd "CARPETA-DEL-PROJECTE"
 ```
 
 ### 7.2. Executar un mòdul
@@ -298,7 +308,7 @@ L’entrada de M06 incorpora l’entrada M05 completa (`entrada_m05`) i l’empr
    python3 -m motor_cedial EXPEDIENT-M06-entrada.json --modul M06 --sortida sortides/EXPEDIENT/M06
    ```
 
-El revisor comprova que el resultat correspon a l’entrada carregada (`reproduccio.entrada_sha256`) i, si no, el rebutja i explica per què. L’empremta que hi incorpora és la que el motor mostra a «Empremta del resultat»: el càlcul del navegador (`revisor/antecedents.js`) es contrasta a les proves, byte a byte, amb el de Python sobre tots els exemples i sortides del repositori. El motor continua sense executar-se al navegador. Quan executa M06 torna a calcular M05 i rebutja qualsevol empremta que no sigui la del seu propi resultat; per això el `resultat.json` ha de ser de la mateixa còpia del motor i del mateix paquet de regles amb què s’executarà M06.
+El revisor comprova que el resultat correspon a l’entrada carregada (`reproduccio.entrada_sha256`) i, si no, el rebutja i explica per què. L’empremta que hi incorpora és la que el motor mostra a «Empremta del resultat»: el càlcul del navegador (`revisor/antecedents.js`) es contrasta a les proves, byte a byte, amb el de Python sobre tots els exemples i sortides del repositori. En aquest camí, amb el revisor obert des del repositori, el motor s’executa per la línia d’ordres; a l’aplicació construïda, el revisor avalua M05 i M06 al navegador mateix (secció 9.1). Quan executa M06, el motor torna a calcular M05 i rebutja qualsevol empremta que no sigui la del seu propi resultat; per això el `resultat.json` ha de ser de la mateixa còpia del motor i del mateix paquet de regles amb què s’executarà M06.
 
 Si la sessió del revisor és de la mateixa unitat (la preparació del formulari o un registre de supervisió), se’n conserven les declaracions i les revisions; si no, la sessió comença només amb els fets de M06 i les evidències de l’entrada M05. La decisió «coincident» o «discrepància» de M06-Q01 s’exporta com el fet `mateixa_unitat` del motor, amb l’estat, les evidències i la justificació d’aquella fila. Un resultat M05 que no està resolt es pot incorporar, amb un avís: M06 quedarà igualment aturat. Si després es canvia un fet de M05, cal tornar a exportar M05, executar-la i muntar M06 de nou, perquè l’entrada incorporada és la que es va executar.
 
@@ -315,6 +325,8 @@ Es pot obrir `formulari/index.html` directament en un navegador. El formulari:
 5. no substitueix les evidències verificades;
 6. no envia dades a un servei extern.
 
+Això val per al formulari obert des del repositori. A l’aplicació construïda i servida per `portal/serveix.py` (secció 9.1), el botó «Continua al revisor →» desa les respostes a la carpeta `formulari` de l’expedient, al servidor de la mateixa aplicació; no les envia a cap altre servei.
+
 No s’hi han d’introduir dades identificatives de pacients. En un desplegament real caldran autenticació, permisos, xifrat, retenció i registre d’accés.
 
 Una pregunta sense resposta no s’exporta: el formulari no assigna cap valor per defecte. Importar un expedient substitueix el que hi havia, i el formulari avisa de les respostes que no corresponen a cap pregunta o opció. Les respostes de preguntes condicionals que queden ocultes es conserven a l’esborrany però no s’exporten.
@@ -327,7 +339,7 @@ El [revisor](revisor/index.html) i el [pipeline](pipeline/index.html) són tamb�
 python3 -m unittest discover -s tests -v
 ```
 
-La suite cobreix els 19 mòduls, els exemples publicats, les tres eines HTML (executades amb `node`) i la construcció del portal. Abans d’acceptar una modificació s’han d’executar totes les proves, no només les del mòdul modificat.
+La suite cobreix els 19 mòduls, els exemples publicats, les pàgines de l’aplicació (el formulari, el revisor, l’expedient i el pipeline, executades amb `node`), el servidor i la construcció del portal. Abans d’acceptar una modificació s’han d’executar totes les proves, no només les del mòdul modificat.
 
 ## 8. Punts de control obligatoris
 
@@ -367,6 +379,8 @@ Canvis de versió, incidents, canvi d’ús, canvi d’actor o canvi normatiu ha
 
 ## 9. Com es podria desplegar
 
+El desplegament actual és un únic entorn de validació amb dades fictícies a Sliplane, que construeix el servei des del repositori amb Railpack: vegeu [Desplegar-la a Sliplane](portal/README.md#desplegar-la-a-sliplane). El que segueix és la recomanació original per a una implantació institucional.
+
 ### 9.1. Fase inicial recomanada: ús local controlat
 
 La primera implantació hauria de ser offline o en una màquina controlada:
@@ -378,9 +392,9 @@ La primera implantació hauria de ser offline o en una màquina controlada:
 - revisió humana de cada resultat;
 - cap dada identificativa de pacients en exemples o proves.
 
-És la forma més senzilla de provar el circuit sense convertir encara el prototip en un servei assistencial.
+És la forma més senzilla de provar el circuit sense convertir encara l’aplicació en un servei assistencial.
 
-L’aplicació web (`portal/`, vegeu [portal/README.md](portal/README.md)) és un lloc estàtic amb la pàgina d’entrada, el formulari, el revisor, l’expedient i un expedient d’exemple. No desplega cap servei: tot s’executa al navegador de qui la visita, també el motor, amb el mateix codi i el mateix resultat que la línia d’ordres ([motor/README.md](motor/README.md)). El circuit sencer es fa sense baixar fitxers ni fer servir la línia d’ordres: el formulari passa les respostes al revisor, el revisor avalua M04, M05 i M06, i la pàgina de l’expedient encadena la resta de mòduls. Un lloc de GitHub Pages és públic encara que el repositori sigui privat, i publicar l’aplicació comporta publicar el codi del motor i les fonts; `python portal/construeix.py --sense-motor` construeix un lloc sense el motor.
+L’aplicació web (`portal/`, vegeu [portal/README.md](portal/README.md)) es construeix com un lloc estàtic amb la pàgina d’entrada, el formulari, el revisor, l’expedient i un expedient d’exemple. El càlcul es fa al navegador de qui la visita, també el motor, amb el mateix codi i el mateix resultat que la línia d’ordres ([motor/README.md](motor/README.md)). El seu servidor, `portal/serveix.py`, serveix aquestes pàgines i desa l’expedient en carpetes del servidor, una per a cada part del circuit ([portal/README.md](portal/README.md#les-carpetes-de-lexpedient)); no executa el motor ni consulta cap altre servei. El circuit sencer es fa sense baixar fitxers ni fer servir la línia d’ordres: el formulari desa les respostes a l’expedient, el revisor les hi recull i avalua M04, M05 i M06, i la pàgina de l’expedient encadena la resta de mòduls. Servida per un altre servidor de fitxers, com GitHub Pages, no hi ha carpetes i l’expedient es queda a la pestanya del navegador. Un lloc de GitHub Pages és públic encara que el repositori sigui privat, i publicar l’aplicació comporta publicar el codi del motor i les fonts; `python portal/construeix.py --sense-motor` construeix un lloc sense el motor.
 
 ### 9.2. Servei intern
 

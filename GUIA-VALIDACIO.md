@@ -7,6 +7,7 @@ Aquesta guia és per a qui ha de comprovar que l’Avaluador aplica bé les regl
 - **Les regles estan pendents d’aprovació.** L’aplicació és completa i funciona, però no emet dictàmens del CEDIAL: cada resultat és una proposta que el motor marca com a «Prototip no aprovat».
 - **Tots els casos d’exemple són ficticis.** No hi introdueixis dades que identifiquin pacients.
 - **El que hi poses es desa a l’aplicació, i ho veu tothom qui hi entra.** El motor s’executa al teu navegador, però el formulari, la revisió, les entrades i els resultats es desen en carpetes del servidor de l’aplicació. Hi ha un sol expedient, compartit per totes les persones que tenen l’enllaç: fes-hi servir només casos ficticis.
+- **Queda constància del que es canvia.** Cada vegada que es desa, es treu o es buida alguna cosa, l’aplicació ho anota en un registre d’auditoria amb l’hora, l’usuari compartit i l’adreça des d’on es connecta, sense el contingut. També hi queda cada intent d’entrar amb una contrasenya equivocada. Aquest registre només el veu qui administra l’aplicació.
 
 ## Obrir-lo
 
@@ -14,7 +15,7 @@ Obre al navegador l’enllaç que t’han donat. Serveix qualsevol navegador act
 
 - Si demana un usuari i una contrasenya, són els que t’han donat amb l’enllaç.
 - La primera vegada que s’avalua un mòdul, el navegador carrega el motor: pot trigar uns segons. Quan està preparat, la pàgina diu «Motor a punt».
-- La feina es desa sola. Cada part del circuit desa el que produeix a l’expedient de l’aplicació i hi recull el que li cal: per passar d’una pàgina a la següent no s’ha de descarregar ni carregar cap fitxer, i en tornar-hi un altre dia, o des d’un altre ordinador, hi ha el que s’hi havia deixat. L’única excepció és el formulari mentre s’omple: és un esborrany del teu navegador fins que prems «Continua al revisor →».
+- La feina es desa sola. Cada part del circuit desa el que produeix a l’expedient de l’aplicació i hi recull el que li cal: per passar d’una pàgina a la següent no s’ha de descarregar ni carregar cap fitxer, i en tornar-hi un altre dia, o des d’un altre ordinador, hi ha el que s’hi havia deixat. Mentre es valida, l’aplicació no conserva l’expedient quan s’actualitza: cada versió nova comença amb les carpetes buides. L’única excepció és el formulari mentre s’omple: és un esborrany del teu navegador fins que prems «Continua al revisor →».
 - L’expedient és compartit. Si dues persones hi treballen alhora, el que desa l’última substitueix el que ha fet l’altra. «Buida les carpetes», a la pàgina de l’expedient, ho esborra tot per a tothom.
 
 ## Què s’hi pot comprovar
@@ -42,9 +43,9 @@ La taula «Expedient» mostra la carpeta de cada mòdul, i cada fitxer s’obre 
 
 | Carpeta | Què hi ha |
 |---|---|
-| `formulari` | `formulari.json`: les respostes que el formulari ha enviat al revisor. |
+| `formulari` | `formulari.json`: les respostes que el formulari ha enviat al revisor; `pendent-de-revisio.txt`, mentre el revisor encara no les ha carregat. |
 | `revisio` | `revisio.json`: la revisió en curs. |
-| `M00` … `M18` | `entrada.json`, el que rep el motor; `resultat.json` i `informe.md`, el que n’escriu. |
+| `M00` … `M18` | `entrada.json`, el que rep el motor; `resultat.json` i `informe.md`, el que n’escriu; `resum.txt`, la línia de resum que en mostra la pàgina. |
 
 Cada pàgina hi desa el que produeix i hi recull el que li cal: el revisor troba el formulari, l’expedient troba el que s’ha avaluat al revisor, i cada mòdul rep el resultat dels anteriors.
 
@@ -55,7 +56,7 @@ Per veure què fa una regla amb uns altres fets, tria el mòdul i fes servir «*
 ### 3. Tramitar un cas de principi a fi
 
 1. «**Obre el formulari**» i respon les preguntes. Per no escriure-ho tot, prem «**Carrega el formulari sintètic**»: l’omple amb un cas fictici.
-2. «**Continua al revisor →**» desa el formulari a l’expedient i obre el revisor, que el carrega tot sol. El revisor mostra cada declaració: s’hi indica el valor, si està verificat, amb quina evidència i per què. La revisió es desa a mesura que es fa.
+2. «**Continua al revisor →**» desa el formulari a l’expedient i obre el revisor, que el carrega tot sol. El revisor mostra cada declaració: s’hi indica el valor, si està verificat, amb quina evidència i per què. La revisió es desa a mesura que es fa, i «**Desa supervisió**» la desa en aquell moment.
 3. «**Avalua M05**» qualifica el software. «**Munta l’entrada M06 amb aquest M05**» i «**Avalua M06**» el classifiquen. Cada avaluació queda a la carpeta del seu mòdul.
 4. «**Continua a l’expedient: mòduls següents →**» per a la resta de mòduls: hi trobaràs ja avaluats els del revisor.
 
@@ -86,6 +87,7 @@ La llista completa, amb l’empremta de cada fitxer, és a `motor/paquet.json`. 
 | No accepta l’usuari i la contrasenya | Escriu-los tal com te’ls han donat, amb les mateixes majúscules. Si continua igual, demana’ls de nou. |
 | «Obre l’expedient» no arriba a dir «Motor a punt» | Torna a carregar la pàgina. Si continua igual, envia el missatge que surt en pantalla a qui t’ha donat l’enllaç. |
 | Surt l’avís «No s’ha pogut desar…» | El servidor no ha desat l’últim canvi. Torna a carregar la pàgina per veure què hi ha desat i repeteix l’últim pas. Si continua igual, avisa qui t’ha donat l’enllaç. |
+| L’avís diu «Massa peticions seguides» | S’han desat molts canvis seguits des de la mateixa adreça de xarxa (que pot ser la de tota una oficina) i el servidor n’ha aturat l’últim. Espera un minut, torna a carregar la pàgina i repeteix l’últim pas. Si passa sovint, avisa qui t’ha donat l’enllaç. |
 | Hi ha dades que no hi has posat, o en falten | L’expedient és compartit: hi ha treballat algú altre, o l’han buidat. També es pot haver buidat en actualitzar l’aplicació. «Posa-hi l’expedient sintètic» torna a deixar-hi el cas d’exemple. |
 | Un resultat sembla incorrecte | Obre `entrada.json` i `resultat.json` de la carpeta del mòdul, o prem «Desa l’expedient en un fitxer», i envia’ls: porten l’entrada, la regla aplicada i l’empremta del motor, que diuen exactament què s’ha avaluat i amb quina versió. |
 

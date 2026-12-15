@@ -13,6 +13,7 @@ l’adreça, la mida i l’empremta de l’arxiu i de cada fitxer que es fa serv
 - de l’arxiu, n’extreu únicament els fitxers enumerats al lock, i en comprova la mida i l’empremta un per un;
 - no executa res del que descarrega.
 """
+
 import argparse
 import hashlib
 import io
@@ -51,8 +52,12 @@ def falten(carpeta, lock):
     carpeta, dolents = Path(carpeta), []
     for item in lock['fitxers']:
         path = carpeta / item['ruta']
-        if not (nom_segur(item['ruta']) and path.is_file() and path.stat().st_size == item['mida']
-                and sha256(path.read_bytes()) == item['sha256']):
+        if not (
+            nom_segur(item['ruta'])
+            and path.is_file()
+            and path.stat().st_size == item['mida']
+            and sha256(path.read_bytes()) == item['sha256']
+        ):
             dolents.append(item['ruta'])
     return dolents
 
@@ -61,8 +66,11 @@ def verifica(carpeta, lock):
     """Comprova que `carpeta` conté l’intèrpret fixat al lock; retorna el contingut de cada fitxer."""
     dolents = falten(carpeta, lock)
     if dolents:
-        raise ErrorPyodide(f'{carpeta} no conté Pyodide {lock["versio"]} complet i verificat (falla: '
-                           + ', '.join(dolents) + '). Executa `python portal/obte_pyodide.py`.')
+        raise ErrorPyodide(
+            f'{carpeta} no conté Pyodide {lock["versio"]} complet i verificat (falla: '
+            + ', '.join(dolents)
+            + '). Executa `python portal/obte_pyodide.py`.'
+        )
     return {item['ruta']: (Path(carpeta) / item['ruta']).read_bytes() for item in lock['fitxers']}
 
 
@@ -78,8 +86,10 @@ def descarrega(lock, obre=urllib.request.urlopen):
 def extreu(arxiu, lock):
     """Contingut dels fitxers del lock dins de l’arxiu, un cop verificat tot. No escriu res."""
     if len(arxiu) != lock['mida'] or sha256(arxiu) != lock['sha256']:
-        raise ErrorPyodide(f'L’arxiu no és el que fixa el lock: {len(arxiu)} bytes, sha256 {sha256(arxiu)}; '
-                           f's’esperaven {lock["mida"]} bytes, sha256 {lock["sha256"]}.')
+        raise ErrorPyodide(
+            f'L’arxiu no és el que fixa el lock: {len(arxiu)} bytes, sha256 {sha256(arxiu)}; '
+            f's’esperaven {lock["mida"]} bytes, sha256 {lock["sha256"]}.'
+        )
     fitxers = {}
     with tarfile.open(fileobj=io.BytesIO(arxiu)) as tar:
         for item in lock['fitxers']:
@@ -91,7 +101,10 @@ def extreu(arxiu, lock):
                 raise ErrorPyodide('L’arxiu no conté ' + item['ruta']) from None
             if not membre.isreg() or membre.size != item['mida']:
                 raise ErrorPyodide(item['ruta'] + ' no és un fitxer de la mida fixada al lock.')
-            dades = tar.extractfile(membre).read()
+            contingut = tar.extractfile(membre)
+            if contingut is None:
+                raise ErrorPyodide(item['ruta'] + ' no es pot llegir de l’arxiu.')
+            dades = contingut.read()
             if sha256(dades) != item['sha256']:
                 raise ErrorPyodide(item['ruta'] + ' no té l’empremta fixada al lock.')
             fitxers[item['ruta']] = dades
@@ -124,8 +137,10 @@ def main(argv=None):
         print('No s’ha obtingut Pyodide: ' + str(exc), file=sys.stderr)
         return 2
     mida = sum(item['mida'] for item in lock['fitxers'])
-    print(f'Pyodide {lock["versio"]} (Python {lock["python"]}) a {args.desti}: {len(lock["fitxers"])} fitxers, '
-          f'{mida // 1024} kB, ' + ('obtingut i verificat.' if escrit else 'ja hi era, verificat.'))
+    print(
+        f'Pyodide {lock["versio"]} (Python {lock["python"]}) a {args.desti}: {len(lock["fitxers"])} fitxers, '
+        f'{mida // 1024} kB, ' + ('obtingut i verificat.' if escrit else 'ja hi era, verificat.')
+    )
     return 0
 
 

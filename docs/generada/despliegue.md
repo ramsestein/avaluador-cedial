@@ -1,151 +1,168 @@
 # Despliegue
 
-> **Estado:** BORRADOR generado desde el código, fuera del flujo de tareas de Kodex (sin tarea, log ni aprobación del responsable técnico). No cierra ningún control de `docs/CHECKLIST_TECNICO.md`.
-> **Describe:** `ailabclinic/avaluador-cedial` @ `4de2ff5` (rama `feat/portal-web`).
-> **Documento(s) de la matriz documental:** n.º 75–78
-> **Fuentes:** solo el código y la documentación del repositorio; cada afirmación cita `ruta:líneas`. Lo que no existe se indica como «No encontrado en el código ni en specs».
-> **Nota del 2026-12-09:** este borrador describe el commit `4de2ff5`. Después, el alcance pasó a ser una aplicación web completa, con el motor ejecutándose en el navegador ([README de docs](../README.md), «Actualización del 2026-12-09»), y las Pull Requests #3 a #7 se integraron en la rama principal. Lo que aquí se afirma sobre el portal sin motor y sobre la línea de órdenes como único modo de evaluar está superado; el resto no se ha revisado contra el código actual.
+> **Tarea:** `T-F09-02` · **Control:** CT-64 · **Documentos n.º 75–78** de `docs/MATRIZ_DOCUMENTAL.md`.
+> **Estado:** propuesto, pendiente de aprobación del responsable técnico (`ramsestein`).
+> **Describe:** el código del commit `5c089f8` (último cambio de código: `44207d0`). Las citas `ruta:líneas` son de ese commit.
+> **Sustituye** al borrador del 2026-12-06, que describía el repositorio anterior (portal estático en GitHub Pages) y no es válido.
+> **Vocabulario:** el despliegue es el «entorno de validación con datos ficticios». No hay producción (ADR-009).
+> **Actualización de `T-021` (`P-002`, 2026-12-15).** Dos hechos nuevos cambian lo que sigue:
+>
+> - **El servicio ya existe** y servía `main` @ `12c2ff5` el 2026-12-15: se compararon byte a byte los 202 ficheros del sitio (`docs/peticiones/P-002_20261215-0501.md` §3). El §0 describe el estado anterior.
+> - **Va sin contraseña y sin volumen**, por decisión del responsable: «No pondremos contraseña ni disco persistente.» (`ramsestein`, 2026-12-15; `docs/peticiones/P-002_20261215-0501.md` §6). En este entorno no se aplican los pasos 1, 5 y 6 de §5.1. Consecuencias:
+>   - el sitio está abierto a quien tenga la dirección (`portal/README.md:101-107 @ 5c089f8`);
+>   - el expediente se vacía en cada despliegue (`portal/README.md:120 @ 5c089f8`). Antes de desplegar hay que copiarlo (§5.2, paso 2) y después restaurarlo ([runbook](runbooks/restaurar_expediente.md)).
+>
+> El resto del documento, con contraseña y volumen, describe una configuración que sigue siendo posible.
 
-Los resultados de comandos se citan como «ejecución local, 2026-12-06, Windows 11, Python 3.12.10, node 24.15.0». `<carpeta de salida>` es una carpeta nueva fuera del repositorio.
+## 0. Lo primero: nunca se ha desplegado
 
-## 1. Resumen: qué se despliega de verdad
+**El servicio no existe todavía en Sliplane.** Nadie ha creado el servicio, ni ha fijado variables, ni ha creado el volumen, ni ha ejecutado la prueba de humo contra una dirección real. La rama `kodex/arranque-y-cierre` no se ha subido a GitHub y el responsable indicó «No toques el repo» (`docs/RESUMEN_PROYECTO.md` §3 y R-003; `Q-019`). Por eso:
 
-| Pieza | ¿Se despliega? | Fuente |
+- Todo lo que sigue es el procedimiento **escrito a partir del código y del README**, no un procedimiento probado en Sliplane. El criterio «los comandos documentados se han probado en staging» de `T-F09-02` queda en `PENDING` (§8).
+- Lo que dice cómo se comporta Sliplane (la interfaz, qué hace si falla una construcción, qué ofrece para volver atrás) viene de `portal/README.md:70-124` y de los ADR; **no se ha comprobado** en la plataforma.
+- Los comandos de Python sí existen en el código (`portal/serveix.py`, `portal/fum.py`, `portal/copia.py`) y se han ejecutado en local; el resultado está en `docs/generada/backups_y_restauracion.md` §4 y en los logs de `T-004` y `T-005`.
+
+## 1. Cómo se despliega de verdad
+
+| Aspecto | Qué hay | Fuente (@ 5c089f8) |
 |---|---|---|
-| Portal estático (página de entrada, tres herramientas HTML y un expediente de ejemplo) | Sí: a GitHub Pages, mediante el workflow «Portal», cuando se cumplen las condiciones del apartado 3 | `portal/README.md:38-42`, `.github/workflows/portal.yml:1` |
-| Motor `motor_cedial` | No: el portal no despliega ningún servicio y el motor sigue ejecutándose en local | `MANUAL-CEDIAL.md:356`, `portal/README.md:13` |
-| Servicio, API o base de datos | «No encontrado en el código ni en specs» | — |
+| Quién despliega | Sliplane, no GitHub Actions. No hay un pipeline de CD propio | `docs/logs/T-F09-01_20261214-2349.md` («Qué tienes que revisar»); `.github/workflows/desplegament.yml:1-9` |
+| De dónde construye | Directamente del repositorio de GitHub, de la rama principal (`main`) | `portal/README.md:72`, `portal/README.md:88` |
+| Cómo construye | Con Railpack, siguiendo `railpack.json`; **sin `Dockerfile`** (ADR-003). Un test falla si aparece uno | `railpack.json:1-21`; `docs/specs/adr/ADR-003_despliegue_railpack_sin_dockerfile.md:12`; `portal/README.md:99` |
+| Versiones | Python 3.12 y Node 24, las mismas con las que se pasa la batería | `railpack.json:4-7` |
+| Qué se ejecuta al construir | 1) `python portal/obte_pyodide.py` (descarga el intérprete del navegador y lo verifica); 2) la batería entera con `CEDIAL_EXIGEIX_PYODIDE=1`; 3) `python portal/construeix.py --sortida _site` | `railpack.json:10-15` |
+| Qué pasa si una prueba falla | La construcción falla y, según el README, Sliplane deja en marcha la versión anterior. **No verificado en Sliplane** | `portal/README.md:80` |
+| Cómo arranca | `python portal/serveix.py --adreca 0.0.0.0`; escucha en el puerto de la variable `PORT` (8080 por defecto) | `railpack.json:18-20`; `portal/serveix.py:708-714` |
+| Cuándo se redespliega | Con cada `push` a la rama principal (se puede desactivar en el servicio) | `portal/README.md:97` |
+| Entornos | Local, pruebas (CI) y **un solo** entorno desplegado, «Validación»; producción `N/A` | `docs/specs/adr/ADR-009_un_unico_entorno_desplegado_validacion.md:27-37` |
+| Instancias | Una sola: el cerrojo de escritura y la carpeta son del proceso | `docs/specs/adr/ADR-006_expediente_en_carpetas_compartidas.md:34` |
 
-El proyecto se declara prototipo y no producto en producción (`MANUAL-CEDIAL.md:9`), y ninguna orden activa aprobación o uso en producción (`motor_cedial/README.md:49`).
+## 2. Estrategia de despliegue (Checklist §13, Estándar §9.3)
 
-## 2. Construcción del sitio
+El Estándar §9.3 pide elegir entre rolling, blue-green y canary. **Ninguna de las tres se aplica, y se propone no aplicarlas:** el despliegue es un **reemplazo directo de una sola instancia** (se construye la versión nueva y la sustituye).
 
-El sitio lo construye `portal/construeix.py`. En CI se lanza como `python portal/construeix.py --sortida _site` (`.github/workflows/portal.yml:31-32`). La función `construeix()` hace, en este orden:
+- Blue-green y canary necesitan dos versiones sirviendo a la vez. Aquí hay una sola instancia, porque el expediente es una carpeta con un cerrojo del proceso (ADR-006, «Una sola instancia») y un único volumen.
+- Un rolling con una sola instancia es lo mismo que un reemplazo.
+- Con un volumen, el servicio no se despliega sin interrupción: la aplicación deja de responder unos momentos mientras cambia de versión (`portal/README.md:120`). Por eso las ventanas de mantenimiento propuestas son fuera del horario de servicio (lunes a viernes, 8:00 a 18:00, hora de Barcelona; `docs/RESUMEN_PROYECTO.md` §13).
+- Lo que sustituye al ensayo previo es: la batería completa en la construcción (`railpack.json:13`), el CI de GitHub, la prueba de humo inmediata (§6) y la vuelta atrás (`docs/generada/rollback.md`). ADR-009 reconoce que un fallo que pase las pruebas lo verían los validadores (`ADR-009:47`).
 
-| Orden | Qué hace | Fuente |
-|---|---|---|
-| 1 | Se niega a escribir si la salida es el repositorio o una carpeta que lo contiene | `portal/construeix.py:91-93` |
-| 2 | Genera la demostración ejecutando el motor sobre el expediente sintético, antes de tocar la salida | `portal/construeix.py:94`, `portal/construeix.py:52-68` |
-| 3 | Vacía la carpeta de salida solo si la escribió este mismo programa | `portal/construeix.py:71-80`, `portal/construeix.py:95` |
-| 4 | Escribe la marca `.portal-cedial` y un `.nojekyll` vacío | `portal/construeix.py:96-97` |
-| 5 | Copia los ficheros de `PUBLICAT` | `portal/construeix.py:98-101` |
-| 6 | Escribe los ficheros generados, en UTF-8 con LF | `portal/construeix.py:102-103`, `portal/construeix.py:83-86` |
+## 3. Quién aprueba
 
-- La demostración se calcula con el motor real en el momento de construir, de modo que corresponde al código publicado (`portal/README.md:13`).
-- El identificador de versión es `--versio`, por defecto los siete primeros caracteres de `GITHUB_SHA` (`portal/construeix.py:110`); se guarda en `demo/dades.js` (`portal/construeix.py:63-67`) y el visor lo muestra como commit del motor (`demo/index.html:163`).
+No hay producción, así que no hay «aprobación de producción». Lo que hay es:
 
-### 2.1 Lista cerrada de ficheros publicados
+- **Qué llega a Sliplane:** lo que se integra en la rama principal, después de que el responsable apruebe el Pull Request (`.github/workflows/desplegament.yml:1-6`). El responsable técnico (`ramsestein`) es quien aprueba y quien tiene la cuenta de Sliplane (USR-008, `docs/RESUMEN_PROYECTO.md:132`).
+- **Esa aprobación no la garantiza ninguna herramienta:** la rama principal no está protegida (CT-21, `FAIL`), y quien pueda escribir en ella dispara un despliegue sin Pull Request ni CI. Para garantizarla hay que proteger `main` y exigir los controles, o desactivar el redespliegue automático de Sliplane y desplegar a mano (`docs/logs/T-F09-01_20261214-2349.md`). Ambas cosas son ajustes que tocan el repositorio y la plataforma: no se han hecho.
 
-| Grupo | Ficheros | Fuente |
-|---|---|---|
-| Copiados del repositorio (12) | `index.html`, `demo/index.html`, `formulari/index.html`, `revisor/index.html`, `revisor/actors-rols.js`, `revisor/cataleg-fets.js`, `revisor/criteris-rols.js`, `revisor/guia-extraccio.js`, `revisor/identitat-m06.js`, `revisor/m06-cribratge.js`, `pipeline/index.html`, `exemples/formulari-peticionari-complet-sintetic.json` | `portal/construeix.py:30-43` |
-| Generados (58) | `demo/MXX/entrada.json`, `demo/MXX/resultat.json` y `demo/MXX/informe.md` para M00–M18, más `demo/dades.js` | `portal/construeix.py:56-67` |
-| Auxiliares (2) | `.portal-cedial`, `.nojekyll` | `portal/construeix.py:96-97` |
+## 4. Variables de entorno y secretos
 
-- No se publican el código del motor, las fuentes normativas, el diseño, las salidas ni los tests (`portal/README.md:17`).
-- Un test falla si el sitio contiene cualquier otro fichero (`tests/test_portal.py:62-70`), si una copia no es idéntica byte a byte (`tests/test_portal.py:72-75`) o si una página carga algo de la red o enlaza fuera del sitio (`tests/test_portal.py:77-85`).
-- Verificado: `python portal/construeix.py --sortida <carpeta de salida>/portal-sitio` imprimió `70 fitxers a <carpeta de salida>/portal-sitio` con código 0, y en disco había 72 ficheros que coinciden con los tres grupos («ejecución local, 2026-12-06, Windows 11, Python 3.12.10, node 24.15.0»).
+Se fijan en Sliplane, en el servicio (`.env.example` lo dice: «los valores reales se ponen a la plataforma de despliegue»; `.env.example:1-3`). Ninguna es obligatoria para arrancar, pero sin las dos de la credencial **el sitio queda abierto a quien tenga la dirección** (`portal/README.md:101-107`).
 
-## 3. Workflow «Portal» paso a paso
+| Variable | Qué hace | Valor propuesto | Secreto | Fuente (@ 5c089f8) |
+|---|---|---|---|---|
+| `PORT` | Puerto donde escucha | `8080` | No | `portal/README.md:92`; `portal/serveix.py:708-714` |
+| `CEDIAL_USUARI` y `CEDIAL_CONTRASENYA` | Credencial única compartida. Calen las dos o ninguna; si falta una, el servidor no arranca; el usuario no puede llevar dos puntos | En el entorno de validación, ninguna (decisión del 2026-12-15). Si se ponen, las fija el responsable; la contraseña la genera él y no pasa por el repositorio | **Sí** | `portal/serveix.py:690-700` |
+| `CEDIAL_DADES` | Carpeta del expediente; con volumen, la ruta donde se monta | En el entorno de validación, sin fijar: no hay volumen (decisión del 2026-12-15). Con volumen, `/dades` (ejemplo del README) | No | `portal/serveix.py:703-705`; `portal/README.md:94`, `portal/README.md:120` |
+| `CEDIAL_ESCRIPTURES_PER_MINUT` | Escrituras por minuto y dirección antes de un `429`; de 1 a 100 000; por defecto 300. Una evaluación completa son unas 76 | Subirla si varias personas comparten dirección detrás del proxy (`Q-022`, `Q-070`, `Q-086`) | No | `portal/serveix.py:717-724`; `portal/README.md:95` |
+| `CEDIAL_ENTORN` | Nombre del entorno en el log y en `/metriques`; por defecto `local` | `validacio` | No | `portal/serveix.py:534-543`; `ADR-009:33` |
+| `CEDIAL_VERSIO` | Nombre de la versión en el log y en `/metriques`; por defecto `lloc-<huella de 12 caracteres>` del sitio construido | Ver §8 (riesgo 3) | No | `portal/serveix.py:267-272`, `portal/serveix.py:534-543` |
+| `CEDIAL_NIVELL` | Nivel mínimo del log: `DEBUG`, `INFO`, `WARN`, `ERROR`; por defecto `INFO` | `INFO` | No | `portal/serveix.py:167`, `portal/serveix.py:534-543` |
 
-Definido en `.github/workflows/portal.yml:1-68`.
+En GitHub, para que el flujo «Verifica el desplegament» funcione contra un servicio con contraseña, hacen falta dos **secretos del repositorio** con los mismos nombres, `CEDIAL_USUARI` y `CEDIAL_CONTRASENYA` (`.github/workflows/desplegament.yml:39-41`, `.github/workflows/desplegament.yml:47-48`). Con el servicio abierto no hacen falta. No se han creado.
 
-| Aspecto | Valor | Fuente |
-|---|---|---|
-| Disparadores | `push` a `main`, `pull_request`, ejecución manual (`workflow_dispatch`) | `.github/workflows/portal.yml:3-7` |
-| Permisos por defecto | Lectura de contenidos | `.github/workflows/portal.yml:9-10` |
-| Concurrencia | Un grupo por referencia; no cancela la ejecución en curso | `.github/workflows/portal.yml:12-14` |
+## 5. Procedimiento (pasos para una persona sin conocimientos técnicos especiales)
 
-Job `construeix` (`ubuntu-latest`; permisos: lectura de contenidos y de Pages; `.github/workflows/portal.yml:17-22`):
+Quien lo hace necesita: ser administradora del repositorio en GitHub, tener la cuenta de Sliplane, y (para los pasos de copia y de comprobación desde su ordenador) Python 3.9 o superior y una copia del repositorio.
 
-| Paso | Condición | Qué hace | Fuente |
+### 5.1. La primera vez: crear el servicio
+
+1. **Decide la contraseña** de acceso, si se va a poner, y guárdala en tu gestor de contraseñas. En el entorno de validación no se pone (decisión del 2026-12-15). No la escribas en ningún fichero del repositorio.
+2. En GitHub, comprueba que `main` contiene `railpack.json` y que el repositorio **no** tiene ningún fichero `Dockerfile`: si lo hubiera, Sliplane lo usaría y no pasaría las pruebas (`portal/README.md:99`).
+3. En Sliplane, da acceso al repositorio a la aplicación de GitHub de Sliplane («Repository Access») (`portal/README.md:84`).
+4. Crea el servicio a partir del repositorio con estos valores (`portal/README.md:86-95`): rama `main`; *Dockerfile Path* **vacío**; *Expose Service* activado, HTTP; *Health check route* `/salut`; variable `PORT` = `8080`.
+5. **Volumen (opcional; el entorno de validación no lo tiene).** Si se añade, anota la ruta donde se monta (por ejemplo `/dades`) y fija `CEDIAL_DADES` con esa ruta. Sin volumen, cada despliegue vacía el expediente (`portal/README.md:120`).
+6. Fija `CEDIAL_USUARI` y `CEDIAL_CONTRASENYA` si se pone contraseña (el entorno de validación no la tiene), `CEDIAL_ENTORN=validacio` y, si hace falta, `CEDIAL_ESCRIPTURES_PER_MINUT` (tabla de §4).
+7. Lanza la construcción. Mira el registro de Sliplane: debe terminar las pruebas y arrancar. Si falla una prueba, el servicio no se publica: no insistas, avisa al responsable técnico.
+8. Cuando el servicio esté en marcha, **anota la dirección** (`https://NOMBRE-DEL-SERVICIO.sliplane.app`, `portal/README.md:97`) y pasa a §6.
+
+### 5.2. Cada actualización
+
+Fuera del horario de servicio (§2):
+
+1. **Confirma la aprobación, sin integrar todavía:** el Pull Request está aprobado por el responsable técnico y **aún no** está integrado en `main`, porque integrar ya despliega (`portal/README.md:97`). Anota el identificador de su último commit (los 7 primeros caracteres).
+2. **Haz una copia del expediente** (obligatorio antes de cada despliegue, `ADR-009:48`): `python portal/copia.py desa --origen https://NOMBRE-DEL-SERVICIO.sliplane.app --sortida copia-AAAAMMDD.zip`, con la credencial en las variables de tu terminal (`docs/generada/backups_y_restauracion.md` §3). Comprueba que acaba con `Còpia desada` y guarda el fichero fuera del repositorio.
+3. **Mira qué versión hay ahora** (la «versión estable anterior»): anota el commit actual del servicio, para saber a cuál volver (`docs/generada/rollback.md` §3).
+4. **Integra el Pull Request en `main`** (lo hace el responsable técnico) y deja que Sliplane construya y despliegue: es automático con cada integración; si has desactivado el despliegue automático (`Q-104`), lánzalo a mano desde Sliplane.
+5. Espera a que Sliplane diga que el servicio está en marcha y pasa a §6. **No des el despliegue por bueno sin hacer §6.**
+
+### 5.3. Parar el servicio
+
+El servidor atiende la señal de parada de la plataforma (`SIGTERM`) y se cierra de forma ordenada (`portal/serveix.py:1229-1230`). El botón o la orden concretos para parar o borrar el servicio en Sliplane: «No encontrado en el código ni en specs». El volumen y lo que contiene: no hay constancia de qué ocurre con él al borrar el servicio. Antes de borrar nada, haz una copia (§5.2, paso 2).
+
+### 5.4. Limpieza
+
+Nada que limpiar en el repositorio ni en el servicio: las construcciones intermedias son de Railpack. La limpieza del volumen y de las imágenes antiguas en Sliplane: «No encontrado en el código ni en specs».
+
+## 6. Comprobación posterior (obligatoria tras cada despliegue)
+
+Dos formas equivalentes, la misma prueba (`portal/fum.py`, RF-031). Elige una.
+
+**A. Desde GitHub, sin instalar nada** (el flujo «Verifica el desplegament», `.github/workflows/desplegament.yml`):
+
+1. En GitHub: pestaña **Actions** → **Verifica el desplegament** → **Run workflow**, en la rama principal.
+2. Rellena `adreca` con la dirección del servicio y nada más (`https://nombre-del-servicio...`, `.github/workflows/desplegament.yml:13-16`).
+3. `escriu`: márcalo si quieres probar también guardar, leer y quitar un fichero (usa el fichero `formulari/pendent-de-revisio.txt` y solo si no existe; `portal/fum.py:21-27`, `portal/fum.py:75-76`). `moduls`: pon cuántos módulos deben tener resultado (de 0 a 19; `.github/workflows/desplegament.yml:17-24`).
+4. El flujo es manual y no se ha ejecutado nunca. Que aparezca en Actions es comportamiento de GitHub: no verificado aquí.
+
+**B. Desde tu ordenador:**
+
+```sh
+# Con credencial, en tu terminal (nunca en la dirección ni en un fichero):
+#   PowerShell:  $env:CEDIAL_USUARI='...'; $env:CEDIAL_CONTRASENYA='...'
+#   macOS/Linux: export CEDIAL_USUARI='...'; export CEDIAL_CONTRASENYA='...'
+python portal/fum.py https://NOMBRE-DEL-SERVICIO.sliplane.app
+python portal/fum.py https://NOMBRE-DEL-SERVICIO.sliplane.app --escriu --exigeix-moduls 19   # prueba completa
+```
+
+**Cómo leer el resultado** (`portal/fum.py:1-30`, `portal/fum.py:568-602`): cada comprobación escribe una línea `BÉ`, `AVÍS`, `OMESA` o `FALLA`. Acaba con 0 si no falla ninguna, con 1 si falla alguna y con 2 si la dirección o las variables están mal. Las nueve comprobaciones: salud, acceso, página principal, cabeceras de seguridad, carpetas del expediente, ficheros del motor, módulos evaluados, ciclo desa–lee–quita (solo con `--escriu`) y métricas. **Un `FALLA` significa que el despliegue no se da por bueno: pasa a `docs/generada/rollback.md`.**
+
+Además, a mano y en un navegador (`portal/README.md:97`): abre la dirección, entra, abre «Obre l’expedient», evalúa un módulo y comprueba que dice «Motor a punt» y que, al recargar, el módulo sigue evaluado. Esto es lo que ve la persona validadora; con contraseña, es la comprobación de `T-014` (`motor/treballador.mjs:15`, `motor/index.html:381`).
+
+## 7. Secuencia del Checklist §13 aplicada a este proyecto
+
+| # | Paso del Checklist §13 | En este proyecto | Dónde |
 |---|---|---|---|
-| Checkout | Siempre | `actions/checkout@v7` | `.github/workflows/portal.yml:26` |
-| Python | Siempre | `actions/setup-python@v7` con 3.12 | `.github/workflows/portal.yml:27-29` |
-| «Construeix el lloc» | Siempre | Construye el sitio en `_site` | `.github/workflows/portal.yml:31-32` |
-| «Comprova si GitHub Pages està activat» | Solo si el evento no es `pull_request` y la referencia es `refs/heads/main` | Consulta con `gh api` el `build_type` de Pages; si es `workflow` escribe `publica=true`; si no, `publica=false` y un aviso | `.github/workflows/portal.yml:35-47` |
-| «Prepara l’artefacte de GitHub Pages» | Solo si `publica` es `true` | `actions/upload-pages-artifact@v5` con la carpeta `_site` | `.github/workflows/portal.yml:48-52` |
+| 1 | Confirmar aprobación | Pull Request aprobado por el responsable y todavía sin integrar en `main` (integrar despliega); no la exige ninguna herramienta (CT-21) | §3, §5.2 paso 1 |
+| 2 | Verificar versión y artefacto | Commit de `main`. No hay artefacto propio: Sliplane construye y sirve; no queda ligado a un commit (riesgo 3) | §8 |
+| 3 | Comprobar estado de la infraestructura | Servicio, volumen y variables en el panel de Sliplane; recursos y límites: «No encontrado en el código ni en specs» | §5.1, `docs/generada/evidencia_staging.md` §3 |
+| 4 | Verificar backups | `portal/copia.py desa` antes de cada despliegue | §5.2 paso 2 |
+| 5 | Ejecutar migraciones | `N/A` propuesto: no hay base de datos ni migraciones (ADR-006) | `docs/generada/rollback.md` §4 |
+| 6 | Desplegar | Automático al integrar en `main`, o manual desde Sliplane | §5.2 paso 4 |
+| 7 | Health checks | `GET /salut` (la plataforma lo consulta) y la comprobación 1 de la prueba de humo | §6 |
+| 8 | Smoke tests | `portal/fum.py` o el flujo «Verifica el desplegament» | §6 |
+| 9 | Logs y métricas | Log JSON en la salida del servicio (visible en Sliplane) y `GET /metriques` (la prueba de humo comprueba que dice versión y entorno) | `docs/generada/evidencia_staging.md` §4 |
+| 10 | Confirmar disponibilidad | Navegador: «Motor a punt» y, con volumen, expediente persistente | §6 |
+| 11 | Comunicar resultado | A las personas validadoras y al responsable: «No encontrado en el código ni en specs» (no hay canal definido; `Q-125`) | — |
 
-Job `publica`:
+`GET /salut` responde `200 ok` si el proceso atiende y puede escribir en las carpetas del expediente, y `503` si no puede (`portal/serveix.py:1019-1024`); responde también sin credencial (`portal/serveix.py:30-32`).
 
-| Aspecto | Valor | Fuente |
+## 8. Riesgos conocidos
+
+1. **Rama principal sin proteger (CT-21).** Quien escriba en `main` despliega sin revisión ni CI. El responsable dijo «No toques el repo». Mitigación posible: proteger `main` o desactivar el despliegue automático (§3).
+2. **Sliplane no espera al CI de GitHub.** Construye en cuanto hay un `push` a `main`. Su construcción pasa la batería (`railpack.json:13`) pero no las herramientas de calidad (`scripts/qualitat.py`: lint, tipos, cobertura, dependencias, licencias) ni el CodeQL (`docs/logs/T-F09-01_20261214-2349.md`).
+3. **Lo desplegado no queda ligado a un commit (`Q-047`).** Sin `CEDIAL_VERSIO`, la versión que dicen el log y `/metriques` es una huella del sitio construido (`lloc-…`), no un commit (`portal/serveix.py:267-272`). Se puede fijar `CEDIAL_VERSIO` a mano al desplegar, pero es manual y puede no coincidir con lo construido. Nada lo comprueba.
+4. **La imagen la produce un tercero.** Usuario que ejecuta el proceso, imagen mínima y recursos no se pueden verificar desde el repositorio (ADR-003, `Consecuencias`; `R-014`); se anotan al desplegar (`docs/generada/evidencia_staging.md`).
+5. **La construcción necesita internet.** `portal/obte_pyodide.py` descarga el intérprete en cada construcción (INT-004, `docs/RESUMEN_PROYECTO.md:317`): si la descarga falla, la construcción falla.
+6. **Un servicio con volumen se interrumpe al desplegar** (§2), y una sola contraseña compartida no identifica a las personas (ADR-006, `Consecuencias`).
+7. **Entorno abierto y sin volumen (decisión del 2026-12-15).** Cualquiera con la dirección lee, cambia y vacía el expediente, y cada despliegue lo vacía. Solo admite datos ficticios; lo que haya que conservar se copia antes de desplegar (§5.2, paso 2).
+8. **Primer despliegue sin versión anterior:** si el primero falla, no hay a qué volver (`docs/generada/rollback.md` §3).
+
+## 9. Estado de los criterios de `T-F09-02` (propuesto)
+
+| Criterio | Estado | Evidencia |
 |---|---|---|
-| Dependencia y condición | Necesita `construeix` y solo corre si su salida `publica` es `true` | `.github/workflows/portal.yml:56-57` |
-| Permisos | Escritura en Pages e `id-token` | `.github/workflows/portal.yml:59-61` |
-| Entorno | `github-pages`, con la URL que devuelve el paso de publicación | `.github/workflows/portal.yml:62-64` |
-| Paso único | `actions/deploy-pages@v5` | `.github/workflows/portal.yml:65-68` |
+| La secuencia sigue el Checklist §13 | `PENDING` (propuesto `PASS` en el papel) | §7 recorre los once pasos |
+| La estrategia está justificada | `PENDING` (propuesto `PASS`) | §2 |
+| Se indica quién aprueba el despliegue a producción | `PENDING` | §3: no hay producción (ADR-009); aprueba `ramsestein` el Pull Request, sin protección técnica (CT-21) |
+| Los comandos documentados existen y se han probado en staging | `PENDING` | Existen (§1, §6); **no se han probado en staging porque no hay entorno desplegado**. Los ejecuta `ramsestein` al crear el servicio (§5.1) |
 
-Condiciones para que se publique (todas a la vez):
-
-1. El evento no es un `pull_request` y la referencia es `main` (`.github/workflows/portal.yml:37`).
-2. GitHub Pages está activado con el origen «GitHub Actions» (`.github/workflows/portal.yml:33-34`, `.github/workflows/portal.yml:41-43`).
-3. La construcción del mismo job ha terminado bien (`.github/workflows/portal.yml:31-32`).
-
-Consecuencias: en un *pull request* el sitio solo se construye, para comprobar que se puede construir (`portal/README.md:40`); en `main` sin Pages activado, el workflow termina bien y deja un aviso (`.github/workflows/portal.yml:44-46`); la ejecución manual está sujeta a la misma condición de referencia (`.github/workflows/portal.yml:37`).
-
-## 4. Secuencia de despliegue tal como está implementada
-
-| Orden | Acción | Quién | Fuente |
-|---|---|---|---|
-| 1 | Tener presentes los avisos previos: el sitio es público aunque el repositorio sea privado; el formulario de ejemplo es ficticio pero sitúa el piloto en un hospital real y conviene revisarlo; no introducir datos identificativos de pacientes | Responsable del repositorio | `portal/README.md:19-23` |
-| 2 | Activar Pages (una vez): Settings → Pages → Build and deployment → Source → «GitHub Actions» | Persona administradora | `portal/README.md:42` |
-| 3 | Hacer `push` a `main`, o lanzar el workflow a mano desde Actions → Portal → Run workflow | Quien tenga permiso | `portal/README.md:42`, `.github/workflows/portal.yml:3-7` |
-| 4 | El job `construeix` construye el sitio y comprueba si procede publicar | Automático | `.github/workflows/portal.yml:25-52` |
-| 5 | El job `publica` despliega el artefacto en Pages | Automático | `.github/workflows/portal.yml:54-68` |
-| 6 | Verificación posterior a la publicación | «No encontrado en el código ni en specs» | — |
-
-## 5. Estado en el commit descrito
-
-- En el clon local, `git log origin/main -- .github/workflows/portal.yml portal/` no devuelve ningún commit, y `git log -- .github/workflows/portal.yml portal/` devuelve solo `4de2ff5`: el workflow y el constructor existen en la rama `feat/portal-web`, no en `origin/main` («ejecución local, 2026-12-06, Windows 11, Python 3.12.10, node 24.15.0»). Como solo se publica desde `main` (`.github/workflows/portal.yml:37`), con estas referencias el workflow aún no ha podido publicar.
-- `git tag -l` no devuelve ninguna etiqueta («ejecución local, 2026-12-06, Windows 11, Python 3.12.10, node 24.15.0»). Versionado de entregas: «No encontrado en el código ni en specs».
-- La URL del sitio solo consta como patrón con la organización sin concretar (`portal/README.md:3`). URL real: «No encontrado en el código ni en specs».
-- No verificado: si Pages está activado, si el workflow se ha ejecutado alguna vez y si existe un sitio publicado (no se ha consultado GitHub).
-
-## 6. CD, staging, pruebas de humo, aprobación manual, contenedores y rollback
-
-| Elemento | Situación | Fuente |
-|---|---|---|
-| CD | Solo para el portal estático: publicación automática en cada `push` a `main` si Pages está activado. CD del motor: «No encontrado en el código ni en specs» | `.github/workflows/portal.yml:3-5`, `.github/workflows/portal.yml:54-68` |
-| Staging o preproducción | «No encontrado en el código ni en specs». Lo único previo a publicar es que cada *pull request* construye el sitio sin publicarlo | `portal/README.md:40` |
-| Promoción entre entornos | «No encontrado en el código ni en specs» | — |
-| Tests antes de publicar | El workflow «Portal» no ejecuta la batería; los tests corren en el workflow «Proves», sin dependencia declarada entre ambos | `.github/workflows/portal.yml:25-52`, `.github/workflows/tests.yml:36-37` |
-| Pruebas de humo tras desplegar | «No encontrado en el código ni en specs» | — |
-| Aprobación manual | «No encontrado en el código ni en specs» como paso del workflow. Las intervenciones humanas son la activación de Pages por una persona administradora y el lanzamiento manual opcional. Reglas de protección del entorno `github-pages`: «No encontrado en el código ni en specs» | `portal/README.md:42`, `.github/workflows/portal.yml:62-64` |
-| Contenedores (imágenes, arranque, parada, puertos, volúmenes) | «No encontrado en el código ni en specs» | — |
-| Rollback | «No encontrado en el código ni en specs» | — |
-| Trazabilidad de lo publicado | El commit (siete caracteres) queda en `demo/dades.js` y lo muestra el visor | `portal/construeix.py:110`, `demo/index.html:163` |
-| Servidores, dominios, infraestructura como código | «No encontrado en el código ni en specs» | — |
-| Monitorización del sitio publicado | «No encontrado en el código ni en specs» | — |
-
-## 7. Opciones futuras que describe el manual (no existen)
-
-El apartado 9 del manual está redactado en condicional desde el título, «Com es podria desplegar» (`MANUAL-CEDIAL.md:341`). Se cita aquí como propuesta, no como algo implantado.
-
-| Apartado del manual | Qué propone | Estado en el repositorio |
-|---|---|---|
-| 9.1 Uso local controlado | Primera implantación offline o en máquina controlada: repositorio versionado, Python fijado, copia local de fuentes y paquetes, carpetas de salida con permisos restringidos, revisión humana (`MANUAL-CEDIAL.md:343-354`) | Recomendación. Lo que existe es la ejecución local de la CLI |
-| 9.1 Portal estático | Compartir la página de entrada, las herramientas y un ejemplo desde GitHub Pages sin desplegar ningún servicio (`MANUAL-CEDIAL.md:356`) | Existe: apartados 2 a 4 |
-| 9.2 Servicio interno | Cuando el procedimiento esté aprobado: interfaz de captura, repositorio de expedientes, worker determinista, repositorio de resultados, cola de revisión y panel de gobernanza (`MANUAL-CEDIAL.md:358-369`) | No existe |
-| 9.3 Contenedor o paquete instalable | Empaquetar versión de Python, código, diseño, referencias, locks, casos de prueba e identificador de compilación en una imagen inmutable (`MANUAL-CEDIAL.md:371-383`) | No existe |
-| 9.4 CI/CD y promoción entre entornos | Una pipeline institucional de ocho pasos, con revisión y aprobación jurídica o institucional y publicación de paquetes por estados (`MANUAL-CEDIAL.md:385-398`) | No existe como tal; de esos pasos, en CI solo está la ejecución de las pruebas (`.github/workflows/tests.yml:36-37`) |
-
-El manual añade que antes de un despliegue institucional habría que incorporar autenticación, cifrado, registro de accesos, retención y copias de seguridad (`MANUAL-CEDIAL.md:534-547`), y sitúa el estudio de un despliegue como servicio en el último punto de su hoja de ruta (`MANUAL-CEDIAL.md:603-614`).
-
-## 8. Qué se ha verificado y qué no
-
-| Comprobación | Estado | Resultado o motivo |
-|---|---|---|
-| Construcción del sitio en una carpeta nueva fuera del repo | verificado | 70 ficheros contados y 2 auxiliares, código 0 («ejecución local, 2026-12-06, Windows 11, Python 3.12.10, node 24.15.0») |
-| Tests del portal (`tests/test_portal.py`, 7 tests) | verificado | Pasaron dentro de la batería completa, `Ran 195 tests in 99.416s`, `OK` («ejecución local, 2026-12-06, Windows 11, Python 3.12.10, node 24.15.0») |
-| Construcción por defecto en `_site/` | no verificado | Escribiría dentro del repositorio |
-| Servir o abrir el sitio construido | no verificado | La tarea no permite arrancar servidores ni se ha abierto navegador |
-| Ejecución del workflow, publicación y URL | no verificado | No se ha consultado ni modificado nada en GitHub |
-| Si el artefacto de Pages incluye los dos ficheros auxiliares ocultos | no verificado | Depende de la acción de subida, que no se ha ejecutado |
-
-## 9. Discordancias detectadas
-
-No se resuelven aquí; solo se anotan.
-
-1. **Publicación descrita frente a estado de las ramas.** `portal/README.md:40` describe que el workflow publica en `main`; en el clon local `origin/main` no contiene ni `.github/workflows/portal.yml` ni `portal/` («ejecución local, 2026-12-06, Windows 11, Python 3.12.10, node 24.15.0»).
-2. **«Solo la lista cerrada» frente a los ficheros en disco.** `portal/README.md:17` y la cabecera de `portal/construeix.py:8-13` dicen que el sitio contiene solo `PUBLICAT` y la demostración; el constructor escribe además `.portal-cedial` y `.nojekyll` (`portal/construeix.py:96-97`) e imprime 70 ficheros cuando en disco hay 72 («ejecución local, 2026-12-06, Windows 11, Python 3.12.10, node 24.15.0»). El test sí los contempla (`tests/test_portal.py:64`).
-3. **Salvaguarda por test frente a workflow de publicación.** `portal/README.md:17` presenta `tests/test_portal.py` como la garantía de que no se publica ningún otro fichero; el workflow que publica no ejecuta ese test (`.github/workflows/portal.yml:25-52`). Si el resultado de «Proves» condiciona la fusión en `main`: «No encontrado en el código ni en specs».
+Preguntas relacionadas: `Q-019`, `Q-044`, `Q-047`, `Q-086`, `Q-022`; propuestas aquí: `Q-103` (quién y cuándo crea el servicio en Sliplane y fija las variables, y quién custodia la contraseña) y `Q-104` (si se desactiva el despliegue automático hasta proteger `main`).

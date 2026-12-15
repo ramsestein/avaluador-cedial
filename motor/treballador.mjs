@@ -10,8 +10,9 @@ let motor = null;
 async function demana(ruta, refresca = false) {
   const adreca = new URL(ruta.split('/').map(encodeURIComponent).join('/'), BASE);
   if (adreca.origin !== BASE.origin || !adreca.pathname.startsWith(BASE.pathname)) throw new Error('Adreça fora del lloc: ' + ruta);
-  // Després d’un error es torna a demanar tot al servidor, sense la memòria cau del navegador.
-  const resposta = await fetch(adreca, { credentials: 'omit', cache: refresca ? 'reload' : 'default' });
+  // Després d’un error es torna a demanar tot al servidor, sense la memòria cau del navegador. Amb la credencial
+  // que ja té la pàgina: si el servei demana usuari i contrasenya, sense credencial respon 401.
+  const resposta = await fetch(adreca, { credentials: 'same-origin', cache: refresca ? 'reload' : 'default' });
   if (!resposta.ok) throw new Error(`No s’ha pogut llegir ${ruta} (${resposta.status}).`);
   return resposta;
 }

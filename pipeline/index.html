@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pipeline CEDIAL</title>
   <style>
-    :root{font:16px system-ui,sans-serif;color:#2a3346;background:#f7f9fb;--ample:1100px}body{margin:0}main{box-sizing:border-box;max-width:1100px;margin:0 auto;padding:24px 1.2rem 4rem}section{background:#fff;border:1px solid #dce3ea;border-radius:12px;padding:20px;margin-bottom:16px}h1{margin:0 0 6px;font-size:2rem;color:#34506e;font-weight:800;letter-spacing:-.035em}h2{margin:0 0 .6rem;font-size:1.25rem}button,.file{border:1px solid #34506e;background:#fff;color:#263d57;border-radius:8px;padding:9px 13px;cursor:pointer;font-family:inherit;font-size:.9rem;font-weight:600}button:hover,.file:hover{background:#eef1f5}.primary{background:#34506e;color:#fff;border-color:#34506e}.file input{display:none}.file{display:inline-block;margin-right:6px}.muted{color:#5e6b7e}.hidden{display:none}.portal{margin:0 0 10px;font-size:.92rem}.notice{padding:12px 14px;background:#fbeff4;border-left:5px solid #c0185a;border-radius:12px}.success{padding:12px 14px;background:#f3f7f0;border-left:5px solid #8dc971;border-radius:12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.module{border:1px solid #dce3ea;border-radius:12px;padding:14px;margin-top:10px}.module.ready{border-color:#8dc971;border-left-width:5px;background:#f3f7f0}.module.stop{border-color:#c0185a;border-left-width:5px;background:#fbeff4}code{background:#eef1f5;padding:2px 5px;border-radius:4px;word-break:break-all}pre{white-space:pre-wrap}pre code{display:block;padding:10px}@media(max-width:700px){.grid{grid-template-columns:1fr}}
+    :root{font:16px system-ui,sans-serif;color:#2a3346;background:#f7f9fb;--ample:1100px}body{margin:0}main{box-sizing:border-box;max-width:1100px;margin:0 auto;padding:24px 1.2rem 4rem}section{background:#fff;border:1px solid #dce3ea;border-radius:12px;padding:20px;margin-bottom:16px}h1{margin:0 0 6px;font-size:2rem;color:#34506e;font-weight:800;letter-spacing:-.035em}h2{margin:0 0 .6rem;font-size:1.25rem}button,.file{border:1px solid #34506e;background:#fff;color:#263d57;border-radius:8px;padding:9px 13px;cursor:pointer;font-family:inherit;font-size:.9rem;font-weight:600}button:hover,.file:hover{background:#eef1f5}.primary{background:#34506e;color:#fff;border-color:#34506e}.file input{display:none}.file{display:inline-block;margin-right:6px}.muted{color:#5e6b7e}.hidden{display:none}.portal{margin:0 0 10px;font-size:.92rem}.notice{padding:12px 14px;background:#fbeff4;border-left:5px solid #c0185a;border-radius:12px}.success{padding:12px 14px;background:#f3f7f0;border-left:5px solid #8dc971;border-radius:12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.module{border:1px solid #dce3ea;border-radius:12px;padding:14px;margin-top:10px}.module.ready{border-color:#8dc971;border-left-width:5px;background:#f3f7f0}.module.stop{border-color:#c0185a;border-left-width:5px;background:#fbeff4}code{background:#eef1f5;padding:2px 5px;border-radius:4px;word-break:break-all}pre{white-space:pre-wrap}pre code{display:block;padding:10px}summary{cursor:pointer;font-weight:600;color:#263d57}@media(max-width:700px){.grid{grid-template-columns:1fr}}
   </style>
   <link rel="stylesheet" href="../marca/clinic.css">
 </head>
@@ -30,9 +30,12 @@
   </section>
   <section>
     <h2>Com continuar</h2>
-    <p id="next" class="muted">El pipeline no executa Python dins del navegador. Genera el següent comandament perquè el motor conservi la traça i les validacions del contracte.</p>
-    <pre id="command"><code>—</code></pre>
-    <p class="muted">A Windows, l’ordre sol ser <code>python</code> en lloc de <code>python3</code>. La carpeta de <code>--sortida</code> ha de ser nova.</p>
+    <details id="ordres" open>
+      <summary>Amb la línia d’ordres</summary>
+      <p id="next" class="muted">El pipeline no executa Python dins del navegador. Genera el següent comandament perquè el motor conservi la traça i les validacions del contracte.</p>
+      <pre id="command"><code>—</code></pre>
+      <p class="muted">A Windows, l’ordre sol ser <code>python</code> en lloc de <code>python3</code>. La carpeta de <code>--sortida</code> ha de ser nova.</p>
+    </details>
   </section>
   </main>
 <script>
@@ -123,7 +126,29 @@
       :'Prepara l’entrada de cada mòdul següent segons el seu contracte i executa-la: el revisor només munta la de M06. ')+fingerprint;
     $('command').innerHTML=`<code>${nexts.map(n=>command(placeholder(n),n)).join('\n')}</code>`;
   }
-  window.CEDIAL_PIPELINE={moduleOf,render,antecedents};
+  // The route of a whole expedient, for the bridge that the site with the engine adds to this page.
+  // «modules»: for each module, its validity («avaluat», «desfasat», «a_punt» or «falten», as the expedient session
+  // computes it) and, if it has been evaluated, its parsed result. Shows the evaluated modules and the next ones that the valid results
+  // declare and that have no valid result yet; returns those next modules.
+  function expedient(modules){
+    const order=Object.keys(titles),of=m=>own(modules,m)||{},valid=m=>of(m).estat==='avaluat';
+    const evaluated=order.filter(m=>isObject(of(m).resultat)),stale=evaluated.filter(m=>!valid(m)),nexts=[];
+    for(const m of evaluated)if(valid(m))for(const n of nextModules(of(m).resultat,m))if(!valid(n)&&!nexts.includes(n))nexts.push(n);
+    nexts.sort((a,b)=>order.indexOf(a)-order.indexOf(b));
+    data=null;
+    if(!evaluated.length){reset('');$('pipeline').innerHTML='<p class="muted">L’expedient encara no té cap mòdul avaluat.</p>';return nexts}
+    const files=[...new Set(evaluated.map(m=>of(m).resultat.expedient).filter(id=>typeof id==='string'&&id))];
+    $('summary').className='';$('summary').innerHTML=`<div class="grid"><div><strong>Mòduls avaluats</strong><br>${evaluated.length} de ${order.length}</div><div><strong>Desfasats</strong><br>${stale.length?html(stale.join(', ')):'cap'}</div><div><strong>Expedient</strong><br>${html(files.join(', ')||'no indicat')}</div><div><strong>Següents</strong><br>${nexts.length?html(nexts.join(', ')):'cap'}</div></div>`;
+    const card=m=>{const st=state(of(m).resultat),blocked=own(blocking,st),why=valid(m)?blocked||'':'desfasat: '+(of(m).motius||[]).join('; ');
+      return `<div class="module ${why?'stop':'ready'}"><strong>${html(m)}</strong> · ${html(titles[m])}<br><span class="muted">Resultat: ${html(st||'estat no indicat')}${why?' · '+html(why):''}</span></div>`};
+    const waiting=n=>`<div class="module"><strong>${html(n)}</strong> · ${html(titles[n])}<br><span class="muted">${of(n).estat==='falten'?'Abans cal avaluar '+html((of(n).antecedents||[]).join(', ')):'Pendent d’avaluar.'}</span></div>`;
+    $('pipeline').innerHTML=evaluated.map(card).join('')+nexts.filter(n=>!evaluated.includes(n)).map(waiting).join('')
+      +(nexts.length?'':'<div class="notice">Els resultats vigents no declaren cap mòdul següent per avaluar.</div>');
+    $('next').textContent=nexts.length?'Per avaluar-los amb la línia d’ordres, prepara l’entrada de cada mòdul segons el seu contracte i executa-la.':'No hi ha cap pas següent automàtic.';
+    $('command').innerHTML=`<code>${nexts.length?nexts.map(n=>command(placeholder(n),n)).join('\n'):'—'}</code>`;
+    return nexts;
+  }
+  window.CEDIAL_PIPELINE={moduleOf,render,antecedents,expedient};
   $('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const parsed=JSON.parse(r.result);render(parsed,f.name);data=parsed;$('status').textContent=`Carregat: ${f.name}`}catch(err){reset('No s’ha pogut carregar '+f.name+': '+err.message)}};r.onerror=()=>reset('No s’ha pogut llegir '+f.name);r.readAsText(f);e.target.value=''};
   $('clear').onclick=()=>{$('file').value='';reset('Encara no hi ha cap expedient carregat.')};
 })();

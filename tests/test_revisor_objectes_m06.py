@@ -6,15 +6,16 @@ d’aquests dos fets sí que hi són: cada camp es llegeix de l’HTML que hi es
 escriu com ho faria la persona revisora, de manera que es prova el camí real (dibuixar, llegir, desar, exportar).
 La resta de fets s’editen sobre l’estat (`snapshot`), com a `tests/test_revisor_antecedents.py`.
 """
+
 import json
-import os
-import subprocess
-import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 from motor_cedial import m06
+
+# Executar un script a node i el motor per la línia d’ordres es fa igual que a les proves dels antecedents.
+from tests.test_revisor_antecedents import cli, node
 
 ROOT = Path(__file__).resolve().parents[1]
 EXEMPLE = 'exemples/M06/classe-previa-discrepant.json'
@@ -219,23 +220,21 @@ const out={scripts:loaded};
 '''
 
 UNIT = ['id', 'solucio', 'versio', 'funcio', 'finalitat', 'context_us']
-DEVICE = {'id': 'BOMBA-INF-3', 'solucio': 'Bomba d’infusió sintètica', 'versio': '3.2', 'funcio': 'Administra la infusió programada.',
-          'finalitat': 'Infusió controlada de medicació en pacients hospitalitzats.',
-          'context_us': 'Unitats d’hospitalització; ús per infermeria.'}
-REVIEW = {'valor': True, 'estat': 'verificat', 'evidencies': ['E01'], 'revisor': 'REVISOR-PROVA', 'data_revisio': '2026-12-05'}
-
-
-def node(script, payload):
-    result = subprocess.run(['node', '-e', script], cwd=ROOT, input=json.dumps(payload, ensure_ascii=False),
-                            capture_output=True, text=True, encoding='utf-8')
-    if result.returncode:
-        raise AssertionError(result.stderr)
-    return json.loads(result.stdout)
-
-
-def cli(*args):
-    return subprocess.run([sys.executable, '-m', 'motor_cedial'] + [str(arg) for arg in args], cwd=ROOT,
-                          capture_output=True, text=True, encoding='utf-8', env={**os.environ, 'PYTHONUTF8': '1'})
+DEVICE = {
+    'id': 'BOMBA-INF-3',
+    'solucio': 'Bomba d’infusió sintètica',
+    'versio': '3.2',
+    'funcio': 'Administra la infusió programada.',
+    'finalitat': 'Infusió controlada de medicació en pacients hospitalitzats.',
+    'context_us': 'Unitats d’hospitalització; ús per infermeria.',
+}
+REVIEW = {
+    'valor': True,
+    'estat': 'verificat',
+    'evidencies': ['E01'],
+    'revisor': 'REVISOR-PROVA',
+    'data_revisio': '2026-12-05',
+}
 
 
 def pending(result):
@@ -256,13 +255,22 @@ class ObjectesM06Tests(unittest.TestCase):
             cls.m05 = cli(entrada, '--modul', 'M05', '--sortida', folder / 'M05')
             if cls.m05.returncode:
                 raise AssertionError(cls.m05.stdout + cls.m05.stderr)
-            cls.out = node(REVISOR, {'entrada': cls.first['m05']['text'],
-                                     'resultat': (folder / 'M05/resultat.json').read_text(encoding='utf-8'),
-                                     'exemple': json.dumps(cls.exemple, ensure_ascii=False)})
+            cls.out = node(
+                REVISOR,
+                {
+                    'entrada': cls.first['m05']['text'],
+                    'resultat': (folder / 'M05/resultat.json').read_text(encoding='utf-8'),
+                    'exemple': json.dumps(cls.exemple, ensure_ascii=False),
+                },
+            )
             path = folder / 'entrada-m06.json'
             path.write_text(cls.out['form']['text'], encoding='utf-8')
             cls.m06 = cli(path, '--modul', 'M06', '--sortida', folder / 'M06')
-            cls.written = json.loads((folder / 'M06/resultat.json').read_text(encoding='utf-8')) if cls.m06.returncode == 0 else None
+            cls.written = (
+                json.loads((folder / 'M06/resultat.json').read_text(encoding='utf-8'))
+                if cls.m06.returncode == 0
+                else None
+            )
 
     def entry(self, name):
         self.assertIn('text', self.out[name], self.out[name])
@@ -283,7 +291,9 @@ class ObjectesM06Tests(unittest.TestCase):
                 self.assertFalse(row['areaJson'])
                 self.assertEqual(row['opcions'], ['', 'I', 'IIa', 'IIb', 'III'])
                 self.assertEqual(row['camps']['regim'], 'MDR')
-                self.assertTrue(all(row['camps'][field] == '' for field in UNIT + ['classe', 'acreditat']), row['camps'])
+                self.assertTrue(
+                    all(row['camps'][field] == '' for field in UNIT + ['classe', 'acreditat']), row['camps']
+                )
                 self.assertEqual((row['estat'], row['avisos']), ('desconegut', []))
         self.assertEqual(self.out['empty']['previa']['tipusData'], 'date')
         self.assertTrue(self.out['empty']['previa']['copia'])
@@ -298,7 +308,10 @@ class ObjectesM06Tests(unittest.TestCase):
 
     def test_a_half_filled_device_is_not_exported_and_is_not_lost(self):
         message = self.out['partial']
-        self.assertTrue(message.startswith('No es pot exportar M06: M06-Q03 (dispositiu_controlat): falta a la identitat: '), message)
+        self.assertTrue(
+            message.startswith('No es pot exportar M06: M06-Q03 (dispositiu_controlat): falta a la identitat: '),
+            message,
+        )
         for label in ['Solució o producte', 'Versió', 'Funció', 'Finalitat prevista', 'Context d’ús']:
             self.assertIn(label, message)
         self.assertNotIn('ID,', message)
@@ -307,13 +320,21 @@ class ObjectesM06Tests(unittest.TestCase):
         self.assertEqual((kept['unitat']['id'], kept['classe'], kept['regim']), (DEVICE['id'], 'IIb', 'MDR'))
 
     def test_a_verified_review_needs_its_answer(self):
-        self.assertIn('M06-Q03 (dispositiu_controlat): respon Sí o No a la pregunta de la revisió', self.out['unanswered'])
+        self.assertIn(
+            'M06-Q03 (dispositiu_controlat): respon Sí o No a la pregunta de la revisió', self.out['unanswered']
+        )
 
     def test_the_device_filled_in_with_fields_gives_its_class_to_the_software(self):
         entry = self.entry('device')
-        self.assertEqual(entry['dispositiu_controlat'], {
-            'unitat': DEVICE, 'regim': 'MDR', 'classe': 'IIb',
-            'revisio': {**REVIEW, 'justificacio': 'Fitxa tècnica i declaració de conformitat del dispositiu.'}})
+        self.assertEqual(
+            entry['dispositiu_controlat'],
+            {
+                'unitat': DEVICE,
+                'regim': 'MDR',
+                'classe': 'IIb',
+                'revisio': {**REVIEW, 'justificacio': 'Fitxa tècnica i declaració de conformitat del dispositiu.'},
+            },
+        )
         self.assertNotIn('classe_previa', entry)
         result = m06.evaluate(entry)
         self.assertEqual((result['estat'], result['classe_proposada']), ('resolt', 'IIb'))
@@ -321,40 +342,70 @@ class ObjectesM06Tests(unittest.TestCase):
 
     def test_a_previous_class_filled_in_with_fields_is_compared_by_the_engine(self):
         entry = self.entry('previous')
-        self.assertEqual(entry['classe_previa'], {
-            'unitat': entry['unitat'], 'regim': 'MDR', 'classe': 'IIb',
-            'revisio': {**REVIEW, 'justificacio': 'Informe de classificació anterior de la mateixa versió.'},
-            'autor': 'Comitè de producte sanitari (fictici)', 'data': '2026-11-30',
-            'regles': ['Annex VIII, regla 11', 'Annex VIII, 3.3']})
+        self.assertEqual(
+            entry['classe_previa'],
+            {
+                'unitat': entry['unitat'],
+                'regim': 'MDR',
+                'classe': 'IIb',
+                'revisio': {**REVIEW, 'justificacio': 'Informe de classificació anterior de la mateixa versió.'},
+                'autor': 'Comitè de producte sanitari (fictici)',
+                'data': '2026-11-30',
+                'regles': ['Annex VIII, regla 11', 'Annex VIII, 3.3'],
+            },
+        )
         result = m06.evaluate(entry)
-        self.assertEqual((result['estat'], result['classe_proposada'], result['comparacio_previa']), ('resolt', 'IIb', 'concordant'))
+        self.assertEqual(
+            (result['estat'], result['classe_proposada'], result['comparacio_previa']), ('resolt', 'IIb', 'concordant')
+        )
         discrepant = m06.evaluate(self.entry('previousDiscrepant'))
         self.assertEqual((discrepant['estat'], discrepant['comparacio_previa']), ('revisio_experta', 'discrepant'))
 
     def test_a_previous_class_dated_after_the_evaluation_is_refused_with_both_dates(self):
-        self.assertIn('M06-Q37 (classe_previa): la data de la classificació (2027-01-01) és posterior a la data d’avaluació (2026-12-05)',
-                      self.out['futureDate'])
+        self.assertIn(
+            'M06-Q37 (classe_previa): la data de la classificació (2027-01-01) és posterior a la data d’avaluació (2026-12-05)',
+            self.out['futureDate'],
+        )
 
     def test_a_saved_review_shows_the_same_fields_and_exports_the_same(self):
         shown = self.out['reloadedShown']
         self.assertEqual({field: shown['dispositiu']['camps'][field] for field in UNIT}, DEVICE)
-        self.assertEqual((shown['dispositiu']['camps']['classe'], shown['dispositiu']['camps']['acreditat'], shown['dispositiu']['estat'],
-                          shown['dispositiu']['evidencies']), ('IIb', 'true', 'verificat', 'E01'))
+        self.assertEqual(
+            (
+                shown['dispositiu']['camps']['classe'],
+                shown['dispositiu']['camps']['acreditat'],
+                shown['dispositiu']['estat'],
+                shown['dispositiu']['evidencies'],
+            ),
+            ('IIb', 'true', 'verificat', 'E01'),
+        )
         previa = shown['previa']
-        self.assertEqual((previa['camps']['classe'], previa['camps']['autor'], previa['camps']['data'], previa['camps']['regles']),
-                         ('IIa', 'Comitè de producte sanitari (fictici)', '2026-11-30', 'Annex VIII, regla 11\nAnnex VIII, 3.3'))
+        self.assertEqual(
+            (previa['camps']['classe'], previa['camps']['autor'], previa['camps']['data'], previa['camps']['regles']),
+            ('IIa', 'Comitè de producte sanitari (fictici)', '2026-11-30', 'Annex VIII, regla 11\nAnnex VIII, 3.3'),
+        )
         self.assertEqual(self.entry('reloaded'), self.entry('previousDiscrepant'))
 
     def test_an_unreviewed_object_is_exported_as_unknown_and_survives_saving(self):
         entry = self.entry('unknownState')
         self.assertEqual(entry['dispositiu_controlat']['unitat'], DEVICE)
-        self.assertEqual(entry['dispositiu_controlat']['revisio'], {
-            'valor': None, 'estat': 'desconegut', 'evidencies': ['E01'], 'revisor': 'REVISOR-PROVA', 'data_revisio': '2026-12-05',
-            'justificacio': 'Pendent de rebre la declaració de conformitat.'})
+        self.assertEqual(
+            entry['dispositiu_controlat']['revisio'],
+            {
+                'valor': None,
+                'estat': 'desconegut',
+                'evidencies': ['E01'],
+                'revisor': 'REVISOR-PROVA',
+                'data_revisio': '2026-12-05',
+                'justificacio': 'Pendent de rebre la declaració de conformitat.',
+            },
+        )
         self.assertEqual(pending(m06.evaluate(entry)).get('dispositiu_controlat'), 'pendent')
         shown = self.out['unknownShown']
         self.assertEqual({field: shown['camps'][field] for field in UNIT}, DEVICE)
-        self.assertEqual((shown['camps']['classe'], shown['camps']['acreditat'], shown['estat']), ('IIb', 'true', 'desconegut'))
+        self.assertEqual(
+            (shown['camps']['classe'], shown['camps']['acreditat'], shown['estat']), ('IIb', 'true', 'desconegut')
+        )
 
     def test_emptying_the_fields_removes_the_object_and_its_review(self):
         shown = self.out['clearedShown']
@@ -368,12 +419,22 @@ class ObjectesM06Tests(unittest.TestCase):
         original = self.exemple['classe_previa']
         shown = self.out['loadedShown']['previa']
         self.assertEqual({field: shown['camps'][field] for field in UNIT}, original['unitat'])
-        self.assertEqual((shown['camps']['regim'], shown['camps']['classe'], shown['camps']['acreditat'], shown['camps']['autor'],
-                          shown['camps']['data'], shown['camps']['regles']),
-                         ('MDR', original['classe'], 'true', original['autor'], original['data'], '\n'.join(original['regles'])))
+        self.assertEqual(
+            (
+                shown['camps']['regim'],
+                shown['camps']['classe'],
+                shown['camps']['acreditat'],
+                shown['camps']['autor'],
+                shown['camps']['data'],
+                shown['camps']['regles'],
+            ),
+            ('MDR', original['classe'], 'true', original['autor'], original['data'], '\n'.join(original['regles'])),
+        )
         # L’observació que portava l’objecte passa a ser la revisió de la fila.
-        self.assertEqual((shown['estat'], shown['evidencies'], shown['justificacio']),
-                         ('verificat', ', '.join(original['revisio']['evidencies']), original['revisio']['justificacio']))
+        self.assertEqual(
+            (shown['estat'], shown['evidencies'], shown['justificacio']),
+            ('verificat', ', '.join(original['revisio']['evidencies']), original['revisio']['justificacio']),
+        )
         self.assertEqual(self.out['loadedShown']['dispositiu']['camps']['id'], '')
         entry = self.entry('loaded')
         self.assertEqual(entry['classe_previa'], original)
@@ -386,23 +447,36 @@ class ObjectesM06Tests(unittest.TestCase):
         notice = ' '.join(self.out['extraShown']['avisos'])
         for name in ['notes', 'unitat.pais', 'revisio.origen']:
             self.assertIn('<code>' + name + '</code>', notice)
-        self.assertIn('M06-Q37 (classe_previa): porta camps que el motor no admet (notes, unitat.pais, revisio.origen)', self.out['extraBlocked'])
+        self.assertIn(
+            'M06-Q37 (classe_previa): porta camps que el motor no admet (notes, unitat.pais, revisio.origen)',
+            self.out['extraBlocked'],
+        )
         kept = self.out['extraKept']
-        self.assertEqual((kept['notes'], kept['unitat']['pais'], kept['revisio']['origen']), ('nota interna', 'ES', 'manual'))
+        self.assertEqual(
+            (kept['notes'], kept['unitat']['pais'], kept['revisio']['origen']), ('nota interna', 'ES', 'manual')
+        )
         # Sense els camps sobrers la fila ha canviat: pren el revisor i la data de la capçalera, que han de constar.
         self.assertIn('classe_previa: revisió incompleta', self.out['extraUnsigned'])
         original = self.exemple['classe_previa']
-        self.assertEqual(self.entry('extraRemoved')['classe_previa'],
-                         {**original, 'revisio': {**original['revisio'], 'revisor': 'REVISOR-PROVA', 'data_revisio': '2026-12-05'}})
+        self.assertEqual(
+            self.entry('extraRemoved')['classe_previa'],
+            {**original, 'revisio': {**original['revisio'], 'revisor': 'REVISOR-PROVA', 'data_revisio': '2026-12-05'}},
+        )
 
     def test_values_outside_the_lists_are_shown_and_reported_not_replaced(self):
         shown = self.out['oddShown']
-        self.assertEqual((shown['camps']['regim'], shown['camps']['classe'], shown['camps']['data'], shown['camps']['regles']),
-                         ('IVDR', 'A', '17/09/2026', 'Regla 11'))
+        self.assertEqual(
+            (shown['camps']['regim'], shown['camps']['classe'], shown['camps']['data'], shown['camps']['regles']),
+            ('IVDR', 'A', '17/09/2026', 'Regla 11'),
+        )
         self.assertEqual(shown['tipusData'], 'text')
         self.assertIn('A', shown['opcions'])
         message = self.out['oddBlocked']
-        for problem in ['el règim ha de ser MDR', 'falta la classe (I, IIa, IIb o III)', 'falta la data de la classificació o no és vàlida']:
+        for problem in [
+            'el règim ha de ser MDR',
+            'falta la classe (I, IIa, IIb o III)',
+            'falta la data de la classificació o no és vàlida',
+        ]:
             self.assertIn(problem, message)
         # Una sola regla escrita com a text es llegeix com la llista d’una regla.
         self.assertNotIn('falten les regles', message)
@@ -410,8 +484,16 @@ class ObjectesM06Tests(unittest.TestCase):
     def test_an_object_typed_as_json_in_an_older_session_is_shown_in_fields(self):
         device = self.out['legacyShown']['dispositiu']
         self.assertEqual({field: device['camps'][field] for field in UNIT}, DEVICE)
-        self.assertEqual((device['camps']['classe'], device['camps']['acreditat'], device['estat'], device['evidencies'], device['justificacio']),
-                         ('IIb', 'true', 'verificat', 'E01', 'Fitxa tècnica i declaració de conformitat del dispositiu.'))
+        self.assertEqual(
+            (
+                device['camps']['classe'],
+                device['camps']['acreditat'],
+                device['estat'],
+                device['evidencies'],
+                device['justificacio'],
+            ),
+            ('IIb', 'true', 'verificat', 'E01', 'Fitxa tècnica i declaració de conformitat del dispositiu.'),
+        )
         self.assertEqual(self.entry('legacy')['dispositiu_controlat'], self.entry('device')['dispositiu_controlat'])
 
     def test_an_unstructured_value_stays_visible_until_the_fields_replace_it(self):
@@ -434,7 +516,9 @@ class ObjectesM06Tests(unittest.TestCase):
         self.assertEqual(self.m06.returncode, 0, self.m06.stdout + self.m06.stderr)
         self.assertIn('resolt: IIb / MDR', self.m06.stdout)
         self.assertEqual(self.written['classe_proposada'], 'IIb')
-        self.assertEqual(self.written['fets_utilitzats']['dispositiu_controlat'], entry['dispositiu_controlat']['revisio'])
+        self.assertEqual(
+            self.written['fets_utilitzats']['dispositiu_controlat'], entry['dispositiu_controlat']['revisio']
+        )
 
 
 if __name__ == '__main__':

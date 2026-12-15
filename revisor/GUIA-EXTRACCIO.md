@@ -22,8 +22,9 @@ regles. La revisió d’actors Q02 conserva els rols discrets per actor i règim
 
 ## Cobertura i límits
 
-La guia cobreix les 178 preguntes presents als formularis de disseny, més els
-fets derivats M05 `control_dispositiu`, `regim_dispositiu` i `ruo_conflictiu`.
+La guia cobreix les 150 preguntes presents als formularis de disseny, més els
+fets derivats M05 `control_dispositiu` i `regim_dispositiu`; l’ajuda del fet
+derivat `ruo_conflictiu` és la de la pregunta Q23, de la qual es deriva.
 Això no afegeix preguntes al formulari del peticionari ni converteix els mòduls
 documentals en decisions executables. Un fet importat desconegut mostra un avís
 de criteri absent, en lloc d’inventar una explicació.

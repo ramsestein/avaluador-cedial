@@ -2,6 +2,7 @@
 
 Les entrades i els resultats surten d’executar el motor sobre l’expedient sintètic del portal (19 mòduls).
 """
+
 import json
 import re
 import subprocess
@@ -15,9 +16,22 @@ ROOT = Path(__file__).resolve().parents[1]
 MODULS = ['M%02d' % n for n in range(19)]
 # Noms de fitxer que, enganxats en un terminal, tancarien l’argument o executarien una altra ordre.
 NOMS_PERILLOSOS = [
-    'a$(echo PWNED).json', 'a`echo PWNED`.json', 'a";echo PWNED;".json', 'a;echo PWNED.json', 'a&echo PWNED.json',
-    'a|echo PWNED.json', 'a>PWNED.json', 'a%PWNED%.json', 'a!PWNED!.json', 'a\\PWNED.json', 'a\necho PWNED.json',
-    'a”;echo PWNED;“.json', 'a\u202ePWNED.json', 'a\u00a0PWNED.json', 'a\tPWNED.json', '   ',
+    'a$(echo PWNED).json',
+    'a`echo PWNED`.json',
+    'a";echo PWNED;".json',
+    'a;echo PWNED.json',
+    'a&echo PWNED.json',
+    'a|echo PWNED.json',
+    'a>PWNED.json',
+    'a%PWNED%.json',
+    'a!PWNED!.json',
+    'a\\PWNED.json',
+    'a\necho PWNED.json',
+    'a”;echo PWNED;“.json',
+    'a\u202ePWNED.json',
+    'a\u00a0PWNED.json',
+    'a\tPWNED.json',
+    '   ',
 ]
 # Noms que es poden escriure: tal com són, entre cometes, o amb «./» perquè no es llegeixin com una opció.
 NOMS_SEGURS = {
@@ -30,7 +44,9 @@ NOMS_SEGURS = {
     '--modul M05.json': '"./--modul M05.json"',
 }
 # Una ordre per línia, sense res més que el nom del fitxer (o la ruta d’exemple) i el mòdul.
-ORDRE = re.compile(r'python3 -m motor_cedial ([A-Za-z0-9_./-]+|"[^"$`\\\\%!\n]+") --modul (M\d\d) --sortida sortides/(M\d\d)/prova-(m\d\d)-001')
+ORDRE = re.compile(
+    r'python3 -m motor_cedial ([A-Za-z0-9_./-]+|"[^"$`\\\\%!\n]+") --modul (M\d\d) --sortida sortides/(M\d\d)/prova-(m\d\d)-001'
+)
 
 NODE = r'''
 const fs=require('fs'),vm=require('vm');
@@ -55,8 +71,12 @@ process.stdout.write(JSON.stringify({views:out,antecedents:pipeline.antecedents,
 
 
 def run(cases):
-    payload = json.dumps({name: {'value': value, 'name': filename} for name, (value, filename) in cases.items()}, ensure_ascii=False)
-    result = subprocess.run(['node', '-e', NODE], cwd=ROOT, input=payload, capture_output=True, text=True, encoding='utf-8', check=True)
+    payload = json.dumps(
+        {name: {'value': value, 'name': filename} for name, (value, filename) in cases.items()}, ensure_ascii=False
+    )
+    result = subprocess.run(
+        ['node', '-e', NODE], cwd=ROOT, input=payload, capture_output=True, text=True, encoding='utf-8', check=True
+    )
     return json.loads(result.stdout)
 
 
@@ -70,22 +90,51 @@ class PipelineTests(unittest.TestCase):
             cases['resultat-' + modul] = (pas['resultat'], 'resultat.json')
         fora_abast = json.loads((ROOT / 'exemples/M05/software-fora-abast.json').read_text(encoding='utf-8'))
         m05_entry = cls.passos['M05']['entrada']
-        cases.update({
-            'reavaluacio': ({**cls.passos['M18']['resultat'], 'necessitat_nova_avaluacio': True}, 'resultat.json'),
-            'sense-seguent': ({'modul': 'M08', 'estat': 'no_sistema_ia', 'seguent_modul': []}, 'resultat.json'),
-            'fora-abast': (m05.evaluate(fora_abast), 'resultat.json'),
-            'nom-amb-espais': (cls.passos['M04']['entrada'], 'EXP 001-M04-entrada (1).json'),
-            'registre': ({'tipus': 'registre-supervisio-cedial-1.0', 'font': m05_entry, 'entrada_revisada': m05_entry}, 'registre-supervisio.json'),
-            'entrada-revisada': ({**m05_entry, 'revisio': {'revisor': 'R', 'data': '2026-12-04', 'estat': 'parcial'}, 'notes': ''}, 'entrada-revisada.json'),
-            'formulari': (json.loads((ROOT / 'exemples/formulari-peticionari-complet-sintetic.json').read_text(encoding='utf-8')), 'formulari.json'),
-            'claus-de-prototip': ({'modul': 'constructor', 'estat': '__proto__', 'seguent_modul': ['toString']}, 'resultat.json'),
-            'esquema-desconegut': ({'schema_version': 'M99-1.0'}, 'entrada.json'),
-            'modul-injectat': ({'modul': 'M06', 'estat': 'classificat', 'seguent_modul': ['M07; echo PWNED', 'M07', '$(echo PWNED)', 7, 'M99']}, 'resultat.json'),
-            'nomes-desconeguts': ({'modul': 'M06', 'estat': 'classificat', 'seguent_modul': ['M07 && echo PWNED']}, 'resultat.json'),
-            'derivacio-injectada': ({'modul': 'M05', 'estat': 'qualificat', 'derivacions': ['M06', 'M08 | echo PWNED']}, 'resultat.json'),
-            'llista': ([1, 2], 'llista.json'),
-            'nul': (None, 'nul.json'),
-        })
+        cases.update(
+            {
+                'reavaluacio': ({**cls.passos['M18']['resultat'], 'necessitat_nova_avaluacio': True}, 'resultat.json'),
+                'sense-seguent': ({'modul': 'M08', 'estat': 'no_sistema_ia', 'seguent_modul': []}, 'resultat.json'),
+                'fora-abast': (m05.evaluate(fora_abast), 'resultat.json'),
+                'nom-amb-espais': (cls.passos['M04']['entrada'], 'EXP 001-M04-entrada (1).json'),
+                'registre': (
+                    {'tipus': 'registre-supervisio-cedial-1.0', 'font': m05_entry, 'entrada_revisada': m05_entry},
+                    'registre-supervisio.json',
+                ),
+                'entrada-revisada': (
+                    {**m05_entry, 'revisio': {'revisor': 'R', 'data': '2026-12-04', 'estat': 'parcial'}, 'notes': ''},
+                    'entrada-revisada.json',
+                ),
+                'formulari': (
+                    json.loads(
+                        (ROOT / 'exemples/formulari-peticionari-complet-sintetic.json').read_text(encoding='utf-8')
+                    ),
+                    'formulari.json',
+                ),
+                'claus-de-prototip': (
+                    {'modul': 'constructor', 'estat': '__proto__', 'seguent_modul': ['toString']},
+                    'resultat.json',
+                ),
+                'esquema-desconegut': ({'schema_version': 'M99-1.0'}, 'entrada.json'),
+                'modul-injectat': (
+                    {
+                        'modul': 'M06',
+                        'estat': 'classificat',
+                        'seguent_modul': ['M07; echo PWNED', 'M07', '$(echo PWNED)', 7, 'M99'],
+                    },
+                    'resultat.json',
+                ),
+                'nomes-desconeguts': (
+                    {'modul': 'M06', 'estat': 'classificat', 'seguent_modul': ['M07 && echo PWNED']},
+                    'resultat.json',
+                ),
+                'derivacio-injectada': (
+                    {'modul': 'M05', 'estat': 'qualificat', 'derivacions': ['M06', 'M08 | echo PWNED']},
+                    'resultat.json',
+                ),
+                'llista': ([1, 2], 'llista.json'),
+                'nul': (None, 'nul.json'),
+            }
+        )
         m04_entry = cls.passos['M04']['entrada']
         cases.update({'perillos-%d' % index: (m04_entry, nom) for index, nom in enumerate(NOMS_PERILLOSOS)})
         cases.update({'segur-%d' % index: (m04_entry, nom) for index, nom in enumerate(NOMS_SEGURS)})
@@ -123,10 +172,10 @@ class PipelineTests(unittest.TestCase):
     def test_antecedent_hints_match_the_entries_the_engine_accepts(self):
         for modul in MODULS:
             entrada = self.passos[modul]['entrada']
-            incorporats = {clau[len('entrada_'):].upper() for clau in entrada if clau.startswith('entrada_m')}
+            incorporats = {clau[len('entrada_') :].upper() for clau in entrada if clau.startswith('entrada_m')}
             with self.subTest(modul=modul):
                 self.assertEqual(set(self.antecedents.get(modul, {})), incorporats)
-                for anterior, empremta in self.antecedents.get(modul, {}).items():
+                for empremta in self.antecedents.get(modul, {}).values():
                     self.assertIn(empremta, entrada)
 
     def test_m06_entry_is_built_by_the_reviewer_and_the_others_by_contract(self):
@@ -143,7 +192,11 @@ class PipelineTests(unittest.TestCase):
                     self.assertNotIn('El revisor la munta', vista['listed'])
 
     def test_reviewer_records_and_the_form_are_not_presented_as_engine_entries(self):
-        for name, missatge in [('registre', 'registre de revisió'), ('entrada-revisada', 'registre de revisió'), ('formulari', 'formulari del peticionari')]:
+        for name, missatge in [
+            ('registre', 'registre de revisió'),
+            ('entrada-revisada', 'registre de revisió'),
+            ('formulari', 'formulari del peticionari'),
+        ]:
             with self.subTest(fitxer=name):
                 self.assertEqual(self.views[name]['module'], '')
                 self.assertIn(missatge, self.views[name]['listed'])
@@ -156,18 +209,29 @@ class PipelineTests(unittest.TestCase):
         for index, nom in enumerate(NOMS_PERILLOSOS):
             vista = self.views['perillos-%d' % index]
             with self.subTest(nom=nom):
-                self.assertEqual(vista['lines'], ['python3 -m motor_cedial /ruta/a/entrada-m04.json --modul M04 --sortida sortides/M04/prova-m04-001'])
+                self.assertEqual(
+                    vista['lines'],
+                    [
+                        'python3 -m motor_cedial /ruta/a/entrada-m04.json --modul M04 --sortida sortides/M04/prova-m04-001'
+                    ],
+                )
                 self.assertIn('no es poden escriure amb seguretat', vista['listed'])
         for index, (nom, argument) in enumerate(NOMS_SEGURS.items()):
             vista = self.views['segur-%d' % index]
             with self.subTest(nom=nom):
-                self.assertEqual(vista['lines'], ['python3 -m motor_cedial ' + argument + ' --modul M04 --sortida sortides/M04/prova-m04-001'])
+                self.assertEqual(
+                    vista['lines'],
+                    ['python3 -m motor_cedial ' + argument + ' --modul M04 --sortida sortides/M04/prova-m04-001'],
+                )
                 self.assertNotIn('no es poden escriure amb seguretat', vista['listed'])
 
     def test_only_engine_modules_reach_the_command(self):
         injectat = self.views['modul-injectat']
         self.assertEqual(injectat['next'], ['M07'])
-        self.assertEqual(injectat['lines'], ['python3 -m motor_cedial /ruta/a/entrada-m07.json --modul M07 --sortida sortides/M07/prova-m07-001'])
+        self.assertEqual(
+            injectat['lines'],
+            ['python3 -m motor_cedial /ruta/a/entrada-m07.json --modul M07 --sortida sortides/M07/prova-m07-001'],
+        )
         self.assertIn('4 valors que aquesta eina no reconeix', injectat['listed'])
         desconeguts = self.views['nomes-desconeguts']
         self.assertEqual(desconeguts['next'], [])
@@ -198,6 +262,18 @@ class PipelineTests(unittest.TestCase):
         for name in ['llista', 'nul']:
             self.assertIn('no conté un objecte JSON', self.views[name]['error'])
         self.assertTrue(self.hidden_rule)
+
+    def test_the_command_sits_in_a_block_open_in_the_repository_page(self):
+        # T-020: la pàgina del repositori, que s’obre sola, mostra l’ordre com abans; al lloc amb el motor el pont
+        # plega el bloc i porta a avaluar a la pàgina de l’expedient.
+        pagina = (ROOT / 'pipeline/index.html').read_text(encoding='utf-8')
+        bloc = re.search(
+            r'<details id="ordres" open>\s*<summary>Amb la línia d’ordres</summary>(.*?)</details>', pagina, re.S
+        )
+        self.assertIsNotNone(bloc)
+        for ident in ['next', 'command']:
+            with self.subTest(element=ident):
+                self.assertIn('id="%s"' % ident, bloc.group(1))
 
 
 if __name__ == '__main__':

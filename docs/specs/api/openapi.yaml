@@ -1,0 +1,2104 @@
+# Generado desde portal/serveix.py @ 5c089f8 (T-F02-01, segunda ejecución); tercera ejecución: declaradas a mano las respuestas DAD-404 de GET y HEAD /dades/, PUT y DELETE /dades/expedient.js y PUT y DELETE / y quitado el 404 de GET y HEAD / (N-01; propuesta pendiente de Q-191). Propuesto, pendiente de aprobación.
+openapi: 3.0.3
+info:
+  title: API del servidor del Avaluador CEDIAL
+  version: 1.1.0
+  description: 'Contrato de `portal/serveix.py` tal como es en el commit `5c089f8` (código congelado; último cambio de código en `44207d0`). Propuesto, pendiente de aprobación del responsable técnico (`T-F02-01`). Convenciones y catálogo de errores en `docs/specs/api/README.md`. Cada operación dice en `x-origen` si es anterior a Kodex o la añadió una tarea; ninguna está «a construir». Todas las respuestas llevan, además, `Cache-Control: no-cache`, `Content-Security-Policy`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` y `X-Robots-Tag: noindex, nofollow` (`portal/serveix.py:155-162`, `CAPCALERES`), y el servidor se presenta como `Server: CEDIAL`. Cualquier método distinto de GET, HEAD, PUT y DELETE responde `501` en cualquier ruta; aquí se declaran POST, PATCH y OPTIONS.'
+servers:
+- url: http://127.0.0.1:8080
+  description: 'Local: `python portal/serveix.py`.'
+- url: https://{servei}.sliplane.app
+  description: 'Entorno de validación con datos ficticios (sin desplegar: `T-F09-05`).'
+  variables:
+    servei:
+      default: nom-del-servei
+security:
+- basicAuth: []
+tags:
+- name: salud
+  description: Ruta que consulta la plataforma; siempre abierta.
+- name: metricas
+  description: Métricas del proceso (I01, `T-001`).
+- name: expediente
+  description: Carpetas compartidas del expediente (RF-027, RN-014).
+- name: sitio
+  description: Ficheros del sitio construido (RF-024, RF-028).
+- name: capa-http
+  description: Lo que responde la biblioteca estándar antes de llegar a una ruta.
+paths:
+  /salut:
+    get:
+      tags:
+      - salud
+      summary: Salud del servicio
+      operationId: salut_get
+      description: 'Siempre abierta: la consulta la plataforma (`portal/serveix.py:1019-1024`, `salut`). No se limita y su línea de log es de nivel `DEBUG`.'
+      security: []
+      responses:
+        '200':
+          description: '«ok»: el proceso atiende y puede escribir en la carpeta de datos.'
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/XCorrelationId'
+          content:
+            text/plain; charset=utf-8:
+              schema:
+                type: string
+                enum:
+                - 'ok
+
+                  '
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '408':
+          $ref: '#/components/responses/Temps408'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '500':
+          $ref: '#/components/responses/Intern500'
+        '503':
+          $ref: '#/components/responses/Salut503'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: salut
+      x-origen: 'existente (`T-F04-03`); escritura comprobada: `T-009`'
+    head:
+      tags:
+      - salud
+      summary: Salud del servicio (solo cabeceras)
+      operationId: salut_head
+      security: []
+      responses:
+        '200':
+          description: '«ok». Respuesta a `HEAD`: las mismas cabeceras, sin cuerpo.'
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/XCorrelationId'
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '408':
+          $ref: '#/components/responses/Temps408SinCuerpo'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '500':
+          $ref: '#/components/responses/Intern500SinCuerpo'
+        '503':
+          $ref: '#/components/responses/Salut503SinCuerpo'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: salut
+      x-origen: 'existente (`T-F04-03`); escritura comprobada: `T-009`'
+    put:
+      tags:
+      - salud
+      summary: 'PUT sobre /salut: no admitido'
+      operationId: salut_put
+      security: []
+      responses:
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '405':
+          $ref: '#/components/responses/Salut405'
+        '408':
+          $ref: '#/components/responses/Temps408'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '500':
+          $ref: '#/components/responses/Intern500'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: salut
+      x-origen: existente (`T-F04-03`)
+    delete:
+      tags:
+      - salud
+      summary: 'DELETE sobre /salut: no admitido'
+      operationId: salut_delete
+      security: []
+      responses:
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '405':
+          $ref: '#/components/responses/Salut405'
+        '408':
+          $ref: '#/components/responses/Temps408'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '500':
+          $ref: '#/components/responses/Intern500'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: salut
+      x-origen: existente (`T-F04-03`)
+    post:
+      tags:
+      - capa-http
+      summary: 'POST: no admitido'
+      operationId: salut_post
+      security: []
+      responses:
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '408':
+          $ref: '#/components/responses/Temps408'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '501':
+          $ref: '#/components/responses/Metode501'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: peticio
+      x-origen: existente, anterior a Kodex; código y cuerpo en `T-F04-03`
+    patch:
+      tags:
+      - capa-http
+      summary: 'PATCH: no admitido'
+      operationId: salut_patch
+      security: []
+      responses:
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '408':
+          $ref: '#/components/responses/Temps408'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '501':
+          $ref: '#/components/responses/Metode501'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: peticio
+      x-origen: existente, anterior a Kodex; código y cuerpo en `T-F04-03`
+    options:
+      tags:
+      - capa-http
+      summary: 'OPTIONS: no admitido'
+      operationId: salut_options
+      security: []
+      responses:
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '408':
+          $ref: '#/components/responses/Temps408'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '501':
+          $ref: '#/components/responses/Metode501'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: peticio
+      x-origen: existente, anterior a Kodex; código y cuerpo en `T-F04-03`
+    parameters:
+    - $ref: '#/components/parameters/XCorrelationIdEntrada'
+    - $ref: '#/components/parameters/Traceparent'
+  /metriques:
+    get:
+      tags:
+      - metricas
+      summary: Métricas del servicio
+      operationId: metriques_get
+      description: Con la misma credencial que el sitio. Catálogo en `docs/specs/observabilidad.md` §4.
+      responses:
+        '200':
+          description: Métricas en formato de texto de Prometheus 0.0.4 (`portal/serveix.py:433-531`, `def text`).
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/XCorrelationId'
+          content:
+            text/plain; version=0.0.4; charset=utf-8:
+              schema:
+                type: string
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '401':
+          $ref: '#/components/responses/Autenticacion401'
+        '408':
+          $ref: '#/components/responses/Temps408'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '429':
+          $ref: '#/components/responses/Limit429'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '500':
+          $ref: '#/components/responses/Intern500'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: metriques
+      x-origen: existente, añadido por I01 (`T-001`; diseño de I01 §5.1)
+    head:
+      tags:
+      - metricas
+      summary: Métricas del servicio (solo cabeceras)
+      operationId: metriques_head
+      responses:
+        '200':
+          description: 'Métricas. Respuesta a `HEAD`: las mismas cabeceras, sin cuerpo.'
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/XCorrelationId'
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '401':
+          $ref: '#/components/responses/Autenticacion401SinCuerpo'
+        '408':
+          $ref: '#/components/responses/Temps408SinCuerpo'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '429':
+          $ref: '#/components/responses/Limit429SinCuerpo'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '500':
+          $ref: '#/components/responses/Intern500SinCuerpo'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: metriques
+      x-origen: existente, añadido por I01 (`T-001`; diseño de I01 §5.1)
+    put:
+      tags:
+      - metricas
+      summary: 'PUT sobre /metriques: no admitido'
+      operationId: metriques_put
+      security: []
+      responses:
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '405':
+          $ref: '#/components/responses/Metriques405'
+        '408':
+          $ref: '#/components/responses/Temps408'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '500':
+          $ref: '#/components/responses/Intern500'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: metriques
+      x-origen: existente, añadido por I01 (`T-001`)
+    delete:
+      tags:
+      - metricas
+      summary: 'DELETE sobre /metriques: no admitido'
+      operationId: metriques_delete
+      security: []
+      responses:
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '405':
+          $ref: '#/components/responses/Metriques405'
+        '408':
+          $ref: '#/components/responses/Temps408'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '500':
+          $ref: '#/components/responses/Intern500'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: metriques
+      x-origen: existente, añadido por I01 (`T-001`)
+    post:
+      tags:
+      - capa-http
+      summary: 'POST: no admitido'
+      operationId: metriques_post
+      security: []
+      responses:
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '408':
+          $ref: '#/components/responses/Temps408'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '501':
+          $ref: '#/components/responses/Metode501'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: peticio
+      x-origen: existente, anterior a Kodex; código y cuerpo en `T-F04-03`
+    patch:
+      tags:
+      - capa-http
+      summary: 'PATCH: no admitido'
+      operationId: metriques_patch
+      security: []
+      responses:
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '408':
+          $ref: '#/components/responses/Temps408'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '501':
+          $ref: '#/components/responses/Metode501'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: peticio
+      x-origen: existente, anterior a Kodex; código y cuerpo en `T-F04-03`
+    options:
+      tags:
+      - capa-http
+      summary: 'OPTIONS: no admitido'
+      operationId: metriques_options
+      security: []
+      responses:
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '408':
+          $ref: '#/components/responses/Temps408'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '501':
+          $ref: '#/components/responses/Metode501'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: peticio
+      x-origen: existente, anterior a Kodex; código y cuerpo en `T-F04-03`
+    parameters:
+    - $ref: '#/components/parameters/XCorrelationIdEntrada'
+    - $ref: '#/components/parameters/Traceparent'
+  /dades/:
+    get:
+      tags:
+      - expediente
+      summary: 'GET sobre /dades/: no es un fichero'
+      operationId: dades_get
+      description: '`/dades/` no es ningún fichero de la lista cerrada: con la carpeta de datos configurada responde `404` `DAD-404` (`portal/serveix.py:1031-1038`, `amb_carpetes`; `portal/serveix.py:1071-1074`, `DAD-404`). Para leer todo el estado, `/dades/expedient.js`.'
+      responses:
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '401':
+          $ref: '#/components/responses/Autenticacion401'
+        '404':
+          $ref: '#/components/responses/Dades404'
+        '408':
+          $ref: '#/components/responses/Temps408'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '429':
+          $ref: '#/components/responses/Limit429'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '500':
+          $ref: '#/components/responses/Intern500'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: carpetes.llegeix
+      x-origen: existente, anterior a Kodex
+    head:
+      tags:
+      - expediente
+      summary: 'HEAD sobre /dades/: no es un fichero'
+      operationId: dades_head
+      responses:
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '401':
+          $ref: '#/components/responses/Autenticacion401SinCuerpo'
+        '404':
+          $ref: '#/components/responses/Dades404SinCuerpo'
+        '408':
+          $ref: '#/components/responses/Temps408SinCuerpo'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '429':
+          $ref: '#/components/responses/Limit429SinCuerpo'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '500':
+          $ref: '#/components/responses/Intern500SinCuerpo'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: carpetes.llegeix
+      x-origen: existente, anterior a Kodex
+    put:
+      tags:
+      - expediente
+      summary: 'PUT sobre /dades/: no se puede guardar'
+      operationId: dades_put
+      responses:
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '401':
+          $ref: '#/components/responses/Autenticacion401'
+        '404':
+          $ref: '#/components/responses/NoDesable404'
+        '408':
+          $ref: '#/components/responses/Temps408'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '429':
+          $ref: '#/components/responses/Limit429'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '500':
+          $ref: '#/components/responses/Intern500'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: carpetes.desa
+      x-origen: existente, anterior a Kodex
+    delete:
+      tags:
+      - expediente
+      summary: Vaciar todas las carpetas del expediente
+      operationId: dades_delete
+      description: Quita los 79 ficheros posibles; lo ajeno a la lista y la auditoría no se tocan. Queda un registro `buida` con la huella del conjunto (`portal/serveix.py:652-658`, `buida`).
+      responses:
+        '200':
+          description: '«tret»: se han quitado todos los ficheros de la lista cerrada.'
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/XCorrelationId'
+          content:
+            text/plain; charset=utf-8:
+              schema:
+                type: string
+                enum:
+                - 'tret
+
+                  '
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '401':
+          $ref: '#/components/responses/Autenticacion401'
+        '408':
+          $ref: '#/components/responses/Temps408'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '429':
+          $ref: '#/components/responses/Limit429'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '500':
+          $ref: '#/components/responses/Escriptura500'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: carpetes.buida
+      x-origen: 'existente, anterior a Kodex; auditoría: `T-002`'
+    post:
+      tags:
+      - capa-http
+      summary: 'POST: no admitido'
+      operationId: dades_post
+      security: []
+      responses:
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '408':
+          $ref: '#/components/responses/Temps408'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '501':
+          $ref: '#/components/responses/Metode501'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: peticio
+      x-origen: existente, anterior a Kodex; código y cuerpo en `T-F04-03`
+    patch:
+      tags:
+      - capa-http
+      summary: 'PATCH: no admitido'
+      operationId: dades_patch
+      security: []
+      responses:
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '408':
+          $ref: '#/components/responses/Temps408'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '501':
+          $ref: '#/components/responses/Metode501'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: peticio
+      x-origen: existente, anterior a Kodex; código y cuerpo en `T-F04-03`
+    options:
+      tags:
+      - capa-http
+      summary: 'OPTIONS: no admitido'
+      operationId: dades_options
+      security: []
+      responses:
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '408':
+          $ref: '#/components/responses/Temps408'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '501':
+          $ref: '#/components/responses/Metode501'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: peticio
+      x-origen: existente, anterior a Kodex; código y cuerpo en `T-F04-03`
+    parameters:
+    - $ref: '#/components/parameters/XCorrelationIdEntrada'
+    - $ref: '#/components/parameters/Traceparent'
+  /dades/expedient.js:
+    get:
+      tags:
+      - expediente
+      summary: Estado de todas las carpetas, como script
+      operationId: estat_get
+      description: 'Lo lee cada página al abrirse. Forma del objeto: esquema `EstadoDeLasCarpetas`. Un `PUT` o `DELETE` en esta ruta no guarda ni quita nada: `404` `DAD-404`, como con cualquier ruta fuera de la lista (`portal/serveix.py:1117-1124`, `Aquí no s’hi pot desar res`).'
+      responses:
+        '200':
+          description: Script que asigna `window.CEDIAL_DADES` (`portal/serveix.py:683-687`, `estat`). Puede ir comprimido.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/XCorrelationId'
+            Content-Encoding:
+              $ref: '#/components/headers/ContentEncoding'
+            Vary:
+              $ref: '#/components/headers/Vary'
+          content:
+            text/javascript; charset=utf-8:
+              schema:
+                $ref: '#/components/schemas/ScriptDelEstado'
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '401':
+          $ref: '#/components/responses/Autenticacion401'
+        '408':
+          $ref: '#/components/responses/Temps408'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '429':
+          $ref: '#/components/responses/Limit429'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '500':
+          $ref: '#/components/responses/Intern500'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: carpetes.estat
+      x-origen: existente, anterior a Kodex
+    head:
+      tags:
+      - expediente
+      summary: Estado de todas las carpetas, como script (solo cabeceras)
+      operationId: estat_head
+      responses:
+        '200':
+          description: 'Script del estado. Respuesta a `HEAD`: las mismas cabeceras, sin cuerpo.'
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/XCorrelationId'
+            Content-Encoding:
+              $ref: '#/components/headers/ContentEncoding'
+            Vary:
+              $ref: '#/components/headers/Vary'
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '401':
+          $ref: '#/components/responses/Autenticacion401SinCuerpo'
+        '408':
+          $ref: '#/components/responses/Temps408SinCuerpo'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '429':
+          $ref: '#/components/responses/Limit429SinCuerpo'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '500':
+          $ref: '#/components/responses/Intern500SinCuerpo'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: carpetes.estat
+      x-origen: existente, anterior a Kodex
+    put:
+      tags:
+      - expediente
+      summary: 'PUT sobre /dades/expedient.js: no se puede guardar'
+      operationId: estat_put
+      responses:
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '401':
+          $ref: '#/components/responses/Autenticacion401'
+        '404':
+          $ref: '#/components/responses/NoDesable404'
+        '408':
+          $ref: '#/components/responses/Temps408'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '429':
+          $ref: '#/components/responses/Limit429'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '500':
+          $ref: '#/components/responses/Intern500'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: carpetes.desa
+      x-origen: existente, anterior a Kodex
+    delete:
+      tags:
+      - expediente
+      summary: 'DELETE sobre /dades/expedient.js: no se puede quitar'
+      operationId: estat_delete
+      responses:
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '401':
+          $ref: '#/components/responses/Autenticacion401'
+        '404':
+          $ref: '#/components/responses/NoDesable404'
+        '408':
+          $ref: '#/components/responses/Temps408'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '429':
+          $ref: '#/components/responses/Limit429'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '500':
+          $ref: '#/components/responses/Intern500'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: carpetes.treu
+      x-origen: existente, anterior a Kodex
+    post:
+      tags:
+      - capa-http
+      summary: 'POST: no admitido'
+      operationId: estat_post
+      security: []
+      responses:
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '408':
+          $ref: '#/components/responses/Temps408'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '501':
+          $ref: '#/components/responses/Metode501'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: peticio
+      x-origen: existente, anterior a Kodex; código y cuerpo en `T-F04-03`
+    patch:
+      tags:
+      - capa-http
+      summary: 'PATCH: no admitido'
+      operationId: estat_patch
+      security: []
+      responses:
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '408':
+          $ref: '#/components/responses/Temps408'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '501':
+          $ref: '#/components/responses/Metode501'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: peticio
+      x-origen: existente, anterior a Kodex; código y cuerpo en `T-F04-03`
+    options:
+      tags:
+      - capa-http
+      summary: 'OPTIONS: no admitido'
+      operationId: estat_options
+      security: []
+      responses:
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '408':
+          $ref: '#/components/responses/Temps408'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '501':
+          $ref: '#/components/responses/Metode501'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: peticio
+      x-origen: existente, anterior a Kodex; código y cuerpo en `T-F04-03`
+    parameters:
+    - $ref: '#/components/parameters/XCorrelationIdEntrada'
+    - $ref: '#/components/parameters/Traceparent'
+  /dades/{carpeta}/{fitxer}:
+    parameters:
+    - $ref: '#/components/parameters/XCorrelationIdEntrada'
+    - $ref: '#/components/parameters/Traceparent'
+    - name: carpeta
+      in: path
+      required: true
+      description: Carpeta de la lista cerrada.
+      schema:
+        $ref: '#/components/schemas/Carpeta'
+    - name: fitxer
+      in: path
+      required: true
+      description: Fichero admitido en esa carpeta (`portal/serveix.py:111-115`, `CARPETES`).
+      schema:
+        $ref: '#/components/schemas/Fitxer'
+    get:
+      tags:
+      - expediente
+      summary: Leer un fichero del expediente
+      operationId: fitxer_get
+      responses:
+        '200':
+          description: El fichero, tal como se guardó. `.json` con `application/json`; `.md` y `.txt` con `text/plain` (`portal/serveix.py:120-133`, `TIPUS`). Comprimido si pasa de 1024 bytes y el cliente acepta gzip.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/XCorrelationId'
+            Content-Encoding:
+              $ref: '#/components/headers/ContentEncoding'
+            Vary:
+              $ref: '#/components/headers/Vary'
+          content:
+            application/json; charset=utf-8:
+              schema:
+                type: string
+            text/plain; charset=utf-8:
+              schema:
+                type: string
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '401':
+          $ref: '#/components/responses/Autenticacion401'
+        '404':
+          $ref: '#/components/responses/Dades404'
+        '408':
+          $ref: '#/components/responses/Temps408'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '429':
+          $ref: '#/components/responses/Limit429'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '500':
+          $ref: '#/components/responses/Intern500'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: carpetes.llegeix
+      x-origen: existente, anterior a Kodex
+    head:
+      tags:
+      - expediente
+      summary: Leer un fichero del expediente (solo cabeceras)
+      operationId: fitxer_head
+      responses:
+        '200':
+          description: 'El fichero. Respuesta a `HEAD`: las mismas cabeceras, sin cuerpo.'
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/XCorrelationId'
+            Content-Encoding:
+              $ref: '#/components/headers/ContentEncoding'
+            Vary:
+              $ref: '#/components/headers/Vary'
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '401':
+          $ref: '#/components/responses/Autenticacion401SinCuerpo'
+        '404':
+          $ref: '#/components/responses/Dades404SinCuerpo'
+        '408':
+          $ref: '#/components/responses/Temps408SinCuerpo'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '429':
+          $ref: '#/components/responses/Limit429SinCuerpo'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '500':
+          $ref: '#/components/responses/Intern500SinCuerpo'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: carpetes.llegeix
+      x-origen: existente, anterior a Kodex
+    put:
+      tags:
+      - expediente
+      summary: Guardar un fichero del expediente
+      operationId: fitxer_put
+      description: 'Orden de las comprobaciones (`portal/serveix.py:1097-1158`, `canvia`): se lee el cuerpo si declara 1 MiB o menos (`408` si no llega en 30 s) → credencial (`401`, o `429` tras 10 no válidas) → límite de escrituras (`429`) → ruta de la lista (`404`) → `Content-Length` (`411`) → tamaño (`413`) → cuerpo entero (`400`) → UTF-8 (`400`) → registro de auditoría (`500` `AUD-500`) → escritura atómica (`500` `DAD-500`). El servidor no mira `Content-Type`.'
+      requestBody:
+        required: true
+        description: Texto UTF-8 de hasta 1 048 576 bytes, con `Content-Length`.
+        content:
+          text/plain:
+            schema:
+              type: string
+              maxLength: 1048576
+          application/json:
+            schema:
+              type: string
+      responses:
+        '200':
+          description: '«desat»: el fichero está guardado entero.'
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/XCorrelationId'
+          content:
+            text/plain; charset=utf-8:
+              schema:
+                type: string
+                enum:
+                - 'desat
+
+                  '
+        '400':
+          $ref: '#/components/responses/Desar400'
+        '401':
+          $ref: '#/components/responses/Autenticacion401'
+        '404':
+          $ref: '#/components/responses/NoDesable404'
+        '408':
+          $ref: '#/components/responses/Temps408'
+        '411':
+          $ref: '#/components/responses/Mida411'
+        '413':
+          $ref: '#/components/responses/Massa413'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '429':
+          $ref: '#/components/responses/Limit429'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '500':
+          $ref: '#/components/responses/Escriptura500'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: carpetes.desa
+      x-origen: 'existente, anterior a Kodex; límite: `T-003`; auditoría: `T-002`'
+    delete:
+      tags:
+      - expediente
+      summary: Quitar un fichero del expediente
+      operationId: fitxer_delete
+      responses:
+        '200':
+          description: '«tret»: el fichero ya no está; también si no estaba.'
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/XCorrelationId'
+          content:
+            text/plain; charset=utf-8:
+              schema:
+                type: string
+                enum:
+                - 'tret
+
+                  '
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '401':
+          $ref: '#/components/responses/Autenticacion401'
+        '404':
+          $ref: '#/components/responses/NoDesable404'
+        '408':
+          $ref: '#/components/responses/Temps408'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '429':
+          $ref: '#/components/responses/Limit429'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '500':
+          $ref: '#/components/responses/Escriptura500'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: carpetes.treu
+      x-origen: 'existente, anterior a Kodex; límite: `T-003`; auditoría: `T-002`'
+    post:
+      tags:
+      - capa-http
+      summary: 'POST: no admitido'
+      operationId: fitxer_post
+      security: []
+      responses:
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '408':
+          $ref: '#/components/responses/Temps408'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '501':
+          $ref: '#/components/responses/Metode501'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: peticio
+      x-origen: existente, anterior a Kodex; código y cuerpo en `T-F04-03`
+    patch:
+      tags:
+      - capa-http
+      summary: 'PATCH: no admitido'
+      operationId: fitxer_patch
+      security: []
+      responses:
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '408':
+          $ref: '#/components/responses/Temps408'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '501':
+          $ref: '#/components/responses/Metode501'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: peticio
+      x-origen: existente, anterior a Kodex; código y cuerpo en `T-F04-03`
+    options:
+      tags:
+      - capa-http
+      summary: 'OPTIONS: no admitido'
+      operationId: fitxer_options
+      security: []
+      responses:
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '408':
+          $ref: '#/components/responses/Temps408'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '501':
+          $ref: '#/components/responses/Metode501'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: peticio
+      x-origen: existente, anterior a Kodex; código y cuerpo en `T-F04-03`
+  /:
+    get:
+      tags:
+      - sitio
+      summary: Página de la aplicación
+      operationId: portada_get
+      description: 'Solo se sirven los ficheros que se construyeron (`portal/serveix.py:246-264`, `carrega`), leídos a memoria al arrancar. `/` no puede dar `404`: el servidor no arranca sin `index.html` (`portal/serveix.py:249`, `index.html`).'
+      responses:
+        '200': &id004
+          description: El fichero del sitio construido, con su tipo exacto (`portal/serveix.py:120-133`, `TIPUS`); gzip si es comprimible y el cliente lo acepta (`portal/serveix.py:1049-1063`, `Content-Encoding`).
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/XCorrelationId'
+            ETag: &id001
+              $ref: '#/components/headers/ETag'
+            Content-Encoding: &id002
+              $ref: '#/components/headers/ContentEncoding'
+            Vary: &id003
+              $ref: '#/components/headers/Vary'
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: binary
+        '304':
+          description: El cliente ya tiene esta versión (`If-None-Match` coincide con el `ETag`; `portal/serveix.py:1054-1060`, `If-None-Match`).
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+            X-Correlation-ID:
+              $ref: '#/components/headers/XCorrelationId'
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '401':
+          $ref: '#/components/responses/Autenticacion401'
+        '408':
+          $ref: '#/components/responses/Temps408'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '429':
+          $ref: '#/components/responses/Limit429'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '500':
+          $ref: '#/components/responses/Intern500'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: lloc.llegeix
+      x-origen: existente, anterior a Kodex
+    head:
+      tags:
+      - sitio
+      summary: Página de la aplicación (solo cabeceras)
+      operationId: portada_head
+      responses:
+        '200':
+          description: 'El fichero del sitio. Respuesta a `HEAD`: las mismas cabeceras, sin cuerpo.'
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/XCorrelationId'
+            ETag: *id001
+            Content-Encoding: *id002
+            Vary: *id003
+        '304':
+          description: El cliente ya tiene esta versión (`If-None-Match` coincide con el `ETag`; `portal/serveix.py:1054-1060`, `If-None-Match`).
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+            X-Correlation-ID:
+              $ref: '#/components/headers/XCorrelationId'
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '401':
+          $ref: '#/components/responses/Autenticacion401SinCuerpo'
+        '408':
+          $ref: '#/components/responses/Temps408SinCuerpo'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '429':
+          $ref: '#/components/responses/Limit429SinCuerpo'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '500':
+          $ref: '#/components/responses/Intern500SinCuerpo'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: lloc.llegeix
+      x-origen: existente, anterior a Kodex
+    put:
+      tags:
+      - sitio
+      summary: 'PUT sobre /: no se puede guardar'
+      operationId: portada_put
+      responses:
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '401':
+          $ref: '#/components/responses/Autenticacion401'
+        '404':
+          $ref: '#/components/responses/NoDesable404'
+        '408':
+          $ref: '#/components/responses/Temps408'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '429':
+          $ref: '#/components/responses/Limit429'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '500':
+          $ref: '#/components/responses/Intern500'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: carpetes.desa
+      x-origen: existente, anterior a Kodex
+    delete:
+      tags:
+      - sitio
+      summary: 'DELETE sobre /: no se puede quitar'
+      operationId: portada_delete
+      responses:
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '401':
+          $ref: '#/components/responses/Autenticacion401'
+        '404':
+          $ref: '#/components/responses/NoDesable404'
+        '408':
+          $ref: '#/components/responses/Temps408'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '429':
+          $ref: '#/components/responses/Limit429'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '500':
+          $ref: '#/components/responses/Intern500'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: carpetes.treu
+      x-origen: existente, anterior a Kodex
+    post:
+      tags:
+      - capa-http
+      summary: 'POST: no admitido'
+      operationId: portada_post
+      security: []
+      responses:
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '408':
+          $ref: '#/components/responses/Temps408'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '501':
+          $ref: '#/components/responses/Metode501'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: peticio
+      x-origen: existente, anterior a Kodex; código y cuerpo en `T-F04-03`
+    patch:
+      tags:
+      - capa-http
+      summary: 'PATCH: no admitido'
+      operationId: portada_patch
+      security: []
+      responses:
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '408':
+          $ref: '#/components/responses/Temps408'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '501':
+          $ref: '#/components/responses/Metode501'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: peticio
+      x-origen: existente, anterior a Kodex; código y cuerpo en `T-F04-03`
+    options:
+      tags:
+      - capa-http
+      summary: 'OPTIONS: no admitido'
+      operationId: portada_options
+      security: []
+      responses:
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '408':
+          $ref: '#/components/responses/Temps408'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '501':
+          $ref: '#/components/responses/Metode501'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: peticio
+      x-origen: existente, anterior a Kodex; código y cuerpo en `T-F04-03`
+    parameters:
+    - $ref: '#/components/parameters/XCorrelationIdEntrada'
+    - $ref: '#/components/parameters/Traceparent'
+  /{ruta}:
+    parameters:
+    - $ref: '#/components/parameters/XCorrelationIdEntrada'
+    - $ref: '#/components/parameters/Traceparent'
+    - name: ruta
+      in: path
+      required: true
+      description: Ruta de un fichero del sitio construido. Puede tener varios segmentos (`motor/index.html`); una ruta que acaba en `/` sirve su `index.html`.
+      schema:
+        type: string
+    get:
+      tags:
+      - sitio
+      summary: Fichero del sitio construido
+      operationId: lloc_get
+      description: Solo se sirven los ficheros que se construyeron (`portal/serveix.py:246-264`, `carrega`), leídos a memoria al arrancar.
+      responses:
+        '200': *id004
+        '301':
+          description: 'Carpeta del sitio sin la barra final: se redirige a la misma ruta con barra (`portal/serveix.py:1045-1047`, `Location`).'
+          headers:
+            Location:
+              $ref: '#/components/headers/Location'
+            X-Correlation-ID:
+              $ref: '#/components/headers/XCorrelationId'
+        '304':
+          description: El cliente ya tiene esta versión (`If-None-Match` coincide con el `ETag`; `portal/serveix.py:1054-1060`, `If-None-Match`).
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+            X-Correlation-ID:
+              $ref: '#/components/headers/XCorrelationId'
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '401':
+          $ref: '#/components/responses/Autenticacion401'
+        '404':
+          $ref: '#/components/responses/Lloc404'
+        '408':
+          $ref: '#/components/responses/Temps408'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '429':
+          $ref: '#/components/responses/Limit429'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '500':
+          $ref: '#/components/responses/Intern500'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: lloc.llegeix
+      x-origen: existente, anterior a Kodex
+    head:
+      tags:
+      - sitio
+      summary: Fichero del sitio construido (solo cabeceras)
+      operationId: lloc_head
+      responses:
+        '200':
+          description: 'El fichero del sitio. Respuesta a `HEAD`: las mismas cabeceras, sin cuerpo.'
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/XCorrelationId'
+            ETag: *id001
+            Content-Encoding: *id002
+            Vary: *id003
+        '301':
+          description: 'Carpeta del sitio sin la barra final: se redirige a la misma ruta con barra (`portal/serveix.py:1045-1047`, `Location`).'
+          headers:
+            Location:
+              $ref: '#/components/headers/Location'
+            X-Correlation-ID:
+              $ref: '#/components/headers/XCorrelationId'
+        '304':
+          description: El cliente ya tiene esta versión (`If-None-Match` coincide con el `ETag`; `portal/serveix.py:1054-1060`, `If-None-Match`).
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+            X-Correlation-ID:
+              $ref: '#/components/headers/XCorrelationId'
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '401':
+          $ref: '#/components/responses/Autenticacion401SinCuerpo'
+        '404':
+          $ref: '#/components/responses/Lloc404SinCuerpo'
+        '408':
+          $ref: '#/components/responses/Temps408SinCuerpo'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '429':
+          $ref: '#/components/responses/Limit429SinCuerpo'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '500':
+          $ref: '#/components/responses/Intern500SinCuerpo'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: lloc.llegeix
+      x-origen: existente, anterior a Kodex
+    put:
+      tags:
+      - sitio
+      summary: 'PUT sobre el sitio: no se puede guardar'
+      operationId: lloc_put
+      responses:
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '401':
+          $ref: '#/components/responses/Autenticacion401'
+        '404':
+          $ref: '#/components/responses/NoDesable404'
+        '408':
+          $ref: '#/components/responses/Temps408'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '429':
+          $ref: '#/components/responses/Limit429'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '500':
+          $ref: '#/components/responses/Intern500'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: carpetes.desa
+      x-origen: existente, anterior a Kodex
+    delete:
+      tags:
+      - sitio
+      summary: 'DELETE sobre el sitio: no se puede quitar'
+      operationId: lloc_delete
+      responses:
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '401':
+          $ref: '#/components/responses/Autenticacion401'
+        '404':
+          $ref: '#/components/responses/NoDesable404'
+        '408':
+          $ref: '#/components/responses/Temps408'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '429':
+          $ref: '#/components/responses/Limit429'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '500':
+          $ref: '#/components/responses/Intern500'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: carpetes.treu
+      x-origen: existente, anterior a Kodex
+    post:
+      tags:
+      - capa-http
+      summary: 'POST: no admitido'
+      operationId: lloc_post
+      security: []
+      responses:
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '408':
+          $ref: '#/components/responses/Temps408'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '501':
+          $ref: '#/components/responses/Metode501'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: peticio
+      x-origen: existente, anterior a Kodex; código y cuerpo en `T-F04-03`
+    patch:
+      tags:
+      - capa-http
+      summary: 'PATCH: no admitido'
+      operationId: lloc_patch
+      security: []
+      responses:
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '408':
+          $ref: '#/components/responses/Temps408'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '501':
+          $ref: '#/components/responses/Metode501'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: peticio
+      x-origen: existente, anterior a Kodex; código y cuerpo en `T-F04-03`
+    options:
+      tags:
+      - capa-http
+      summary: 'OPTIONS: no admitido'
+      operationId: lloc_options
+      security: []
+      responses:
+        '400':
+          $ref: '#/components/responses/Peticio400'
+        '408':
+          $ref: '#/components/responses/Temps408'
+        '414':
+          $ref: '#/components/responses/Adreca414'
+        '431':
+          $ref: '#/components/responses/Capcaleres431'
+        '501':
+          $ref: '#/components/responses/Metode501'
+        '505':
+          $ref: '#/components/responses/Versio505'
+      x-operation: peticio
+      x-origen: existente, anterior a Kodex; código y cuerpo en `T-F04-03`
+components:
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+      description: Una credencial compartida, si están `CEDIAL_USUARI` y `CEDIAL_CONTRASENYA`. Sin ellas el servicio es abierto y ninguna operación pide credencial.
+  parameters:
+    XCorrelationIdEntrada:
+      name: X-Correlation-ID
+      in: header
+      required: false
+      description: Identificador que elige el cliente.
+      schema:
+        type: string
+        pattern: ^[A-Za-z0-9._-]{8,64}$
+    Traceparent:
+      name: traceparent
+      in: header
+      required: false
+      description: W3C Trace Context; su traza es el `trace_id` del log.
+      schema:
+        type: string
+  headers:
+    XCorrelationId:
+      description: 'Identificador de la petición: el recibido si cumple `[A-Za-z0-9._-]{8,64}`; si no, el de la traza de `traceparent` o uno nuevo (`portal/serveix.py:825-831`, `IDENTIFICADOR.fullmatch`). Va en todas las respuestas.'
+      schema:
+        type: string
+        pattern: ^[A-Za-z0-9._-]{8,64}$
+    WWWAuthenticate:
+      description: Esquema de autenticación.
+      schema:
+        type: string
+        enum:
+        - Basic realm="Avaluador CEDIAL", charset="UTF-8"
+    RetryAfter:
+      description: Segundos que faltan para que la ventana deje pasar otra petición.
+      schema:
+        type: integer
+        minimum: 1
+    ETag:
+      description: Huella del fichero del sitio, con `-gzip` si va comprimido.
+      schema:
+        type: string
+    Location:
+      description: La misma ruta con la barra final.
+      schema:
+        type: string
+    ContentEncoding:
+      description: Presente si el cuerpo va comprimido.
+      schema:
+        type: string
+        enum:
+        - gzip
+    Vary:
+      description: La respuesta depende de `Accept-Encoding`.
+      schema:
+        type: string
+        enum:
+        - Accept-Encoding
+  schemas:
+    TextoDeError:
+      type: string
+      description: Una frase en catalán acabada en salto de línea, sin rutas, trazas ni textos del sistema.
+    CodigoDeError:
+      type: string
+      enum:
+      - AUT-401
+      - LLOC-404
+      - DAD-404
+      - DAD-411
+      - DAD-413
+      - DAD-400-INCOMPLET
+      - DAD-400-UTF8
+      - DAD-500
+      - AUD-500
+      - LIM-429
+      - SAL-405
+      - SAL-503
+      - MTR-405
+      - MET-501
+      - PET-400
+      - PET-408
+      - PET-414
+      - PET-431
+      - PET-505
+      - INT-500
+      description: 'Los 20 códigos del catálogo `ERRORS` (`portal/serveix.py:175-196`, `ERRORS = {`). Además hay dos códigos que nunca van en una respuesta: `ENG-001` (el servicio no arranca) y `REG-001` (una línea del log no se ha podido escribir).'
+      x-codigos-sin-respuesta-http:
+      - ENG-001
+      - REG-001
+      x-nivel:
+        AUT-401: WARN
+        LLOC-404: WARN
+        DAD-404: WARN
+        DAD-411: WARN
+        DAD-413: WARN
+        DAD-400-INCOMPLET: WARN
+        DAD-400-UTF8: WARN
+        DAD-500: ERROR
+        AUD-500: ERROR
+        LIM-429: WARN
+        SAL-405: WARN
+        SAL-503: ERROR
+        MTR-405: WARN
+        MET-501: WARN
+        PET-400: WARN
+        PET-408: WARN
+        PET-414: WARN
+        PET-431: WARN
+        PET-505: WARN
+        INT-500: ERROR
+    Carpeta:
+      type: string
+      enum:
+      - formulari
+      - revisio
+      - M00
+      - M01
+      - M02
+      - M03
+      - M04
+      - M05
+      - M06
+      - M07
+      - M08
+      - M09
+      - M10
+      - M11
+      - M12
+      - M13
+      - M14
+      - M15
+      - M16
+      - M17
+      - M18
+    Fitxer:
+      type: string
+      enum:
+      - formulari.json
+      - pendent-de-revisio.txt
+      - revisio.json
+      - entrada.json
+      - resultat.json
+      - informe.md
+      - resum.txt
+      description: '`formulari/` admite `formulari.json` y `pendent-de-revisio.txt`; `revisio/`, `revisio.json`; cada `Mnn/`, `entrada.json`, `resultat.json`, `informe.md` y `resum.txt`. Otra combinación responde `404`.'
+    ScriptDelEstado:
+      type: string
+      pattern: '^window\.CEDIAL_DADES = '
+      description: '`window.CEDIAL_DADES = <EstadoDeLasCarpetas en JSON ASCII>;`'
+      x-objeto-asignado:
+        $ref: '#/components/schemas/EstadoDeLasCarpetas'
+    EstadoDeLasCarpetas:
+      type: object
+      required:
+      - format
+      - limit
+      - carpetes
+      additionalProperties: false
+      properties:
+        format:
+          type: string
+          enum:
+          - cedial-carpetes-1.0
+        limit:
+          type: integer
+          enum:
+          - 1048576
+        carpetes:
+          type: object
+          description: 'Carpeta → {fichero: texto}; las 21 carpetas, también las vacías.'
+          additionalProperties:
+            type: object
+            additionalProperties:
+              type: string
+  responses:
+    Peticio400:
+      description: 'La capa HTTP no puede leer la petición: línea mal formada, `Content-Length` que no son de una a diez cifras o dirección ilegible. Se responde antes de llegar a una ruta y se cierra la conexión (`portal/serveix.py:821-824`, `send_error`). En `HEAD` también lleva cuerpo (`portal/serveix.py:874`, `True, tanca`).'
+      headers:
+        X-Error-Code:
+          description: Código del catálogo de errores (`docs/specs/api/README.md` §5).
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/CodigoDeError'
+            - type: string
+              enum:
+              - PET-400
+        X-Correlation-ID:
+          $ref: '#/components/headers/XCorrelationId'
+        Connection: &id007
+          description: El servidor cierra la conexión.
+          schema:
+            type: string
+            enum:
+            - close
+      content:
+        text/plain; charset=utf-8:
+          schema:
+            $ref: '#/components/schemas/TextoDeError'
+          example: 'El servidor no ha pogut llegir la petició.
+
+            '
+    Desar400:
+      description: El fichero no ha llegado entero o no es texto UTF-8; también el rechazo de la capa HTTP (`PET-400`). Comprobaciones en `portal/serveix.py:1083-1095` (`rebuig`).
+      headers:
+        X-Error-Code:
+          description: Código del catálogo de errores (`docs/specs/api/README.md` §5).
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/CodigoDeError'
+            - type: string
+              enum:
+              - DAD-400-INCOMPLET
+              - DAD-400-UTF8
+              - PET-400
+        X-Correlation-ID:
+          $ref: '#/components/headers/XCorrelationId'
+      content:
+        text/plain; charset=utf-8:
+          schema:
+            $ref: '#/components/schemas/TextoDeError'
+          example: 'El fitxer no ha arribat sencer.
+
+            '
+    Autenticacion401:
+      description: Falta la credencial o no es válida (`portal/serveix.py:983-998`, `demana_credencial`). Una petición que trae `Authorization` no válida cuenta para el límite de credenciales y queda en la auditoría.
+      headers:
+        X-Error-Code:
+          description: Código del catálogo de errores (`docs/specs/api/README.md` §5).
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/CodigoDeError'
+            - type: string
+              enum:
+              - AUT-401
+        X-Correlation-ID:
+          $ref: '#/components/headers/XCorrelationId'
+        WWW-Authenticate: &id005
+          $ref: '#/components/headers/WWWAuthenticate'
+      content:
+        text/plain; charset=utf-8:
+          schema:
+            $ref: '#/components/schemas/TextoDeError'
+          example: 'Cal l’usuari i la contrasenya que t’han donat amb l’adreça.
+
+            '
+    Autenticacion401SinCuerpo:
+      description: 'Falta la credencial o no es válida (`portal/serveix.py:983-998`, `demana_credencial`). Una petición que trae `Authorization` no válida cuenta para el límite de credenciales y queda en la auditoría. Respuesta a `HEAD`: sin cuerpo.'
+      headers:
+        X-Error-Code:
+          description: Código del catálogo de errores (`docs/specs/api/README.md` §5).
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/CodigoDeError'
+            - type: string
+              enum:
+              - AUT-401
+        X-Correlation-ID:
+          $ref: '#/components/headers/XCorrelationId'
+        WWW-Authenticate: *id005
+    Lloc404:
+      description: La ruta no es un fichero del sitio construido (`portal/serveix.py:1048`, `LLOC-404`).
+      headers:
+        X-Error-Code:
+          description: Código del catálogo de errores (`docs/specs/api/README.md` §5).
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/CodigoDeError'
+            - type: string
+              enum:
+              - LLOC-404
+        X-Correlation-ID:
+          $ref: '#/components/headers/XCorrelationId'
+      content:
+        text/plain; charset=utf-8:
+          schema:
+            $ref: '#/components/schemas/TextoDeError'
+          example: 'Aquesta pàgina no existeix.
+
+            '
+    Lloc404SinCuerpo:
+      description: 'La ruta no es un fichero del sitio construido (`portal/serveix.py:1048`, `LLOC-404`). Respuesta a `HEAD`: sin cuerpo.'
+      headers:
+        X-Error-Code:
+          description: Código del catálogo de errores (`docs/specs/api/README.md` §5).
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/CodigoDeError'
+            - type: string
+              enum:
+              - LLOC-404
+        X-Correlation-ID:
+          $ref: '#/components/headers/XCorrelationId'
+    Dades404:
+      description: La ruta no es de la lista cerrada o el fichero todavía no existe (`portal/serveix.py:1074`, `DAD-404`).
+      headers:
+        X-Error-Code:
+          description: Código del catálogo de errores (`docs/specs/api/README.md` §5).
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/CodigoDeError'
+            - type: string
+              enum:
+              - DAD-404
+        X-Correlation-ID:
+          $ref: '#/components/headers/XCorrelationId'
+      content:
+        text/plain; charset=utf-8:
+          schema:
+            $ref: '#/components/schemas/TextoDeError'
+          example: 'Aquest fitxer no és a les carpetes de l’expedient.
+
+            '
+    Dades404SinCuerpo:
+      description: 'La ruta no es de la lista cerrada o el fichero todavía no existe (`portal/serveix.py:1074`, `DAD-404`). Respuesta a `HEAD`: sin cuerpo.'
+      headers:
+        X-Error-Code:
+          description: Código del catálogo de errores (`docs/specs/api/README.md` §5).
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/CodigoDeError'
+            - type: string
+              enum:
+              - DAD-404
+        X-Correlation-ID:
+          $ref: '#/components/headers/XCorrelationId'
+    NoDesable404:
+      description: 'En esta ruta no se puede guardar ni quitar nada: no es un fichero de la lista cerrada (`portal/serveix.py:1121-1124`, `DAD-404`). La petición ya ha contado para el límite de escrituras.'
+      headers:
+        X-Error-Code:
+          description: Código del catálogo de errores (`docs/specs/api/README.md` §5).
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/CodigoDeError'
+            - type: string
+              enum:
+              - DAD-404
+        X-Correlation-ID:
+          $ref: '#/components/headers/XCorrelationId'
+      content:
+        text/plain; charset=utf-8:
+          schema:
+            $ref: '#/components/schemas/TextoDeError'
+          example: 'Aquí no s’hi pot desar res: no és cap fitxer de les carpetes de l’expedient.
+
+            '
+    Salut405:
+      description: '`/salut` solo se lee. Se responde antes de comprobar la credencial (`portal/serveix.py:1111-1113`, `Allow`).'
+      headers:
+        X-Error-Code:
+          description: Código del catálogo de errores (`docs/specs/api/README.md` §5).
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/CodigoDeError'
+            - type: string
+              enum:
+              - SAL-405
+        X-Correlation-ID:
+          $ref: '#/components/headers/XCorrelationId'
+        Allow: &id006
+          description: Métodos que admite la ruta.
+          schema:
+            type: string
+            enum:
+            - GET, HEAD
+      content:
+        text/plain; charset=utf-8:
+          schema:
+            $ref: '#/components/schemas/TextoDeError'
+          example: 'Aquesta ruta només es pot llegir.
+
+            '
+    Metriques405:
+      description: '`/metriques` solo se lee. Se responde antes de comprobar la credencial (`portal/serveix.py:1111-1113`, `Allow`).'
+      headers:
+        X-Error-Code:
+          description: Código del catálogo de errores (`docs/specs/api/README.md` §5).
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/CodigoDeError'
+            - type: string
+              enum:
+              - MTR-405
+        X-Correlation-ID:
+          $ref: '#/components/headers/XCorrelationId'
+        Allow: *id006
+      content:
+        text/plain; charset=utf-8:
+          schema:
+            $ref: '#/components/schemas/TextoDeError'
+          example: 'Aquesta ruta només es pot llegir.
+
+            '
+    Temps408:
+      description: 'La petición no ha llegado entera en 30 s (`TEMPS_CONNEXIO`): cabeceras o cuerpo a medias. Se cierra la conexión (`portal/serveix.py:817-820` (`send_error(408)`), `portal/serveix.py:1109-1110` (`send_error(408)`), `portal/serveix.py:870-872` (`PET-408`)). Si no llega ni la primera línea, no hay respuesta: solo se cierra.'
+      headers:
+        X-Error-Code:
+          description: Código del catálogo de errores (`docs/specs/api/README.md` §5).
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/CodigoDeError'
+            - type: string
+              enum:
+              - PET-408
+        X-Correlation-ID:
+          $ref: '#/components/headers/XCorrelationId'
+        Connection: *id007
+      content:
+        text/plain; charset=utf-8:
+          schema:
+            $ref: '#/components/schemas/TextoDeError'
+          example: 'La petició ha trigat massa a arribar.
+
+            '
+    Temps408SinCuerpo:
+      description: 'La petición no ha llegado entera en 30 s (`TEMPS_CONNEXIO`): cabeceras o cuerpo a medias. Se cierra la conexión (`portal/serveix.py:817-820` (`send_error(408)`), `portal/serveix.py:1109-1110` (`send_error(408)`), `portal/serveix.py:870-872` (`PET-408`)). Si no llega ni la primera línea, no hay respuesta: solo se cierra. Respuesta a `HEAD`: sin cuerpo.'
+      headers:
+        X-Error-Code:
+          description: Código del catálogo de errores (`docs/specs/api/README.md` §5).
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/CodigoDeError'
+            - type: string
+              enum:
+              - PET-408
+        X-Correlation-ID:
+          $ref: '#/components/headers/XCorrelationId'
+        Connection: *id007
+    Mida411:
+      description: '`PUT` sin `Content-Length` (`portal/serveix.py:1085-1086`, `DAD-411`).'
+      headers:
+        X-Error-Code:
+          description: Código del catálogo de errores (`docs/specs/api/README.md` §5).
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/CodigoDeError'
+            - type: string
+              enum:
+              - DAD-411
+        X-Correlation-ID:
+          $ref: '#/components/headers/XCorrelationId'
+      content:
+        text/plain; charset=utf-8:
+          schema:
+            $ref: '#/components/schemas/TextoDeError'
+          example: 'Cal dir la mida del fitxer.
+
+            '
+    Massa413:
+      description: '`PUT` de más de 1 MiB; el cuerpo no se lee (`portal/serveix.py:1087-1088`, `DAD-413`).'
+      headers:
+        X-Error-Code:
+          description: Código del catálogo de errores (`docs/specs/api/README.md` §5).
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/CodigoDeError'
+            - type: string
+              enum:
+              - DAD-413
+        X-Correlation-ID:
+          $ref: '#/components/headers/XCorrelationId'
+      content:
+        text/plain; charset=utf-8:
+          schema:
+            $ref: '#/components/schemas/TextoDeError'
+          example: 'El fitxer és massa gran: el límit és de 1024 kB.
+
+            '
+    Adreca414:
+      description: La línea de la petición pasa de lo que admite la capa HTTP (`portal/serveix.py:873-874`, `PET-%d`).
+      headers:
+        X-Error-Code:
+          description: Código del catálogo de errores (`docs/specs/api/README.md` §5).
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/CodigoDeError'
+            - type: string
+              enum:
+              - PET-414
+        X-Correlation-ID:
+          $ref: '#/components/headers/XCorrelationId'
+        Connection: *id007
+      content:
+        text/plain; charset=utf-8:
+          schema:
+            $ref: '#/components/schemas/TextoDeError'
+          example: 'El servidor no ha pogut llegir la petició.
+
+            '
+    Limit429:
+      description: 'Demasiadas peticiones seguidas desde la misma dirección: más escrituras de las permitidas por minuto (300 por defecto, `CEDIAL_ESCRIPTURES_PER_MINUT`) o una credencial no válida tras 10 en 5 minutos (`portal/serveix.py:974-981`, `limita`). La credencial correcta pasa igualmente.'
+      headers:
+        X-Error-Code:
+          description: Código del catálogo de errores (`docs/specs/api/README.md` §5).
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/CodigoDeError'
+            - type: string
+              enum:
+              - LIM-429
+        X-Correlation-ID:
+          $ref: '#/components/headers/XCorrelationId'
+        Retry-After: &id008
+          $ref: '#/components/headers/RetryAfter'
+      content:
+        text/plain; charset=utf-8:
+          schema:
+            $ref: '#/components/schemas/TextoDeError'
+          example: 'Massa peticions seguides. Torna-ho a provar d’aquí a una estona.
+
+            '
+    Limit429SinCuerpo:
+      description: 'Demasiadas peticiones seguidas desde la misma dirección: más escrituras de las permitidas por minuto (300 por defecto, `CEDIAL_ESCRIPTURES_PER_MINUT`) o una credencial no válida tras 10 en 5 minutos (`portal/serveix.py:974-981`, `limita`). La credencial correcta pasa igualmente. Respuesta a `HEAD`: sin cuerpo.'
+      headers:
+        X-Error-Code:
+          description: Código del catálogo de errores (`docs/specs/api/README.md` §5).
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/CodigoDeError'
+            - type: string
+              enum:
+              - LIM-429
+        X-Correlation-ID:
+          $ref: '#/components/headers/XCorrelationId'
+        Retry-After: *id008
+    Capcaleres431:
+      description: Las cabeceras pasan de lo que admite la capa HTTP (`portal/serveix.py:873-874`, `PET-%d`).
+      headers:
+        X-Error-Code:
+          description: Código del catálogo de errores (`docs/specs/api/README.md` §5).
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/CodigoDeError'
+            - type: string
+              enum:
+              - PET-431
+        X-Correlation-ID:
+          $ref: '#/components/headers/XCorrelationId'
+        Connection: *id007
+      content:
+        text/plain; charset=utf-8:
+          schema:
+            $ref: '#/components/schemas/TextoDeError'
+          example: 'El servidor no ha pogut llegir la petició.
+
+            '
+    Intern500:
+      description: Error interno inesperado; el detalle va solo al log (`portal/serveix.py:939-951`, `falla`).
+      headers:
+        X-Error-Code:
+          description: Código del catálogo de errores (`docs/specs/api/README.md` §5).
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/CodigoDeError'
+            - type: string
+              enum:
+              - INT-500
+        X-Correlation-ID:
+          $ref: '#/components/headers/XCorrelationId'
+      content:
+        text/plain; charset=utf-8:
+          schema:
+            $ref: '#/components/schemas/TextoDeError'
+          example: 'El servidor ha tingut un error intern.
+
+            '
+    Intern500SinCuerpo:
+      description: 'Error interno inesperado; el detalle va solo al log (`portal/serveix.py:939-951`, `falla`). Respuesta a `HEAD`: sin cuerpo.'
+      headers:
+        X-Error-Code:
+          description: Código del catálogo de errores (`docs/specs/api/README.md` §5).
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/CodigoDeError'
+            - type: string
+              enum:
+              - INT-500
+        X-Correlation-ID:
+          $ref: '#/components/headers/XCorrelationId'
+    Escriptura500:
+      description: No se ha podido escribir (`DAD-500`) o no se ha podido dejar el registro de auditoría y la acción no se ha hecho (`AUD-500`); o un error interno (`INT-500`) (`portal/serveix.py:1144-1156`, `AUD-500`).
+      headers:
+        X-Error-Code:
+          description: Código del catálogo de errores (`docs/specs/api/README.md` §5).
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/CodigoDeError'
+            - type: string
+              enum:
+              - DAD-500
+              - AUD-500
+              - INT-500
+        X-Correlation-ID:
+          $ref: '#/components/headers/XCorrelationId'
+      content:
+        text/plain; charset=utf-8:
+          schema:
+            $ref: '#/components/schemas/TextoDeError'
+          example: 'El servidor no ha pogut escriure a les carpetes de l’expedient.
+
+            '
+    Metode501:
+      description: Método distinto de `GET`, `HEAD`, `PUT` y `DELETE`, en cualquier ruta (`portal/serveix.py:868-869`, `MET-501`).
+      headers:
+        X-Error-Code:
+          description: Código del catálogo de errores (`docs/specs/api/README.md` §5).
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/CodigoDeError'
+            - type: string
+              enum:
+              - MET-501
+        X-Correlation-ID:
+          $ref: '#/components/headers/XCorrelationId'
+        Connection: *id007
+      content:
+        text/plain; charset=utf-8:
+          schema:
+            $ref: '#/components/schemas/TextoDeError'
+          example: 'Aquest servidor no admet aquest mètode.
+
+            '
+    Salut503:
+      description: El servidor no puede escribir en la carpeta de datos; lo comprueba como mucho cada 5 s (`portal/serveix.py:1019-1024`, `salut`; `portal/serveix.py:575-586`, `s_hi_pot_escriure`).
+      headers:
+        X-Error-Code:
+          description: Código del catálogo de errores (`docs/specs/api/README.md` §5).
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/CodigoDeError'
+            - type: string
+              enum:
+              - SAL-503
+        X-Correlation-ID:
+          $ref: '#/components/headers/XCorrelationId'
+      content:
+        text/plain; charset=utf-8:
+          schema:
+            $ref: '#/components/schemas/TextoDeError'
+          example: 'El servidor no pot desar l’expedient.
+
+            '
+    Salut503SinCuerpo:
+      description: 'El servidor no puede escribir en la carpeta de datos; lo comprueba como mucho cada 5 s (`portal/serveix.py:1019-1024`, `salut`; `portal/serveix.py:575-586`, `s_hi_pot_escriure`). Respuesta a `HEAD`: sin cuerpo.'
+      headers:
+        X-Error-Code:
+          description: Código del catálogo de errores (`docs/specs/api/README.md` §5).
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/CodigoDeError'
+            - type: string
+              enum:
+              - SAL-503
+        X-Correlation-ID:
+          $ref: '#/components/headers/XCorrelationId'
+    Versio505:
+      description: Versión de HTTP no admitida (`portal/serveix.py:873-874`, `PET-%d`).
+      headers:
+        X-Error-Code:
+          description: Código del catálogo de errores (`docs/specs/api/README.md` §5).
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/CodigoDeError'
+            - type: string
+              enum:
+              - PET-505
+        X-Correlation-ID:
+          $ref: '#/components/headers/XCorrelationId'
+        Connection: *id007
+      content:
+        text/plain; charset=utf-8:
+          schema:
+            $ref: '#/components/schemas/TextoDeError'
+          example: 'El servidor no ha pogut llegir la petició.
+
+            '
+x-commit-referencia: 5c089f8

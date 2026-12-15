@@ -1,0 +1,52 @@
+name: Verifica el desplegament
+
+# Aquí no es desplega res. El desplegament el fa Sliplane: construeix des de la branca principal amb Railpack
+# (railpack.json), que passa tota la bateria abans de servir res (ADR-003), i només hi arriba el que el responsable
+# ha integrat a la branca principal després d’aprovar-ne el Pull Request. No hi ha entorn de producció (ADR-009).
+#
+# Després de cada desplegament, una persona llança aquest flux des de la branca desplegada per passar la prova de
+# fum contra l’adreça del servei (RF-031). Si falla, el desplegament no es dona per bo: vegeu
+# docs/generada/despliegue.md i docs/generada/rollback.md.
+on:
+  workflow_dispatch:
+    inputs:
+      adreca:
+        description: 'Adreça del servei desplegat i res més: https://nom-del-servei'
+        required: true
+        type: string
+      escriu:
+        description: 'Prova també un cicle desa–llegeix–treu: escriu un fitxer a l’expedient i el treu'
+        type: boolean
+        default: false
+      moduls:
+        description: 'Quants mòduls han de tenir resultat perquè la prova passi, de 0 a 19'
+        type: string
+        default: '0'
+
+permissions:
+  contents: read
+
+jobs:
+  fum:
+    name: Prova de fum del servei desplegat
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      # L’adreça i les opcions arriben per l’entorn i no dins de l’ordre: el que escriu qui llança el flux no
+      # s’interpreta mai com a ordre. L’usuari i la contrasenya són secrets del repositori (si el servei és
+      # obert, no cal definir-los) i la prova no els mostra mai.
+      - name: Prova de fum
+        env:
+          ADRECA: ${{ inputs.adreca }}
+          ESCRIU: ${{ inputs.escriu }}
+          MODULS: ${{ inputs.moduls }}
+          CEDIAL_USUARI: ${{ secrets.CEDIAL_USUARI }}
+          CEDIAL_CONTRASENYA: ${{ secrets.CEDIAL_CONTRASENYA }}
+        run: |
+          opcions=(--exigeix-moduls "$MODULS")
+          if [ "$ESCRIU" = "true" ]; then opcions+=(--escriu); fi
+          python portal/fum.py "$ADRECA" "${opcions[@]}"

@@ -15,6 +15,7 @@
 Que el motor del navegador doni, encadenant els mòduls, els resultats publicats es comprova amb l’intèrpret
 real a `tests/test_motor_navegador.py`.
 """
+
 import contextlib
 import io
 import json
@@ -45,10 +46,18 @@ def demo():
     pelades = {}
     for modul, pas in passos.items():
         fora = {'entrada_' + anterior.lower() for anterior in taula.get(modul, {})} | set(taula.get(modul, {}).values())
-        pelades[modul] = json.dumps({clau: valor for clau, valor in pas['entrada'].items() if clau not in fora},
-                                    ensure_ascii=False, indent=2)
-    fitxers = [{'modul': modul, 'entrada': serialize(pas['entrada']), 'resultat': serialize(pas['resultat']),
-                'informe': pas['informe']} for modul, pas in passos.items()]
+        pelades[modul] = json.dumps(
+            {clau: valor for clau, valor in pas['entrada'].items() if clau not in fora}, ensure_ascii=False, indent=2
+        )
+    fitxers = [
+        {
+            'modul': modul,
+            'entrada': serialize(pas['entrada']),
+            'resultat': serialize(pas['resultat']),
+            'informe': pas['informe'],
+        }
+        for modul, pas in passos.items()
+    ]
     return fitxers, pelades, taula
 
 
@@ -77,10 +86,16 @@ class LlocEnllacatTests(unittest.TestCase):
         for path in self.sense.rglob('*'):
             if path.suffix in {'.html', '.js'}:
                 with self.subTest(fitxer=path.name):
-                    self.assertNotRegex(path.read_text(encoding='utf-8'), r'motor/(?:index\.html|expedient\.js|pont\.js|treballador\.mjs)')
+                    self.assertNotRegex(
+                        path.read_text(encoding='utf-8'),
+                        r'motor/(?:index\.html|expedient\.js|pont\.js|treballador\.mjs)',
+                    )
 
-    def test_with_the_engine_the_two_tools_get_one_addition_and_nothing_else(self):
-        self.assertEqual(sorted(construeix.AFEGITS), ['formulari/index.html', 'revisor/index.html'])
+    def test_with_the_engine_the_three_tools_get_one_addition_and_nothing_else(self):
+        # T-020: el pipeline també rep el pont, per llegir el recorregut de l’expedient.
+        self.assertEqual(
+            sorted(construeix.AFEGITS), ['formulari/index.html', 'pipeline/index.html', 'revisor/index.html']
+        )
         for rel, (davant, afegit) in construeix.AFEGITS.items():
             with self.subTest(fitxer=rel):
                 original = (self.sense / rel).read_text(encoding='utf-8')
@@ -94,29 +109,55 @@ class LlocEnllacatTests(unittest.TestCase):
                 for desti in destins:
                     resolt = (self.amb / rel).parent.joinpath(desti).resolve()
                     self.assertTrue(resolt.is_file() and self.amb.resolve() in resolt.parents, desti)
-        for rel in ['formulari/index.html', 'revisor/index.html']:
+        for rel in ['formulari/index.html', 'pipeline/index.html', 'revisor/index.html']:
             with self.subTest(pont=rel):
                 pagina = (self.amb / rel).read_text(encoding='utf-8')
                 # El pont va al final, després dels scripts de la pàgina: en fa servir el que exposen.
-                self.assertEqual(re.findall(r'<script src="([^"]+)"', pagina)[-2:], ['../motor/expedient.js', '../motor/pont.js'])
-                self.assertRegex(pagina[pagina.index(construeix.PONT) + len(construeix.PONT):], r'\A</body>\s*</html>\s*\Z')
-        # El revisor ja carrega les empremtes que la sessió necessita; el formulari no en calcula cap.
-        self.assertIn('<script src="antecedents.js"></script>', (self.amb / 'revisor/index.html').read_text(encoding='utf-8'))
+                self.assertEqual(
+                    re.findall(r'<script src="([^"]+)"', pagina)[-2:], ['../motor/expedient.js', '../motor/pont.js']
+                )
+                self.assertRegex(
+                    pagina[pagina.index(construeix.PONT) + len(construeix.PONT) :], r'\A</body>\s*</html>\s*\Z'
+                )
+        # El revisor ja carrega les empremtes que la sessió necessita; el formulari no en calcula cap. El pipeline
+        # les carrega amb el pont: sense elles no sabria quins mòduls avaluats són vigents.
+        self.assertIn(
+            '<script src="antecedents.js"></script>', (self.amb / 'revisor/index.html').read_text(encoding='utf-8')
+        )
+        self.assertEqual(
+            re.findall(r'<script src="([^"]+)"', (self.amb / 'pipeline/index.html').read_text(encoding='utf-8')),
+            ['../revisor/antecedents.js', '../dades/expedient.js', '../motor/expedient.js', '../motor/pont.js'],
+        )
         # La portada de l’aplicació completa és la del repositori, tal qual: el circuit hi és al navegador.
         self.assertEqual((self.amb / 'index.html').read_bytes(), (ROOT / 'index.html').read_bytes())
         portada = (self.amb / 'index.html').read_text(encoding='utf-8')
         self.assertIn('<a class="button" href="motor/index.html">', portada)
-        self.assertLess(portada.index('<strong>Regles pendents d’aprovació.</strong>'), portada.index('motor/index.html'))
+        self.assertLess(
+            portada.index('<strong>Regles pendents d’aprovació.</strong>'), portada.index('motor/index.html')
+        )
 
     def test_every_page_of_the_complete_site_carries_the_logo_and_the_approval_label(self):
-        pagines = sorted(path.relative_to(self.amb).as_posix() for path in self.amb.rglob('*.html') if 'paquet' not in path.parts)
-        self.assertEqual(pagines, ['demo/index.html', 'formulari/index.html', 'index.html', 'motor/index.html',
-                                   'pipeline/index.html', 'revisor/index.html'])
+        pagines = sorted(
+            path.relative_to(self.amb).as_posix() for path in self.amb.rglob('*.html') if 'paquet' not in path.parts
+        )
+        self.assertEqual(
+            pagines,
+            [
+                'demo/index.html',
+                'formulari/index.html',
+                'index.html',
+                'motor/index.html',
+                'pipeline/index.html',
+                'revisor/index.html',
+            ],
+        )
         for rel in pagines:
             with self.subTest(pagina=rel):
                 pagina = (self.amb / rel).read_text(encoding='utf-8')
                 self.assertEqual(barra_identitat(pagina, rel), [])
-                self.assertIn('<link rel="stylesheet" href="%smarca/clinic.css">' % ('' if rel == 'index.html' else '../'), pagina)
+                self.assertIn(
+                    '<link rel="stylesheet" href="%smarca/clinic.css">' % ('' if rel == 'index.html' else '../'), pagina
+                )
         # La barra del circuit es posa sota la del logotip.
         pont = text('motor/pont.js')
         self.assertIn("const marca = $('clinic-barra');", pont)
@@ -130,31 +171,73 @@ class LlocEnllacatTests(unittest.TestCase):
 
     def test_the_bridge_uses_only_what_the_pages_expose(self):
         pont, client = text('motor/pont.js'), text('motor/expedient.js')
-        revisor, formulari = text('revisor/index.html'), text('formulari/index.html')
-        contractes = (re.search(r'window\.CEDIAL_REVISOR_CONTRACT=\{(.*?)\};\n', revisor).group(1)
-                      + ',' + re.search(r'window\.CEDIAL_FORMULARI_CONTRACT=\{(.*?)\};', formulari).group(1) + ',')
+        revisor, formulari, pipeline = (
+            text('revisor/index.html'),
+            text('formulari/index.html'),
+            text('pipeline/index.html'),
+        )
+        contractes = (
+            re.search(r'window\.CEDIAL_REVISOR_CONTRACT=\{(.*?)\};\n', revisor).group(1)
+            + ','
+            + re.search(r'window\.CEDIAL_FORMULARI_CONTRACT=\{(.*?)\};', formulari).group(1)
+            + ','
+        )
         cridats = set(re.findall(r'\bcontracte\.(\w+)\(', pont + client))
-        self.assertEqual(cridats, {'snapshot', 'build', 'buildM05', 'buildM06', 'attachM05', 'load', 'missingM05ExportFields',
-                                   'validateReviewed', 'data', 'answered'})
+        self.assertEqual(
+            cridats,
+            {
+                'snapshot',
+                'build',
+                'buildM05',
+                'buildM06',
+                'attachM05',
+                'load',
+                'missingM05ExportFields',
+                'validateReviewed',
+                'data',
+                'answered',
+            },
+        )
         for nom in cridats:
             with self.subTest(funcio=nom):
                 self.assertRegex(contractes, r'(?:^|,)%s[:,]' % nom)
+        exposa = re.search(r'window\.CEDIAL_PIPELINE=\{([^}]*)\}', pipeline).group(1).split(',')
+        self.assertEqual(set(re.findall(r'\bpipeline\.(\w+)\(', pont)), {'expedient'})
+        self.assertIn('expedient', exposa)
         actors = re.search(r'window\.CEDIAL_ACTORS=\{([^}]*)\}', text('revisor/actors-rols.js')).group(1).split(',')
         self.assertLessEqual(set(re.findall(r'\bactors\.(\w+)\(', client)), set(actors))
         # Elements de les pàgines que el pont fa servir, a part dels que ell mateix crea.
         propis = set(re.findall(r"\bid: '(\w+)'", pont))
         demanats = set(re.findall(r"\$\('([\w-]+)'\)", pont)) - propis
-        self.assertEqual(demanats, {'save-status', 'summary', 'antecedents', 'antecedentStatus', 'm06Expedient', 'status', 'clinic-barra'})
+        self.assertEqual(
+            demanats,
+            {
+                'save-status',
+                'summary',
+                'antecedents',
+                'antecedentStatus',
+                'm06Expedient',
+                'status',
+                'clinic-barra',
+                'save',
+                'out',
+                'clear',
+                'ordres',
+            },
+        )
         for ident in demanats:
             with self.subTest(element=ident):
-                self.assertRegex(revisor + formulari, r'\bid="%s"' % ident)
+                self.assertRegex(revisor + formulari + pipeline, r'\bid="%s"' % ident)
 
     def test_the_form_hands_over_exactly_what_it_downloads(self):
         formulari, pont = text('formulari/index.html'), text('motor/pont.js')
         self.assertIn('new Blob([JSON.stringify(data(),null,2)]', formulari)
         self.assertIn('window.CEDIAL_FORMULARI_CONTRACT={data,load:loadExpedient,answered};', formulari)
         # El que el pont posa al formulari (el desat a l’expedient o el sintètic) entra com un fitxer importat.
-        self.assertIn('function loadExpedient(value) { const unmatched=applyData(value); clearTimeout(timer); persist(); return unmatched; }', formulari)
+        self.assertIn(
+            'function loadExpedient(value) { const unmatched=applyData(value); clearTimeout(timer); persist(); return unmatched; }',
+            formulari,
+        )
         self.assertIn("const SINTETIC = '../exemples/formulari-peticionari-complet-sintetic.json';", pont)
         self.assertIn('exemples/formulari-peticionari-complet-sintetic.json', construeix.PUBLICAT)
         self.assertIn('sessio.posaFormulari(JSON.stringify(contracte.data(), null, 2));', pont)
@@ -389,7 +472,9 @@ class ExpedientSessioTests(unittest.TestCase):
         cls.out = node(SESSIO, {'passos': cls.passos, 'pelades': cls.pelades, 'altre': altre_m05()})
 
     def test_each_entry_gets_the_antecedents_evaluated_in_the_session(self):
-        self.assertEqual(self.out['inicial'], {modul: 'falten' if modul in self.taula else 'a_punt' for modul in MODULS})
+        self.assertEqual(
+            self.out['inicial'], {modul: 'falten' if modul in self.taula else 'a_punt' for modul in MODULS}
+        )
         self.assertEqual([pas['modul'] for pas in self.out['cadena']], MODULS)
         for pas in self.out['cadena']:
             with self.subTest(modul=pas['modul']):
@@ -399,26 +484,34 @@ class ExpedientSessioTests(unittest.TestCase):
                 self.assertTrue(pas['igual'])
                 self.assertEqual(pas['intacte'], pas['modul'] not in self.taula)
         self.assertEqual(self.out['complet'], dict.fromkeys(MODULS, 'avaluat'))
-        self.assertEqual(self.out['identitat'], {'expedients': [expedient_demo.EXPEDIENT], 'unitats': [expedient_demo.UNITAT['id']]})
+        self.assertEqual(
+            self.out['identitat'], {'expedients': [expedient_demo.EXPEDIENT], 'unitats': [expedient_demo.UNITAT['id']]}
+        )
 
     def test_what_was_evaluated_with_another_antecedent_is_marked_out_of_date(self):
         canviat = {modul: valor for modul, valor in self.out['canviat'].items() if valor['estat'] != 'avaluat'}
-        self.assertEqual(canviat, {
-            'M06': {'estat': 'desfasat', 'motius': [DIFERENT % 'M05']},
-            'M07': {'estat': 'desfasat', 'motius': ['M06 està desfasat']},
-            'M11': {'estat': 'desfasat', 'motius': ['M07 està desfasat']},
-        })
+        self.assertEqual(
+            canviat,
+            {
+                'M06': {'estat': 'desfasat', 'motius': [DIFERENT % 'M05']},
+                'M07': {'estat': 'desfasat', 'motius': ['M06 està desfasat']},
+                'M11': {'estat': 'desfasat', 'motius': ['M07 està desfasat']},
+            },
+        )
         self.assertEqual(len(self.out['barrejat']['unitats']), 2)
         # Un mòdul que no hi és i té l’antecedent desfasat no es pot avaluar encara.
         self.assertEqual(self.out['senseM07'], {'estat': 'falten', 'antecedents': ['M06']})
         sense_m09 = {modul: valor for modul, valor in self.out['senseM09'].items() if valor['estat'] != 'avaluat'}
-        self.assertEqual(sense_m09, {
-            'M09': {'estat': 'a_punt'},
-            'M10': {'estat': 'desfasat', 'motius': ['M09 no és a l’expedient']},
-            'M11': {'estat': 'desfasat', 'motius': ['M09 no és a l’expedient', 'M10 està desfasat']},
-            'M12': {'estat': 'desfasat', 'motius': ['M09 no és a l’expedient', 'M10 està desfasat']},
-            'M13': {'estat': 'desfasat', 'motius': ['M09 no és a l’expedient', 'M10 està desfasat']},
-        })
+        self.assertEqual(
+            sense_m09,
+            {
+                'M09': {'estat': 'a_punt'},
+                'M10': {'estat': 'desfasat', 'motius': ['M09 no és a l’expedient']},
+                'M11': {'estat': 'desfasat', 'motius': ['M09 no és a l’expedient', 'M10 està desfasat']},
+                'M12': {'estat': 'desfasat', 'motius': ['M09 no és a l’expedient', 'M10 està desfasat']},
+                'M13': {'estat': 'desfasat', 'motius': ['M09 no és a l’expedient', 'M10 està desfasat']},
+            },
+        )
 
     def test_only_the_result_of_the_evaluated_entry_enters_the_session(self):
         rebutjats = self.out['rebutjats']
@@ -432,7 +525,9 @@ class ExpedientSessioTests(unittest.TestCase):
 
     def test_antecedents_are_embedded_only_when_complete_and_without_altering_the_entry(self):
         incorpora = self.out['incorpora']
-        self.assertEqual(incorpora['falten'], 'A l’expedient de la sessió hi falta M07, M09 i M10: cal avaluar-lo abans que M11.')
+        self.assertEqual(
+            incorpora['falten'], 'A l’expedient de la sessió hi falta M07, M09 i M10: cal avaluar-lo abans que M11.'
+        )
         self.assertEqual(incorpora['noObjecte'], 'L’entrada de M06 no conté un objecte JSON.')
         self.assertTrue(incorpora['noJson'].startswith('L’entrada de M06 no és un JSON vàlid'), incorpora['noJson'])
         self.assertIn('nombres que el navegador no pot tornar a escriure', incorpora['decimal'])
@@ -443,7 +538,10 @@ class ExpedientSessioTests(unittest.TestCase):
 
     def test_a_saved_file_carries_the_entries_and_no_result_is_taken_from_it(self):
         desat = self.out['desat']
-        self.assertEqual((desat['moduls'], desat['format'], desat['claus']), (MODULS, 'cedial-expedient-desat-1.0', ['entrada', 'resultat']))
+        self.assertEqual(
+            (desat['moduls'], desat['format'], desat['claus']),
+            (MODULS, 'cedial-expedient-desat-1.0', ['entrada', 'resultat']),
+        )
         self.assertTrue(desat['iguals'])
         self.assertEqual(desat['desordenat'], ['M05', 'M06'])
         self.assertNotIn('acceptat', desat['rebutjats'].values())
@@ -454,11 +552,24 @@ class ExpedientSessioTests(unittest.TestCase):
             self.assertRegex(crida, r'^\w+(?:\.modul)?, avaluacio\.pas$')
 
     def test_whatever_is_stored_in_the_browser_only_well_formed_parts_are_kept(self):
-        buit = {'format': 'cedial-expedient-sessio-1.0', 'formulari': None, 'formulari_nou': False, 'revisio': None, 'moduls': {},
-                'pendents': {}}
+        buit = {
+            'format': 'cedial-expedient-sessio-1.0',
+            'formulari': None,
+            'formulari_nou': False,
+            'revisio': None,
+            'moduls': {},
+            'pendents': {},
+        }
         brut = self.out['brut']
         self.assertEqual((brut['noJson'], brut['altreFormat'], brut['nul']), (buit, buit, buit))
-        self.assertEqual(brut['parcial'], {**buit, 'revisio': '{}', 'moduls': {'M06': {'entrada': '{}', 'resultat': '{}', 'informe': '', 'resum': ''}}})
+        self.assertEqual(
+            brut['parcial'],
+            {
+                **buit,
+                'revisio': '{}',
+                'moduls': {'M06': {'entrada': '{}', 'resultat': '{}', 'informe': '', 'resum': ''}},
+            },
+        )
         self.assertTrue(self.out['prototip'])
 
     def test_a_stored_entry_waits_to_be_evaluated(self):
@@ -474,24 +585,44 @@ class ExpedientSessioTests(unittest.TestCase):
         # Avaluat: tots els fitxers i el resultat de la seva entrada. Amb un resultat d’una altra entrada (M07),
         # la carpeta només aporta l’entrada. Sense entrada (M08), amb un fitxer que no és text (M09) o fora de la
         # llista (M99), res.
-        self.assertEqual(carpetes['rebut'], {'formulari': '{"f":1}', 'nou': True, 'revisio': '{"r":1}', 'moduls': ['M05'],
-                                             'pendents': ['M06', 'M07'], 'resum': 'resum M05', 'm07': True})
+        self.assertEqual(
+            carpetes['rebut'],
+            {
+                'formulari': '{"f":1}',
+                'nou': True,
+                'revisio': '{"r":1}',
+                'moduls': ['M05'],
+                'pendents': ['M06', 'M07'],
+                'resum': 'resum M05',
+                'm07': True,
+            },
+        )
         # Només s’envia el que canvia.
         self.assertEqual(carpetes['igual'], ['desat'])
         self.assertEqual(carpetes['carregat'], ['treu formulari/pendent-de-revisio.txt', 'desat'])
         self.assertEqual(carpetes['revisio'], ['desa revisio/revisio.json', 'desat'])
         # L’entrada de M06 ja hi era: en avaluar-lo s’hi afegeix el que ha escrit el motor.
-        self.assertEqual(carpetes['avaluat'], ['desa M06/resultat.json', 'desa M06/informe.md', 'desa M06/resum.txt', 'desat'])
+        self.assertEqual(
+            carpetes['avaluat'], ['desa M06/resultat.json', 'desa M06/informe.md', 'desa M06/resum.txt', 'desat']
+        )
         # Una entrada nova en un mòdul avaluat en treu el resultat: era d’una altra entrada.
-        self.assertEqual(carpetes['pujada'], ['treu M05/resultat.json', 'treu M05/informe.md', 'treu M05/resum.txt',
-                                              'desa M05/entrada.json', 'desat'])
+        self.assertEqual(
+            carpetes['pujada'],
+            ['treu M05/resultat.json', 'treu M05/informe.md', 'treu M05/resum.txt', 'desa M05/entrada.json', 'desat'],
+        )
         # El que sobrava en una carpeta es treu quan la pàgina hi canvia alguna cosa, i no abans.
-        self.assertEqual(carpetes['tret'], ['treu M07/entrada.json', 'treu M07/resultat.json', 'treu M07/informe.md',
-                                            'treu M07/resum.txt', 'desat'])
+        self.assertEqual(
+            carpetes['tret'],
+            ['treu M07/entrada.json', 'treu M07/resultat.json', 'treu M07/informe.md', 'treu M07/resum.txt', 'desat'],
+        )
         self.assertEqual(carpetes['sobrer'], ['treu M08/resultat.json', 'desa M08/entrada.json', 'desat'])
         # Un fitxer que no es desa no atura els següents; la pàgina se n’assabenta, un sol cop.
-        self.assertEqual(carpetes['fallada'], ['desa M10/entrada.json', 'desa M11/entrada.json', 'no s’ha desat M10/entrada.json'])
-        self.assertEqual(carpetes['despres'], [['no s’ha desat M10/entrada.json'], ['M05', 'M08', 'M10', 'M11'], 'desat'])
+        self.assertEqual(
+            carpetes['fallada'], ['desa M10/entrada.json', 'desa M11/entrada.json', 'no s’ha desat M10/entrada.json']
+        )
+        self.assertEqual(
+            carpetes['despres'], [['no s’ha desat M10/entrada.json'], ['M05', 'M08', 'M10', 'M11'], 'desat']
+        )
         # Treure l’últim que té la pàgina només en treu el fitxer: el que una altra pàgina hagi desat mentrestant
         # es queda. Buidar les carpetes és una sola petició, i es fa encara que aquesta pàgina no hi vegi res.
         self.assertEqual(carpetes['ultim'], ['treu revisio/revisio.json'])
@@ -503,21 +634,43 @@ class ExpedientSessioTests(unittest.TestCase):
 
     def test_with_the_folders_the_session_is_on_the_server(self):
         servidor = self.out['servidor']
-        self.assertEqual({clau: servidor[clau] for clau in ['lloc', 'persistent', 'limit', 'rebut', 'adreca']},
-                         {'lloc': 'servidor', 'persistent': True, 'limit': 1048576, 'rebut': '{"a":0}', 'adreca': '../dades/M05/informe.md'})
+        self.assertEqual(
+            {clau: servidor[clau] for clau in ['lloc', 'persistent', 'limit', 'rebut', 'adreca']},
+            {
+                'lloc': 'servidor',
+                'persistent': True,
+                'limit': 1048576,
+                'rebut': '{"a":0}',
+                'adreca': '../dades/M05/informe.md',
+            },
+        )
         revisio = '../dades/revisio/revisio.json'
-        self.assertEqual(servidor['peticions'], [
-            ['PUT', revisio, 7, False, 'same-origin'],
-            # Mentre la pàgina es tanca: el que és petit ha d’arribar encara que el navegador la descarti.
-            ['PUT', revisio, 30000, False, 'same-origin'],
-            ['PUT', revisio, 5, True, 'same-origin'],
-            ['DELETE', '../dades/', None, False, 'same-origin'],
-        ])
-        self.assertEqual(servidor['refusat'], 'No s’ha pogut desar revisio/revisio.json a les carpetes de l’expedient: '
-                                              'El fitxer és massa gran: el límit és de 1024 kB.')
-        self.assertEqual(servidor['senseMotiu'], 'No s’ha pogut desar revisio/revisio.json a les carpetes de l’expedient: el servidor ha respost 500.')
-        self.assertEqual(servidor['tret'], 'No s’ha pogut treure revisio/revisio.json de les carpetes de l’expedient: el servidor no respon.')
-        self.assertEqual(servidor['caigut'], 'No s’han pogut buidar les carpetes de l’expedient: el servidor no respon.')
+        self.assertEqual(
+            servidor['peticions'],
+            [
+                ['PUT', revisio, 7, False, 'same-origin'],
+                # Mentre la pàgina es tanca: el que és petit ha d’arribar encara que el navegador la descarti.
+                ['PUT', revisio, 30000, False, 'same-origin'],
+                ['PUT', revisio, 5, True, 'same-origin'],
+                ['DELETE', '../dades/', None, False, 'same-origin'],
+            ],
+        )
+        self.assertEqual(
+            servidor['refusat'],
+            'No s’ha pogut desar revisio/revisio.json a les carpetes de l’expedient: '
+            'El fitxer és massa gran: el límit és de 1024 kB.',
+        )
+        self.assertEqual(
+            servidor['senseMotiu'],
+            'No s’ha pogut desar revisio/revisio.json a les carpetes de l’expedient: el servidor ha respost 500.',
+        )
+        self.assertEqual(
+            servidor['tret'],
+            'No s’ha pogut treure revisio/revisio.json de les carpetes de l’expedient: el servidor no respon.',
+        )
+        self.assertEqual(
+            servidor['caigut'], 'No s’han pogut buidar les carpetes de l’expedient: el servidor no respon.'
+        )
         self.assertEqual(servidor['continua'], [None, 'desat'])
         # Sense el que escriu el servidor de l’aplicació, o amb una altra cosa, l’expedient es queda a la pestanya.
         self.assertEqual((servidor['altreFormat'], servidor['sense']), ('pestanya', 'pestanya'))
@@ -533,15 +686,20 @@ class ExpedientSessioTests(unittest.TestCase):
         self.assertEqual(serveix.MODULS, MODULS)
 
     def test_form_and_review_in_progress_travel_with_the_session(self):
-        self.assertEqual(self.out['marques'], [
-            [None, False, None],
-            ['{"a":1}', True, None],
-            ['{"a":1}', False, '{"b":2}'],
-            ['{"a":3}', True, '{"b":2}'],
-            [None, False, None],
-        ])
+        self.assertEqual(
+            self.out['marques'],
+            [
+                [None, False, None],
+                ['{"a":1}', True, None],
+                ['{"a":1}', False, '{"b":2}'],
+                ['{"a":3}', True, '{"b":2}'],
+                [None, False, None],
+            ],
+        )
         self.assertEqual(self.out['senseMagatzem'], {'persistent': False, 'formulari': '{"a":1}'})
-        self.assertEqual(self.out['ambMagatzem'], {'persistent': True, 'claus': ['cedial-expedient-sessio'], 'altra': '{"a":1}'})
+        self.assertEqual(
+            self.out['ambMagatzem'], {'persistent': True, 'claus': ['cedial-expedient-sessio'], 'altra': '{"a":1}'}
+        )
         self.assertTrue(self.out['ple'].startswith('El navegador no ha pogut desar la sessió'), self.out['ple'])
 
     def test_engine_client_runs_one_evaluation_at_a_time_and_replaces_a_failed_worker(self):
@@ -550,24 +708,47 @@ class ExpedientSessioTests(unittest.TestCase):
         self.assertEqual(client['enviat'], [['prepara', None, None, False], ['avalua', 1, 'M05', None]])
         self.assertEqual(client['segonaAlhora'], 'Ja hi ha una avaluació en curs.')
         # Un rebuig del motor no és un error: no escriu res i el missatge és el de la línia d’ordres.
-        self.assertEqual(client['rebuig'], {'acceptat': False, 'pas': None, 'missatge': 'No s’ha completat l’avaluació: prova.'})
+        self.assertEqual(
+            client['rebuig'], {'acceptat': False, 'pas': None, 'missatge': 'No s’ha completat l’avaluació: prova.'}
+        )
         self.assertEqual((client['error'], client['primerFilAcabat']), ('El motor s’ha aturat: pum', True))
         self.assertEqual(client['segonFil'], ['prepara', 'avalua'])
-        self.assertEqual(client['acceptat'], {'acceptat': True, 'empremta': 'abc', 'pas': {
-            'entrada': '{"a": 1}', 'resultat': '{"r": "é"}', 'informe': '# Informe\n', 'resum': 'resolt: a / b. Prototip no aprovat.'}})
-        self.assertEqual((client['recarrega'], client['segonFilAcabat']), ('El motor no s’ha pogut carregar: no es pot llegir', True))
+        self.assertEqual(
+            client['acceptat'],
+            {
+                'acceptat': True,
+                'empremta': 'abc',
+                'pas': {
+                    'entrada': '{"a": 1}',
+                    'resultat': '{"r": "é"}',
+                    'informe': '# Informe\n',
+                    'resum': 'resolt: a / b. Prototip no aprovat.',
+                },
+            },
+        )
+        self.assertEqual(
+            (client['recarrega'], client['segonFilAcabat']), ('El motor no s’ha pogut carregar: no es pot llegir', True)
+        )
         self.assertEqual(client['tercerFil'], [['prepara', True]])
         # Obert amb doble clic, el missatge no és l’error del navegador sinó què cal fer.
         sense = self.out['senseServidor']
         self.assertEqual(sense['servit'], 'Aquest navegador no pot executar el motor: SecurityError')
         self.assertEqual(sense['fitxer'], sense['tard'])
-        self.assertRegex(sense['fitxer'], r'^Aquesta pàgina s’ha obert com a fitxer.*python -m http\.server.*adreça del servidor \(localhost\)\.$')
-        self.assertEqual(client['avisos'], ['iniciant', 'progres', 'a_punt', 'aturat', 'iniciant', 'a_punt', 'aturat', 'iniciant', 'aturat'])
+        self.assertRegex(
+            sense['fitxer'],
+            r'^Aquesta pàgina s’ha obert com a fitxer.*python -m http\.server.*adreça del servidor \(localhost\)\.$',
+        )
+        self.assertEqual(
+            client['avisos'],
+            ['iniciant', 'progres', 'a_punt', 'aturat', 'iniciant', 'a_punt', 'aturat', 'iniciant', 'aturat'],
+        )
 
 
 # El revisor amb el DOM mínim de tests/test_revisor_antecedents.py; l’escenari que hi posava aquell test se substitueix.
 ARNES, _, _ = REVISOR.partition('\nconst out={};\n')
-ENTRADES = ARNES + r'''
+ENTRADES = (
+    ARNES
+    + r'''
 vm.runInThisContext(fs.readFileSync('motor/expedient.js','utf8'));
 const E=window.CEDIAL_EXPEDIENT;
 const out={};
@@ -598,6 +779,7 @@ const m05=()=>pont(()=>E.entradaM05(c)),m04=()=>pont(()=>E.entradaM04(c,window.C
   }
 })().then(()=>process.stdout.write(JSON.stringify(out)),error=>{console.error(error);process.exit(1)});
 '''
+)
 
 
 class RevisorEntradesTests(unittest.TestCase):
@@ -641,7 +823,7 @@ PONT = r'''
 const fs=require('fs'),vm=require('vm');
 const input=JSON.parse(fs.readFileSync(0,'utf8'));
 const tick=()=>new Promise(resol=>setImmediate(resol));
-let perId,fils,escoltes,resposta,peticions;
+let perId,fils,escoltes,resposta,peticions,baixades;
 let desa=()=>({ok:true,status:200,text:async()=>'desat',json:async()=>JSON.parse(formulari)});
 function element(tag){
   return {tag,children:[],attrs:{},parentNode:null,hidden:false,disabled:false,className:'',textContent:'',value:'',
@@ -666,8 +848,8 @@ class Fil{
 global.Worker=Fil;
 // Una pàgina nova: el DOM de l’eina, el que hi ha a la sessió i el contracte que exposa.
 // «carpetes»: el que el servidor de l’aplicació hauria escrit a window.CEDIAL_DADES abans de carregar la pàgina.
-function pagina({sessio,magatzem=true,revisor,formulari,confirma=true,carpetes}){
-  perId={};fils=[];escoltes={};peticions=[];
+function pagina({sessio,magatzem=true,revisor,formulari,pipeline,confirma=true,carpetes}){
+  perId={};fils=[];escoltes={};peticions=[];baixades=[];
   const document={head:element('head'),body:element('body'),createElement:element,getElementById:id=>perId[id]||null};
   const dades=new Map(sessio?[['cedial-expedient-sessio',JSON.stringify({format:'cedial-expedient-sessio-1.0',moduls:{},...sessio})]]:[]);
   const window={CEDIAL_REVISOR_CONTRACT:revisor,CEDIAL_FORMULARI_CONTRACT:formulari,location:{href:'aquí'},confirm:()=>confirma,
@@ -681,7 +863,14 @@ function pagina({sessio,magatzem=true,revisor,formulari,confirma=true,carpetes})
   }
   global.window=window;global.document=document;
   const main=posa(document.body,'main');
-  if(revisor){posa(main,'p','status');posa(main,'section','antecedents');posa(main,'div','antecedentStatus');posa(main,'input','m06Expedient').value='EXP-1'}
+  // El revisor, amb el botó «Desa supervisió» de la pàgina: baixa el registre i ho diu a «out».
+  if(revisor){const eines=posa(main,'div'),desaPagina=posa(eines,'button','save');desaPagina.textContent='Desa supervisió';
+    desaPagina.onclick=()=>{baixades.push('registre-supervisio.json');perId.out.textContent='Registre de supervisió desat.'};posa(eines,'div','out');
+    posa(main,'p','status');posa(main,'section','antecedents');posa(main,'div','antecedentStatus');posa(main,'input','m06Expedient').value='EXP-1'}
+  // El pipeline: la pàgina de veritat (el seu script), amb els elements que fa servir.
+  else if(pipeline){const cap=posa(main,'section');posa(cap,'input','file');posa(cap,'button','clear');posa(cap,'p','status').textContent='Encara no hi ha cap expedient carregat.';
+    posa(main,'section','summary');posa(posa(main,'section'),'div','pipeline');const ordres=posa(posa(main,'section'),'details','ordres');ordres.open=true;
+    posa(ordres,'p','next');posa(ordres,'pre','command');vm.runInThisContext(pipeline,{filename:'pipeline/index.html'})}
   else{posa(posa(main,'div'),'span','save-status');posa(posa(main,'div'),'div','summary')}
   for(const rel of ['revisor/antecedents.js','motor/expedient.js','motor/pont.js'])vm.runInThisContext(fs.readFileSync(rel,'utf8'),{filename:rel});
   const desat=()=>JSON.parse(dades.get('cedial-expedient-sessio')||'null');
@@ -854,6 +1043,49 @@ const out={};
   let aturatPestanya=false;
   tots(p.document.body.firstChild,node=>node.tag==='a')[2].onclick({preventDefault(){aturatPestanya=true}});
   out.pestanya={aturat:aturatPestanya,revisio:typeof p.desat().revisio,primer:typeof tots(p.document.body.firstChild,node=>node.tag==='a')[1].onclick};
+
+  // --- «Desa supervisió»: amb les carpetes desa la revisió al servidor; baixar el registre és un botó a part ---
+  const pulsa=async text=>{const boto=tots(p.document.body,node=>node.tag==='button'&&node.textContent===text)[0];if(!boto)return 'sense botó';await boto.onclick();return 'premut'};
+  const pregunta=()=>{let feta='';p.window.confirm=missatge=>{feta=missatge;return false};p.id('pontFormulariNou').onclick();return feta};
+  c=revisor();
+  p=pagina({revisor:c,carpetes:{formulari:{'formulari.json':formulari},revisio:{'revisio.json':revisio}}});
+  c.fets={Q01:{estat:'verificat'},Q02:{estat:'verificat'}};
+  const desant=pulsa('Desa supervisió');
+  out.desaCarpetes={mentre:p.text('out')};
+  await desant;await espera();
+  out.desaCarpetes.desat={out:p.text('out'),peticions:[...peticions],baixades:[...baixades],
+    botons:tots(p.document.body,node=>node.tag==='button').map(boto=>boto.textContent).slice(0,2)};
+  out.desaCarpetes.exporta=[await pulsa('Exporta el registre de supervisió'),[...baixades]];
+  out.desaCarpetes.pregunta=pregunta();
+  desa=()=>({ok:false,status:500,text:async()=>''});
+  c.fets={Q01:{}};
+  await pulsa('Desa supervisió');await espera();
+  out.desaCarpetes.noDesat=p.text('out');
+  desa=()=>({ok:true,status:200,text:async()=>'desat',json:async()=>JSON.parse(formulari)});
+  // Sense cap revisió carregada no hi ha res a desar.
+  p=pagina({revisor:revisor(),carpetes:{formulari:{},revisio:{}}});
+  await pulsa('Desa supervisió');await espera();
+  out.desaBuida={out:p.text('out'),peticions:[...peticions],baixades:[...baixades]};
+  // A la pestanya, el botó continua baixant el registre: és l’única manera de conservar la revisió.
+  p=pagina({revisor:revisor({fets:{Q01:{}}})});
+  await pulsa('Desa supervisió');
+  out.desaPestanya={baixades:[...baixades],exporta:await pulsa('Exporta el registre de supervisió'),pregunta:pregunta()};
+
+  // --- Pipeline: el recorregut de l’expedient de les carpetes, i on s’avaluen els mòduls següents ---------------
+  const recorregut=()=>{const continua=p.id('pontContinua');return {status:p.text('status'),ruta:p.id('pipeline').innerHTML,resum:p.id('summary').innerHTML,
+    obert:p.id('ordres').open,continua:continua?continua.children.map(node=>node.tag==='a'?[node.textContent,node.attrs.href,typeof node.onclick]:node.textContent):null,
+    davant:continua?continua.parentNode.children.indexOf(continua)<continua.parentNode.children.indexOf(p.id('ordres')):null}};
+  p=pagina({pipeline:input.pipeline,carpetes:input.carpetes});
+  out.pipeline={carpetes:recorregut(),barra:tots(p.document.body.firstChild,node=>node.tag==='a').map(a=>a.attrs['aria-current']||'')};
+  // Un fitxer carregat ocupa el recorregut; «Neteja» hi torna l’expedient.
+  p.window.CEDIAL_PIPELINE.render({modul:'M08',estat:'sistema_ia',seguent_modul:['M09']},'resultat.json');
+  out.pipeline.fitxer=p.id('pipeline').innerHTML.includes('<strong>M09</strong>');
+  p.id('clear').onclick();
+  out.pipeline.neteja=recorregut();
+  p=pagina({pipeline:input.pipeline,carpetes:{formulari:{},revisio:{}}});
+  out.pipeline.buit=recorregut();
+  p=pagina({pipeline:input.pipeline});
+  out.pipeline.pestanya=recorregut().status;
 })().then(()=>process.stdout.write(JSON.stringify(out)),error=>{console.error(error);process.exit(1)});
 '''
 
@@ -861,14 +1093,32 @@ const out={};
 class PontTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        m05 = next(pas for pas in demo()[0] if pas['modul'] == 'M05')
-        cls.out = node(PONT, {'m05': m05})
+        passos = {pas['modul']: pas for pas in demo()[0]}
+        m05 = passos['M05']
+        # El pipeline amb un expedient a les carpetes: M00 i M01 vigents, i M06 sense el M05 amb què es va avaluar.
+        carpetes = {
+            modul: {
+                'entrada.json': passos[modul]['entrada'],
+                'resultat.json': passos[modul]['resultat'],
+                'informe.md': passos[modul]['informe'],
+                'resum.txt': 'resum',
+            }
+            for modul in ['M00', 'M01', 'M06']
+        }
+        pipeline = re.search(r'<script>\n(.*?)</script>', text('pipeline/index.html'), re.S).group(1)
+        cls.out = node(PONT, {'m05': m05, 'pipeline': pipeline, 'carpetes': carpetes})
         cls.unitat = json.loads(m05['entrada'])['unitat']['id']
 
     def test_the_form_shows_the_circuit_and_hands_its_answers_to_the_reviewer(self):
         formulari = self.out['formulari']
-        self.assertEqual(formulari['passos'], [['1 · Formulari', '../formulari/index.html', 'step'], ['2 · Revisió', '../revisor/index.html', ''],
-                                               ['3 · Expedient i avaluació', '../motor/index.html', '']])
+        self.assertEqual(
+            formulari['passos'],
+            [
+                ['1 · Formulari', '../formulari/index.html', 'step'],
+                ['2 · Revisió', '../revisor/index.html', ''],
+                ['3 · Expedient i avaluació', '../motor/index.html', ''],
+            ],
+        )
         self.assertEqual((formulari['barra'], formulari['estils'], formulari['botons']), ('pont-barra', ['style'], 2))
         self.assertEqual(formulari['nota'], 'Cap mòdul avaluat en aquesta pestanya.')
         # Res no es desa fins que es prem el botó.
@@ -892,7 +1142,9 @@ class PontTests(unittest.TestCase):
         amb_revisio = self.out['ambRevisio']
         self.assertEqual(amb_revisio['carregats'], ['U-9'])
         self.assertTrue(amb_revisio['avisVisible'])
-        self.assertTrue(amb_revisio['status'].startswith('S’ha recuperat la revisió en curs d’aquesta pestanya · 2 fets'))
+        self.assertTrue(
+            amb_revisio['status'].startswith('S’ha recuperat la revisió en curs d’aquesta pestanya · 2 fets')
+        )
         self.assertEqual(amb_revisio['senseConfirmar'], {'carregats': 1, 'revisio': True})
         confirmat = amb_revisio['confirmat']
         self.assertEqual(confirmat['carregats'], ['', 'cedial-formulari-preparacio-1.0'])
@@ -903,21 +1155,44 @@ class PontTests(unittest.TestCase):
 
     def test_evaluating_from_the_reviewer_stores_the_engine_output_and_the_review(self):
         incomplet = self.out['incomplet']
-        self.assertEqual(incomplet, {'estat': 'No es pot avaluar M05: Falta completar: es_software: l’estat ha de ser «verificat»',
-                                     'fils': 0, 'moduls': []})
+        self.assertEqual(
+            incomplet,
+            {
+                'estat': 'No es pot avaluar M05: Falta completar: es_software: l’estat ha de ser «verificat»',
+                'fils': 0,
+                'moduls': [],
+            },
+        )
         rebutjat = self.out['rebutjat']
-        self.assertEqual(rebutjat, {'estat': 'M05: No s’ha completat l’avaluació: falta el fet «es_software».', 'classe': 'notice',
-                                    'moduls': [], 'resultat': True})
+        self.assertEqual(
+            rebutjat,
+            {
+                'estat': 'M05: No s’ha completat l’avaluació: falta el fet «es_software».',
+                'classe': 'notice',
+                'moduls': [],
+                'resultat': True,
+            },
+        )
         avaluat = self.out['avaluat']
         self.assertEqual(avaluat['fil'], ['../motor/treballador.mjs', {'type': 'module'}, 1])
         self.assertEqual(avaluat['enviat'], ['prepara', 'avalua M05', 'avalua M05'])
         self.assertTrue(avaluat['entradaEnviada'])
-        self.assertEqual(avaluat['pas'], {'entrada': True, 'resultat': True, 'informe': True,
-                                          'resum': 'resolt: mdsw_propi / MDR. Prototip no aprovat.'})
+        self.assertEqual(
+            avaluat['pas'],
+            {
+                'entrada': True,
+                'resultat': True,
+                'informe': True,
+                'resum': 'resolt: mdsw_propi / MDR. Prototip no aprovat.',
+            },
+        )
         self.assertTrue(avaluat['revisio'])
         self.assertEqual(avaluat['classe'], 'success')
         self.assertTrue(avaluat['estat'].startswith('M05 avaluat i desat a l’expedient d’aquesta pestanya.'))
-        self.assertEqual(avaluat['resultat'][:2], ['M05 · resolt: mdsw_propi / MDR. Prototip no aprovat.', 'Empremta del resultat (sha256): abc'])
+        self.assertEqual(
+            avaluat['resultat'][:2],
+            ['M05 · resolt: mdsw_propi / MDR. Prototip no aprovat.', 'Empremta del resultat (sha256): abc'],
+        )
         self.assertEqual(avaluat['baixades'], ['M05-resultat.json', 'M05-informe.md', 'M05-entrada.json'])
         self.assertEqual((avaluat['munta'], avaluat['nota']), (False, 'Un mòdul avaluat en aquesta pestanya.'))
 
@@ -927,25 +1202,52 @@ class PontTests(unittest.TestCase):
         self.assertEqual(muntat['avis'], ['Entrada M06 preparada.', 'success fingerprint'])
         altra = self.out['altraUnitat']
         self.assertEqual(altra['cridat'], 1)
-        self.assertEqual(altra['avis'], ['No s’ha muntat l’entrada M06: el M05 avaluat en aquesta pestanya és d’una altra unitat (%s). '
-                                         'Avalua primer el M05 d’aquesta revisió.' % self.unitat, 'notice fingerprint'])
+        self.assertEqual(
+            altra['avis'],
+            [
+                'No s’ha muntat l’entrada M06: el M05 avaluat en aquesta pestanya és d’una altra unitat (%s). '
+                'Avalua primer el M05 d’aquesta revisió.' % self.unitat,
+                'notice fingerprint',
+            ],
+        )
         # Sense cap revisió carregada no hi ha res a substituir: es munta la sessió de M06.
         self.assertEqual(self.out['senseSessio'], {'cridat': 2})
 
     def test_m06_is_not_mounted_or_evaluated_with_an_m05_evaluated_before_the_facts_changed(self):
         canviats = self.out['fetsCanviats']
-        missatge = ('els fets de M05 de la revisió ja no són els que es van avaluar en aquesta pestanya (%s). ' % canviats['fet'])
+        missatge = (
+            'els fets de M05 de la revisió ja no són els que es van avaluar en aquesta pestanya (%s). '
+            % canviats['fet']
+        )
         self.assertEqual(canviats['cridat'], 2)
-        self.assertEqual(canviats['avis'], ['No s’ha muntat l’entrada M06: ' + missatge + 'Torna a prémer «Avalua M05» abans de muntar l’entrada M06.',
-                                           'notice fingerprint'])
+        self.assertEqual(
+            canviats['avis'],
+            [
+                'No s’ha muntat l’entrada M06: '
+                + missatge
+                + 'Torna a prémer «Avalua M05» abans de muntar l’entrada M06.',
+                'notice fingerprint',
+            ],
+        )
         self.assertEqual(canviats['estat'], canviats['avis'][0])
         # Muntada abans del canvi, tampoc no s’avalua: no arriba al motor.
-        self.assertEqual(self.out['m06FetsCanviats'], {
-            'estat': 'No es pot avaluar M06: ' + missatge + 'Torna a prémer «Avalua M05» i després «Munta l’entrada M06 amb aquest M05».',
-            'enviats': 0})
+        self.assertEqual(
+            self.out['m06FetsCanviats'],
+            {
+                'estat': 'No es pot avaluar M06: '
+                + missatge
+                + 'Torna a prémer «Avalua M05» i després «Munta l’entrada M06 amb aquest M05».',
+                'enviats': 0,
+            },
+        )
         altre = self.out['m06AltreM05']
         self.assertEqual(altre['enviats'], 0)
-        self.assertTrue(altre['estat'].startswith('No es pot avaluar M06: l’entrada M06 porta un M05 que no és el que hi ha ara a l’expedient'), altre['estat'])
+        self.assertTrue(
+            altre['estat'].startswith(
+                'No es pot avaluar M06: l’entrada M06 porta un M05 que no és el que hi ha ara a l’expedient'
+            ),
+            altre['estat'],
+        )
         # Amb el M05 de la pestanya i els mateixos fets, l’entrada arriba al motor.
         self.assertEqual(self.out['m06Coherent'], {'estat': 'M06: rebutjat pel motor de prova', 'enviats': 1})
         self.assertEqual(self.out['m06AltraUnitat'], {'estat': 'M06: rebutjat pel motor de prova', 'enviats': 1})
@@ -958,48 +1260,175 @@ class PontTests(unittest.TestCase):
 
     def test_with_the_folders_the_form_recovers_what_is_stored_and_waits_for_the_server(self):
         carpetes, a_les_carpetes = self.out['carpetes'], 'a les carpetes de l’expedient'
-        sobrants = ' 1 respostes no corresponen a cap pregunta o opció d’aquest formulari i han quedat sense resposta: Q99.'
+        sobrants = (
+            ' 1 respostes no corresponen a cap pregunta o opció d’aquest formulari i han quedat sense resposta: Q99.'
+        )
         recuperat = 'S’ha recuperat el formulari desat ' + a_les_carpetes + '.' + sobrants
         self.assertEqual(carpetes['nota'], 'Cap mòdul avaluat ' + a_les_carpetes + '.')
         # Qui obre el formulari buit hi troba el que hi ha a la carpeta, sense demanar res al servidor ni tocar
         # la pestanya.
         self.assertEqual((carpetes['recuperat'], carpetes['avis']), (['cedial-formulari-preparacio-1.0'], recuperat))
         self.assertEqual((carpetes['peticions'], carpetes['desat']), ([], None))
-        self.assertEqual(carpetes['botons'], ['Continua al revisor →', 'Carrega el formulari sintètic',
-                                              'Recupera el formulari de l’expedient', 'Continua al revisor →'])
+        self.assertEqual(
+            carpetes['botons'],
+            [
+                'Continua al revisor →',
+                'Carrega el formulari sintètic',
+                'Recupera el formulari de l’expedient',
+                'Continua al revisor →',
+            ],
+        )
         self.assertIn('es desen a la carpeta «formulari» de l’expedient, al servidor', carpetes['text'])
         # El que substitueix respostes es pregunta abans.
         self.assertEqual(carpetes['senseConfirmar'], 1)
         sintetic = '../exemples/formulari-peticionari-complet-sintetic.json'
-        self.assertEqual((carpetes['sintetic']['carregats'], carpetes['sintetic']['peticions']), (2, ['GET ' + sintetic]))
-        self.assertEqual(carpetes['sintetic']['avis'], 'S’ha carregat el formulari sintètic: és un cas fictici, per provar el circuit sense omplir-lo.' + sobrants)
+        self.assertEqual(
+            (carpetes['sintetic']['carregats'], carpetes['sintetic']['peticions']), (2, ['GET ' + sintetic])
+        )
+        self.assertEqual(
+            carpetes['sintetic']['avis'],
+            'S’ha carregat el formulari sintètic: és un cas fictici, per provar el circuit sense omplir-lo.' + sobrants,
+        )
         self.assertEqual(carpetes['ambBoto'], [3, recuperat])
         # «Continua al revisor» no surt de la pàgina fins que el formulari és a la carpeta.
         self.assertEqual(carpetes['continua']['abans'], ['aquí', 'Desant el formulari a l’expedient…'])
-        self.assertEqual(carpetes['continua']['despres'], ['../revisor/index.html', [
-            'PUT ../dades/formulari/formulari.json', 'PUT ../dades/formulari/pendent-de-revisio.txt']])
+        self.assertEqual(
+            carpetes['continua']['despres'],
+            [
+                '../revisor/index.html',
+                ['PUT ../dades/formulari/formulari.json', 'PUT ../dades/formulari/pendent-de-revisio.txt'],
+            ],
+        )
         no_desat, motiu = carpetes['noDesat'], 'a les carpetes de l’expedient: el servidor ha respost 500.'
         self.assertEqual((no_desat['on'], no_desat['carregats']), ('aquí', 0))
         self.assertEqual(no_desat['avis'], 'No s’ha pogut desar formulari/pendent-de-revisio.txt ' + motiu)
-        self.assertEqual(no_desat['nota'], [no_desat['avis'] + ' Torna a carregar la pàgina per veure què hi ha desat.', 'pont-nota pont-error'])
-        self.assertEqual(carpetes['senseFormulari'], ['Continua al revisor →', 'Carrega el formulari sintètic', 'Continua al revisor →'])
+        self.assertEqual(
+            no_desat['nota'],
+            [no_desat['avis'] + ' Torna a carregar la pàgina per veure què hi ha desat.', 'pont-nota pont-error'],
+        )
+        self.assertEqual(
+            carpetes['senseFormulari'],
+            ['Continua al revisor →', 'Carrega el formulari sintètic', 'Continua al revisor →'],
+        )
 
     def test_with_the_folders_the_reviewer_stores_each_module_and_the_review(self):
         revisor, a_les_carpetes = self.out['carpetesRevisor'], 'a les carpetes de l’expedient'
-        self.assertEqual(revisor['status'], 'S’ha carregat el formulari enviat ' + a_les_carpetes + ' · 1 fets detectats.')
+        self.assertEqual(
+            revisor['status'], 'S’ha carregat el formulari enviat ' + a_les_carpetes + ' · 1 fets detectats.'
+        )
         # El formulari ja és a la revisió: se’n treu la marca. I la revisió es desa poc després de cada canvi.
-        self.assertEqual((revisor['peticions'], revisor['canvis']), (['DELETE ../dades/formulari/pendent-de-revisio.txt'], 'function'))
-        self.assertEqual(revisor['text'], 'L’entrada, el resultat i l’informe es desen a la carpeta del mòdul, i la revisió en curs, a la carpeta «revisio».')
+        self.assertEqual(
+            (revisor['peticions'], revisor['canvis']),
+            (['DELETE ../dades/formulari/pendent-de-revisio.txt'], 'function'),
+        )
+        self.assertEqual(
+            revisor['text'],
+            'L’entrada, el resultat i l’informe es desen a la carpeta del mòdul, i la revisió en curs, a la carpeta «revisio».',
+        )
         avaluat = revisor['avaluat']
-        self.assertTrue(avaluat['estat'].startswith('M05 avaluat i desat a les carpetes de l’expedient.'), avaluat['estat'])
-        self.assertEqual(avaluat['peticions'], ['PUT ../dades/M05/' + nom for nom in ['entrada.json', 'resultat.json', 'informe.md', 'resum.txt']]
-                         + ['PUT ../dades/revisio/revisio.json'])
+        self.assertTrue(
+            avaluat['estat'].startswith('M05 avaluat i desat a les carpetes de l’expedient.'), avaluat['estat']
+        )
+        self.assertEqual(
+            avaluat['peticions'],
+            ['PUT ../dades/M05/' + nom for nom in ['entrada.json', 'resultat.json', 'informe.md', 'resum.txt']]
+            + ['PUT ../dades/revisio/revisio.json'],
+        )
         self.assertEqual(avaluat['nota'], 'Un mòdul avaluat ' + a_les_carpetes + '.')
         # No es baixa res: els fitxers s’obren de la carpeta del mòdul.
-        self.assertEqual(avaluat['enllacos'], [['Obre %s' % nom, '../dades/M05/' + nom, '', '_blank'] for nom in ['resultat.json', 'informe.md', 'entrada.json']]
-                         + [['Continua a l’expedient: mòduls següents →', '../motor/index.html', '', '']])
-        self.assertEqual(revisor['sortida'], {'aturat': True, 'abans': 'aquí', 'despres': ['../motor/index.html', 'PUT ../dades/revisio/revisio.json']})
-        self.assertEqual(revisor['recuperada'], ['S’ha recuperat la revisió en curs de les carpetes de l’expedient · 2 fets.', ['U-9'], 0])
+        self.assertEqual(
+            avaluat['enllacos'],
+            [
+                ['Obre %s' % nom, '../dades/M05/' + nom, '', '_blank']
+                for nom in ['resultat.json', 'informe.md', 'entrada.json']
+            ]
+            + [['Continua a l’expedient: mòduls següents →', '../motor/index.html', '', '']],
+        )
+        self.assertEqual(
+            revisor['sortida'],
+            {'aturat': True, 'abans': 'aquí', 'despres': ['../motor/index.html', 'PUT ../dades/revisio/revisio.json']},
+        )
+        self.assertEqual(
+            revisor['recuperada'],
+            ['S’ha recuperat la revisió en curs de les carpetes de l’expedient · 2 fets.', ['U-9'], 0],
+        )
+
+    def test_with_the_folders_save_review_stores_it_on_the_server_and_export_downloads_it(self):
+        # T-019 (RF-027): «Desa supervisió» desa la revisió a la carpeta «revisio» i no baixa res.
+        desa = self.out['desaCarpetes']
+        self.assertEqual(desa['mentre'], 'Desant la supervisió a les carpetes de l’expedient…')
+        self.assertEqual(
+            desa['desat'],
+            {
+                'out': 'Supervisió desada a la carpeta «revisio» de l’expedient, al servidor.',
+                'peticions': ['PUT ../dades/revisio/revisio.json'],
+                'baixades': [],
+                'botons': ['Desa supervisió', 'Exporta el registre de supervisió'],
+            },
+        )
+        # Baixar el registre, el que feia el botó, és ara un botó d’exportació (RF-022).
+        self.assertEqual(desa['exporta'], ['premut', ['registre-supervisio.json']])
+        # Abans de substituir la revisió, el pont diu quin botó en conserva una còpia.
+        self.assertIn('Fes servir abans «Exporta el registre de supervisió» si la vols conservar.', desa['pregunta'])
+        self.assertEqual(
+            desa['noDesat'],
+            'No s’ha pogut desar revisio/revisio.json a les carpetes de l’expedient: el servidor ha respost 500.',
+        )
+        self.assertEqual(
+            self.out['desaBuida'], {'out': 'No hi ha cap revisió carregada per desar.', 'peticions': [], 'baixades': []}
+        )
+
+    def test_the_pipeline_shows_the_route_of_the_folders_and_where_to_evaluate_next(self):
+        # T-020 (RF-023, RF-027): el pipeline llegeix l’expedient de les carpetes en obrir-se.
+        pipeline = self.out['pipeline']
+        carpetes = pipeline['carpetes']
+        self.assertEqual(
+            carpetes['status'], 'Recorregut de les carpetes de l’expedient: 3 mòduls avaluats, un desfasat.'
+        )
+        self.assertEqual(
+            re.findall(r'<div class="module( \w+)?"><strong>(M\d\d)</strong>', carpetes['ruta']),
+            [(' ready', 'M00'), (' ready', 'M01'), (' stop', 'M06'), ('', 'M02')],
+        )
+        self.assertIn('M05 no és a l’expedient', carpetes['ruta'])
+        self.assertIn('3 de 19', carpetes['resum'])
+        self.assertIn('EXP-DEMO-2026-001', carpetes['resum'])
+        # Com continuar: a la pàgina de l’expedient, al navegador (RF-026). L’ordre de terminal queda plegada.
+        self.assertEqual(
+            carpetes['continua'],
+            [
+                'Avalua M02 a la ',
+                ['pàgina de l’expedient', '../motor/index.html', 'function'],
+                ', aquí al navegador, sense línia d’ordres.',
+            ],
+        )
+        self.assertEqual((carpetes['obert'], carpetes['davant']), (False, True))
+        # Cap pas del circuit no és el pipeline.
+        self.assertEqual(pipeline['barra'], ['', '', ''])
+        # Un fitxer carregat es mostra com abans, i «Neteja» torna al recorregut de l’expedient.
+        self.assertTrue(pipeline['fitxer'])
+        self.assertEqual(pipeline['neteja'], carpetes)
+
+    def test_the_pipeline_without_evaluated_modules_says_where_to_start(self):
+        buit = self.out['pipeline']['buit']
+        self.assertEqual(buit['status'], 'Cap mòdul avaluat a les carpetes de l’expedient.')
+        self.assertIn('encara no té cap mòdul avaluat', buit['ruta'])
+        self.assertEqual(
+            buit['continua'],
+            [
+                'Comença pel ',
+                ['formulari', '../formulari/index.html', 'function'],
+                ', o posa l’expedient sintètic a la ',
+                ['pàgina de l’expedient', '../motor/index.html', 'function'],
+                ' i avalua’l, aquí al navegador.',
+            ],
+        )
+        self.assertEqual(self.out['pipeline']['pestanya'], 'Cap mòdul avaluat en aquesta pestanya.')
+
+    def test_in_the_tab_save_review_keeps_downloading_the_record(self):
+        # T-019: sense les carpetes, baixar el registre és l’única manera de conservar la revisió.
+        pestanya = self.out['desaPestanya']
+        self.assertEqual((pestanya['baixades'], pestanya['exporta']), (['registre-supervisio.json'], 'sense botó'))
+        self.assertIn('Fes servir abans «Desa supervisió» si la vols conservar.', pestanya['pregunta'])
 
 
 if __name__ == '__main__':

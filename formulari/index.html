@@ -100,11 +100,11 @@
       <span class="save-status" id="save-status" aria-live="polite"></span>
     </div>
     <nav class="progress" aria-label="Seccions del formulari">
-      <a href="#expedient">1. Expedient</a><a href="#m05">2. Producte sanitari</a><a href="#m06">3. Classe</a><a href="#m07">4. Via</a><a href="#m08">5. Sistema d’IA</a><a href="#m09">6. Àmbit AI Act</a><a href="#m10">7. Prohibicions</a><a href="#m11">8. Alt risc: producte</a><a href="#m12">9. Alt risc: ús</a><a href="#m13">10. Transparència</a>
+      <a href="#identificacio">1. Expedient</a><a href="#m05">2. Producte sanitari</a><a href="#m06">3. Classe</a><a href="#m07">4. Via</a><a href="#m08">5. Sistema d’IA</a><a href="#m09">6. Àmbit AI Act</a><a href="#m10">7. Prohibicions</a><a href="#m11">8. Alt risc: producte</a><a href="#m12">9. Alt risc: ús</a><a href="#m13">10. Transparència</a>
     </nav>
 
     <form id="cedial-form" novalidate>
-      <section id="expedient">
+      <section id="identificacio">
         <h2>1. Identificació de l’expedient</h2>
         <p class="intro">Delimita una unitat concreta: solució, versió, funció, finalitat i context d’ús. Si hi ha funcions diferents, prepara un expedient per a cada unitat.</p>
         <div class="field-grid" id="basic-fields"></div>
@@ -301,7 +301,6 @@
       ['M13-Q10','model_gpai_integrat','Hi ha evidència documental que un model integrat és un model d’IA d’ús general segons l’article 3(63)?','si|no|desconegut|contradictori'],
       ['M13-Q11','model_gpai_risc_sistemic_declarat','S’ha declarat o acreditat risc sistèmic d’un model GPAI integrat?','si|no|desconegut|contradictori']
     ];
-    const yesNoUnknown = 'si|no|desconegut|contradictori';
     const $ = (selector, root=document) => root.querySelector(selector);
     const escape = value => String(value).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
     const basicRoot = $('#basic-fields');
@@ -396,12 +395,13 @@
         body = '<p class="notice">No cal declarar l’aplicabilitat de les regles. El revisor generarà la traça a partir dels fets revisats; les excepcions es deriven a revisió experta.</p>';
       } else if (options) {
         const multiple = mode === 'multiple';
-        body = `<div class="choices">${options.split('|').map((o,i) => `<label><input type="${multiple?'checkbox':'radio'}" name="${id}" value="${escape(o)}">${escape(o.replaceAll('_',' '))}</label>`).join('')}</div>`;
-      } else { body = `<textarea name="${id}" placeholder="Resposta del sol·licitant"></textarea>`; }
+        // El grup d’opcions pren el nom de l’enunciat de la pregunta (RNF-006).
+        body = `<div class="choices" role="${multiple?'group':'radiogroup'}" aria-labelledby="p-${id}">${options.split('|').map((o,i) => `<label><input type="${multiple?'checkbox':'radio'}" name="${id}" value="${escape(o)}">${escape(o.replaceAll('_',' '))}</label>`).join('')}</div>`;
+      } else { body = `<textarea name="${id}" aria-labelledby="p-${id}" placeholder="Resposta del sol·licitant"></textarea>`; }
       const help = helpFor(field, group, id);
       const generalEvidence = generatedScreen ? '' : `<div class="evidence"><label for="e-${id}">Documents o evidències <span class="optional">(IDs o referències)</span></label><input id="e-${id}" name="e-${id}" placeholder="Ex.: E01 · manual, p. 12; E02 · memòria, §3"></div>`;
       const helpPanel = generatedScreen ? '' : `<details class="question-help"><summary>Ajuda per respondre</summary><div class="help-body"><p><strong>Què vol dir?</strong> ${escape(help.what)}</p><p><strong>Com ho pots respondre?</strong> ${escape(help.how)}</p><p><strong>Quin document pot ajudar?</strong> ${escape(help.evidence)}</p>${help.source?`<p><strong>Nota del circuit:</strong> ${escape(help.source)}</p>`:''}</div></details>`;
-      article.innerHTML = `<div class="qid">${id} · ${field}</div><h3>${escape(text)}</h3>${helpPanel}${body}${generalEvidence}`;
+      article.innerHTML = `<div class="qid">${id} · ${field}</div><h3 id="p-${id}">${escape(text)}</h3>${helpPanel}${body}${generalEvidence}`;
       root.append(article);
     }
     m05.forEach(q => renderQuestion($('#m05-questions'),q));

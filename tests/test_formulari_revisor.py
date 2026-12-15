@@ -7,25 +7,13 @@ from pathlib import Path
 from motor_cedial import m06
 from m06_fixtures import DESIGN, fixture
 
+# Les preguntes dels formularis versionats són les mateixes que comprova la prova del formulari.
+from tests.test_formulari import question_ids
+
 
 ROOT = Path(__file__).resolve().parents[1]
 FORM = ROOT / 'formulari/index.html'
 REVISOR = ROOT / 'revisor/index.html'
-
-
-def question_ids():
-    paths = [
-        ROOT / 'disseny/M05-qualificacio-mdr-ivdr/formulari.json',
-        ROOT / 'disseny/M06-classificacio-mdr-ivdr/formulari.json',
-        ROOT / 'disseny/M07-via-reguladora/formulari.json',
-        ROOT / 'disseny/M08-sistema-ia/formulari.json',
-        ROOT / 'disseny/M09-ambit-ai-act/formulari.json',
-        ROOT / 'disseny/M10-prohibicions-ai-act/formulari.json',
-        ROOT / 'disseny/M11-alt-risc-producte/formulari.json',
-        ROOT / 'disseny/M12-alt-risc-cas-us/formulari.json',
-        ROOT / 'disseny/M13-transparencia-gpai/formulari.json',
-    ]
-    return [q['id'] for path in paths for q in json.loads(path.read_text(encoding='utf-8'))['preguntes']]
 
 
 def reviewer_contract():
@@ -108,8 +96,9 @@ const checks = {valid:c.validateReviewed(sample(false)),invalid:c.validateReview
   obsoleteRegimePresent:Object.hasOwn(c.matrixRules,'cribratge_ivdr')
 }}));
 '''
-    result = subprocess.run(['node', '-e', node], cwd=ROOT, check=True,
-                            capture_output=True, text=True, encoding='utf-8')
+    result = subprocess.run(
+        ['node', '-e', node], cwd=ROOT, check=True, capture_output=True, text=True, encoding='utf-8'
+    )
     return json.loads(result.stdout)
 
 
@@ -137,13 +126,15 @@ class FormulariRevisorCoverageTests(unittest.TestCase):
     def test_control_detail_and_document_reference_reach_reviewer(self):
         matrices = reviewer_contract()['matrices']
         detail = matrices['controlDetail']
-        self.assertEqual(detail['declaracions_peticionari']['M06-Q39'],
-                         'Envia una ordre per ajustar el dispositiu després de confirmació professional.')
+        self.assertEqual(
+            detail['declaracions_peticionari']['M06-Q39'],
+            'Envia una ordre per ajustar el dispositiu després de confirmació professional.',
+        )
         self.assertEqual(detail['evidencies'], [])
-        self.assertEqual(matrices['reviewerOutputEvidence'],
-                         'E12 · especificació d’interfície, §4')
-        self.assertIn('Documents que declara el peticionari (pendents de contrast)',
-                      REVISOR.read_text(encoding='utf-8'))
+        self.assertEqual(matrices['reviewerOutputEvidence'], 'E12 · especificació d’interfície, §4')
+        self.assertIn(
+            'Documents que declara el peticionari (pendents de contrast)', REVISOR.read_text(encoding='utf-8')
+        )
         guidance = matrices['controlDetailGuidance']
         self.assertIn('ordres o paràmetres', guidance['extreu'])
         self.assertIn('conseqüències', guidance['extreu'])
@@ -166,39 +157,39 @@ class FormulariRevisorCoverageTests(unittest.TestCase):
         self.assertEqual(set(flattened), set(m06.SCREEN['MDR']))
         self.assertFalse(matrices['applicantDeclarationPresent'])
         self.assertEqual(set(matrices['loadedMotorRows']), set(m06.SCREEN['MDR']))
-        self.assertEqual(matrices['preservedOverrides'],len(m06.SCREEN['MDR']))
-        self.assertEqual(matrices['preservedException'],'aplicable')
+        self.assertEqual(matrices['preservedOverrides'], len(m06.SCREEN['MDR']))
+        self.assertEqual(matrices['preservedException'], 'aplicable')
 
     def test_reviewer_generates_rules_preserves_exceptions_and_exports_motor_contract(self):
         matrices = reviewer_contract()['matrices']
         matrix = matrices['engineScreen']['MDR']
         self.assertEqual(set(matrix), set(m06.SCREEN['MDR']))
-        self.assertEqual(matrix['1']['valor'],'no_aplicable')
-        self.assertEqual(matrix['1']['estat'],'derivat')
-        self.assertEqual(matrix['1']['origen'],'abast_software')
-        self.assertEqual(matrix['1']['derivacio'],'M06-G12')
-        self.assertEqual(matrix['11a']['valor'],'no_aplicable')
-        self.assertEqual(matrix['11a']['estat'],'derivat')
-        self.assertEqual(matrix['11c']['valor'],'aplicable')
-        self.assertEqual(matrix['13']['valor'],'aplicable')
-        self.assertEqual(matrix['15']['valor'],'no_aplicable')
-        self.assertEqual(matrix['22']['valor'],'no_aplicable')
-        self.assertEqual(matrices['pendingScreen']['11a']['estat'],'desconegut')
+        self.assertEqual(matrix['1']['valor'], 'no_aplicable')
+        self.assertEqual(matrix['1']['estat'], 'derivat')
+        self.assertEqual(matrix['1']['origen'], 'abast_software')
+        self.assertEqual(matrix['1']['derivacio'], 'M06-G12')
+        self.assertEqual(matrix['11a']['valor'], 'no_aplicable')
+        self.assertEqual(matrix['11a']['estat'], 'derivat')
+        self.assertEqual(matrix['11c']['valor'], 'aplicable')
+        self.assertEqual(matrix['13']['valor'], 'aplicable')
+        self.assertEqual(matrix['15']['valor'], 'no_aplicable')
+        self.assertEqual(matrix['22']['valor'], 'no_aplicable')
+        self.assertEqual(matrices['pendingScreen']['11a']['estat'], 'desconegut')
         exception = matrices['overrideScreen']['MDR']['9']
-        self.assertEqual(exception['valor'],'aplicable')
-        self.assertEqual(exception['estat'],'verificat')
-        self.assertNotIn('manual_override',exception)
+        self.assertEqual(exception['valor'], 'aplicable')
+        self.assertEqual(exception['estat'], 'verificat')
+        self.assertNotIn('manual_override', exception)
         data = fixture(next(case for case in DESIGN if case['id'] == 'M06-C04'))
         data['data_avaluacio'] = '2026-10-08'
         exported = matrices['engineEntry']
         self.assertNotIn('cribratge_mdr', exported['fets'])
         self.assertEqual(set(exported['cribratge']['MDR']), set(m06.SCREEN['MDR']))
         m06.validate(exported)
-        self.assertEqual(m06.evaluate(exported)['classe_proposada'],'III')
-        data['cribratge']={'MDR':matrices['overrideScreen']['MDR']}
-        data['evidencies'].append({'id':'E1','referencia':'Document de prova','localitzador':'apartat 1'})
-        self.assertEqual(m06.evaluate(data)['estat'],'revisio_experta')
-        self.assertIn('M06-D08',{row['regla'] for row in m06.evaluate(data)['traca']})
+        self.assertEqual(m06.evaluate(exported)['classe_proposada'], 'III')
+        data['cribratge'] = {'MDR': matrices['overrideScreen']['MDR']}
+        data['evidencies'].append({'id': 'E1', 'referencia': 'Document de prova', 'localitzador': 'apartat 1'})
+        self.assertEqual(m06.evaluate(data)['estat'], 'revisio_experta')
+        self.assertIn('M06-D08', {row['regla'] for row in m06.evaluate(data)['traca']})
 
     def test_reviewer_preserves_duplicate_question_declarations(self):
         html = REVISOR.read_text(encoding='utf-8')
