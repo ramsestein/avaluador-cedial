@@ -1,0 +1,41 @@
+{
+  "format": "cedial-formulari-preparacio-1.0",
+  "estat": "cas_de_prova_sintetic",
+  "identitat": {
+    "expedient": "M19-DEMO-ANNEX-I-001",
+    "data_avaluacio": "2028-09-01",
+    "tipus_software": "software_comercialitzat_codi_obert",
+    "tipus_peticio_comercial": "avaluacio_solucio_comercial_previa_compra_contractacio",
+    "solucio": "Radiologia Demo IA",
+    "versio": "2.0",
+    "nom_fabricant": "Fabricant Fictici, SL",
+    "annex_i_ai_act": true,
+    "annex_iii_ai_act": false,
+    "udi_di_producte": "UDI-DI-DEMO-001"
+  },
+  "documents": {
+    "declaracio_conformitat": {"nom": "declaracio.pdf"},
+    "certificat_ce_organisme_notificat": {"nom": "certificat.pdf"},
+    "instruccions_us": {"nom": "ifu.pdf"}
+  },
+  "evidencies": [{"id": "E01"}, {"id": "E02"}, {"id": "E03"}],
+  "revisio_comercial": {
+    "versio": "1.0",
+    "cas": "annex_i",
+    "actors_ia": {
+      "versio": "2.2",
+      "actors": [
+        {"nom": "Fabricant Fictici, SL", "identificador_agent_economic": "ES-MF-DEMO-001", "enllac": "https://example.org/proveidor", "rol_declarat": "proveidor"},
+        {"nom": "Consorci Hospital Clínic de Barcelona", "identificador_agent_economic": "Q0802070C", "enllac": "https://www.clinicbarcelona.org/", "rol_declarat": "desplegador"}
+      ]
+    },
+    "entrades": {
+      "classificacio_via_reguladora_ia": {"estat": "complet", "classificacio": "alt_risc_annex_i", "via": "annex_i", "via_declarada": "annex_i", "revisor": "Revisor/a sintètic/a", "data_revisio": "2028-09-01"},
+      "validacio_declaracio_conformitat": {"estat": "complet", "evidencia_id": "E01", "evidencies": ["E01"], "document_correspon_producte": "si", "revisor": "Revisor/a sintètic/a", "data_revisio": "2028-09-01"},
+      "validacio_certificat_ce_organisme_notificat": {"estat": "complet", "evidencia_id": "E02", "evidencies": ["E02"], "document_correspon_producte": "si", "revisor": "Revisor/a sintètic/a", "data_revisio": "2028-09-01"},
+      "validacio_instruccions_us": {"estat": "complet", "evidencia_id": "E03", "evidencies": ["E03"], "document_correspon_producte": "si", "revisor": "Revisor/a sintètic/a", "data_revisio": "2028-09-01"},
+      "validacio_adequacio_us_hospitalari": {"estat": "complet", "evidencia_id": "E03", "evidencies": ["E03"], "context_i_finalitat_alineats": "si", "revisor": "Revisor/a sintètic/a", "data_revisio": "2028-09-01"},
+      "informacio_eudamed_producte": {"estat": "complet", "udi_di": "UDI-DI-DEMO-001", "legislacio_aplicable": "mdr", "classe_risc": "IIa", "basic_udi_di": "BASIC-UDI-DEMO-001", "codi_emdn": "V92 Software sanitari", "revisor": "Revisor/a sintètic/a", "data_revisio": "2028-09-01"}
+    }
+  }
+}

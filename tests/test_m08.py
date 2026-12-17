@@ -208,5 +208,21 @@ class M08Tests(unittest.TestCase):
             self.assertEqual((root / 'motor_cedial/paquet-m08.lock.json').read_bytes(), before)
 
 
+    def test_a_package_file_checked_out_with_crlf_still_matches_the_lock(self):
+        # T-028: com a la branca de l’equip, una còpia de Git amb CRLF a Windows no és un canvi del paquet.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            lock = json.loads((ROOT / 'motor_cedial/paquet-m08.lock.json').read_text(encoding='utf-8'))
+            for path in [entry['ruta'] for entry in lock['fitxers']] + ['motor_cedial/paquet-m08.lock.json']:
+                destination = root / path
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(ROOT / path, destination)
+            table = root / (m08.DESIGN + 'taules-decisio.json')
+            table.write_bytes(table.read_bytes().replace(b'\r\n', b'\n').replace(b'\n', b'\r\n'))
+            self.assertEqual(m08.load_package(root)[0]['modul'], 'M08')
+            table.write_bytes(table.read_bytes() + b' ')
+            with self.assertRaises(m08.PackageError):
+                m08.load_package(root)
+
 if __name__ == '__main__':
     unittest.main()
