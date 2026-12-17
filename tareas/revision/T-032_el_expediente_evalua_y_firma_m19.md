@@ -73,6 +73,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
+| 2026-12-17 | [`T-032_20261217-1405.md`](../../docs/logs/T-032_20261217-1405.md) | Implementada con test primero: rojo 6cd9dcb → verde bd8d206, y 3128521 para la copia (87 ficheros); ADR-012 propuesto; batería completa en verde al final de P-006 (682 pruebas sobre e9dd31e). Puerta de calidad pendiente del CI. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
