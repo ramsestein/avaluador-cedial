@@ -50,7 +50,10 @@ class FormulariComercialTests(unittest.TestCase):
 
     def test_what_the_site_saves_comes_back_when_the_expedient_is_reopened(self):
         self.assertEqual(self.recarregat['noAplicades'], [])
-        sense_hora = lambda valor: {clau: v for clau, v in valor.items() if clau != 'creat_localment'}
+
+        def sense_hora(valor):
+            return {clau: v for clau, v in valor.items() if clau != 'creat_localment'}
+
         self.assertEqual(sense_hora(self.recarregat['dades']), sense_hora(self.lliurat))
 
     def test_the_page_asks_for_no_font_and_nothing_outside_the_site_and_keeps_the_identity_bar(self):
