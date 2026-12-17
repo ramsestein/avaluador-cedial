@@ -39,8 +39,11 @@ DOCUMENTS = [
     'docs/generada/despliegue.md',
     'docs/generada/evidencia_staging.md',
 ]
+# La cadena (M00–M18) i l’expedient sintètic continuen sent 19 mòduls: els documents ho poden dir així, amb
+# «de la cadena». El que compta l’expedient sencer, o el que s’avalua a la prova completa, ja en compta 20.
 COMPTES_VELLS = re.compile(
-    r'\b79 ficheros|\b21 carpetas|exigeix-moduls 19\b|\b19 de 19 módulos|\b19 módulos|moduls_avaluats` < 19|× 19\b'
+    r'\b79 ficheros|\b21 carpetas|exigeix-moduls 19\b|\b19 de 19 módulos\b(?! de la cadena)'
+    r'|\b19 módulos\b(?! de la cadena)|× 19\b'
 )
 
 
