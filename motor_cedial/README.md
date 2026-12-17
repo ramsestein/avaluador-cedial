@@ -1,4 +1,4 @@
-# Motor CEDIAL — M05–M18 executables, versió 0.1.0
+# Motor CEDIAL — M00–M19
 
 **Prototip local per revisar les regles. No emet dictàmens aprovats.**
 
@@ -161,3 +161,23 @@ M15 recalcula M14 amb la seva empremta i comprova la cobertura documental de cad
 M18 obre tasques quan hi ha condicions obertes, incidents, canvis o fonts noves. No recalcula classificacions ni actualitza normativa: qualsevol canvi requereix revisió, adaptació, nou versionat i aprovació del paquet corresponent.
 
 - [Contracte M18](contracte-m18.md), [paquet M18](paquet-m18.lock.json) i [disseny M18](../disseny/M18-seguiment/README.md).
+
+## M19 — software comercial amb IA
+
+M19 1.0.13 és la via comercial amb IA que confirma fets revisats per a Annex I, Annex III o baix risc. No torna a executar M08 i tracta l’hospital com a responsable del desplegament. Conserva la via declarada per traçabilitat, però registra una classificació final explícita: alt risc Annex I, alt risc Annex III, baix risc per exclusió del proveïdor a Annex III, baix risc MDR/IVDR classe I/A o baix risc general. Per a Annex III i baix risc, quan el sol·licitant declara que el programari queda fora de l’àmbit del MDR i de l’IVDR, cal contrastar-ne la justificació a `validacio_exclusio_mdr_ivdr`. Per a alt risc exigeix l’esquema M19 vigent d’actors de la Llei d’IA: exactament un proveïdor i el Consorci Hospital Clínic de Barcelona com a desplegador organisme públic, i admet també representant autoritzat, importador, distribuïdor i fabricant, amb nom, identificador, URL i rol complets. El nom dels agents importats l’ha de confirmar el revisor al registre oficial. El resultat favorable prepara directament `dictamen.md` o, per a una consulta inicial, `orientacio.md`; la firma interna és un pas posterior propi de M19, independent de M16/M17.
+
+```sh
+python -m motor_cedial exemples/M19/annex-i-mdr-iia-alt-risc.json --modul M19 --sortida sortides/local/M19-annex-i
+```
+
+En Annex I contrasta documentació, EUDAMED, legislació, classe i, quan correspongui, el certificat de l’organisme notificat. Per a MDR I o IVDR A, el revisor també confirma si el procediment de conformitat requereix intervenció de tercer: amb intervenció és alt risc Annex I; sense intervenció corroborada és baix risc de classe I/A. Annex III registra alt risc Annex III. Baix risc exigeix justificar l’exclusió de MDR/IVDR i confirmar que no encaixa formalment a l’Annex III o, si hi encaixa, que `proveidor_comercialitza_alt_risc` és `no`; aquest segon supòsit registra baix risc d’Annex III exclòs pel proveïdor.
+
+Els estats són `dictamen_favorable`, `dictamen_favorable_condicionado`, `orientacion_favorable`, `pendiente_subsanacion`, `revision_manual` i `fuera_de_ambito`. Un resultat indeterminat preval sobre qualsevol subsanació automàtica. [Contracte M19](contracte-m19.md), [paquet M19](paquet-m19.lock.json), [disseny M19](../disseny/M19-revisio-comercial-ia/README.md) i [casos sintètics](../exemples/M19/README.md).
+
+Per firmar un dictamen favorable sense modificar el borrador, executa la carpeta de sortida en una consola. El programa demana el nom, el càrrec, la data de firma i la confirmació interna:
+
+```sh
+python -m motor_cedial --signar-m19 sortides/local/M19-annex-i
+```
+
+També es poden passar `--nom-signant`, `--carrec-signant`, `--data-firma` i `--firma` per evitar les preguntes en una execució automatitzada. La firma inicial és una confirmació interna; genera `dictamen-signat.md` i `signatura.json` amb empremtes SHA-256, i no és una signatura electrònica qualificada.

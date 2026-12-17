@@ -1,0 +1,36 @@
+{
+  "modul": "M19",
+  "versio": "1.0.13",
+  "estat": "esborrany_pendent_aprovacio_institucional",
+  "regles": [
+    {"id": "M19-R01", "naturalesa": "criteri_intern", "font": "P-M19-001", "localitzador": "Abast comercial amb IA i exclusió de codi obert"},
+    {"id": "M19-R02", "naturalesa": "criteri_intern", "font": "P-M19-001", "localitzador": "Capçalera obligatòria i traçabilitat de la revisió"},
+    {"id": "M19-R03", "naturalesa": "criteri_intern", "font": "P-M19-001", "localitzador": "Classificació final explícita, tercer de conformitat i traçabilitat de la via declarada"},
+    {"id": "M19-R04", "naturalesa": "criteri_intern", "font": "P-M19-001", "localitzador": "Annex I: documentació, EUDAMED i dades de risc"},
+    {"id": "M19-R05", "naturalesa": "criteri_intern", "font": "P-M19-001", "localitzador": "Annex I: certificat notificat i classes MDR/IVDR"},
+    {"id": "M19-R06", "naturalesa": "criteri_intern", "font": "P-M19-001", "localitzador": "Annex III: documentació, registre i exclusió del MDR i de l’IVDR"},
+    {"id": "M19-R07", "naturalesa": "criteri_intern", "font": "P-M19-001", "localitzador": "Baix risc: contrast de l’Annex III i declaració del proveïdor"},
+    {"id": "M19-R08", "naturalesa": "criteri_intern", "font": "P-M19-001", "localitzador": "Precedència entre revisió manual, subsanació i sortida favorable"},
+    {"id": "M19-R09", "naturalesa": "criteri_intern", "font": "P-M19-001", "localitzador": "Condicions prospectives del desplegador i aplicabilitat temporal"},
+    {"id": "M19-R10", "naturalesa": "criteri_intern", "font": "P-M19-001", "localitzador": "Dictamen, orientació i signatura interna"},
+    {"id": "M19-R11", "naturalesa": "criteri_intern", "font": "P-M19-001", "localitzador": "Actors obligatoris de la Llei d’IA per al software d’alt risc"}
+  ],
+  "condicions_transversals": [
+    {"id": "M19-A04-01", "article": "4", "text": "Adoptar mesures per donar suport al desenvolupament de l’alfabetització en matèria d’IA del personal i d’altres persones que operin o utilitzin sistemes d’IA en nom de l’hospital, tenint en compte els seus coneixements tècnics, experiència, educació, formació i el context d’ús, així com les persones o grups sobre els quals s’utilitza el sistema."}
+  ],
+  "condicions_alt_risc": [
+    {"id": "M19-A26-01", "article": "26(1)", "text": "Adoptar les mesures tècniques i organitzatives adequades per utilitzar el sistema d’acord amb les instruccions d’ús del proveïdor."},
+    {"id": "M19-A26-02", "article": "26(2)", "text": "Assignar la supervisió humana a persones amb la competència, la formació, l’autoritat i el suport necessaris."},
+    {"id": "M19-A26-04", "article": "26(4)", "text": "Quan l’hospital controli les dades d’entrada, assegurar-ne la pertinència i la representativitat suficient per a la finalitat prevista."},
+    {"id": "M19-A26-05", "article": "26(5)", "text": "Vigilar el funcionament segons les instruccions i suspendre l’ús i comunicar riscos o incidents greus quan correspongui."},
+    {"id": "M19-A26-06", "article": "26(6)", "text": "Conservar els registres generats automàticament sota control de l’hospital durant el termini aplicable."},
+    {"id": "M19-A26-11", "article": "26(11)", "text": "Informar les persones afectades quan l’ús del sistema prengui o ajudi a prendre decisions sobre persones físiques i la norma ho exigeixi."}
+  ],
+  "condicions_annex_iii": [
+    {"id": "M19-A49-03", "article": "49(3)", "text": "Abans de posar el sistema en servei o utilitzar-lo, registrar l’hospital i l’ús del sistema a la base de dades de la UE, com a entitat pública desplegadora."},
+    {"id": "M19-A27-01", "article": "27", "text": "Abans del primer desplegament, efectuar la FRIA quan sigui aplicable; la coordinen l’Oficina de Transformació Digital i la persona responsable clínica o funcional."}
+  ],
+  "condicions_internes": [
+    {"id": "M19-INT-INV", "article": null, "text": "Informar l’Oficina de Transformació Digital perquè incorpori el software a l’inventari institucional."}
+  ]
+}

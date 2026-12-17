@@ -30,3 +30,4 @@ Estat: proposta de disseny pendent de validació; no hi ha regles jurídiques ap
 - [M16 — proposta de dictamen](M16-proposta-dictamen/README.md): prototip executable de proposta sense decisió institucional.
 - [M17 — validació institucional](M17-validacio/README.md): registre de la decisió CEDIAL, no automatitzable.
 - [M18 — seguiment](M18-seguiment/README.md): prototip executable de tasques de reavaluació sense recalcul automàtic.
+- [M19 — revisió de software comercial amb IA](M19-revisio-comercial-ia/README.md): paquet executable en revisió que unifica Annex I, Annex III i baix risc.

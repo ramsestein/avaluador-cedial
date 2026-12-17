@@ -7,3 +7,9 @@
 *.jpg binary
 *.xlsx binary
 *.docx binary
+
+# Sortides de M19 (branca de l’equip): la firma interna calcula l’empremta d’aquests fitxers, byte a byte.
+dictamen.md -text
+dictamen-signat.md -text
+resultat.json -text
+signatura.json -text

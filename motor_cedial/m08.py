@@ -36,7 +36,12 @@ def load_package(root=ROOT):
             path = (root / entry['ruta']).resolve()
             if root.resolve() not in path.parents or not path.is_file():
                 raise PackageError('Fitxer M08 absent o fora del paquet: ' + entry['ruta'])
-            if hashlib.sha256(path.read_bytes()).hexdigest() != entry['sha256']:
+            content = path.read_bytes()
+            current_hash = hashlib.sha256(content).hexdigest()
+            # Git may check text files out with CRLF on Windows; the lock hashes LF.
+            if current_hash != entry['sha256'] and path.suffix in {'.json', '.md'}:
+                current_hash = hashlib.sha256(content.replace(b'\r\n', b'\n')).hexdigest()
+            if current_hash != entry['sha256']:
                 raise PackageError('Paquet M08 modificat: revisar i versionar ' + entry['ruta'])
         table = json.loads((root / (DESIGN + 'taules-decisio.json')).read_text(encoding='utf-8'))
         questions = json.loads((root / (DESIGN + 'formulari.json')).read_text(encoding='utf-8'))['preguntes']

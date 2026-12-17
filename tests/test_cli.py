@@ -98,7 +98,8 @@ class CliTests(unittest.TestCase):
         entrada = json.loads((ROOT / 'exemples/M19/baix-risc.json').read_text(encoding='utf-8'))
         consulta = copy.deepcopy(entrada)
         consulta['identitat']['tipus_peticio_comercial'] = 'consulta_inicial'
-        for dades, esperat, estat in [(entrada, 'dictamen.md', 'dictamen_favorable'), (consulta, 'orientacio.md', 'orientacion_favorable')]:
+        # Tot dictamen favorable porta la condició de l’article 4: el cas de baix risc surt «condicionado».
+        for dades, esperat, estat in [(entrada, 'dictamen.md', 'dictamen_favorable_condicionado'), (consulta, 'orientacio.md', 'orientacion_favorable')]:
             with self.subTest(fitxer=esperat), tempfile.TemporaryDirectory() as tmp:
                 origen = Path(tmp) / 'entrada.json'
                 origen.write_text(json.dumps(dades, ensure_ascii=False), encoding='utf-8')
