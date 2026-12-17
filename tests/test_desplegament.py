@@ -341,8 +341,16 @@ class CarpetesTests(unittest.TestCase):
         # signat i el registre de firma (ADR-012).
         self.assertEqual(
             serveix.CARPETES['M19'],
-            ('entrada.json', 'resultat.json', 'informe.md', 'resum.txt', 'dictamen.md', 'orientacio.md',
-             'dictamen-signat.md', 'signatura.json'),
+            (
+                'entrada.json',
+                'resultat.json',
+                'informe.md',
+                'resum.txt',
+                'dictamen.md',
+                'orientacio.md',
+                'dictamen-signat.md',
+                'signatura.json',
+            ),
         )
         # Les carpetes hi són des que el servidor s’engega, encara que no s’hi hagi desat res.
         self.assertEqual(
@@ -519,7 +527,10 @@ class CarpetesTests(unittest.TestCase):
         # M19, amb l’exemple de software comercial publicat: l’entrada, el resultat i el dictamen.
         entrada = json.loads((ROOT / 'exemples/M19/baix-risc.json').read_text(encoding='utf-8'))
         resultat, dictamen = evaluate_module('M19', entrada)
-        mides += [len(json.dumps(valor, ensure_ascii=False, indent=2).encode('utf-8')) for valor in (entrada, resultat, dictamen)]
+        mides += [
+            len(json.dumps(valor, ensure_ascii=False, indent=2).encode('utf-8'))
+            for valor in (entrada, resultat, dictamen)
+        ]
         self.assertEqual(len(mides), 3 * len(serveix.MODULS))
         self.assertLess(max(mides) * 4, serveix.LIMIT)
 

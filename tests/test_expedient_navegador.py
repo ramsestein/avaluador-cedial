@@ -74,8 +74,19 @@ def m19_natiu():
             assert main([str(fitxer), '--modul', 'M19', '--sortida', str(carpeta)]) == 0
         avaluat = {nom: (carpeta / nom).read_text(encoding='utf-8') for nom in ('resultat.json', 'dictamen.md')}
         with contextlib.redirect_stdout(io.StringIO()):
-            assert main(['--signar-m19', str(carpeta), '--nom-signant=Persona Signant Sintètica',
-                         '--carrec-signant=Responsable sintètic', '--data-firma=2026-12-17', '--firma=CONF-SINT-001']) == 0
+            assert (
+                main(
+                    [
+                        '--signar-m19',
+                        str(carpeta),
+                        '--nom-signant=Persona Signant Sintètica',
+                        '--carrec-signant=Responsable sintètic',
+                        '--data-firma=2026-12-17',
+                        '--firma=CONF-SINT-001',
+                    ]
+                )
+                == 0
+            )
         return {
             'entrada': entrada,
             'stdout': out.getvalue(),
@@ -1235,7 +1246,13 @@ class M19ExpedientTests(unittest.TestCase):
     def test_the_engine_output_keeps_its_document_and_its_name(self):
         self.assertEqual(
             self.out['avaluat'],
-            {'acceptat': True, 'informe': True, 'resum': self.m19['stdout'].splitlines()[0], 'document': 'dictamen.md', 'altres': 'informe.md'},
+            {
+                'acceptat': True,
+                'informe': True,
+                'resum': self.m19['stdout'].splitlines()[0],
+                'document': 'dictamen.md',
+                'altres': 'informe.md',
+            },
         )
         self.assertEqual(self.resultat['artefacte_sortida'], 'dictamen.md')
 
@@ -1254,16 +1271,35 @@ class M19ExpedientTests(unittest.TestCase):
         )
         self.assertEqual(
             self.out['tracaM05'],
-            {'estat': 'qualificat', 'document': 'informe.md', 'signable': False, 'regles': [], 'condicions': [], 'pendents': [], 'revisio_manual': []},
+            {
+                'estat': 'qualificat',
+                'document': 'informe.md',
+                'signable': False,
+                'regles': [],
+                'condicions': [],
+                'pendents': [],
+                'revisio_manual': [],
+            },
         )
 
     def test_the_folder_m19_gets_the_document_and_only_a_signature_that_matches(self):
-        self.assertEqual(self.out['anotat'], ['desa M19/entrada.json', 'desa M19/resultat.json', 'desa M19/dictamen.md', 'desa M19/resum.txt'])
+        self.assertEqual(
+            self.out['anotat'],
+            ['desa M19/entrada.json', 'desa M19/resultat.json', 'desa M19/dictamen.md', 'desa M19/resum.txt'],
+        )
         self.assertEqual(
             self.out['adreces'],
-            ['../dades/M19/dictamen.md', '../dades/M19/dictamen-signat.md', '../dades/M19/signatura.json', '../dades/M05/informe.md'],
+            [
+                '../dades/M19/dictamen.md',
+                '../dades/M19/dictamen-signat.md',
+                '../dades/M19/signatura.json',
+                '../dades/M05/informe.md',
+            ],
         )
-        self.assertEqual(self.out['signaAltre'], {'error': 'La firma no correspon al resultat i al dictamen de M19 que hi ha a l’expedient.'})
+        self.assertEqual(
+            self.out['signaAltre'],
+            {'error': 'La firma no correspon al resultat i al dictamen de M19 que hi ha a l’expedient.'},
+        )
         self.assertEqual(self.out['signaM05'], {'error': 'M05 no té cap dictamen per signar a l’expedient.'})
         self.assertEqual(self.out['senseCanvis'], [])
         self.assertEqual(self.out['signat'], ['desa M19/dictamen-signat.md', 'desa M19/signatura.json'])
@@ -1271,8 +1307,14 @@ class M19ExpedientTests(unittest.TestCase):
         self.assertEqual(self.out['desat'], [['M19', True, True]])
         self.assertEqual(
             self.out['novaEntrada'],
-            ['treu M19/resultat.json', 'treu M19/dictamen.md', 'treu M19/resum.txt', 'treu M19/dictamen-signat.md',
-             'treu M19/signatura.json', 'desa M19/entrada.json'],
+            [
+                'treu M19/resultat.json',
+                'treu M19/dictamen.md',
+                'treu M19/resum.txt',
+                'treu M19/dictamen-signat.md',
+                'treu M19/signatura.json',
+                'desa M19/entrada.json',
+            ],
         )
 
     def test_from_the_folders_a_signature_counts_only_if_it_is_of_that_result_and_that_dictamen(self):
@@ -1280,25 +1322,43 @@ class M19ExpedientTests(unittest.TestCase):
         sense = {'avaluat': True, 'document': True, 'signat': 'undefined', 'signatura': 'undefined'}
         self.assertEqual(
             self.out['carpetes'],
-            {'tots': signat, 'alterat': sense, 'senseRegistre': sense, 'comAInforme': {'avaluat': False, 'pendent': 'string'}},
+            {
+                'tots': signat,
+                'alterat': sense,
+                'senseRegistre': sense,
+                'comAInforme': {'avaluat': False, 'pendent': 'string'},
+            },
         )
 
     def test_the_signature_goes_through_the_engine_thread(self):
         self.assertEqual(
             self.out['missatge'],
-            {'tipus': 'signa', 'id': 1, 'signant': {'nom': 'N', 'carrec': 'C', 'data_firma': '2026-12-17', 'firma': 'F'},
-             'resultat': True, 'dictamen': True},
+            {
+                'tipus': 'signa',
+                'id': 1,
+                'signant': {'nom': 'N', 'carrec': 'C', 'data_firma': '2026-12-17', 'firma': 'F'},
+                'resultat': True,
+                'dictamen': True,
+            },
         )
         self.assertEqual(self.out['signa'], {'acceptat': True, 'signat': True, 'signatura': True})
         self.assertEqual(
             self.out['rebuig'],
-            {'acceptat': False, 'signatura': None,
-             'missatge': 'No s’ha completat l’avaluació: M19: cal informar nom, càrrec, data de firma i confirmació interna.'},
+            {
+                'acceptat': False,
+                'signatura': None,
+                'missatge': 'No s’ha completat l’avaluació: M19: cal informar nom, càrrec, data de firma i confirmació interna.',
+            },
         )
 
     def test_the_page_shows_the_trace_and_asks_who_signs(self):
         pagina = text('motor/index.html')
-        for etiqueta in ('Nom i cognoms de la persona signant', 'Càrrec', 'Data de firma', 'Confirmació o identificador intern de firma'):
+        for etiqueta in (
+            'Nom i cognoms de la persona signant',
+            'Càrrec',
+            'Data de firma',
+            'Confirmació o identificador intern de firma',
+        ):
             self.assertIn(etiqueta, pagina)
         for crida in ('E.traca(', 'E.signa(motor', 'sessio.signa(', 'E.document('):
             self.assertIn(crida, pagina)
@@ -1472,11 +1532,17 @@ class PontTests(unittest.TestCase):
         # Només la ruta de software comercial, i només el que el revisor exportaria.
         self.assertEqual(
             self.out['m19General'],
-            {'estat': 'No es pot avaluar M19: M19 revisa software comercialitzat o codi obert, i la revisió carregada és d’una altra ruta.', 'fils': 0},
+            {
+                'estat': 'No es pot avaluar M19: M19 revisa software comercialitzat o codi obert, i la revisió carregada és d’una altra ruta.',
+                'fils': 0,
+            },
         )
         self.assertEqual(
             self.out['m19Incomplet'],
-            {'estat': 'No es pot avaluar M19: Per exportar una revisió comercial completa, informa el revisor i la data de revisió.', 'fils': 0},
+            {
+                'estat': 'No es pot avaluar M19: Per exportar una revisió comercial completa, informa el revisor i la data de revisió.',
+                'fils': 0,
+            },
         )
         m19 = self.out['m19']
         self.assertEqual(
@@ -1491,7 +1557,10 @@ class PontTests(unittest.TestCase):
         self.assertEqual(m19['baixades'], ['M19-resultat.json', 'M19-dictamen.md', 'M19-entrada.json'])
         self.assertEqual(
             self.out['m19Signat'],
-            {'estat': 'No s’ha avaluat M19: l’expedient en té un dictamen signat, i tornar-lo a avaluar en treu la firma.', 'signat': 'signat'},
+            {
+                'estat': 'No s’ha avaluat M19: l’expedient en té un dictamen signat, i tornar-lo a avaluar en treu la firma.',
+                'signat': 'signat',
+            },
         )
 
     def test_leaving_the_page_saves_the_review_only_if_there_is_one(self):

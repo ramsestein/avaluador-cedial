@@ -25,7 +25,9 @@ class RevisorComercialTests(unittest.TestCase):
             ['node', str(PROVA.relative_to(ROOT))], cwd=ROOT, capture_output=True, text=True, encoding='utf-8'
         )
         self.assertEqual(resultat.returncode, 0, resultat.stderr[-4000:])
-        self.assertIn('Ruta comercial: càrrega, conservació, exportació, represa i canvi de ruta correctes.', resultat.stdout)
+        self.assertIn(
+            'Ruta comercial: càrrega, conservació, exportació, represa i canvi de ruta correctes.', resultat.stdout
+        )
 
 
 if __name__ == '__main__':

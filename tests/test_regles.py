@@ -171,8 +171,10 @@ class CatalegTests(unittest.TestCase):
         cataleg = cataleg_de((ROOT / CATALEG).read_text(encoding='utf-8'))
         regles = {regla['id']: regla for modul in cataleg['moduls'] for regla in modul['regles']}
         m16 = {regla['id']: regla for regla in taules()['M16']}
-        for id_, font in [('M16-R01', 'P-M16-002 — Clàusula interna d’ús hospitalari'),
-                          ('M16-R02', 'P-M16-003 — Registre del sistema i del seu ús en la via Annex III')]:
+        for id_, font in [
+            ('M16-R01', 'P-M16-002 — Clàusula interna d’ús hospitalari'),
+            ('M16-R02', 'P-M16-003 — Registre del sistema i del seu ús en la via Annex III'),
+        ]:
             with self.subTest(regla=id_):
                 self.assertEqual(regles[id_]['literal']['text'], m16[id_]['text'])
                 self.assertEqual(regles[id_]['fonts'], [{'titol': font, 'lloc': ''}])

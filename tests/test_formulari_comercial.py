@@ -31,14 +31,18 @@ class FormulariComercialTests(unittest.TestCase):
         cls.lliurat = cls.recarregat.get('lliurat') or {}
 
     def test_the_page_runs_without_errors_in_the_minimal_dom(self):
-        self.assertEqual({clau: self.informe[clau] for clau in ('errors', 'mancances')}, {'errors': [], 'mancances': []})
+        self.assertEqual(
+            {clau: self.informe[clau] for clau in ('errors', 'mancances')}, {'errors': [], 'mancances': []}
+        )
 
     def test_the_commercial_route_is_exported_with_the_team_field_names(self):
         identitat = self.lliurat['identitat']
         self.assertEqual(identitat['tipus_software'], 'software_comercialitzat_codi_obert')
         self.assertEqual(identitat['tipus_peticio_comercial'], 'avaluacio_solucio_comercial_previa_desplegament')
-        self.assertEqual((identitat['solucio'], identitat['versio'], identitat['nom_fabricant']),
-                         ('Programari sintètic de prova', '2.1', 'Fabricant sintètic'))
+        self.assertEqual(
+            (identitat['solucio'], identitat['versio'], identitat['nom_fabricant']),
+            ('Programari sintètic de prova', '2.1', 'Fabricant sintètic'),
+        )
         self.assertIs(identitat['annex_i_ai_act'], False)
         self.assertIs(identitat['annex_iii_ai_act'], True)
         self.assertRegex(identitat['expedient'], r'^F-[A-Z0-9]{6}$')

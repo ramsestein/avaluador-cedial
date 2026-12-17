@@ -66,9 +66,19 @@ class GuiesM19Tests(unittest.TestCase):
         for estat in ESTATS_M19:
             with self.subTest(estat=estat):
                 self.assertIn('`%s`' % estat, manual)
-        for fragment in ('--signar-m19', '--nom-signant', '--carrec-signant', '--data-firma', '--firma',
-                         '`dictamen.md`', '`orientacio.md`', '`dictamen-signat.md`', '`signatura.json`',
-                         '«Avalua M19»', '«Signa el dictamen»'):
+        for fragment in (
+            '--signar-m19',
+            '--nom-signant',
+            '--carrec-signant',
+            '--data-firma',
+            '--firma',
+            '`dictamen.md`',
+            '`orientacio.md`',
+            '`dictamen-signat.md`',
+            '`signatura.json`',
+            '«Avalua M19»',
+            '«Signa el dictamen»',
+        ):
             with self.subTest(fragment=fragment):
                 self.assertIn(fragment, manual)
 
