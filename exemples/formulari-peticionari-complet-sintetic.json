@@ -4,6 +4,7 @@
   "estat": "declaracions_pendents_de_revisio",
   "identitat": {
     "expedient": "EXP-SINTETIC-CEDIAL-2026-001",
+    "tipus_software": "software_desenvolupat_internament",
     "data_avaluacio": "2026-10-03",
     "unitat_id": "UNITAT-CEDIAL-ASSIST-2.4",
     "solucio": "Sistema CEDIAL Assist",

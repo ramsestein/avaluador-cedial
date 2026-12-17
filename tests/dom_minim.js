@@ -645,6 +645,18 @@ class Element extends Node_ {
   select() {}
   scrollIntoView() {}
   getBoundingClientRect() { return { x: 0, y: 0, top: 0, left: 0, right: 0, bottom: 0, width: 0, height: 0 }; }
+  // Sense disposició, una caixa buida per a cada element que es veuria; cap per al que no es veu sense calcular
+  // estils: fora del document, amb `hidden` (ell o un element que el conté) o dins d’un <details> tancat, fora del
+  // seu <summary>. El que amaga un full d’estil (una classe) aquí té caixa.
+  getClientRects() {
+    if (!this.isConnected) return [];
+    for (let un = this; un && un.nodeType === 1; un = un.parentNode) {
+      if (un.hasAttribute('hidden')) return [];
+      const details = un.parentNode;
+      if (details && details.localName === 'details' && !details.hasAttribute('open') && un.localName !== 'summary') return [];
+    }
+    return [this.getBoundingClientRect()];
+  }
   // El que fa el navegador quan es prem l’element, a més d’avisar els escoltes.
   click() {
     if (this.hasAttribute('disabled')) return;

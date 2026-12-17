@@ -31,6 +31,7 @@ Cuando `T-I01-04` está en `tareas/revision/` (ritmo de `P-001` §6).
 
 ## Alcance
 - **Puede modificar:** `formulari/index.html`, `formulari/README.md`, las pruebas del formulario (`tests/test_formulari*.py`, `tests/test_portal.py`)
+- **Ampliado durante la ejecución:** `tests/dom_minim.js` (solo `getClientRects`, que el formulario del equipo usa), `tests/formulari_al_dom.py` (el formulario entero en el DOM mínimo, para sus pruebas) y `exemples/formulari-peticionari-complet-sintetic.json` (solo `tipus_software`: sin él, el formulario del equipo no entrega las respuestas de la vía reguladora)
 - **No debe modificar:** `motor_cedial/`, `disseny/`, `revisor/`, `portal/` salvo `PUBLICAT` si hace falta, y cualquier fichero que no esté en la lista anterior
 
 ## Fuentes que debe leer

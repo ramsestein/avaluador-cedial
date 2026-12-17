@@ -33,6 +33,7 @@ Cuando `T-I01-04` está en `tareas/revision/` (ritmo de `P-001` §6).
 
 ## Alcance
 - **Puede modificar:** `motor_cedial/m19.py`, `motor_cedial/contracte-m19.md`, `motor_cedial/paquet-m19.lock.json`, `motor_cedial/m08.py`, `motor_cedial/__main__.py`, `motor_cedial/README.md`, `disseny/M19-revisio-comercial-ia/`, `disseny/decisions/P-M19-001-revisio-comercial-ia.md`, disseny/README.md (solo la línea de M19), `exemples/M19/`, `tests/test_m19.py`, `.gitattributes`, las pruebas de `main` que enumeran los módulos de la línea de órdenes, scripts/qualitat.py (solo `LINIA_BASE`, si M19 la sube, con la medida en el log)
+- **Ampliado durante la ejecución:** `motor/executor.mjs` (solo los módulos que acepta y los ficheros que lee: la prueba que compara navegador y línea de órdenes recorre `exemples/`) y `tests/test_motor_navegador.py` (veinte paquetes y el documento de M19)
 - **No debe modificar:** el resto de `motor_cedial/` (M16 es de `T-029`), las páginas, `portal/`, `docs/RESUMEN_PROYECTO.md`, `docs/basic_specs/`, y cualquier fichero que no esté en la lista anterior
 
 ## Fuentes que debe leer

@@ -1,75 +1,34 @@
 """El formulari recull el software comercial com a la branca de l’equip, amb la integració web de main (T-030).
 
-Node obre `formulari/index.html` amb el DOM mínim (`tests/dom_minim.js`), hi fa el que faria la persona
-sol·licitant i llegeix el que el formulari lliuraria: el que descarrega i el que el lloc posa a la carpeta
-`formulari/` (`CEDIAL_FORMULARI_CONTRACT.data`). Després el torna a carregar, com quan s’obre l’expedient desat.
+Node obre `formulari/index.html` amb el DOM mínim, hi fa el que faria la persona sol·licitant i llegeix el que el
+formulari lliuraria: el que descarrega i el que el lloc posa a la carpeta `formulari/`
+(`CEDIAL_FORMULARI_CONTRACT.data`). Després el torna a carregar, com quan s’obre l’expedient desat.
 """
 
-import html
-import json
-import re
-import subprocess
 import unittest
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-FORM = 'formulari/index.html'
-DOM = ROOT / 'tests' / 'dom_minim.js'
-
-# Només per a la prova: dos botons que escriuen a la pàgina el que el formulari lliura, abans i després de tornar-lo
-# a carregar amb el que havia lliurat.
-SONDA = '''
-<button type="button" id="prova-lliura">Lliura</button><pre id="prova-sortida"></pre>
-<button type="button" id="prova-recarrega">Recarrega</button><pre id="prova-recarregat"></pre>
-<script>
-  const contracte = window.CEDIAL_FORMULARI_CONTRACT;
-  document.getElementById('prova-lliura').addEventListener('click', () => {
-    document.getElementById('prova-sortida').textContent = JSON.stringify(contracte.data());
-  });
-  document.getElementById('prova-recarrega').addEventListener('click', () => {
-    const lliurat = JSON.parse(document.getElementById('prova-sortida').textContent);
-    const noAplicades = contracte.load(lliurat);
-    document.getElementById('prova-recarregat').textContent = JSON.stringify({noAplicades, dades: contracte.data()});
-  });
-</script>
-'''
+from tests.formulari_al_dom import FORM, ROOT, escriu, obre, ordre, tria
 
 COMERCIAL = [
-    {'escriu': '[name="tipus_software"][value="software_comercialitzat_codi_obert"]'},
-    {'escriu': '[name="tipus_peticio_comercial"]', 'valor': 'avaluacio_solucio_comercial_previa_desplegament'},
-    {'escriu': '[name="solucio"]', 'valor': 'Programari sintètic de prova'},
-    {'escriu': '[name="versio"]', 'valor': '2.1'},
-    {'escriu': '[name="nom_fabricant"]', 'valor': 'Fabricant sintètic'},
-    {'escriu': '[name="ambit_principal_utilitzacio"][value="assistencia"]'},
-    {'escriu': '[name="annex_i_ai_act"][value="false"]'},
-    {'escriu': '[name="annex_iii_ai_act"][value="true"]'},
-    {'escriu': '[name="identificador_producte_annex_iii"]', 'valor': 'ID-SINTETIC-1'},
-    {'clic': '#prova-lliura'},
-    {'clic': '#prova-recarrega'},
+    tria('tipus_software', 'software_comercialitzat_codi_obert'),
+    escriu('tipus_peticio_comercial', 'avaluacio_solucio_comercial_previa_desplegament'),
+    escriu('solucio', 'Programari sintètic de prova'),
+    escriu('versio', '2.1'),
+    escriu('nom_fabricant', 'Fabricant sintètic'),
+    tria('ambit_principal_utilitzacio', 'assistencia'),
+    tria('annex_i_ai_act', 'false'),
+    tria('annex_iii_ai_act', 'true'),
+    escriu('identificador_producte_annex_iii', 'ID-SINTETIC-1'),
+    *ordre('recarrega'),
 ]
-
-
-def obre(accions):
-    """La pàgina amb la sonda, després de les accions: (lliurat, recarregat, informe del DOM mínim)."""
-    pagina = (ROOT / FORM).read_text(encoding='utf-8').replace('</body>', SONDA + '</body>')
-    entrada = {'html': pagina, 'pagina': FORM, 'arrel': str(ROOT), 'accions': accions}
-    acabat = subprocess.run(
-        ['node', str(DOM)], cwd=ROOT, input=json.dumps(entrada), capture_output=True, text=True,
-        encoding='utf-8', timeout=120, check=True,
-    )
-    informe = json.loads(acabat.stdout)
-
-    def pre(ident):
-        trobat = re.search(r'<pre id="%s">(.*?)</pre>' % ident, informe['html'], re.S)
-        return json.loads(html.unescape(trobat.group(1))) if trobat and trobat.group(1) else None
-
-    return pre('prova-sortida'), pre('prova-recarregat'), informe
 
 
 class FormulariComercialTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.lliurat, cls.recarregat, cls.informe = obre(COMERCIAL)
+        (resultat,), cls.informe = obre(COMERCIAL)
+        cls.recarregat = resultat.get('ok') or {}
+        cls.lliurat = cls.recarregat.get('lliurat') or {}
 
     def test_the_page_runs_without_errors_in_the_minimal_dom(self):
         self.assertEqual({clau: self.informe[clau] for clau in ('errors', 'mancances')}, {'errors': [], 'mancances': []})

@@ -7,6 +7,14 @@
   <title>CEDIAL · Preparació d'expedient</title>
   <style>
     :root { --ink:#141b3a; --muted:#5e6b7e; --line:#dce3ea; --paper:#fff; --wash:#f7f9fb; --brand:#34506e; --brand-dark:#263d57; --warning:#c0185a; --warning-bg:#fbeff4; --focus:#dfe3f7; --ample:1080px; }
+    /* La paleta de la branca de l’equip, amb els colors de la identitat del Clínic (marca/clinic.css). */
+    :root {
+      --blue-main:#34506e; --blue-1:#263d57; --blue-2:#5b62c0; --blue-3:#c5cfda;
+      --green-main:#8dc971; --green-1:#3f7d2b; --green-2:#d5e8cb;
+      --red-main:#c0185a; --red-1:#c0185a; --red-2:#efc3d5;
+      --yellow-main:#c0185a; --yellow-1:#c0185a; --yellow-2:#efc3d5;
+      --cyan-main:#8dc971; --cyan-1:#5b62c0; --cyan-2:#b9c2ee;
+    }
     * { box-sizing:border-box; }
     body { margin:0; color:var(--ink); background:var(--wash); font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
     header { background:var(--paper); padding:2rem max(1.2rem,calc((100vw - 1080px)/2)) 2.1rem; }
@@ -14,36 +22,98 @@
     header p { max-width:760px; margin:.55rem 0 0; }
     main { max-width:1080px; padding:1.5rem 1.2rem 4rem; margin:auto; }
     .notice { margin:1.3rem 0; padding:1rem 1.1rem; border-left:4px solid var(--warning); border-radius:4px; background:var(--warning-bg); }
+    button, input, select, textarea { font-family:inherit; }
+    .certificate-notice { margin:.55rem 0 0; padding:.5rem .7rem; font-size:.86rem; line-height:1.35; }
+    main > aside.notice { margin-top:.65rem; padding:.7rem .9rem; font-size:.9rem; }
+    .workflow-commercial-ce > .success-callout, .workflow-commercial-annex-iii > .notice, .workflow-commercial-annex-iii > .success-callout { margin:1rem 1.25rem; padding:.5rem .7rem; font-size:.86rem; line-height:1.35; }
+    .workflow-commercial-annex-iii .certificate-notice { padding:.5rem .7rem; font-size:.86rem; line-height:1.35; }
+    .success-callout { margin:1rem 1.25rem; padding:.7rem .9rem; border-left:4px solid var(--green-1); border-radius:4px; background:#eff9ec; color:var(--brand-dark); font-size:.9rem; }
     .toolbar { display:flex; flex-wrap:wrap; gap:.65rem; align-items:center; margin:1.15rem 0; }
+    .toolbar > button, .toolbar > .file-button { flex:1 1 0; min-width:160px; min-height:2.45rem; padding:.45rem .65rem; font-size:.92rem; display:inline-flex; align-items:center; justify-content:center; text-align:center; }
+    .toolbar > .save-status { flex:0 0 100%; width:100%; }
     button, .file-button { border:0; border-radius:6px; background:var(--brand); color:white; padding:.62rem .9rem; font:inherit; font-weight:650; cursor:pointer; }
-    button:hover, .file-button:hover { background:var(--brand-dark); }
-    button.secondary { color:var(--brand-dark); background:white; border:1px solid var(--brand); }
+    button:hover, .file-button:hover { background:var(--blue-1); }
+    button.secondary { color:var(--brand-dark); background:white; border:1px solid var(--blue-1); }
     .file-button input { display:none; }
     .save-status { color:var(--muted); font-size:.9rem; }
-    .progress { display:grid; grid-template-columns:repeat(10,1fr); gap:.45rem; margin:1.2rem 0; }
-    .progress a { text-decoration:none; text-align:center; padding:.45rem .2rem; border:1px solid var(--line); border-radius:6px; color:var(--muted); background:#fff; font-size:.88rem; }
-    .progress a:hover { border-color:var(--brand); color:var(--brand-dark); }
+    .progress { display:flex; flex-wrap:wrap; gap:.45rem; margin:1.2rem 0; }
+    .progress a { flex:0 1 150px; min-width:125px; text-decoration:none; text-align:left; padding:.45rem .55rem; border:1px solid var(--line); border-radius:6px; color:var(--blue-1); background:#fff; font-size:.88rem; font-weight:700; }
+    .progress .nav-number { display:none; }
+    .progress a:hover { border-color:var(--cyan-main); color:var(--brand-dark); }
     section, details { scroll-margin-top:1rem; background:var(--paper); border:1px solid var(--line); border-radius:9px; margin:1rem 0; }
     section > h2, section > .intro { margin-left:1.25rem; margin-right:1.25rem; }
     h2 { font-size:1.32rem; margin-top:1.3rem; }
     .intro { color:var(--muted); margin-bottom:1.2rem; }
     .field-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; padding:0 1.25rem 1.25rem; }
     .field-grid .wide { grid-column:1/-1; }
+    .company-contacts-list { display:grid; gap:.8rem; margin-top:.8rem; }
+    .company-contact { position:relative; padding:2.4rem .85rem .85rem; border:1px solid var(--line); border-radius:7px; background:#fbfdff; }
+    .company-contact-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.8rem; }
+    .company-contact label { font-weight:650; }
+    .company-contact input { font-weight:400; }
+    .company-contact-remove { position:absolute; top:.35rem; right:.55rem; width:auto; height:auto; margin:0; padding:.05rem .2rem; border:0; border-radius:0; background:transparent; color:var(--red-1); font-size:1.45rem; font-weight:400; line-height:1; }
+    button.secondary.company-contact-remove, button.secondary.company-contact-remove:hover, button.secondary.company-contact-remove:focus { border:0; background:transparent; color:var(--red-1); outline:none; box-shadow:none; }
+    .company-contact-actions { display:flex; align-items:center; justify-content:flex-end; gap:.75rem; margin-top:.8rem; }
+    .document-flag { display:flex; align-items:center; gap:.45rem; font-weight:400; }
+    .document-flag input { width:auto; min-height:auto; }
+    .info-button { display:inline-flex; align-items:center; justify-content:center; width:1.15rem; height:1.15rem; margin-left:.35rem; border-radius:50%; background:var(--cyan-1); color:#fff; font-size:.78rem; font-weight:800; text-decoration:none; vertical-align:middle; }
+    .info-button:hover { background:var(--blue-1); color:#fff; }
+    .economic-agents-list { display:grid; gap:.8rem; margin-top:.8rem; }
+    .economic-agents { margin:0 1.25rem 1.25rem; }
+    .economic-agents > .form-subtitle { margin-left:0; margin-right:0; }
+    .economic-agent { position:relative; padding:2.4rem .85rem .85rem; border:1px solid var(--line); border-radius:7px; background:#fbfdff; }
+    .economic-agent-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.8rem; }
+    .economic-agent label { font-weight:650; }
+    .economic-agent input, .economic-agent select { font-weight:400; }
+    .economic-agent-remove { position:absolute; top:.35rem; right:.55rem; width:auto; height:auto; margin:0; padding:.05rem .2rem; border:0; border-radius:0; background:transparent; color:var(--red-1); font-size:1.45rem; font-weight:400; line-height:1; }
+    button.secondary.economic-agent-remove, button.secondary.economic-agent-remove:hover, button.secondary.economic-agent-remove:focus { border:0; background:transparent; color:var(--red-1); outline:none; box-shadow:none; }
+    .economic-agents-actions { display:flex; align-items:center; justify-content:flex-end; gap:.75rem; margin-top:.8rem; }
+    .other-documents { margin:1.25rem; }
+    .other-documents-list { display:grid; gap:.8rem; margin-top:.8rem; }
+    .other-document { position:relative; padding:1rem .85rem .85rem; border:1px solid var(--line); border-radius:7px; background:#fbfdff; }
+    .other-document-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.5fr); gap:.8rem; }
+    .other-document label { font-weight:650; }
+    .other-document input { font-weight:400; }
+    .other-document-remove { position:absolute; top:.35rem; right:.55rem; width:auto; height:auto; margin:0; padding:.05rem .2rem; border:0; border-radius:0; background:transparent; color:var(--red-1); font-size:1.45rem; font-weight:400; line-height:1; }
+    button.secondary.other-document-remove, button.secondary.other-document-remove:hover, button.secondary.other-document-remove:focus { border:0; background:transparent; color:var(--red-1); outline:none; box-shadow:none; }
+    .other-documents-actions { display:flex; justify-content:flex-end; margin-top:.8rem; }
+    .company-contact-actions button, .economic-agents-actions button, .other-documents-actions button { min-height:2.2rem; padding:.42rem .7rem; font-size:.9rem; }
+    .form-subtitle { grid-column:1/-1; margin:.35rem 0 -.2rem; padding-top:.85rem; border-top:2px solid var(--green-main); color:var(--brand-dark); font-size:1.05rem; }
+    .product-documentation > .form-subtitle { margin:.9rem 1.25rem .25rem; padding:.15rem 0 .15rem .7rem; border-top:0; border-left:0; }
+    .basic-radio { display:flex; gap:1rem; align-items:center; min-height:2.6rem; flex-wrap:nowrap; }
+    .basic-radio label { display:flex; align-items:center; gap:.35rem; margin:0; font-weight:400; }
+    .basic-radio input { width:auto; min-height:auto; }
     label { display:block; font-weight:650; margin-bottom:.35rem; }
     label .optional { color:var(--muted); font-weight:400; }
     input, select, textarea { width:100%; min-height:2.6rem; border:1px solid #c5cfda; border-radius:5px; padding:.58rem .65rem; font:inherit; color:inherit; background:white; }
+    input::placeholder, textarea::placeholder, select:invalid { font-size:.86em; font-style:italic; line-height:1.25; }
+    input[readonly] { background:#edf3f9; color:var(--muted); }
     textarea { min-height:6.5rem; resize:vertical; }
     input:focus,select:focus,textarea:focus,button:focus { outline:3px solid var(--focus); outline-offset:1px; border-color:var(--brand); }
+    input[type="email"]:invalid:not(:placeholder-shown) { border-color:var(--red-1); }
     .hint { color:var(--muted); font-size:.87rem; margin:.25rem 0 0; }
     .question-help { margin:.55rem 0 .2rem; border:1px solid #dce3ea; border-radius:6px; background:#f7f9fb; }
     .question-help summary { cursor:pointer; padding:.45rem .65rem; color:var(--brand-dark); font-weight:650; font-size:.9rem; }
     .question-help .help-body { padding:.15rem .7rem .7rem; color:var(--muted); font-size:.9rem; }
     .question-help p { margin:.45rem 0 0; }
+    .annex-i-help { margin:.55rem 0 .2rem; border:1px solid var(--cyan-2); border-radius:6px; background:#f1fcfd; }
+    .annex-i-help summary { cursor:pointer; padding:.45rem .65rem; color:var(--brand-dark); font-weight:650; font-size:.9rem; }
+    .annex-i-help .help-body { padding:.15rem .7rem .7rem; color:var(--ink); font-size:.9rem; font-weight:400; line-height:1.45; }
+    .annex-i-help p { margin:.45rem 0 0; }
+    .annex-i-help ul { margin:.5rem 0 0; padding-left:1.25rem; }
+    .annex-i-help li + li { margin-top:.5rem; }
+    .certificate-criteria-help { margin:.55rem 0 0; padding:.55rem .7rem; border:1px solid var(--yellow-main); border-left:4px solid var(--yellow-main); border-radius:5px; background:var(--warning-bg); color:#4d3a08; }
+    .certificate-criteria-help summary { padding:0; border-left:0; color:#4d3a08; font-weight:400; font-size:.9rem; line-height:1.35; }
+    .certificate-criteria-help summary::before { content:"▶"; width:auto; margin-right:.45rem; color:#4d3a08; font-size:.9rem; }
+    .certificate-criteria-help[open] > summary::before { content:"▼"; }
+    .certificate-criteria-help .help-body { padding:.4rem 0 0; font-size:.86rem; line-height:1.35; }
+    .certificate-criteria-help p { margin:0; }
     details > summary { padding:1rem 1.2rem; font-weight:750; cursor:pointer; list-style:none; }
     details > summary::-webkit-details-marker { display:none; }
     details > summary::before { content:"+"; display:inline-block; width:1.45rem; color:var(--brand); font-size:1.25rem; }
     details[open] > summary::before { content:"−"; }
     .module-note { margin:0 1.25rem 1.15rem; color:var(--muted); }
+    section > h2, details > summary { color:var(--blue-1); border-left:4px solid var(--cyan-main); padding-left:.7rem; }
     .questions { padding:0 1.25rem 1.25rem; }
     .question { border-top:1px solid var(--line); padding:1.1rem 0 1.25rem; }
     .question:first-child { border-top:0; }
@@ -52,6 +122,7 @@
     .choices { display:flex; flex-wrap:wrap; gap:.45rem .9rem; margin:.55rem 0; }
     .choices label { display:flex; align-items:center; gap:.35rem; font-weight:400; margin:0; }
     .choices input { width:auto; min-height:0; }
+    input[type="radio"], input[type="checkbox"] { accent-color:var(--blue-1); }
     .evidence { margin-top:.65rem; }
     .evidence input { min-height:2.25rem; }
     .screen-matrix { margin:.8rem 0 0; border:1px solid #dce3ea; background:#fbfcfd; }
@@ -73,7 +144,10 @@
     .summary-box { margin:1.25rem; padding:1rem; border-radius:6px; background:#eef1f5; }
     .summary-box ul { margin:.3rem 0 0; padding-left:1.2rem; }
     footer { color:var(--muted); font-size:.9rem; margin-top:2rem; }
-    @media (max-width:680px) { .field-grid,.review-grid,.screen-row-grid { grid-template-columns:1fr; } .progress { grid-template-columns:repeat(2,1fr); } }
+    @media (max-width:680px) { .field-grid,.review-grid,.screen-row-grid { grid-template-columns:1fr; } .progress a { flex-basis:135px; } }
+    @media (max-width:680px) { .company-contact-grid { grid-template-columns:1fr; } }
+    @media (max-width:680px) { .economic-agent-grid { grid-template-columns:1fr; } }
+    @media (max-width:680px) { .other-document-grid { grid-template-columns:1fr; } }
     @media print { body { background:#fff; font-size:11pt; } header { background:#fff; color:#000; padding:0 0 1rem; } header p { color:#333; } .toolbar,.progress,.notice,footer,.evidence,.review,.module-note { display:none!important; } details { border:0; break-inside:avoid; } details:not([open]) { display:block; } details:not([open]) .questions { display:none; } section { border:0; } }
     .portal-link{margin:0 0 .8rem;font-size:.9rem}
   </style>
@@ -100,78 +174,220 @@
       <span class="save-status" id="save-status" aria-live="polite"></span>
     </div>
     <nav class="progress" aria-label="Seccions del formulari">
-      <a href="#identificacio">1. Expedient</a><a href="#m05">2. Producte sanitari</a><a href="#m06">3. Classe</a><a href="#m07">4. Via</a><a href="#m08">5. Sistema d’IA</a><a href="#m09">6. Àmbit AI Act</a><a href="#m10">7. Prohibicions</a><a href="#m11">8. Alt risc: producte</a><a href="#m12">9. Alt risc: ús</a><a href="#m13">10. Transparència</a>
+      <a href="#identificacio"><span class="nav-number" aria-hidden="true">1.</span>Expedient</a><a class="workflow-regulatory-link" href="#m05"><span class="nav-number" aria-hidden="true">2.</span>Producte sanitari</a><a class="workflow-regulatory-link" href="#m06"><span class="nav-number" aria-hidden="true">3.</span>Classe</a><a class="workflow-regulatory-link" href="#m07"><span class="nav-number" aria-hidden="true">4.</span>Via</a><a class="workflow-regulatory-link" href="#m08"><span class="nav-number" aria-hidden="true">5.</span>Sistema d’IA</a><a class="workflow-regulatory-link" href="#m09"><span class="nav-number" aria-hidden="true">6.</span>Àmbit AI Act</a><a class="workflow-regulatory-link" href="#m10"><span class="nav-number" aria-hidden="true">7.</span>Prohibicions</a><a class="workflow-regulatory-link" href="#m11"><span class="nav-number" aria-hidden="true">8.</span>Alt risc: producte</a><a class="workflow-regulatory-link" href="#m12"><span class="nav-number" aria-hidden="true">9.</span>Alt risc: ús</a><a class="workflow-regulatory-link" href="#m13"><span class="nav-number" aria-hidden="true">10.</span>Transparència</a><a class="workflow-commercial-link hidden" href="#software-comercialitzat">Software comercialitzat o codi obert</a><a class="workflow-commercial-ce-link hidden" href="#software-comercial-marcado-ce">Software comercial - Annex I</a><a class="workflow-commercial-annex-iii-link hidden" href="#software-comercial-annex-iii">Software comercial - Annex III</a>
+      <a class="workflow-commercial-info-link hidden" href="#software-commercial-info">Més informació sobre el software</a>
     </nav>
 
     <form id="cedial-form" novalidate>
       <section id="identificacio">
-        <h2>1. Identificació de l’expedient</h2>
+        <h2>Identificació de l’expedient</h2>
         <p class="intro">Delimita una unitat concreta: solució, versió, funció, finalitat i context d’ús. Si hi ha funcions diferents, prepara un expedient per a cada unitat.</p>
         <div class="field-grid" id="basic-fields"></div>
       </section>
 
-      <details id="m05" open>
-        <summary>2. M05 · El software és un producte sanitari MDR?</summary>
+      <details id="m05" class="workflow-regulatory" open>
+        <summary>M05 · El software és un producte sanitari MDR?</summary>
         <p class="module-note">Explica la finalitat prevista i l’ús. El text lliure ajuda a un revisor: no genera una conclusió automàtica.</p>
         <div class="questions" id="m05-questions"></div>
       </details>
 
-      <details id="m06">
-        <summary>3. M06 · Quina classe podria tenir?</summary>
+      <details id="m06" class="workflow-regulatory">
+        <summary>M06 · Quina classe podria tenir?</summary>
         <p class="module-note">Aquesta eina només avalua software dins l’àmbit MDR. Els casos fora d’aquest abast requereixen una revisió reguladora externa.</p>
         <div class="questions" id="m06-questions"></div>
       </details>
 
-      <details id="m07">
-        <summary>4. M07 · Via reguladora i ús intern</summary>
+      <details id="m07" class="workflow-regulatory">
+        <summary>M07 · Via reguladora i ús intern</summary>
         <p class="module-note">La via <em>in house</em> només es pot sustentar amb totes les condicions aplicables revisades. Recerca, derogacions i altres vies especials s’han de revisar específicament.</p>
         <div class="questions" id="m07-questions"></div>
       </details>
 
-      <details id="m08">
-        <summary>5. M08 · És un sistema d’IA? Quins models integra?</summary>
+      <details id="m08" class="workflow-regulatory">
+        <summary>M08 · És un sistema d’IA? Quins models integra?</summary>
         <p class="module-note">Descriu la unitat concreta i el seu funcionament. La resposta no decideix l’àmbit, el risc ni les obligacions de l’AI Act: aquestes qüestions corresponen a mòduls posteriors.</p>
         <div class="questions" id="m08-questions"></div>
       </details>
 
-      <details id="m09">
-        <summary>6. M09 · L’AI Act s’aplica a aquest ús?</summary>
+      <details id="m09" class="workflow-regulatory">
+        <summary>M09 · L’AI Act s’aplica a aquest ús?</summary>
         <p class="module-note">Documenta el territori, els actors i possibles exclusions. Recerca, pilot o codi obert no són exclusions automàtiques; el risc i les obligacions s’avaluaran després.</p>
         <div class="questions" id="m09-questions"></div>
       </details>
-      <details id="m10">
-        <summary>7. M10 · Cribratge de pràctiques prohibides</summary>
+      <details id="m10" class="workflow-regulatory">
+        <summary>M10 · Cribratge de pràctiques prohibides</summary>
         <p class="module-note">Aquesta secció identifica indicis perquè siguin revisats. No decideix una infracció ni una autorització.</p>
         <div class="questions" id="m10-questions"></div>
       </details>
-      <details id="m11">
-        <summary>8. M11 · Alt risc per via de producte</summary>
+      <details id="m11" class="workflow-regulatory">
+        <summary>M11 · Alt risc per via de producte</summary>
         <p class="module-note">Documenta les dues condicions acumulatives de l’article 6(1): producte o component de seguretat cobert i avaluació de conformitat per tercer. La conclusió continua sent un resultat de prova pendent d’aprovació.</p>
         <div class="questions" id="m11-questions"></div>
       </details>
-      <details id="m12">
-        <summary>9. M12 · Alt risc per via de cas d’ús</summary>
+      <details id="m12" class="workflow-regulatory">
+        <summary>M12 · Alt risc per via de cas d’ús</summary>
         <p class="module-note">Identifica el punt concret de l’annex III. Si s’al·lega el filtre de l’article 6(3), cal una revisió experta: aquest formulari no el resol automàticament.</p>
         <div class="questions" id="m12-questions"></div>
       </details>
-      <details id="m13">
-        <summary>10. M13 · Transparència i models GPAI</summary>
+      <details id="m13" class="workflow-regulatory">
+        <summary>M13 · Transparència i models GPAI</summary>
         <p class="module-note">Documenta possibles disparadors de transparència i models GPAI. Les respostes no determinen el rol jurídic, una obligació concreta ni un risc sistèmic.</p>
         <div class="questions" id="m13-questions"></div>
       </details>
 
+      <section id="software-comercialitzat" class="workflow-commercial hidden">
+        <h2>Software comercialitzat o codi obert</h2>
+        <p class="module-note">Informació bàsica del software comercialitzat o de codi obert.</p>
+        <div class="field-grid" id="commercial-fields"></div>
+      </section>
+
+      <section id="software-comercial-marcado-ce" class="workflow-commercial-ce hidden">
+        <h2>Software comercial - Annex I</h2>
+        <aside class="success-callout" role="note">La informació relacionada amb el producte es pot sol·licitar a la persona de contacte de l’empresa fabricant.</aside>
+        <div class="product-documentation">
+          <div id="udi-di">
+            <div class="field-grid" id="udi-fields"></div>
+          </div>
+          <div class="field-grid">
+            <div class="wide">
+              <label for="declaracio_conformitat">DECLARACIÓ UE DE CONFORMITAT <span aria-hidden="true">*</span></label>
+              <input id="declaracio_conformitat" name="declaracio_conformitat" type="file" required>
+              <p class="hint" id="declaracio-conformitat-hint">Seleccioneu la declaració UE de conformitat.</p>
+            </div>
+            <div class="wide">
+              <label for="certificat_ce_organisme_notificat">CERTIFICAT DE L’ORGANISME NOTIFICAT</label>
+              <input id="certificat_ce_organisme_notificat" name="certificat_ce_organisme_notificat" type="file">
+              <p class="hint">Seleccioneu el certificat de l’organisme notificat.</p>
+              <details class="certificate-criteria-help">
+                <summary>Quan és <strong>OBLIGATORI</strong> el certificat de l’organisme notificat?</summary>
+                <div class="help-body"><p>Per als productes MDR de classe IIa, IIb o III i els productes IVDR de classe B, C o D, és obligatòria la intervenció d’un organisme notificat. També és necessària en determinats productes MDR de classe I (estèrils, amb funció de mesura o instruments quirúrgics reutilitzables) i IVDR de classe A (estèrils). En aquests casos, cal aportar el certificat aplicable emès per l’organisme notificat.</p></div>
+              </details>
+            </div>
+            <div class="wide">
+              <label for="instruccions_us">INSTRUCCIONS D’ÚS <span aria-hidden="true">*</span></label>
+              <input id="instruccions_us" name="instruccions_us" type="file" required>
+              <p class="hint">Seleccioneu el document d’instruccions d’ús.</p>
+            </div>
+          </div>
+        </div>
+        <div id="economic-agents" class="economic-agents">
+          <h3 class="form-subtitle">Agents econòmics</h3>
+          <p class="hint">Afegiu tots els agents econòmics que participen en la comercialització del producte.</p>
+          <div class="economic-agents-list" id="economic-agents-list"></div>
+          <div class="economic-agents-actions"><button type="button" class="secondary" id="add-economic-agent">Afegeix un agent econòmic</button></div>
+        </div>
+        <div id="research-documents" class="field-grid hidden">
+          <div class="wide"><h3 class="form-subtitle">Documentació del CEIm</h3></div>
+          <div class="wide">
+            <label class="document-flag"><input id="dictamen_ceim_pendent" name="dictamen_ceim_pendent" type="checkbox"> El protocol del CEIm s’ha enviat però encara no disposem del dictamen.</label>
+          </div>
+          <div class="wide">
+            <label for="protocol_ceim">PROTOCOL DEL CEIm</label>
+            <input id="protocol_ceim" name="protocol_ceim" type="file">
+            <p class="hint">Seleccioneu el protocol del CEIm.</p>
+          </div>
+          <div class="wide">
+            <label for="dictamen_ceim">DICTAMEN DEL CEIm</label>
+            <input id="dictamen_ceim" name="dictamen_ceim" type="file">
+            <p class="hint">Seleccioneu el dictamen del CEIm.</p>
+          </div>
+        </div>
+        <div id="other-documents" class="other-documents">
+          <h3 class="form-subtitle">Altres documents</h3>
+          <p class="hint">Opcional. Podeu afegir fins a 3 documents addicionals.</p>
+          <div class="other-documents-list" id="other-documents-list"></div>
+          <div class="other-documents-actions"><button type="button" class="secondary" id="add-other-document">Afegeix un document</button></div>
+        </div>
+      </section>
+
+      <section id="software-comercial-annex-iii" class="workflow-commercial-annex-iii hidden">
+        <h2>Software comercial - Annex III</h2>
+        <aside class="notice" role="note">Annex III (article 6.2 del Reglament (UE) 2024/1689) són aplicables a partir del 2 de desembre de 2027.</aside>
+        <aside class="success-callout" role="note">La informació relacionada amb el producte es pot sol·licitar a la persona de contacte de l’empresa fabricant.</aside>
+        <div class="product-documentation">
+          <div id="udi-di-annex-iii">
+            <div class="field-grid" id="udi-fields-annex-iii"></div>
+          </div>
+          <div class="field-grid">
+            <div class="wide">
+              <label for="declaracio_conformitat_annex_iii">DECLARATION OF CONFORMITY</label>
+              <input id="declaracio_conformitat_annex_iii" name="declaracio_conformitat_annex_iii" type="file">
+              <p class="hint">Seleccioneu el document de declaració de conformitat.</p>
+            </div>
+            <div class="wide">
+              <label for="certificat_ce_organisme_notificat_annex_iii">CERTIFICAT DE L’ORGANISME NOTIFICAT</label>
+              <input id="certificat_ce_organisme_notificat_annex_iii" name="certificat_ce_organisme_notificat_annex_iii" type="file">
+              <p class="hint">Seleccioneu el certificat de l’organisme notificat, si escau.</p>
+              <aside class="notice certificate-notice" role="note">Aquest certificat pot ser necessari per als sistemes biomètrics (annex III, punt 1, del Reglament (UE) 2024/1689).</aside>
+            </div>
+            <div class="wide">
+              <label for="instruccions_us_annex_iii">INSTRUCCIONS D’ÚS</label>
+              <input id="instruccions_us_annex_iii" name="instruccions_us_annex_iii" type="file">
+              <p class="hint">Seleccioneu el document d’instruccions d’ús.</p>
+            </div>
+          </div>
+        </div>
+        <div id="economic-agents-annex-iii" class="economic-agents">
+          <h3 class="form-subtitle">Agents econòmics</h3>
+          <p class="hint">Afegiu tots els agents econòmics que participen en la comercialització del producte.</p>
+          <div class="economic-agents-list" id="economic-agents-annex-iii-list"></div>
+          <div class="economic-agents-actions"><button type="button" class="secondary" id="add-economic-agent-annex-iii">Afegeix un agent econòmic</button></div>
+        </div>
+        <div id="research-documents-annex-iii" class="field-grid hidden">
+          <div class="wide"><h3 class="form-subtitle">Documentació del CEIm</h3></div>
+          <div class="wide">
+            <label class="document-flag"><input id="dictamen_ceim_pendent_annex_iii" name="dictamen_ceim_pendent_annex_iii" type="checkbox"> El protocol del CEIm s’ha enviat però encara no disposem del dictamen.</label>
+          </div>
+          <div class="wide">
+            <label for="protocol_ceim_annex_iii">PROTOCOL DEL CEIm</label>
+            <input id="protocol_ceim_annex_iii" name="protocol_ceim_annex_iii" type="file">
+            <p class="hint">Seleccioneu el protocol del CEIm.</p>
+          </div>
+          <div class="wide">
+            <label for="dictamen_ceim_annex_iii">DICTAMEN DEL CEIm</label>
+            <input id="dictamen_ceim_annex_iii" name="dictamen_ceim_annex_iii" type="file">
+            <p class="hint">Seleccioneu el dictamen del CEIm.</p>
+          </div>
+        </div>
+        <div id="other-documents-annex-iii" class="other-documents">
+          <h3 class="form-subtitle">Altres documents</h3>
+          <p class="hint">Opcional. Podeu afegir fins a 3 documents addicionals.</p>
+          <div class="other-documents-list" id="other-documents-annex-iii-list"></div>
+          <div class="other-documents-actions"><button type="button" class="secondary" id="add-other-document-annex-iii">Afegeix un document</button></div>
+        </div>
+      </section>
+
+      <section id="software-commercial-info" class="workflow-commercial-info hidden">
+        <h2>Més informació sobre el software</h2>
+        <div id="research-documents-software-info" class="field-grid hidden">
+          <div class="wide"><h3 class="form-subtitle">Documentació del CEIm</h3></div>
+          <div class="wide">
+            <label class="document-flag"><input id="dictamen_ceim_pendent_software_info" name="dictamen_ceim_pendent_software_info" type="checkbox"> El protocol del CEIm s’ha enviat però encara no disposem del dictamen.</label>
+          </div>
+          <div class="wide">
+            <label for="protocol_ceim_software_info">PROTOCOL DEL CEIm</label>
+            <input id="protocol_ceim_software_info" name="protocol_ceim_software_info" type="file">
+            <p class="hint">Seleccioneu el protocol del CEIm.</p>
+          </div>
+          <div class="wide">
+            <label for="dictamen_ceim_software_info">DICTAMEN DEL CEIm</label>
+            <input id="dictamen_ceim_software_info" name="dictamen_ceim_software_info" type="file">
+            <p class="hint">Seleccioneu el dictamen del CEIm.</p>
+          </div>
+        </div>
+        <div id="other-documents-software-info" class="other-documents">
+          <h3 class="form-subtitle">Altres documents</h3>
+          <p class="hint">Opcional. Podeu afegir fins a 3 documents addicionals.</p>
+          <div class="other-documents-list" id="other-documents-software-info-list"></div>
+          <div class="other-documents-actions"><button type="button" class="secondary" id="add-other-document-software-info">Afegeix un document</button></div>
+        </div>
+      </section>
+
       <section id="final">
-        <h2>11. Compleció i següent pas</h2>
+        <h2>Compleció i següent pas</h2>
         <div class="summary-box" id="summary" aria-live="polite"></div>
         <div class="field-grid">
           <div class="wide"><label for="notes">Notes per al revisor <span class="optional">(opcional)</span></label><textarea id="notes" name="notes" placeholder="Dubtes, documents pendents, canvis previstos o informació que cal contrastar."></textarea></div>
-        </div>
-        <div class="review">
-          <p>La revisió és una fase separada. Per defecte totes les respostes exportades són declaracions del sol·licitant.</p>
-          <div class="review-grid">
-            <div><label for="reviewer">Revisor/a <span class="optional">(només quan s’hagi fet la revisió)</span></label><input id="reviewer" name="revisor" autocomplete="name"></div>
-            <div><label for="review-date">Data de revisió</label><input id="review-date" name="data_revisio" type="date"></div>
-          </div>
         </div>
       </section>
     </form>
@@ -181,12 +397,127 @@
   <script src="../revisor/m06-cribratge.js"></script>
   <script>
   (() => {
+    const unitatOptions = [
+      "Àrea d'atenció a la Ciutadania",
+      'Àrea del Medicament',
+      'Àrea Quirúrgica',
+      'Centre Diagnòstic Biomèdic',
+      'Centre Diagnòstic per a la Imatge',
+      'Direcció Assistencial',
+      'Direcció Estratègia i Planificació',
+      'Direcció Infermera',
+      'Direcció Qualitat i Seguretat Clínica',
+      'HDOM',
+      'Institut Clínic d\'Especialitats Mèdiques i Quirúrgiques',
+      'Institut Clínic d\'Oftalmologia',
+      'Institut Clínic de Ginecologia, Obstetricia i Neonatologia',
+      'Institut Clínic de Malalties Digestives i Metabòliques',
+      'Institut del Càncer i de Malalties de la Sang',
+      'Institut Clínic de Medicina i Dermatologia',
+      'Institut Clínic de Nefrologia i Urologia',
+      'Institut Clínic de Neurociències',
+      'Institut Clínic Cirurgia Cardiovascular',
+      'Institut Clínic Respiratori',
+      'Secció de Donació i Coordinació de Trasplantament',
+      'Urgències',
+      'Altres'
+    ];
+    const serveiOptions = [
+      'Anatomia Patològica',
+      'Anestesiologia, Reanimació i Tractament del Dolor',
+      'Bioquímica i Genètica Molecular',
+      'Cardiologia',
+      'Cirurgia Cardiovascular',
+      'Cirurgia Gastrointestinal',
+      'Cirurgia General i Digestiva',
+      'Cirurgia Ortopèdica i Traumatologia',
+      'Cirurgia Plàstica i Maxil·lofacial',
+      'Cirurgia Toràcica',
+      'Dermatologia',
+      'Endocrinologia i Nutrició',
+      'Estomatologia',
+      'Farmàcia',
+      'Farmacologia Clínica',
+      'Gastroenterologia',
+      'Geriatria',
+      'Ginecologia',
+      'Hematologia',
+      'Hemoteràpia i Hemostàsia',
+      'Hepatologia',
+      'Immunologia',
+      'Informàtica Clínica',
+      'Malalties Autoimmunes Sistèmiques',
+      'Malalties Infeccioses',
+      'Medicina Interna',
+      'Medicina Materno Fetal',
+      'Medicina Nuclear',
+      'Medicina Preventiva i epidemiologia',
+      'Microbiologia',
+      'Nefrologia i Trasplantament Renal',
+      'Neonatologia',
+      'Neurocirurgia',
+      'Neurologia',
+      'Oftalmologia',
+      'Oncologia Mèdica',
+      'Oncologia Radioteràpica',
+      'Otorrinolaringologia',
+      'Pneumologia i Al·lèrgia respiratòria',
+      'Psicologia i Psiquiatria',
+      'Psicologia i Psiquiatria Infantil i Juvenil',
+      'Radiodiagnòstic',
+      'Rehabilitació',
+      'Reumatologia',
+      'Salut Internacional',
+      'Urologia',
+      'Altres'
+    ];
+    const udiFields = [
+      ['udi_di_producte','UDI-DI del producte','text','Introduïu l’UDI-DI del producte',true],
+      ['enllac_eudamed','Enllaç al registre del dispositiu a EUDAMED','url','Copieu aquí l’enllaç del registre a EUDAMED',true]
+    ];
+    const udiAnnexIIIFields = [
+      ['identificador_producte_annex_iii','Identificador del producte','text','Introduïu l’identificador del producte',false,false],
+      ['enllac_plataforma_ia_alt_risc_annex_iii','Plataforma de registre d’IA d’alt risc','url','Enllaç a la plataforma de registre d’IA d’alt risc',false,false]
+    ];
     const basic = [
-      ['expedient','Identificador d’expedient','text','Ex.: EXP-2026-001',true], ['data_avaluacio','Data de preparació','date','',true],
-      ['unitat_id','Identificador de la unitat','text','Codi intern o descriptiu',true], ['solucio','Solució','text','Nom de la solució',true],
-      ['versio','Versió','text','Versió concreta',true], ['funcio','Funció o mòdul','text','Funció exacta avaluada',true],
-      ['finalitat','Finalitat prevista','textarea','Què pretén aconseguir?',true], ['context_us','Context d’ús','textarea','Usuaris, entorn, fase i límits d’ús',true],
-      ['sollicitant','Persona o equip sol·licitant','text','',false], ['organitzacio','Organització / entitat jurídica','text','',false]
+      ['expedient','Identificador d’expedient','text','Generat automàticament',false,false,true], ['id_finestra_clinic_digital','Id Finestra Clínic Digital','text','Ex.: 12345',false,false], ['data_avaluacio','Data de preparació','date','',true],
+      ['__section__','Dades del sol·licitant','subtitle'],
+      ['nom_cognoms','Nom i cognoms','text','',true], ['correu_electronic','Correu electrònic institucional','email','',true], ['telefon','Telèfon','text','Extensió o número corporatiu',true],
+      ['unitat_id','Instituts / Direccions / Àrees','select','- Seleccioni una de les opcions -',true,true,false,unitatOptions], ['unitat_id_altres','Quina?','text','Especifiqueu Instituts / Direccions / Àrees',false,false,false],
+      ['servei','Servei','select','- Seleccioni una de les opcions -',true,true,false,serveiOptions], ['servei_altres','Quina?','text','Especifiqueu Servei',false,false,false],
+      ['responsable_clinic_funcional_es_solicitant','El/la responsable clínic/a o funcional és la persona sol·licitant?','radio','',true,false,false,[{value:'true',label:'Sí'},{value:'false',label:'No'}]],
+      ['__responsable_section__','Dades del sol·licitant','conditional-subtitle'],
+      ['responsable_nom_cognoms','Nom i cognoms','text','',true,false], ['responsable_correu_electronic','Correu electrònic institucional','email','',true,false], ['responsable_telefon','Telèfon','text','Extensió o número corporatiu',true,false],
+      ['__project_section__','Resum del projecte','subtitle'],
+      ['tipus_software','Quin tipus de software es vol avaluar?','radio','',true,false,false,[{value:'software_comercialitzat_codi_obert',label:'Software comercialitzat o codi obert'},{value:'software_desenvolupat_internament',label:'Software desenvolupat internament'},{value:'software_desenvolupat_per_tercer_us_intern',label:'Software desenvolupat per un tercer per a ús intern'}]],
+      ['titol_projecte','Títol del projecte','text','Nom curt i recognoscible de la iniciativa',true,false],
+      ['finalitat','Finalitat prevista','textarea','Descriviu breument quin problema assistencial, organitzatiu o de recerca es vol resoldre',true],
+      ['context_us','Context d’ús','textarea','Qui utilitza la solució, on i en quina fase?\nQuines dades rep i què fa amb el resultat?\nAmb quins sistemes s’hi integra?\nA qui pot afectar?\nQuins límits té: supervisió humana, ús com a suport, fase de proves o decisions excloses?',true],
+    ];
+    const commercialFields = [
+      ['tipus_peticio_comercial','Tipus de petició','select','- Seleccioni una de les opcions -',true,true,false,[
+        {value:'consulta_inicial',label:'Consulta inicial'},
+        {value:'avaluacio_solucio_comercial_previa_compra_contractacio',label:'Avaluació d’una solució comercial prèvia a la compra o contractació'},
+        {value:'avaluacio_solucio_comercial_previa_prova_pilot',label:'Avaluació d’una solució comercial prèvia a una prova pilot'},
+        {value:'avaluacio_solucio_comercial_previa_desplegament',label:'Avaluació d’una solució comercial prèvia al desplegament'},
+        {value:'avaluacio_solucio_comercial_per_recerca',label:'Avaluació d’una solució comercial per a recerca'},
+        {value:'avaluacio_solucio_codi_obert_open_source',label:'Avaluació d’una solució de codi obert (open source)'}
+      ]],
+      ['solucio','Nom de software','text','Nom de la solució',true],
+      ['versio','Versió','text','Versió concreta',true],
+      ['nom_fabricant','Nom del fabricant','text','',true],
+      ['url_oficial_producte','Enllaç oficial del producte','url','Copieu aquí l’enllaç oficial del producte',false,false],
+      ['ambit_principal_utilitzacio','En quin àmbit principal s’utilitzarà la solució?','radio','',true,false,false,[
+        {value:'assistencia',label:'Assistència'},
+        {value:'gestio_sanitaria',label:'Gestió sanitària'},
+        {value:'gestio_administrativa',label:'Gestió administrativa'},
+        {value:'salut_publica',label:'Salut pública'},
+        {value:'recerca',label:'Recerca'},
+        {value:'formacio_suport',label:'Formació / suport'}
+      ]],
+      ['annex_i_ai_act','El fabricant declara que el programari és un producte sanitari (MDR) o un producte sanitari per al diagnòstic in vitro (IVDR)?','radio','',true,false,false,[{value:'true',label:'Sí'},{value:'false',label:'No'}]],
+      ['annex_iii_ai_act','El producte analitzat està categoritzat dins de l’Annex III de l’EU AI Act?','radio','',true,false,false,[{value:'true',label:'Sí'},{value:'false',label:'No'}]],
+      ['__contact_section__','Dades de contacte del fabricant','contacts'],
     ];
     const m05 = [
       ['Q01','Identificació','Quina solució, versió i funció concreta vols avaluar?'], ['Q02','Identificació','Qui ha definit la finalitat de la solució i qui la desenvolupa o subministra?'],
@@ -304,14 +635,445 @@
     const $ = (selector, root=document) => root.querySelector(selector);
     const escape = value => String(value).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
     const basicRoot = $('#basic-fields');
-    basic.forEach(([name,label,type,placeholder,required]) => {
-      const wrapper = document.createElement('div'); if (type === 'textarea') wrapper.className = 'wide';
-      wrapper.innerHTML = `<label for="${name}">${label}${required ? ' <span aria-hidden="true">*</span>' : ' <span class="optional">(opcional)</span>'}</label>${type === 'textarea' ? `<textarea id="${name}" name="${name}" placeholder="${escape(placeholder)}"${required?' required':''}></textarea>` : `<input id="${name}" name="${name}" type="${type}" placeholder="${escape(placeholder)}"${required?' required':''}>`}`;
-      basicRoot.append(wrapper);
-    });
-    // Local calendar date (toISOString alone would give the UTC date, a day off around midnight).
-    function defaultDate() { const now=new Date(); $('#data_avaluacio').value = new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10); }
-    defaultDate();
+    const wideFields = new Set(['tipus_peticio_comercial']);
+    const numericInputFields = new Set(['id_finestra_clinic_digital','telefon','responsable_telefon']);
+    const conditionalBasicFields = {
+      unitat_id_altres:{dependsOn:'unitat_id',value:'Altres'},
+      servei_altres:{dependsOn:'servei',value:'Altres'},
+      __responsable_section__:{dependsOn:'responsable_clinic_funcional_es_solicitant',value:'false'},
+      responsable_nom_cognoms:{dependsOn:'responsable_clinic_funcional_es_solicitant',value:'false'},
+      responsable_correu_electronic:{dependsOn:'responsable_clinic_funcional_es_solicitant',value:'false'},
+      responsable_telefon:{dependsOn:'responsable_clinic_funcional_es_solicitant',value:'false'},
+      titol_projecte:{dependsOn:'tipus_software',value:['software_desenvolupat_internament','software_desenvolupat_per_tercer_us_intern']},
+      annex_iii_ai_act:{dependsOn:'annex_i_ai_act',value:'false'}
+    };
+    function renderFieldList(fields, root) {
+      fields.forEach(([name,label,type,placeholder,required,showOptional=true,readOnly=false,options=[]]) => {
+      if (type === 'contacts') {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'wide';
+        wrapper.dataset.field = name;
+        wrapper.innerHTML = `<h3 class="form-subtitle" id="company-contacts-title">${escape(label)}</h3><p class="hint" id="company-contacts-hint"></p><div class="company-contacts-list" id="company-contacts-list"></div><div class="company-contact-actions"><button type="button" class="secondary" id="add-company-contact">Afegeix un contacte</button></div>`;
+        root.append(wrapper);
+        return;
+      }
+      if (type === 'subtitle' || type === 'conditional-subtitle') {
+        const subtitle = document.createElement('h3');
+        subtitle.className = `form-subtitle${type === 'conditional-subtitle' ? ' hidden' : ''}`;
+        if (type === 'conditional-subtitle') subtitle.dataset.field = name;
+        subtitle.textContent = label;
+        root.append(subtitle);
+        return;
+      }
+      const wrapper = document.createElement('div'); if (type === 'textarea' || type === 'radio' || wideFields.has(name)) wrapper.className = 'wide';
+      const conditional = conditionalBasicFields[name];
+      if (conditional) { wrapper.classList.add('conditional-field','hidden'); wrapper.dataset.field = name; }
+      const marker = required ? ' <span aria-hidden="true">*</span>' : showOptional ? ' <span class="optional">(opcional)</span>' : '';
+      const readOnlyAttr = readOnly ? ' readonly' : '';
+      const informativeHint = readOnly ? '<p class="hint">Identificador generat automàticament pel formulari.</p>' : '';
+      const requiredAttr = required ? ' required' : '';
+      const placeholderAttr = placeholder ? ` placeholder="${escape(placeholder)}"` : '';
+      // El lloc és autocontingut: la referència és la del Reglament, sense enllaços fora del lloc.
+      const infoLink = name === 'annex_i_ai_act'
+        ? ' <span class="optional">(annex I del Reglament (UE) 2024/1689)</span>'
+        : name === 'annex_iii_ai_act'
+          ? ' <span class="optional">(annex III del Reglament (UE) 2024/1689)</span>'
+          : '';
+      const annexIHelp = name === 'annex_i_ai_act'
+        ? `<details class="annex-i-help"><summary>Com puc determinar si el programari està subjecte al MDR o a l’IVDR?</summary><div class="help-body"><p>Consulteu la finalitat prevista i la documentació del fabricant. En aquest formulari, una resposta afirmativa obre la via comercial de l’Annex I per revisar la documentació i la classificació d’IA del producte.</p><ul><li><strong>Producte sanitari (MDR, article 2.1):</strong> instrument, aparell, implant, material o software destinat pel fabricant a una finalitat mèdica —com diagnosticar, prevenir, controlar, predir o tractar una malaltia, lesió o discapacitat—, la seva acció principal del qual no s’aconsegueix per mecanismes farmacològics, immunològics o metabòlics.</li><li><strong>Producte sanitari per al diagnòstic <em>in vitro</em> (IVDR, article 2.2):</strong> producte, inclòs el software, destinat a analitzar <em>in vitro</em> mostres procedents del cos humà, com sang o teixits, per obtenir informació sobre l’estat de salut, una malaltia, la seva predisposició, la resposta a un tractament o altres característiques mèdicament rellevants.</li></ul><p class="hint">Si responeu «No», tingueu disponible la documentació que justifica que el programari queda fora de l’àmbit del MDR i de l’IVDR.</p></div></details>`
+        : '';
+      const control = type === 'textarea'
+        ? `<textarea id="${name}" name="${name}"${placeholderAttr}${requiredAttr}${readOnlyAttr}></textarea>`
+        : type === 'select'
+          ? `<select id="${name}" name="${name}"${requiredAttr}${readOnlyAttr}><option value="">${escape(placeholder)}</option>${options.map(option => { const item=typeof option==='string'?{value:option,label:option}:option; return `<option value="${escape(item.value)}">${escape(item.label)}</option>`; }).join('')}</select>`
+          : type === 'radio'
+            ? `<div class="basic-radio" role="radiogroup" aria-labelledby="l-${name}">${options.map(option => `<label><input type="radio" name="${name}" value="${escape(option.value)}"${requiredAttr}${readOnlyAttr}>${escape(option.label)}</label>`).join('')}</div>`
+          : `<input id="${name}" name="${name}" type="${type}"${placeholderAttr}${requiredAttr}${readOnlyAttr}${numericInputFields.has(name) ? ' inputmode="numeric" pattern="[0-9]*"' : ''}>`;
+      // Un grup d’opcions pren el nom de la seva etiqueta (RNF-006): l’etiqueta no apunta a cap camp.
+      const labelTarget = type === 'radio' ? `id="l-${name}"` : `for="${name}"`;
+      wrapper.innerHTML = `<label ${labelTarget}>${label}${infoLink}${marker}</label>${control}${annexIHelp}${informativeHint}`;
+      root.append(wrapper);
+      });
+    }
+    renderFieldList(udiFields, $('#udi-fields'));
+    renderFieldList(udiAnnexIIIFields, $('#udi-fields-annex-iii'));
+    renderFieldList(basic, basicRoot);
+    renderFieldList(commercialFields, $('#commercial-fields'));
+    const commercialContactRequiredTypes = ['avaluacio_solucio_comercial_previa_compra_contractacio','avaluacio_solucio_comercial_previa_prova_pilot','avaluacio_solucio_comercial_previa_desplegament','avaluacio_solucio_comercial_per_recerca'];
+    function commercialContactsRequired() { return commercialContactRequiredTypes.includes(basicValue('tipus_peticio_comercial')); }
+    function addCompanyContact(values={}) {
+      const list = $('#company-contacts-list');
+      if (!list) return;
+      const contact = document.createElement('div');
+      contact.className = 'company-contact';
+      const required = commercialContactsRequired();
+      const requiredAttr = required ? ' required' : '';
+      const requiredMarker = required ? ' <span aria-hidden="true">*</span>' : '';
+      contact.innerHTML = `<div class="company-contact-grid"><label>Nom i cognoms${requiredMarker}<input type="text" data-contact-field="nom_cognoms"${requiredAttr} value="${escape(values.nom_cognoms || '')}"></label><label>Correu electrònic${requiredMarker}<input type="email" data-contact-field="correu_electronic"${requiredAttr} value="${escape(values.correu_electronic || '')}"></label><label>Posició${requiredMarker}<input type="text" data-contact-field="posicio"${requiredAttr} value="${escape(values.posicio || '')}"></label></div><button type="button" class="secondary company-contact-remove" aria-label="Elimina aquest contacte" title="Elimina aquest contacte">×</button>`;
+      list.append(contact);
+    }
+    function companyContacts() {
+      return [...document.querySelectorAll('.company-contact')].map(contact => Object.fromEntries([...contact.querySelectorAll('[data-contact-field]')].map(field => [field.dataset.contactField, field.value.trim()]))).filter(contact => Object.values(contact).some(Boolean));
+    }
+    const economicRoleOptions = [{value:'fabricant',label:'Fabricant'},{value:'representant_autoritzat',label:'Representant autoritzat'},{value:'importador',label:'Importador'},{value:'distribuidor',label:'Distribuïdor'}];
+    const annexIIIRoleOptions = [{value:'proveidor',label:'Proveïdor'},{value:'distribuidor',label:'Distribuïdor'},{value:'importador',label:'Importador'},{value:'representant_autoritzat',label:'Representant autoritzat'},{value:'fabricant_producte',label:'Fabricant del producte'}];
+    function annexIModuleActive() { return basicValue('tipus_software') === 'software_comercialitzat_codi_obert' && basicValue('annex_i_ai_act') === 'true'; }
+    function addEconomicAgent(values={}) {
+      const list = $('#economic-agents-list');
+      if (!list) return;
+      const agent = document.createElement('div');
+      agent.className = 'economic-agent';
+      const requiredAttr = annexIModuleActive() ? ' required' : '';
+      const requiredMarker = annexIModuleActive() ? ' <span aria-hidden="true">*</span>' : '';
+      const roleOptions = economicRoleOptions.map(option => `<option value="${option.value}"${values.rol === option.value ? ' selected' : ''}>${option.label}</option>`).join('');
+      agent.innerHTML = `<div class="economic-agent-grid"><label>Actor ID/SRN${requiredMarker}<input type="text" data-economic-field="actor_id_srn" placeholder="CC-RR-000000000"${requiredAttr} value="${escape(values.actor_id_srn || '')}"></label><label>Enllaç al registre de l’actor a EUDAMED${requiredMarker}<input type="url" data-economic-field="enllac_eudamed"${requiredAttr} value="${escape(values.enllac_eudamed || '')}"></label><label>Rol${requiredMarker}<select data-economic-field="rol"${requiredAttr}><option value="">- Seleccioneu una opció -</option>${roleOptions}</select></label></div><button type="button" class="secondary economic-agent-remove" aria-label="Elimina aquest agent econòmic" title="Elimina aquest agent econòmic">×</button>`;
+      list.append(agent);
+    }
+    function economicAgents() {
+      return [...document.querySelectorAll('.economic-agent')].map(agent => Object.fromEntries([...agent.querySelectorAll('[data-economic-field]')].map(field => [field.dataset.economicField, field.value.trim()]))).filter(agent => Object.values(agent).some(Boolean));
+    }
+    function replaceEconomicAgents(values=[]) {
+      const list = $('#economic-agents-list');
+      if (!list) return;
+      list.innerHTML = '';
+      values.forEach(value => addEconomicAgent(value));
+    }
+    function updateEconomicAgents(active=annexIModuleActive()) {
+      const section = $('#economic-agents');
+      const list = $('#economic-agents-list');
+      if (section) section.classList.toggle('hidden', !active);
+      if (!list) return;
+      if (!active) { list.innerHTML = ''; return; }
+      if (!list.children.length) addEconomicAgent();
+      list.querySelectorAll('[data-economic-field]').forEach(field => { field.required = true; });
+    }
+    $('#add-economic-agent')?.addEventListener('click', () => { addEconomicAgent(); autosave(); });
+    $('#economic-agents-list')?.addEventListener('click', event => { if (event.target.matches('.economic-agent-remove')) { event.target.closest('.economic-agent')?.remove(); updateEconomicAgents(); autosave(); } });
+    function addOtherDocument(values={}) {
+      const list = $('#other-documents-list');
+      if (!list || list.children.length >= 3) return;
+      const documentRow = document.createElement('div');
+      documentRow.className = 'other-document';
+      documentRow.innerHTML = `<div class="other-document-grid"><label>Nom del document<input type="text" data-other-document-field="nom_document" value="${escape(values.nom_document || '')}"></label><label>Fitxer<input type="file" data-other-document-field="fitxer"></label></div><button type="button" class="secondary other-document-remove" aria-label="Elimina aquest document" title="Elimina aquest document">×</button>`;
+      list.append(documentRow);
+    }
+    function otherDocumentFileMetadata(row) {
+      const file = row.querySelector('[data-other-document-field="fitxer"]')?.files?.[0];
+      if (!file) return null;
+      return {nom: file.name, tipus: file.type || null, mida_bytes: file.size, modificat: file.lastModified ? new Date(file.lastModified).toISOString() : null};
+    }
+    function otherDocuments() {
+      return [...document.querySelectorAll('.other-document')].map(row => ({nom_document:row.querySelector('[data-other-document-field="nom_document"]')?.value.trim() || '', fitxer:otherDocumentFileMetadata(row)})).filter(documentItem => documentItem.nom_document || documentItem.fitxer);
+    }
+    function replaceOtherDocuments(values=[]) {
+      const list = $('#other-documents-list');
+      if (!list) return;
+      list.innerHTML = '';
+      values.slice(0,3).forEach(value => addOtherDocument(value));
+    }
+    function updateOtherDocuments(active=annexIModuleActive()) {
+      const section = $('#other-documents');
+      const list = $('#other-documents-list');
+      const button = $('#add-other-document');
+      if (section) section.classList.toggle('hidden', !active);
+      if (!list) return;
+      if (!active) list.innerHTML = '';
+      if (button) button.disabled = !active || list.children.length >= 3;
+    }
+    $('#add-other-document')?.addEventListener('click', () => { addOtherDocument(); updateOtherDocuments(); autosave(); });
+    $('#other-documents-list')?.addEventListener('click', event => { if (event.target.matches('.other-document-remove')) { event.target.closest('.other-document')?.remove(); updateOtherDocuments(); autosave(); } });
+    $('#other-documents-list')?.addEventListener('change', autosave);
+    function annexIIIActive() { return basicValue('tipus_software') === 'software_comercialitzat_codi_obert' && basicValue('annex_iii_ai_act') === 'true'; }
+    function normalizeAnnexIIIControls() {
+      document.querySelectorAll('#economic-agents-annex-iii-list .economic-agent').forEach(agent => {
+        const labels = agent.querySelectorAll('label');
+        if (labels[0]?.firstChild) labels[0].firstChild.textContent = 'Identificador de l’agent econòmic';
+        const agentIdInput = labels[0]?.querySelector('input');
+        if (agentIdInput) agentIdInput.removeAttribute('placeholder');
+        if (labels[1]?.firstChild) labels[1].firstChild.textContent = 'Enllaç';
+        const platformLinkInput = labels[1]?.querySelector('input');
+        if (platformLinkInput) platformLinkInput.placeholder = 'Enllaç a la plataforma de registre d’IA d’alt risc';
+        const rolePlaceholder = labels[2]?.querySelector('option');
+        if (rolePlaceholder) rolePlaceholder.textContent = '- Seleccioneu una opció -';
+        const removeButton = agent.querySelector('.economic-agent-remove');
+        if (removeButton) { removeButton.textContent = '×'; removeButton.setAttribute('aria-label', 'Elimina aquest agent econòmic'); removeButton.title = 'Elimina aquest agent econòmic'; }
+      });
+      document.querySelectorAll('#other-documents-annex-iii-list .other-document-remove').forEach(button => { button.textContent = '×'; });
+    }
+    function addAnnexIIIEconomicAgent(values={}) {
+      const list = $('#economic-agents-annex-iii-list');
+      if (!list) return;
+      const agent = document.createElement('div');
+      agent.className = 'economic-agent';
+      const requiredAttr = '';
+      const requiredMarker = '';
+      const roleOptions = annexIIIRoleOptions.map(option => `<option value="${option.value}"${values.rol === option.value ? ' selected' : ''}>${option.label}</option>`).join('');
+      agent.innerHTML = `<div class="economic-agent-grid"><label>Identificador de l’agent econòmic${requiredMarker}<input type="text" data-economic-field="actor_id_srn"${requiredAttr} value="${escape(values.actor_id_srn || '')}"></label><label>Enllaç${requiredMarker}<input type="url" data-economic-field="enllac_plataforma_ia_alt_risc" placeholder="Enllaç a la plataforma de registre d’IA d’alt risc"${requiredAttr} value="${escape(values.enllac_plataforma_ia_alt_risc || '')}"></label><label>Rol${requiredMarker}<select data-economic-field="rol"${requiredAttr}><option value="">- Seleccioneu una opció -</option>${roleOptions}</select></label></div><button type="button" class="secondary economic-agent-remove" aria-label="Elimina aquest agent econòmic" title="Elimina aquest agent econòmic">×</button>`;
+      list.append(agent);
+    }
+    function annexIIIEconomicAgents() {
+      return [...document.querySelectorAll('#economic-agents-annex-iii-list .economic-agent')].map(agent => Object.fromEntries([...agent.querySelectorAll('[data-economic-field]')].map(field => [field.dataset.economicField, field.value.trim()]))).filter(agent => Object.values(agent).some(Boolean));
+    }
+    function replaceAnnexIIIEconomicAgents(values=[]) {
+      const list = $('#economic-agents-annex-iii-list');
+      if (!list) return;
+      list.innerHTML = '';
+      values.forEach(value => addAnnexIIIEconomicAgent(value));
+    }
+    function updateAnnexIIIEconomicAgents(active=annexIIIActive()) {
+      const section = $('#economic-agents-annex-iii');
+      const list = $('#economic-agents-annex-iii-list');
+      if (section) section.classList.toggle('hidden', !active);
+      if (!list) return;
+      if (!active) { list.innerHTML = ''; return; }
+      if (!list.children.length) addAnnexIIIEconomicAgent();
+      normalizeAnnexIIIControls();
+      list.querySelectorAll('[data-economic-field]').forEach(field => { field.required = false; });
+    }
+    $('#add-economic-agent-annex-iii')?.addEventListener('click', () => { addAnnexIIIEconomicAgent(); normalizeAnnexIIIControls(); autosave(); });
+    $('#economic-agents-annex-iii-list')?.addEventListener('click', event => { if (event.target.matches('.economic-agent-remove')) { event.target.closest('.economic-agent')?.remove(); updateAnnexIIIEconomicAgents(); autosave(); } });
+    function annexIIIFileMetadata(id) {
+      const file = $(`#${id}`)?.files?.[0];
+      if (!file) return null;
+      return {nom:file.name, tipus:file.type || null, mida_bytes:file.size, modificat:file.lastModified ? new Date(file.lastModified).toISOString() : null};
+    }
+    function addAnnexIIIOtherDocument(values={}) {
+      const list = $('#other-documents-annex-iii-list');
+      if (!list || list.children.length >= 3) return;
+      const documentRow = document.createElement('div');
+      documentRow.className = 'other-document';
+      documentRow.innerHTML = `<div class="other-document-grid"><label>Nom del document<input type="text" data-other-document-field="nom_document" value="${escape(values.nom_document || '')}"></label><label>Fitxer<input type="file" data-other-document-field="fitxer"></label></div><button type="button" class="secondary other-document-remove" aria-label="Elimina aquest document" title="Elimina aquest document">×</button>`;
+      list.append(documentRow);
+    }
+    function annexIIIOtherDocuments() {
+      return [...document.querySelectorAll('#other-documents-annex-iii-list .other-document')].map(row => ({nom_document:row.querySelector('[data-other-document-field="nom_document"]')?.value.trim() || '', fitxer:(() => { const file=row.querySelector('[data-other-document-field="fitxer"]')?.files?.[0]; return file ? {nom:file.name,tipus:file.type || null,mida_bytes:file.size,modificat:file.lastModified ? new Date(file.lastModified).toISOString() : null} : null; })()})).filter(documentItem => documentItem.nom_document || documentItem.fitxer);
+    }
+    function replaceAnnexIIIOtherDocuments(values=[]) {
+      const list = $('#other-documents-annex-iii-list');
+      if (!list) return;
+      list.innerHTML = '';
+      values.slice(0,3).forEach(value => addAnnexIIIOtherDocument(value));
+    }
+    function updateAnnexIIIOtherDocuments(active=annexIIIActive()) {
+      const section = $('#other-documents-annex-iii');
+      const list = $('#other-documents-annex-iii-list');
+      const button = $('#add-other-document-annex-iii');
+      if (section) section.classList.toggle('hidden', !active);
+      if (!list) return;
+      if (!active) list.innerHTML = '';
+      if (button) button.disabled = !active || list.children.length >= 3;
+    }
+    $('#add-other-document-annex-iii')?.addEventListener('click', () => { addAnnexIIIOtherDocument(); normalizeAnnexIIIControls(); updateAnnexIIIOtherDocuments(); autosave(); });
+    $('#other-documents-annex-iii-list')?.addEventListener('click', event => { if (event.target.matches('.other-document-remove')) { event.target.closest('.other-document')?.remove(); updateAnnexIIIOtherDocuments(); autosave(); } });
+    $('#other-documents-annex-iii-list')?.addEventListener('change', autosave);
+    function softwareInfoActive() {
+      const softwareType = basicValue('tipus_software');
+      const annexValue = basicValue('annex_iii_ai_act');
+      const annexIValue = basicValue('annex_i_ai_act');
+      return softwareType === 'software_comercialitzat_codi_obert' && annexValue === 'false' && annexIValue === 'false';
+    }
+    function normalizeSoftwareInfoControls() {
+      document.querySelectorAll('#economic-agents-software-info-list .economic-agent').forEach(agent => {
+        const labels = agent.querySelectorAll('label');
+        if (labels[0]?.firstChild) labels[0].firstChild.textContent = 'Identificador de l’agent econòmic';
+        const agentIdInput = labels[0]?.querySelector('input');
+        if (agentIdInput) agentIdInput.removeAttribute('placeholder');
+        if (labels[1]?.firstChild) labels[1].firstChild.textContent = 'Enllaç';
+        const platformLinkInput = labels[1]?.querySelector('input');
+        if (platformLinkInput) platformLinkInput.placeholder = 'Enllaç a la plataforma de registre d’IA d’alt risc';
+        const rolePlaceholder = labels[2]?.querySelector('option');
+        if (rolePlaceholder) rolePlaceholder.textContent = '- Seleccioneu una opció -';
+        const removeButton = agent.querySelector('.economic-agent-remove');
+        if (removeButton) { removeButton.textContent = '×'; removeButton.setAttribute('aria-label', 'Elimina aquest agent econòmic'); removeButton.title = 'Elimina aquest agent econòmic'; }
+      });
+      document.querySelectorAll('#other-documents-software-info-list .other-document-remove').forEach(button => { button.textContent = '×'; });
+    }
+    function addSoftwareInfoEconomicAgent(values={}) {
+      const list = $('#economic-agents-software-info-list');
+      if (!list) return;
+      const agent = document.createElement('div');
+      agent.className = 'economic-agent';
+      const roleOptions = annexIIIRoleOptions.map(option => `<option value="${option.value}"${values.rol === option.value ? ' selected' : ''}>${option.label}</option>`).join('');
+      agent.innerHTML = `<div class="economic-agent-grid"><label>Identificador de l’agent econòmic<input type="text" data-economic-field="actor_id_srn" value="${escape(values.actor_id_srn || '')}"></label><label>Enllaç<input type="url" data-economic-field="enllac_plataforma_ia_alt_risc" placeholder="Enllaç a la plataforma de registre d’IA d’alt risc" value="${escape(values.enllac_plataforma_ia_alt_risc || '')}"></label><label>Rol<select data-economic-field="rol"><option value="">- Seleccioneu una opció -</option>${roleOptions}</select></label></div><button type="button" class="secondary economic-agent-remove" aria-label="Elimina aquest agent econòmic" title="Elimina aquest agent econòmic">×</button>`;
+      list.append(agent);
+    }
+    function softwareInfoEconomicAgents() {
+      return [...document.querySelectorAll('#economic-agents-software-info-list .economic-agent')].map(agent => Object.fromEntries([...agent.querySelectorAll('[data-economic-field]')].map(field => [field.dataset.economicField, field.value.trim()]))).filter(agent => Object.values(agent).some(Boolean));
+    }
+    function replaceSoftwareInfoEconomicAgents(values=[]) {
+      const list = $('#economic-agents-software-info-list');
+      if (!list) return;
+      list.innerHTML = '';
+      values.forEach(value => addSoftwareInfoEconomicAgent(value));
+    }
+    function updateSoftwareInfoEconomicAgents(active=softwareInfoActive()) {
+      const section = $('#economic-agents-software-info');
+      const list = $('#economic-agents-software-info-list');
+      if (section) section.classList.toggle('hidden', !active);
+      if (!list) return;
+      if (!active) { list.innerHTML = ''; return; }
+      if (!list.children.length) addSoftwareInfoEconomicAgent();
+      normalizeSoftwareInfoControls();
+    }
+    $('#add-economic-agent-software-info')?.addEventListener('click', () => { addSoftwareInfoEconomicAgent(); normalizeSoftwareInfoControls(); autosave(); });
+    $('#economic-agents-software-info-list')?.addEventListener('click', event => { if (event.target.matches('.economic-agent-remove')) { event.target.closest('.economic-agent')?.remove(); updateSoftwareInfoEconomicAgents(); autosave(); } });
+    function addSoftwareInfoOtherDocument(values={}) {
+      const list = $('#other-documents-software-info-list');
+      if (!list || list.children.length >= 3) return;
+      const documentRow = document.createElement('div');
+      documentRow.className = 'other-document';
+      documentRow.innerHTML = `<div class="other-document-grid"><label>Nom del document<input type="text" data-other-document-field="nom_document" value="${escape(values.nom_document || '')}"></label><label>Fitxer<input type="file" data-other-document-field="fitxer"></label></div><button type="button" class="secondary other-document-remove" aria-label="Elimina aquest document" title="Elimina aquest document">×</button>`;
+      list.append(documentRow);
+    }
+    function softwareInfoOtherDocuments() {
+      return [...document.querySelectorAll('#other-documents-software-info-list .other-document')].map(row => ({nom_document:row.querySelector('[data-other-document-field="nom_document"]')?.value.trim() || '', fitxer:(() => { const file=row.querySelector('[data-other-document-field="fitxer"]')?.files?.[0]; return file ? {nom:file.name,tipus:file.type || null,mida_bytes:file.size,modificat:file.lastModified ? new Date(file.lastModified).toISOString() : null} : null; })()})).filter(documentItem => documentItem.nom_document || documentItem.fitxer);
+    }
+    function updateSoftwareInfoOtherDocuments(active=softwareInfoActive()) {
+      const section = $('#other-documents-software-info');
+      const list = $('#other-documents-software-info-list');
+      const button = $('#add-other-document-software-info');
+      if (section) section.classList.toggle('hidden', !active);
+      if (!list) return;
+      if (!active) list.innerHTML = '';
+      if (button) button.disabled = !active || list.children.length >= 3;
+    }
+    $('#add-other-document-software-info')?.addEventListener('click', () => { addSoftwareInfoOtherDocument(); normalizeSoftwareInfoControls(); updateSoftwareInfoOtherDocuments(); autosave(); });
+    $('#economic-agents-software-info-list')?.addEventListener('change', autosave);
+    $('#other-documents-software-info-list')?.addEventListener('click', event => { if (event.target.matches('.other-document-remove')) { event.target.closest('.other-document')?.remove(); updateSoftwareInfoOtherDocuments(); autosave(); } });
+    $('#other-documents-software-info-list')?.addEventListener('change', autosave);
+    function conformityDocumentMetadata() {
+      const file = $('#declaracio_conformitat')?.files?.[0];
+      if (!file) return null;
+      return {nom: file.name, tipus: file.type || null, mida_bytes: file.size, modificat: file.lastModified ? new Date(file.lastModified).toISOString() : null};
+    }
+    function notifiedBodyCertificateMetadata() {
+      const file = $('#certificat_ce_organisme_notificat')?.files?.[0];
+      if (!file) return null;
+      return {nom: file.name, tipus: file.type || null, mida_bytes: file.size, modificat: file.lastModified ? new Date(file.lastModified).toISOString() : null};
+    }
+    function instructionsDocumentMetadata() {
+      const file = $('#instruccions_us')?.files?.[0];
+      if (!file) return null;
+      return {nom: file.name, tipus: file.type || null, mida_bytes: file.size, modificat: file.lastModified ? new Date(file.lastModified).toISOString() : null};
+    }
+    function researchDocumentsActive() {
+      return basicValue('tipus_peticio_comercial') === 'avaluacio_solucio_comercial_per_recerca' || basicValue('ambit_principal_utilitzacio') === 'recerca';
+    }
+    function protocolCeimMetadata() {
+      const file = $('#protocol_ceim')?.files?.[0];
+      if (!file) return null;
+      return {nom: file.name, tipus: file.type || null, mida_bytes: file.size, modificat: file.lastModified ? new Date(file.lastModified).toISOString() : null};
+    }
+    function dictamenCeimMetadata() {
+      const file = $('#dictamen_ceim')?.files?.[0];
+      if (!file) return null;
+      return {nom: file.name, tipus: file.type || null, mida_bytes: file.size, modificat: file.lastModified ? new Date(file.lastModified).toISOString() : null};
+    }
+    function replaceCompanyContacts(values=[]) {
+      const list = $('#company-contacts-list');
+      if (!list) return;
+      list.innerHTML = '';
+      values.forEach(value => addCompanyContact(value));
+    }
+    function updateCompanyContacts() {
+      const required = commercialContactsRequired();
+      const title = $('#company-contacts-title');
+      const hint = $('#company-contacts-hint');
+      if (title) title.innerHTML = `Dades de contacte del fabricant${required ? ' <span aria-hidden="true">*</span>' : ''}`;
+      if (hint) hint.textContent = required ? 'Cal indicar almenys un contacte del fabricant per a aquesta opció.' : 'Podeu afegir un contacte del fabricant si és necessari.';
+      if (required && !companyContacts().length && !document.querySelector('.company-contact')) addCompanyContact();
+      document.querySelectorAll('.company-contact').forEach(contact => {
+        const hasValue = [...contact.querySelectorAll('[data-contact-field]')].some(field => field.value.trim());
+        contact.querySelectorAll('[data-contact-field]').forEach(field => { field.required = required || hasValue; });
+      });
+    }
+    $('#add-company-contact')?.addEventListener('click', () => { addCompanyContact(); autosave(); });
+    $('#company-contacts-list')?.addEventListener('click', event => { if (event.target.matches('.company-contact-remove')) { event.target.closest('.company-contact')?.remove(); updateCompanyContacts(); autosave(); } });
+    const commercialSolutionLabelByRequest = {
+      consulta_inicial:'Nom de software',
+      avaluacio_solucio_comercial_previa_compra_contractacio:'Nom de software comercial',
+      avaluacio_solucio_comercial_previa_prova_pilot:'Nom de software comercial',
+      avaluacio_solucio_comercial_previa_desplegament:'Nom de software comercial',
+      avaluacio_solucio_comercial_per_recerca:'Nom de software comercial',
+      avaluacio_solucio_codi_obert_open_source:'Nom de software'
+    };
+    function updateCommercialSolutionLabel() {
+      const label = document.querySelector('label[for="solucio"]');
+      if (!label) return;
+      const requestType = basicValue('tipus_peticio_comercial');
+      label.firstChild.textContent = `${commercialSolutionLabelByRequest[requestType] || 'Nom de software'} `;
+    }
+    const FORM_ID_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const FORM_ID_PATTERN = /^F-[A-Z0-9]{6}$/;
+    const FORM_ID_STORAGE = 'cedial-formulari-identificadors';
+    function storedFormIds() {
+      try { const value = JSON.parse(localStorage.getItem(FORM_ID_STORAGE) || '[]'); return Array.isArray(value) ? value : []; } catch (_) { return []; }
+    }
+    function rememberFormId(id) {
+      try {
+        const ids = storedFormIds();
+        if (!ids.includes(id)) localStorage.setItem(FORM_ID_STORAGE, JSON.stringify([...ids, id].slice(-5000)));
+      } catch (_) { /* El formulari continua funcionant sense registre local. */ }
+    }
+    function generateFormId() {
+      const used = new Set(storedFormIds());
+      let id = '';
+      do {
+        const values = new Uint32Array(6);
+        if (window.crypto?.getRandomValues) window.crypto.getRandomValues(values);
+        else values.set(Array.from({length:6}, () => Math.floor(Math.random() * 0xffffffff)));
+        id = `F-${Array.from(values, value => FORM_ID_ALPHABET[value % FORM_ID_ALPHABET.length]).join('')}`;
+      } while (used.has(id));
+      rememberFormId(id);
+      return id;
+    }
+    function ensureFormIdentifier() {
+      const field = $('[name="expedient"]');
+      if (!field) return;
+      const current = field.value.trim().toUpperCase();
+      if (!FORM_ID_PATTERN.test(current)) field.value = generateFormId();
+      else { field.value = current; rememberFormId(current); }
+    }
+    const clinicId = $('#id_finestra_clinic_digital');
+    if (clinicId) clinicId.step = '1';
+    const phone = $('#telefon');
+    if (phone) phone.step = '1';
+    ensureFormIdentifier();
+    function localISODate() {
+      const now = new Date();
+      return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0,10);
+    }
+    function ensurePreparationDate() {
+      const field = $('#data_avaluacio');
+      if (field && !field.value) field.value = localISODate();
+    }
+    function updateBasicConditionalFields() {
+      Object.entries(conditionalBasicFields).forEach(([fieldName, conditional]) => {
+        const details = [...document.querySelectorAll(`[name="${fieldName}"]`)];
+        const wrapper = document.querySelector(`[data-field="${fieldName}"]`);
+        const currentValue = basicValue(conditional.dependsOn);
+        const directShow = Array.isArray(conditional.value) ? conditional.value.includes(currentValue) : currentValue === conditional.value;
+        const additionalValue = conditional.alsoWhen ? basicValue(conditional.alsoWhen.dependsOn) : '';
+        const additionalShow = conditional.alsoWhen ? (Array.isArray(conditional.alsoWhen.value) ? conditional.alsoWhen.value.includes(additionalValue) : additionalValue === conditional.alsoWhen.value) : false;
+        const show = directShow || additionalShow;
+        if (wrapper) wrapper.classList.toggle('hidden', !show);
+        if (details.length) {
+          if (details[0].type === 'radio') {
+            details.forEach(detail => { detail.required = show; if (!show) detail.checked = false; });
+          } else {
+            details[0].required = show;
+            if (!show) details[0].value = '';
+          }
+        }
+      });
+    }
+    function basicValue(name) {
+      const nodes = [...document.querySelectorAll(`[name="${name}"]`)];
+      if (!nodes.length) return '';
+      if (nodes[0].type === 'radio') return nodes.find(node => node.checked)?.value || '';
+      return nodes[0].value || '';
+    }
+    ensurePreparationDate();
     const petitionerHelp = {
       finalitat: ['Explica què fa la funció, per a qui i en quin moment s’utilitza. No cal utilitzar vocabulari jurídic.', 'Descriu un exemple real o previst: quina informació rep, què retorna i què farà la persona usuària.', 'Fitxa del producte, manual, memòria del projecte o flux de treball.'],
       context_us: ['Indica on i com s’utilitzarà: hospital, laboratori, recerca, pilot o altre entorn.', 'Explica qui l’utilitza, si afecta persones, si està connectat a altres sistemes i quins límits té.', 'Protocol, diagrama de flux, pla pilot o document de desplegament.'],
@@ -418,6 +1180,71 @@
     function articleResponse(article) { return selectValue(article.dataset.id); }
     function hasResponse(article) { if(article.dataset.informative==='true')return false;const value=articleResponse(article);return Array.isArray(value)?value.length>0:Boolean(value); }
     function updateVisibility() {
+      updateBasicConditionalFields();
+      const softwareType = basicValue('tipus_software');
+      const regulatoryWorkflowActive = ['software_desenvolupat_internament','software_desenvolupat_per_tercer_us_intern'].includes(softwareType);
+      const commercialWorkflowActive = softwareType === 'software_comercialitzat_codi_obert';
+      document.querySelectorAll('.workflow-regulatory').forEach(section => section.classList.toggle('hidden', !regulatoryWorkflowActive));
+      document.querySelectorAll('.workflow-regulatory-link').forEach(link => link.classList.toggle('hidden', !regulatoryWorkflowActive));
+      document.querySelectorAll('.workflow-commercial').forEach(section => section.classList.toggle('hidden', !commercialWorkflowActive));
+      document.querySelectorAll('.workflow-commercial-link').forEach(link => link.classList.toggle('hidden', !commercialWorkflowActive));
+      updateCommercialSolutionLabel();
+      updateCompanyContacts();
+      const commercialAnnexIActive = commercialWorkflowActive && basicValue('annex_i_ai_act') === 'true';
+      document.querySelectorAll('.workflow-commercial-ce').forEach(section => section.classList.toggle('hidden', !commercialAnnexIActive));
+      document.querySelectorAll('.workflow-commercial-ce-link').forEach(link => link.classList.toggle('hidden', !commercialAnnexIActive));
+      updateEconomicAgents(commercialAnnexIActive);
+      updateOtherDocuments(commercialAnnexIActive);
+      const commercialAnnexIIIActive = commercialWorkflowActive && basicValue('annex_iii_ai_act') === 'true';
+      document.querySelectorAll('.workflow-commercial-annex-iii').forEach(section => section.classList.toggle('hidden', !commercialAnnexIIIActive));
+      document.querySelectorAll('.workflow-commercial-annex-iii-link').forEach(link => link.classList.toggle('hidden', !commercialAnnexIIIActive));
+      updateAnnexIIIEconomicAgents(commercialAnnexIIIActive);
+      updateAnnexIIIOtherDocuments(commercialAnnexIIIActive);
+      udiAnnexIIIFields.forEach(([name]) => { const field = $(`[name="${name}"]`); if (field) { field.required = false; if (!commercialAnnexIIIActive) field.value = ''; } });
+      const annexConformityFile = $('#declaracio_conformitat_annex_iii');
+      const annexNotifiedBodyCertificateFile = $('#certificat_ce_organisme_notificat_annex_iii');
+      const annexInstructionsFile = $('#instruccions_us_annex_iii');
+      if (annexConformityFile) { annexConformityFile.required = false; if (!commercialAnnexIIIActive) annexConformityFile.value = ''; }
+      if (annexNotifiedBodyCertificateFile && !commercialAnnexIIIActive) annexNotifiedBodyCertificateFile.value = '';
+      if (annexInstructionsFile) { annexInstructionsFile.required = false; if (!commercialAnnexIIIActive) annexInstructionsFile.value = ''; }
+      const annexResearchActive = commercialAnnexIIIActive && researchDocumentsActive();
+      const annexResearchDocuments = $('#research-documents-annex-iii');
+      const annexProtocolFile = $('#protocol_ceim_annex_iii');
+      const annexDictamenFile = $('#dictamen_ceim_annex_iii');
+      const annexDictamenPending = $('#dictamen_ceim_pendent_annex_iii');
+      if (annexResearchDocuments) annexResearchDocuments.classList.toggle('hidden', !annexResearchActive);
+      if (annexDictamenPending) { annexDictamenPending.disabled = !annexResearchActive; if (!annexResearchActive) annexDictamenPending.checked = false; }
+      if (annexProtocolFile) { annexProtocolFile.required = false; if (!annexResearchActive) annexProtocolFile.value = ''; }
+      if (annexDictamenFile) { annexDictamenFile.required = false; if (!annexResearchActive) annexDictamenFile.value = ''; }
+      const commercialInfoActive = commercialWorkflowActive && softwareInfoActive();
+      document.querySelectorAll('.workflow-commercial-info').forEach(section => section.classList.toggle('hidden', !commercialInfoActive));
+      document.querySelectorAll('.workflow-commercial-info-link').forEach(link => link.classList.toggle('hidden', !commercialInfoActive));
+      updateSoftwareInfoOtherDocuments(commercialInfoActive);
+      const infoResearchActive = commercialInfoActive && researchDocumentsActive();
+      const infoResearchDocuments = $('#research-documents-software-info');
+      const infoProtocolFile = $('#protocol_ceim_software_info');
+      const infoDictamenFile = $('#dictamen_ceim_software_info');
+      const infoDictamenPending = $('#dictamen_ceim_pendent_software_info');
+      if (infoResearchDocuments) infoResearchDocuments.classList.toggle('hidden', !infoResearchActive);
+      if (infoDictamenPending) { infoDictamenPending.disabled = !infoResearchActive; if (!infoResearchActive) infoDictamenPending.checked = false; }
+      if (infoProtocolFile) { infoProtocolFile.required = false; if (!infoResearchActive) infoProtocolFile.value = ''; }
+      if (infoDictamenFile) { infoDictamenFile.required = false; if (!infoResearchActive) infoDictamenFile.value = ''; }
+      udiFields.forEach(([name]) => { const field = $(`[name="${name}"]`); if (field) { field.required = commercialAnnexIActive; if (!commercialAnnexIActive) field.value = ''; } });
+      const conformityFile = $('#declaracio_conformitat');
+      const notifiedBodyCertificateFile = $('#certificat_ce_organisme_notificat');
+      const instructionsFile = $('#instruccions_us');
+      if (conformityFile) { conformityFile.required = commercialAnnexIActive; if (!commercialAnnexIActive) conformityFile.value = ''; }
+      if (notifiedBodyCertificateFile && !commercialAnnexIActive) notifiedBodyCertificateFile.value = '';
+      if (instructionsFile) { instructionsFile.required = commercialAnnexIActive; if (!commercialAnnexIActive) instructionsFile.value = ''; }
+      const researchActive = commercialAnnexIActive && researchDocumentsActive();
+      const researchDocuments = $('#research-documents');
+      const protocolFile = $('#protocol_ceim');
+      const dictamenFile = $('#dictamen_ceim');
+      const dictamenPending = $('#dictamen_ceim_pendent');
+      if (researchDocuments) researchDocuments.classList.toggle('hidden', !researchActive);
+      if (dictamenPending) { dictamenPending.disabled = !researchActive; if (!researchActive) dictamenPending.checked = false; }
+      if (protocolFile) { protocolFile.required = false; if (!researchActive) protocolFile.value = ''; }
+      if (dictamenFile) { dictamenFile.required = false; if (!researchActive) dictamenFile.value = ''; }
       const route = selectValue('Q-M07-via_solicitada');
       document.querySelectorAll('.in-house').forEach(x => x.classList.toggle('hidden',route !== 'in_house'));
       const relation = selectValue('M06-Q02');
@@ -425,9 +1252,18 @@
       ["M06-Q03","M06-Q39"].forEach(id => document.querySelector(`.question[data-id="${id}"]`)?.classList.toggle('hidden',!controlDetailVisible));
       updateSummary();
     }
+    function activeIdentityFields() {
+      const softwareType = basicValue('tipus_software');
+      const commercialAnnexIActive = softwareType === 'software_comercialitzat_codi_obert' && basicValue('annex_i_ai_act') === 'true';
+      const identityBase = commercialAnnexIActive ? [...udiFields,...basic] : [...basic];
+      const fields = softwareType === 'software_comercialitzat_codi_obert' ? [...identityBase,...commercialFields] : identityBase;
+      return fields.filter(([name,,type]) => !['subtitle','conditional-subtitle','contacts'].includes(type) && (name !== 'titol_projecte' || ['software_desenvolupat_internament','software_desenvolupat_per_tercer_us_intern'].includes(softwareType)));
+    }
     function data(draft=false) {
       const answers = {};
+      const regulatoryWorkflowActive = ['software_desenvolupat_internament','software_desenvolupat_per_tercer_us_intern'].includes(basicValue('tipus_software'));
       document.querySelectorAll('.question').forEach(article => {
+        if (article.closest('.workflow-regulatory') && !regulatoryWorkflowActive) return;
         const id=article.dataset.id, response=articleResponse(article), evidence=$(`[name="e-${id}"]`,article)?.value || '';
         // A question hidden by an earlier answer keeps its answer in the local draft, so that it comes back
         // if the question is shown again, but it is left out of the exported expedient.
@@ -436,35 +1272,96 @@
         const pendingControlDetail=!hidden&&["M06-Q03","M06-Q39"].includes(id);
         if (hasResponse(article) || evidence || pendingControlDetail) answers[id]={declaracio:response, evidencies_declarades:evidence};
       });
-      const identity=Object.fromEntries(basic.map(([name])=>[name,$(`[name="${name}"]`)?.value || '']));
-      return {format:'cedial-formulari-preparacio-1.0', creat_localment:new Date().toISOString(), estat:'declaracions_pendents_de_revisio', identitat:identity, respostes:answers, notes:$('#notes').value || '', revisio:{revisor:$('#reviewer').value || '',data:$('#review-date').value || '',estat:'no_validada'}, avís:'No és una entrada executable del motor ni un dictamen CEDIAL. Les declaracions s’han de contrastar amb evidències.'};
+      const identity=Object.fromEntries(activeIdentityFields().filter(([, , type]) => !['subtitle','conditional-subtitle'].includes(type)).map(([name])=>{
+        const value=basicValue(name);
+        if (name === 'id_finestra_clinic_digital') return [name, value === '' ? null : Number(value)];
+        if (name === 'unitat_id_altres' || name === 'servei_altres') return [name, value || null];
+        if (name === 'responsable_clinic_funcional_es_solicitant') return [name, value === '' ? null : value === 'true'];
+        if (name === 'annex_i_ai_act') return [name, value === '' ? null : value === 'true'];
+        if (name === 'annex_iii_ai_act') return [name, value === '' ? null : value === 'true'];
+        if (name === 'tipus_software') return [name, value || null];
+        return [name, value];
+      }));
+      if (identity.responsable_clinic_funcional_es_solicitant === true) {
+        identity.responsable_nom_cognoms = identity.nom_cognoms;
+        identity.responsable_correu_electronic = identity.correu_electronic;
+        identity.responsable_telefon = identity.telefon;
+      }
+      identity.funcio = null;
+      return {format:'cedial-formulari-preparacio-1.0', creat_localment:new Date().toISOString(), estat:'declaracions_pendents_de_revisio', identitat:identity, contactes_empresa:companyContacts(), agents_economics:economicAgents(), annex_iii:annexIIIActive() ? {identificador_producte:basicValue('identificador_producte_annex_iii'), enllac_plataforma_ia_alt_risc:basicValue('enllac_plataforma_ia_alt_risc_annex_iii'), agents_economics:annexIIIEconomicAgents(), documents:{declaracio_conformitat:annexIIIFileMetadata('declaracio_conformitat_annex_iii'), certificat_ce_organisme_notificat:annexIIIFileMetadata('certificat_ce_organisme_notificat_annex_iii'), instruccions_us:annexIIIFileMetadata('instruccions_us_annex_iii'), protocol_ceim:annexIIIFileMetadata('protocol_ceim_annex_iii'), dictamen_ceim:annexIIIFileMetadata('dictamen_ceim_annex_iii'), dictamen_ceim_pendent:$('#dictamen_ceim_pendent_annex_iii')?.checked ? true : null, altres_documents:annexIIIOtherDocuments()}} : null, documents:{declaracio_conformitat:conformityDocumentMetadata(), instruccions_us:instructionsDocumentMetadata(), protocol_ceim:protocolCeimMetadata(), dictamen_ceim:dictamenCeimMetadata(), dictamen_ceim_pendent:$('#dictamen_ceim_pendent')?.checked ? true : null, altres_documents:otherDocuments()}, respostes:answers, notes:$('#notes').value || '', revisio:{estat:'no_validada'}, avís:'No és una entrada executable del motor ni un dictamen CEDIAL. Les declaracions s’han de contrastar amb evidències.'};
     }
     function applyData(value) {
       if (!value || value.format !== 'cedial-formulari-preparacio-1.0') throw new Error('El fitxer no és un expedient d’aquest formulari.');
       if ([value.identitat, value.respostes].some(part => part != null && (typeof part !== 'object' || Array.isArray(part)))) throw new Error('El fitxer no té l’estructura d’un expedient d’aquest formulari.');
       // An imported expedient replaces the current one: answers of the previous one must not survive.
-      $('#cedial-form').reset(); defaultDate();
+      $('#cedial-form').reset();
       const unmatched = [];
-      Object.entries(value.identitat || {}).forEach(([name,v])=> { const field=$(`[name="${name}"]`); if(field) field.value=v ?? ''; });
+      const importedIdentity = {...(value.identitat || {})};
+      if (importedIdentity.tipus_software === undefined && importedIdentity.tipus_solucio !== undefined) importedIdentity.tipus_software = importedIdentity.tipus_solucio;
+      const legacyTypeMap = {solucio_comercialitzada:'software_ja_comercialitzat',desenvolupament_intern:'software_desenvolupat_internament',desenvolupament_tercer_us_intern:'software_desenvolupat_per_tercer_us_intern'};
+      if (legacyTypeMap[importedIdentity.tipus_software]) importedIdentity.tipus_software = legacyTypeMap[importedIdentity.tipus_software];
+      if (importedIdentity.tipus_software === 'software_ja_comercialitzat') importedIdentity.tipus_software = 'software_comercialitzat_codi_obert';
+      [['unitat_id',importedIdentity.unitat_id],['servei',importedIdentity.servei]].forEach(([name, importedValue]) => {
+        const field = $(`[name="${name}"]`);
+        if (field?.tagName === 'SELECT' && importedValue && ![...field.options].some(option => option.value === String(importedValue))) {
+          const legacyOption = document.createElement('option');
+          legacyOption.value = String(importedValue);
+          legacyOption.textContent = String(importedValue);
+          field.append(legacyOption);
+        }
+      });
+      Object.entries(importedIdentity).forEach(([name,v])=> {
+        const fields=[...document.querySelectorAll(`[name="${name}"]`)];
+        if (!fields.length) return;
+        if (fields[0].type === 'radio') fields.forEach(field => { field.checked = String(v) === field.value; });
+        else fields[0].value = v ?? '';
+      });
       Object.entries(value.respostes || {}).forEach(([id,answer]) => { const a=answer&&typeof answer==='object'?answer:{}; const article=document.querySelector(`.question[data-id="${id}"]`); if(!article){unmatched.push(id);return;} if(article?.dataset.matrix&&a.declaracio&&typeof a.declaracio==='object'){Object.entries(a.declaracio).forEach(([rule,row])=>{const value=$(`[name="${id}--${rule}--valor"]`,article),why=$(`[name="${id}--${rule}--justificacio"]`,article),evidence=$(`[name="${id}--${rule}--evidencies"]`,article);if(value)value.value=row.valor||'';if(why)why.value=row.justificacio||'';if(evidence)evidence.value=row.evidencies_declarades||'';});return;}const nodes=[...document.querySelectorAll(`[name="${id}"]`)];const values=Array.isArray(a.declaracio)?a.declaracio:[a.declaracio];const options=nodes.filter(n=>n.type==='checkbox'||n.type==='radio').map(n=>n.value);const given=values.filter(v=>v!=null&&v!=='');if(nodes.length?options.length&&given.some(v=>!options.includes(v)):given.length)unmatched.push(id);nodes.forEach(n=>{if(n.type==='checkbox'||n.type==='radio')n.checked=values.includes(n.value);else n.value=typeof a.declaracio==='string'?a.declaracio:'';});const evidence=$(`[name="e-${id}"]`);if(evidence)evidence.value=a.evidencies_declarades||'';});
-      $('#notes').value=value.notes||''; $('#reviewer').value=value.revisio?.revisor||''; $('#review-date').value=value.revisio?.data||''; updateVisibility();
+      // Una importació també restitueix el que el formulari exporta de l’Annex III, per tornar-lo a obrir des de les carpetes.
+      $('#notes').value=value.notes||''; replaceCompanyContacts(Array.isArray(value.contactes_empresa) ? value.contactes_empresa : []); replaceEconomicAgents(Array.isArray(value.agents_economics) ? value.agents_economics : []); replaceOtherDocuments(Array.isArray(value.documents?.altres_documents) ? value.documents.altres_documents : []); if ($('#dictamen_ceim_pendent')) $('#dictamen_ceim_pendent').checked = value.documents?.dictamen_ceim_pendent === true; replaceAnnexIIIEconomicAgents(Array.isArray(value.annex_iii?.agents_economics) ? value.annex_iii.agents_economics : []); replaceAnnexIIIOtherDocuments(Array.isArray(value.annex_iii?.documents?.altres_documents) ? value.annex_iii.documents.altres_documents : []); ['identificador_producte','enllac_plataforma_ia_alt_risc'].forEach(name => { const field = $(`[name="${name}_annex_iii"]`); if (field) field.value = value.annex_iii?.[name] ?? ''; }); if ($('#dictamen_ceim_pendent_annex_iii')) $('#dictamen_ceim_pendent_annex_iii').checked = value.annex_iii?.documents?.dictamen_ceim_pendent === true; if ($('#dictamen_ceim_pendent_software_info')) $('#dictamen_ceim_pendent_software_info').checked = value.mes_informacio_software?.documents?.dictamen_ceim_pendent === true; ensureFormIdentifier(); ensurePreparationDate(); updateVisibility();
       return unmatched;
     }
+    const baseData = data;
+    data = function dataWithSoftwareInfo(draft=false) {
+      const value = baseData(draft);
+      value.documents.certificat_ce_organisme_notificat = notifiedBodyCertificateMetadata();
+      value.mes_informacio_software = softwareInfoActive() ? {documents:{protocol_ceim:annexIIIFileMetadata('protocol_ceim_software_info'), dictamen_ceim:annexIIIFileMetadata('dictamen_ceim_software_info'), dictamen_ceim_pendent:$('#dictamen_ceim_pendent_software_info')?.checked ? true : null, altres_documents:softwareInfoOtherDocuments()}} : null;
+      return value;
+    };
     function updateSummary() {
-      const completed=[...document.querySelectorAll('.question:not(.hidden)')].filter(hasResponse).length;
-      const visible=document.querySelectorAll('.question:not(.hidden):not(.informative)').length;
-      const identity=basic.filter(([name,,, ,required])=>required && $(`[name="${name}"]`)?.value).length;
-      const required=basic.filter(x=>x[4]).length;
+      const activeQuestions=[...document.querySelectorAll('.question:not(.hidden)')].filter(question => !question.closest('.workflow-regulatory.hidden') && !question.closest('.workflow-commercial.hidden'));
+      const completed=activeQuestions.filter(hasResponse).length;
+      const visible=activeQuestions.filter(question => !question.classList.contains('informative')).length;
+      const requiredFields=activeIdentityFields().map(([name])=>[...document.querySelectorAll(`[name="${name}"]`)].filter(field=>field.required && !field.matches(':disabled') && !field.closest('.hidden,[hidden]') && field.getClientRects().length>0)).filter(fields=>fields.length>0);
+      const identity=requiredFields.filter(fields=>fields.some(field=>['radio','checkbox'].includes(field.type)?field.checked:field.value.trim()!=='')).length;
+      const required=requiredFields.length;
       $('#summary').innerHTML=`<strong>Resum de preparació</strong><ul><li>${identity} de ${required} camps essencials d’identificació emplenats.</li><li>${completed} de ${visible} preguntes visibles tenen una resposta.</li><li>Les respostes s’exportaran com a <em>declaracions pendents de revisió</em>.</li></ul>`;
+    }
+    function validateEmailInputs() {
+      const invalidEmail = [...document.querySelectorAll('input[type="email"]')].find(input => input.value.trim() && !input.checkValidity());
+      if (!invalidEmail) return true;
+      invalidEmail.reportValidity();
+      invalidEmail.focus();
+      return false;
+    }
+    function validateCeDeclaration() {
+      const declaration = $('#declaracio_conformitat');
+      if (!declaration?.required || declaration.files?.length) return true;
+      declaration.reportValidity();
+      declaration.focus();
+      $('#save-status').textContent='Cal adjuntar la declaració UE de conformitat abans d’exportar l’expedient.';
+      return false;
     }
     const DRAFT='cedial-formulari-preparacio';
     function persist() { try { localStorage.setItem(DRAFT,JSON.stringify(data(true))); $('#save-status').textContent='Desat localment.'; return true; } catch (_) { $('#save-status').textContent='No s’ha pogut desar en aquest navegador. Descarrega l’expedient per conservar-lo.'; return false; } }
     let timer; function autosave() { clearTimeout(timer); timer=setTimeout(persist,250); updateSummary(); }
     $('#cedial-form').addEventListener('input',autosave); $('#cedial-form').addEventListener('change',updateVisibility);
-    $('#save').addEventListener('click',persist);
-    $('#export').addEventListener('click',()=>{ const blob=new Blob([JSON.stringify(data(),null,2)],{type:'application/json'}); const link=document.createElement('a'); link.href=URL.createObjectURL(blob); const id=$('input[name="expedient"]').value.trim()||'expedient-cedial'; link.download=`${id.replace(/[^a-zA-Z0-9._-]/g,'-')}-preparacio.json`; link.click(); URL.revokeObjectURL(link.href); });
+    $('#declaracio_conformitat')?.addEventListener('change',autosave); $('#certificat_ce_organisme_notificat')?.addEventListener('change',autosave); $('#instruccions_us')?.addEventListener('change',autosave); $('#protocol_ceim')?.addEventListener('change',autosave); $('#dictamen_ceim')?.addEventListener('change',autosave); $('#dictamen_ceim_pendent')?.addEventListener('change',autosave); $('#declaracio_conformitat_annex_iii')?.addEventListener('change',autosave); $('#certificat_ce_organisme_notificat_annex_iii')?.addEventListener('change',autosave); $('#instruccions_us_annex_iii')?.addEventListener('change',autosave); $('#protocol_ceim_annex_iii')?.addEventListener('change',autosave); $('#dictamen_ceim_annex_iii')?.addEventListener('change',autosave); $('#dictamen_ceim_pendent_annex_iii')?.addEventListener('change',autosave);
+    $('#protocol_ceim_software_info')?.addEventListener('change',autosave); $('#dictamen_ceim_software_info')?.addEventListener('change',autosave); $('#dictamen_ceim_pendent_software_info')?.addEventListener('change',autosave);
+    $('#save').addEventListener('click',()=>{ if(!validateEmailInputs()) return; persist(); });
+    $('#export').addEventListener('click',()=>{ if(!validateEmailInputs() || !validateCeDeclaration()) return; const blob=new Blob([JSON.stringify(data(),null,2)],{type:'application/json'}); const link=document.createElement('a'); link.href=URL.createObjectURL(blob); const id=$('input[name="expedient"]').value.trim()||'expedient-cedial'; link.download=`${id.replace(/[^a-zA-Z0-9._-]/g,'-')}-preparacio.json`; link.click(); URL.revokeObjectURL(link.href); });
     $('#import').addEventListener('change',event=>{ const file=event.target.files[0]; if(!file)return; const reader=new FileReader(); reader.onload=()=>{ try { const unmatched=applyData(JSON.parse(reader.result)); clearTimeout(timer); persist(); $('#save-status').textContent=unmatched.length?`Expedient importat. ${unmatched.length} respostes no corresponen a cap pregunta o opció d’aquest formulari i han quedat sense resposta: ${unmatched.join(', ')}.`:'Expedient importat.'; } catch(error) { alert('No s’ha pogut importar el fitxer: '+error.message); } event.target.value=''; }; reader.onerror=()=>alert('No s’ha pogut llegir el fitxer.'); reader.readAsText(file); });
-    $('#clear').addEventListener('click',()=>{ if(!confirm('S’esborraran totes les respostes desades en aquest navegador. Descarrega abans l’expedient si el vols conservar. Vols continuar?'))return; clearTimeout(timer); $('#cedial-form').reset(); defaultDate(); try { localStorage.removeItem(DRAFT); } catch (_) { /* storage unavailable */ } updateVisibility(); $('#save-status').textContent='Formulari buit.'; });
+    $('#clear').addEventListener('click',()=>{ if(!confirm('S’esborraran totes les respostes desades en aquest navegador. Descarrega abans l’expedient si el vols conservar. Vols continuar?'))return; clearTimeout(timer); applyData({format:'cedial-formulari-preparacio-1.0'}); try { localStorage.removeItem(DRAFT); } catch (_) { /* storage unavailable */ } updateVisibility(); $('#save-status').textContent='Formulari buit.'; });
     $('#print').addEventListener('click',()=>window.print());
     try { const saved=localStorage.getItem(DRAFT); if(saved) { applyData(JSON.parse(saved)); $('#save-status').textContent='S’ha recuperat el darrer esborrany local.'; } } catch (_) { /* Browser storage unavailable: the form still works. */ }
     // What the site built with the engine (portal/construeix.py) uses; nothing uses it otherwise. «data» is what

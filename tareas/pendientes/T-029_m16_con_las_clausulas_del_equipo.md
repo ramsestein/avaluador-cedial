@@ -32,6 +32,7 @@ Cuando `T-028` está en `tareas/revision/` (ritmo de `P-001` §6).
 
 ## Alcance
 - **Puede modificar:** `motor_cedial/m16.py`, `motor_cedial/contracte-m16.md`, `motor_cedial/paquet-m16.lock.json`, `motor_cedial/versions/0.2.0/paquet-m16.lock.json`, `disseny/M16-proposta-dictamen/`, `disseny/decisions/P-M16-001-proposta.md`, `disseny/decisions/P-M16-002-clausula-us-hospitalari.md`, `disseny/decisions/P-M16-003-registre-annex-iii.md`, `exemples/M16/proposta-pendent.json`, `tests/test_m16.py`, el expediente sintético y las pruebas que fijan huellas de M16
+- **Ampliado durante la ejecución:** `revisor/guia-extraccio.js`, regenerado con `revisor/genera-guia.py --javascript` (la guía tiene una entrada por pregunta de los formularios de diseño)
 - **No debe modificar:** el resto de `motor_cedial/`, las páginas, `portal/`, y cualquier fichero que no esté en la lista anterior
 
 ## Fuentes que debe leer
