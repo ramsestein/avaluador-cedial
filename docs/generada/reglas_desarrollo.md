@@ -93,7 +93,7 @@ Umbrales fijados por `T-F04-02` (`docs/logs/T-F04-02_20261214-2136.md`):
 
 La longitud de línea no está en esta tabla porque ninguna herramienta la hace cumplir (§6).
 
-**El motor (`motor_cedial/`) tiene una línea base que no puede empeorar**, en lugar de esos umbrales: complejidad máxima 57, 13 funciones por encima de 15, 163 sentencias como máximo, 12 funciones por encima de 50 y 4 bloques repetidos (`scripts/qualitat.py`, `LINIA_BASE`).
+**El motor (`motor_cedial/`) tiene una línea base que no puede empeorar**, en lugar de esos umbrales: complejidad máxima 57, 14 funciones por encima de 15, 163 sentencias como máximo, 13 funciones por encima de 50 y 4 bloques repetidos (`scripts/qualitat.py`, `LINIA_BASE`). Desde `P-006` (2026-12-17) la base cuenta M19, que entra tal como lo trae la rama del equipo con una función de cada clase por encima de los umbrales (13 y 12 pasaron a 14 y 13).
 
 **Por qué:** cada resultado lleva la huella del fichero fuente del módulo que lo calculó (`motor_sha256`). Reformatear o reordenar el motor cambia la huella de todos los resultados publicados sin que cambie ninguna regla. Por eso **el texto del motor no se toca sin sacar una versión nueva del motor** (ADR-004): ni formato, ni tipos, ni refactorización. Las pruebas de `tests/` no tienen umbral de complejidad.
 
