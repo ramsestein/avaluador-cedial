@@ -345,8 +345,13 @@ class LlocAmbMotorTests(unittest.TestCase):
             with self.subTest(enllac=target):
                 resolt = (self.amb / 'motor').joinpath(target).resolve()
                 self.assertTrue(resolt.is_file() and self.amb.resolve() in resolt.parents, target)
-        # La pàgina només demana l’entrada de la demostració; el treballador, fitxers sota la seva carpeta.
-        self.assertEqual(re.findall(r'fetch\(([^,)]*)', pagina), ["'../demo/' + modul + '/entrada.json'"])
+        # La pàgina només demana l’entrada de la demostració o, per a M19, l’exemple de software comercial que el lloc
+        # publica (T-032); el treballador, fitxers sota la seva carpeta.
+        self.assertEqual(
+            re.findall(r'fetch\(([^,)]*)', pagina),
+            ["modul === 'M19' ? '../exemples/M19/baix-risc.json' : '../demo/' + modul + '/entrada.json'"],
+        )
+        self.assertTrue((self.amb / 'exemples/M19/baix-risc.json').is_file())
         # Abans de res, les pàgines carreguen el que hi ha a les carpetes de l’expedient.
         self.assertEqual(
             re.findall(r'<script src="([^"]+)"', pagina),
@@ -636,7 +641,8 @@ class MotorAlNavegadorTests(unittest.TestCase):
                 )
                 self.assertEqual(obtingut['empremta'], digest(pas['resultat']))
                 self.assertEqual(obtingut['resum'], self.natiu['demo-' + modul]['stdout'].splitlines()[0])
-        tots = dict.fromkeys(expedient_demo.MODULS, 'avaluat')
+        # M19, la revisió de software comercial, no és a l’expedient sintètic: queda per avaluar (T-032).
+        tots = {**dict.fromkeys(expedient_demo.MODULS, 'avaluat'), 'M19': 'a_punt'}
         self.assertEqual(cadena['vigencia'], tots)
         # Desat i tornat a carregar: totes les entrades es tornen a avaluar i donen el que hi havia desat.
         self.assertEqual(cadena['desat'], dict.fromkeys(expedient_demo.MODULS, True))
@@ -649,7 +655,7 @@ class MotorAlNavegadorTests(unittest.TestCase):
         desfasats = {modul for modul, estat in cadena['vigenciaAltre'].items() if estat == 'desfasat'}
         self.assertEqual(desfasats, {'M06', 'M07', 'M11'})
         self.assertEqual(
-            {estat for modul, estat in cadena['vigenciaAltre'].items() if modul not in desfasats}, {'avaluat'}
+            {estat for modul, estat in cadena['vigenciaAltre'].items() if modul not in desfasats | {'M19'}}, {'avaluat'}
         )
         # M06 tornat a avaluar amb el M05 nou queda al dia; M07 encara incorpora el M06 anterior.
         self.assertTrue(cadena['m06Nou']['acceptat'], cadena['m06Nou']['missatge'])

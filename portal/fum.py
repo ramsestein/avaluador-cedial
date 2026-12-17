@@ -4,7 +4,7 @@
 
     python portal/fum.py https://adreça-del-servei                         # només llegeix
     python portal/fum.py https://adreça-del-servei --escriu                # a més, desa, llegeix i treu un fitxer
-    python portal/fum.py https://adreça-del-servei --exigeix-moduls 19     # falla si no hi ha tots els resultats
+    python portal/fum.py https://adreça-del-servei --exigeix-moduls 20     # falla si no hi ha tots els resultats
 
 Si el servei demana usuari i contrasenya, es posen a les variables d’entorn `CEDIAL_USUARI` i `CEDIAL_CONTRASENYA`,
 les dues o cap. No es poden escriure a la línia d’ordres ni dins de l’adreça, i no surten mai a la pantalla
@@ -19,7 +19,7 @@ amb 1 si en falla alguna i amb 2 si els arguments o les variables no són correc
 4. Capçaleres de seguretat: hi ha les de `SEGURETAT`, amb el valor que hi posa el servidor.
 5. Carpetes de l’expedient: `ESTAT` porta el format `FORMAT_CARPETES`.
 6. Fitxers del motor: cada un arriba amb el seu tipus exacte (`fitxers_del_motor`).
-7. Mòduls avaluats: quants dels dinou tenen resultat (KPI-01). Amb `--exigeix-moduls N`, falla si són menys.
+7. Mòduls avaluats: quants dels vint (M00–M19) tenen resultat (KPI-01). Amb `--exigeix-moduls N`, falla si són menys.
 8. Cicle desa–llegeix–treu: només amb `--escriu`.
 9. Mètriques: `METRIQUES` respon i diu quina versió i quin entorn hi ha.
 

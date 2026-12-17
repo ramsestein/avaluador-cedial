@@ -127,7 +127,8 @@ class PortalTests(unittest.TestCase):
         )
         self.assertEqual(
             [path for path in files(self.site) if path.startswith('exemples/')],
-            ['exemples/formulari-peticionari-complet-sintetic.json'],
+            # L’exemple sintètic de software comercial és l’entrada de M19 a la pàgina de l’expedient (T-032).
+            ['exemples/M19/baix-risc.json', 'exemples/formulari-peticionari-complet-sintetic.json'],
         )
 
     def test_published_files_are_byte_identical_copies(self):

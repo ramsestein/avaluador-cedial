@@ -19,7 +19,7 @@ on:
         type: boolean
         default: false
       moduls:
-        description: 'Quants mòduls han de tenir resultat perquè la prova passi, de 0 a 19'
+        description: 'Quants mòduls han de tenir resultat perquè la prova passi, de 0 a 20'
         type: string
         default: '0'
 

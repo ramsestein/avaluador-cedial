@@ -32,6 +32,7 @@ Cuando `T-028`, `T-031` están en `tareas/revision/` (ritmo de `P-001` §6).
 
 ## Alcance
 - **Puede modificar:** `motor/`, `pipeline/index.html`, portal/serveix.py (solo `MODULS` y `CARPETES`), portal/construeix.py (solo `PUBLICAT`), `portal/README.md`, docs/specs/adr/ADR-012_ficheros_de_m19_en_las_carpetas.md (nuevo), .github/workflows/desplegament.yml (solo el número de módulos), scripts de prueba de humo que cuenten módulos, las pruebas del motor en el navegador, del expediente, del servidor y del pipeline
+- **Ampliado durante la ejecución:** `portal/fum.py` (solo el texto que cuenta los módulos: el número sale de `serveix.MODULS`); `portal/construeix.py` publica además `exemples/M19/baix-risc.json` (sintético, de un proveedor ficticio), que es la entrada de ejemplo de M19 en la página del expediente; las pruebas que cuentan 19 módulos o publican los ejemplos (`tests/test_fum.py`, `tests/test_portal.py`); el comportamiento 3 se prueba en `tests/test_desplegament.py`, donde están las pruebas de las carpetas del servidor, y no en `test_portal`
 - **No debe modificar:** `motor_cedial/`, `disseny/`, `formulari/`, `revisor/` salvo lo que haga falta en `antecedents.js`, y cualquier fichero que no esté en la lista anterior
 
 ## Fuentes que debe leer

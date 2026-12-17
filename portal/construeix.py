@@ -65,6 +65,7 @@ PUBLICAT = [
     'regles/noves.js',
     'regles/editor.js',
     'exemples/formulari-peticionari-complet-sintetic.json',
+    'exemples/M19/baix-risc.json',
     'marca/clinic-barcelona.png',
     'marca/clinic.css',
 ]

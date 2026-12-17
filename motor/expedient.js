@@ -7,7 +7,7 @@
    que s’hi ha desat i, si ja s’ha avaluat, el que el motor n’ha escrit. Es desa en un de dos llocs:
 
    - A les carpetes de l’expedient del servidor, quan el lloc el serveix portal/serveix.py. Cada part del
-     circuit hi té la seva (formulari/, revisio/, M00/ … M18/). La pàgina les rep en carregar-se
+     circuit hi té la seva (formulari/, revisio/, M00/ … M19/). La pàgina les rep en carregar-se
      (window.CEDIAL_DADES, que escriu ../dades/expedient.js) i hi desa cada canvi, fitxer a fitxer. Les comparteix
      tothom qui obre l’aplicació.
    - A sessionStorage, si el lloc el serveix un altre servidor: no surt del navegador, no es comparteix amb
@@ -18,7 +18,7 @@
    Les empremtes i la correspondència entre entrada i resultat es calculen amb revisor/antecedents.js. */
 (() => {
   const MODULS = ['M00', 'M01', 'M02', 'M03', 'M04', 'M05', 'M06', 'M07', 'M08', 'M09', 'M10', 'M11', 'M12', 'M13',
-    'M14', 'M15', 'M16', 'M17', 'M18'];
+    'M14', 'M15', 'M16', 'M17', 'M18', 'M19'];
   const FORMAT = 'cedial-expedient-sessio-1.0';
   const DESAT = 'cedial-expedient-desat-1.0';
   const CLAU = 'cedial-expedient-sessio';
@@ -29,6 +29,13 @@
   const CARPETES = 'cedial-carpetes-1.0';
   const DADES = '../dades/';
   const FITXERS = { entrada: 'entrada.json', resultat: 'resultat.json', informe: 'informe.md', resum: 'resum.txt' };
+  // M19 escriu un dictamen o una orientació en lloc de l’informe (motor_cedial/__main__.py, `artifact`), i la firma
+  // interna d’un dictamen hi afegeix el dictamen signat i el registre de firma (`--signar-m19`; ADR-012).
+  const DOCUMENTS = ['informe.md', 'dictamen.md', 'orientacio.md'];
+  const FIRMA = { signat: 'dictamen-signat.md', signatura: 'signatura.json' };
+  const REGISTRE_FIRMA = 'cedial-m19-signatura-1.0';
+  // Com s’anomena cada document a les pàgines.
+  const TITOLS_DOCUMENT = { 'informe.md': 'Informe', 'dictamen.md': 'Dictamen (esborrany pendent de firma)', 'orientacio.md': 'Orientació' };
   const FORMULARI = 'formulari/formulari.json', REVISIO = 'revisio/revisio.json', NOU = 'formulari/pendent-de-revisio.txt';
   const AVIS_NOU = 'El formulari s’ha enviat i la revisió encara no n’ha incorporat les respostes.\n';
   // Una petició que ha de sortir encara que es tanqui la pàgina (keepalive) no pot passar de 64 kB, comptant
@@ -60,6 +67,9 @@
       const pas = plain(valor.moduls) ? own(valor.moduls, modul) : undefined;
       if (plain(pas) && CAMPS.every(camp => typeof pas[camp] === 'string')) {
         estat.moduls[modul] = Object.fromEntries(CAMPS.map(camp => [camp, pas[camp]]));
+        if (signable(modul, pas) && Object.keys(FIRMA).every(camp => typeof pas[camp] === 'string')) {
+          for (const camp of Object.keys(FIRMA)) estat.moduls[modul][camp] = pas[camp];
+        }
         continue;
       }
       const pendent = plain(valor.pendents) ? own(valor.pendents, modul) : undefined;
@@ -67,6 +77,57 @@
     }
     return estat;
   }
+  // El document que el motor escriu amb el resultat: el dictamen o l’orientació de M19, o l’informe. «resultat»
+  // és el text de resultat.json o el valor ja llegit.
+  function nomDocument(modul, resultat) {
+    if (modul !== 'M19') return FITXERS.informe;
+    let valor = resultat;
+    try {
+      if (typeof resultat === 'string') valor = JSON.parse(resultat);
+    } catch (error) {
+      valor = null;  // un resultat il·legible no és cap dictamen
+    }
+    const nom = plain(valor) ? valor.artefacte_sortida : null;
+    return DOCUMENTS.includes(nom) ? nom : FITXERS.informe;
+  }
+  // Nom del fitxer d’un camp d’un mòdul a la seva carpeta.
+  const nomFitxer = (modul, camp, pas) => camp === 'informe' && pas ? nomDocument(modul, pas.resultat) : FITXERS[camp] || FIRMA[camp];
+  // Fitxers que hi pot haver a la carpeta d’un mòdul: la llista tancada del servidor (portal/serveix.py, CARPETES).
+  const fitxersDe = modul => modul === 'M19' ? [...Object.values(FITXERS), ...DOCUMENTS.slice(1), ...Object.values(FIRMA)] : Object.values(FITXERS);
+  // Només un dictamen de M19 es pot signar.
+  const signable = (modul, pas) => modul === 'M19' && plain(pas) && nomDocument(modul, pas.resultat) === 'dictamen.md';
+  // La firma ha de ser la del resultat i el dictamen que té el mòdul: el registre en porta les empremtes dels
+  // fitxers (motor_cedial/__main__.py, `sign_m19`) i la del dictamen signat.
+  function comprovaFirma(modul, pas, firma) {
+    const A = eina(), empremta = text => A.sha256(A.utf8(text));
+    let registre = null;
+    try {
+      registre = JSON.parse(firma.signatura);
+    } catch (error) {
+      registre = null;  // un registre il·legible no correspon a res
+    }
+    const correspon = plain(firma) && typeof firma.signat === 'string' && plain(registre) && registre.format === REGISTRE_FIRMA
+      && registre.modul === modul && registre.resultat_sha256 === empremta(pas.resultat)
+      && registre.dictamen_esborrany_sha256 === empremta(pas.informe) && registre.dictamen_signat_sha256 === empremta(firma.signat);
+    if (!correspon) throw Error('La firma no correspon al resultat i al dictamen de ' + modul + ' que hi ha a l’expedient.');
+  }
+  // El que una persona ha de llegir del resultat: la traça de les regles i el que queda per fer. La mostra la pàgina
+  // de l’expedient, com el tauler de la branca de l’equip; un resultat sense traça la té buida.
+  function traca(text) {
+    let valor = null;
+    try {
+      valor = JSON.parse(text);
+    } catch (error) {
+      valor = null;
+    }
+    const resultat = plain(valor) ? valor : {}, llista = camp => Array.isArray(resultat[camp]) ? resultat[camp] : [];
+    const document = nomDocument(resultat.modul, resultat);
+    return { estat: typeof resultat.estat === 'string' ? resultat.estat : '', document,
+      signable: resultat.modul === 'M19' && resultat.signatura_habilitada === true && document === 'dictamen.md',
+      regles: llista('traca').filter(plain), condicions: llista('condicions_implementacio').filter(plain),
+      pendents: llista('pendents'), revisio_manual: llista('revisio_manual') };
+  }
+
   // El resultat ha de ser el que el motor ha escrit per a aquesta entrada i aquest mòdul.
   function comprova(modul, pas) {
     if (!MODULS.includes(modul)) throw Error('Mòdul desconegut: ' + modul + '.');
@@ -119,9 +180,21 @@
       anota(modul, pas) {
         comprova(modul, pas);
         return canvia(estat => {
+          const anterior = own(estat.moduls, modul);
           delete estat.pendents[modul];
           estat.moduls[modul] = Object.fromEntries(CAMPS.map(camp => [camp, pas[camp]]));
+          // Si el motor torna a escriure el mateix resultat i el mateix document, la firma continua sent la d’aquest.
+          if (anterior && typeof anterior.signat === 'string' && anterior.resultat === pas.resultat && anterior.informe === pas.informe) {
+            Object.assign(estat.moduls[modul], { signat: anterior.signat, signatura: anterior.signatura });
+          }
         });
+      },
+      // La firma interna d’un dictamen avaluat, tal com l’ha escrita el motor: el dictamen signat i el registre.
+      signa(modul, firma) {
+        const pas = own(llegeix().moduls, modul);
+        if (!signable(modul, pas)) throw Error(modul + ' no té cap dictamen per signar a l’expedient.');
+        comprovaFirma(modul, pas, firma);
+        return canvia(estat => { Object.assign(estat.moduls[modul], { signat: firma.signat, signatura: firma.signatura }); });
       },
       treu: modul => canvia(estat => { delete estat.moduls[modul]; delete estat.pendents[modul]; }),
       buida: () => desa(buit()),
@@ -137,8 +210,10 @@
     if (estat.revisio !== null) fitxers[REVISIO] = estat.revisio;
     for (const modul of MODULS) {
       const pas = own(estat.moduls, modul), pendent = own(estat.pendents, modul);
-      if (pas) for (const camp of CAMPS) fitxers[modul + '/' + FITXERS[camp]] = pas[camp];
-      else if (pendent !== undefined) fitxers[modul + '/' + FITXERS.entrada] = pendent;
+      if (pas) {
+        for (const camp of CAMPS) fitxers[modul + '/' + nomFitxer(modul, camp, pas)] = pas[camp];
+        if (typeof pas.signat === 'string') for (const camp of Object.keys(FIRMA)) fitxers[modul + '/' + FIRMA[camp]] = pas[camp];
+      } else if (pendent !== undefined) fitxers[modul + '/' + FITXERS.entrada] = pendent;
     }
     return fitxers;
   }
@@ -155,7 +230,8 @@
     estat.formulari_nou = estat.formulari !== null && de('formulari', 'pendent-de-revisio.txt') !== null;
     estat.revisio = de('revisio', 'revisio.json');
     for (const modul of MODULS) {
-      const pas = Object.fromEntries(CAMPS.map(camp => [camp, de(modul, FITXERS[camp])]));
+      const resultat = de(modul, FITXERS.resultat);
+      const pas = Object.fromEntries(CAMPS.map(camp => [camp, de(modul, nomFitxer(modul, camp, { resultat }))]));
       if (pas.entrada === null) continue;
       let avaluat = CAMPS.every(camp => pas[camp] !== null);
       if (avaluat && window.CEDIAL_ANTECEDENTS) {
@@ -165,8 +241,21 @@
           avaluat = false;
         }
       }
-      if (avaluat) estat.moduls[modul] = pas;
-      else estat.pendents[modul] = pas.entrada;
+      if (!avaluat) {
+        estat.pendents[modul] = pas.entrada;
+        continue;
+      }
+      estat.moduls[modul] = pas;
+      // Una firma hi compta si és la del resultat i el dictamen que hi ha; si no, la carpeta no l’aporta.
+      const firma = { signat: de(modul, FIRMA.signat), signatura: de(modul, FIRMA.signatura) };
+      if (signable(modul, pas) && firma.signat !== null && firma.signatura !== null && window.CEDIAL_ANTECEDENTS) {
+        try {
+          comprovaFirma(modul, pas, firma);
+          Object.assign(pas, firma);
+        } catch (error) {
+          // La firma d’un altre dictamen no és d’aquest.
+        }
+      }
     }
     return estat;
   }
@@ -196,7 +285,7 @@
   // Fitxers que hi ha en unes carpetes, dels que hi pot haver: «carpeta/fitxer».
   function rutesDe(carpetes) {
     const noms = { formulari: ['formulari.json', 'pendent-de-revisio.txt'], revisio: ['revisio.json'] };
-    for (const modul of MODULS) noms[modul] = Object.values(FITXERS);
+    for (const modul of MODULS) noms[modul] = fitxersDe(modul);
     return Object.entries(noms).flatMap(([carpeta, fitxers]) => fitxers
       .filter(nom => plain(own(carpetes, carpeta)) && typeof own(carpetes[carpeta], nom) === 'string').map(nom => carpeta + '/' + nom));
   }
@@ -280,8 +369,9 @@
         setItem: (clau, valor) => { memoria.set(clau, String(valor)); } }), ...local, persistent: false, lloc: 'memoria', limit: null };
     }
   }
-  // Adreça d’un fitxer de les carpetes, per obrir-lo: només n’hi ha quan l’expedient és al servidor.
-  const adreca = (modul, camp) => DADES + modul + '/' + FITXERS[camp];
+  // Adreça d’un fitxer de les carpetes, per obrir-lo: només n’hi ha quan l’expedient és al servidor. El document
+  // (camp «informe») té el nom que correspon al resultat de «pas»; «signat» i «signatura» són la firma de M19.
+  const adreca = (modul, camp, pas) => DADES + modul + '/' + nomFitxer(modul, camp, pas);
 
   // --- Vigència: cada mòdul avaluat, davant dels antecedents que ara hi ha a la sessió ---------------------------
   // «avaluat»  : és a la sessió i incorpora exactament els antecedents que hi ha ara, tots vigents.
@@ -374,7 +464,7 @@
     const moduls = {};
     for (const modul of MODULS) {
       const pas = own(estat.moduls, modul);
-      if (pas) moduls[modul] = { entrada: pas.entrada, resultat: pas.resultat };
+      if (pas) moduls[modul] = { entrada: pas.entrada, resultat: pas.resultat, ...(typeof pas.signat === 'string' ? { signat: pas.signat, signatura: pas.signatura } : {}) };
     }
     return JSON.stringify({ format: DESAT,
       avis: 'Entrades avaluades amb el motor de l’Avaluador CEDIAL al navegador. Les regles estan pendents d’aprovació: cap resultat és un dictamen. En carregar aquest fitxer, el motor torna a avaluar cada entrada: els resultats que conté només serveixen per comparar.',
@@ -395,7 +485,10 @@
       const pas = own(valor.moduls, modul);
       if (pas === undefined) continue;
       if (!plain(pas) || typeof pas.entrada !== 'string') throw Error('Al fitxer, ' + modul + ' no porta l’entrada que es va avaluar.');
-      passos.push({ modul, entrada: pas.entrada, resultat: typeof pas.resultat === 'string' ? pas.resultat : null });
+      const pasDesat = { modul, entrada: pas.entrada, resultat: typeof pas.resultat === 'string' ? pas.resultat : null };
+      // La firma d’un dictamen: torna a l’expedient si el motor torna a escriure el mateix resultat i el mateix dictamen.
+      if (typeof pas.signat === 'string' && typeof pas.signatura === 'string') Object.assign(pasDesat, { signat: pas.signat, signatura: pas.signatura });
+      passos.push(pasDesat);
     }
     if (!passos.length) throw Error('El fitxer no conté cap mòdul avaluat.');
     return passos;
@@ -462,17 +555,22 @@
       fil.postMessage({ tipus: 'prepara', refresca: refresca === true });
       return nou.promesa;
     }
-    // «entrada»: ArrayBuffer amb els bytes del fitxer d’entrada. Retorna el que retorna la línia d’ordres.
-    async function avalua(modul, entrada, opcions) {
+    // Una petició al fil, una a la vegada. Retorna el que retorna la línia d’ordres.
+    async function demana(missatge) {
       await prepara(false);
       if (enCurs) throw Error('Ja hi ha una avaluació en curs.');
       return new Promise((resol, rebutja) => {
         const id = ++peticions;
         enCurs = { id, resol, rebutja, rellotge: setTimeout(() => atura('L’avaluació ha trigat massa i s’ha aturat.'), ESPERA_MAXIMA) };
-        fil.postMessage({ tipus: 'avalua', id, modul, entrada, depura: Boolean(opcions && opcions.depura) });
+        fil.postMessage({ ...missatge, id });
       });
     }
-    return { prepara, avalua, dades: () => dades, ocupat: () => Boolean(enCurs),
+    // «entrada»: ArrayBuffer amb els bytes del fitxer d’entrada.
+    const avalua = (modul, entrada, opcions) => demana({ tipus: 'avalua', modul, entrada, depura: Boolean(opcions && opcions.depura) });
+    // La firma d’un dictamen M19: els bytes del resultat i del dictamen, i qui signa (`--signar-m19`).
+    const signa = (resultat, dictamen, signant) => demana({ tipus: 'signa', resultat, dictamen,
+      signant: Object.fromEntries(['nom', 'carrec', 'data_firma', 'firma'].map(clau => [clau, String((signant && signant[clau]) ?? '')])) });
+    return { prepara, avalua, signa, dades: () => dades, ocupat: () => Boolean(enCurs),
       escolta: oient => { oients.add(oient); return () => oients.delete(oient); } };
   }
 
@@ -483,14 +581,27 @@
     const fitxers = resposta.fitxers || {};
     const linies = String(resposta.stdout || '').trim().split('\n');
     let pas = null;
-    if (resposta.codi === 0 && fitxers['resultat.json'] && fitxers['informe.md']) {
-      const llegeix = dades => new TextDecoder('utf-8', { fatal: true }).decode(dades);
-      pas = { entrada: llegeix(bytes), resultat: llegeix(fitxers['resultat.json']), informe: llegeix(fitxers['informe.md']), resum: linies[0] };
+    const llegeix = dades => new TextDecoder('utf-8', { fatal: true }).decode(dades);
+    // El document és el que correspon al resultat: l’informe o, a M19, el dictamen o l’orientació.
+    const document = resposta.codi === 0 && fitxers['resultat.json'] ? nomDocument(modul, llegeix(fitxers['resultat.json'])) : '';
+    if (document && fitxers[document]) {
+      pas = { entrada: llegeix(bytes), resultat: llegeix(fitxers['resultat.json']), informe: llegeix(fitxers[document]), resum: linies[0] };
     }
     return { acceptat: Boolean(pas), codi: resposta.codi, pas, fitxers, empremta: pas ? (linies[1] || '').split(': ').pop() : '',
       missatge: pas ? '' : String(resposta.stderr || '').trim() || 'El motor no ha completat l’avaluació.' };
   }
   const bytes = text => new TextEncoder().encode(text).buffer;
+  // Signa el dictamen d’un pas avaluat de M19. Retorna {acceptat, signatura: {signat, signatura} o null, missatge}:
+  // la sessió el desa amb «signa», que en torna a comprovar les empremtes.
+  async function signa(motor, pas, signant) {
+    const resposta = await motor.signa(bytes(pas.resultat), bytes(pas.informe), signant);
+    const fitxers = resposta.fitxers || {};
+    if (resposta.codi === 0 && fitxers[FIRMA.signat] && fitxers[FIRMA.signatura]) {
+      const llegeix = dades => new TextDecoder('utf-8', { fatal: true }).decode(dades);
+      return { acceptat: true, signatura: { signat: llegeix(fitxers[FIRMA.signat]), signatura: llegeix(fitxers[FIRMA.signatura]) }, missatge: '' };
+    }
+    return { acceptat: false, signatura: null, missatge: String(resposta.stderr || '').trim() || 'El motor no ha signat el dictamen.' };
+  }
 
   // --- Entrades del revisor: les mateixes comprovacions i el mateix fitxer que els seus botons d’exportació -----
   // «contracte» és window.CEDIAL_REVISOR_CONTRACT; «actors», window.CEDIAL_ACTORS. Llancen el missatge si hi falta res.
@@ -509,9 +620,18 @@
     if (errors.length) throw Error(errors.join(' · '));
     return entrada;
   }
+  // L’entrada M19 és la revisió de software comercial que exporta el revisor («Exporta JSON revisat»), amb les
+  // mateixes comprovacions.
+  function entradaM19(contracte) {
+    const entrada = contracte.build();
+    if (!contracte.isCommercial(entrada)) throw Error('M19 revisa software comercialitzat o codi obert, i la revisió carregada és d’una altra ruta.');
+    const errors = contracte.validateReviewed(entrada);
+    if (errors.length) throw Error(errors.join(' · '));
+    return entrada;
+  }
   // El text del fitxer que la pàgina descarregaria per a una entrada.
   const fitxer = entrada => JSON.stringify(entrada, null, 2);
 
   window.CEDIAL_EXPEDIENT = { MODULS, CLAU, obre, sessio, compartit, adreca, vigencia, identitats, necessita, incorpora, exporta,
-    llegeixDesat, client, avalua, bytes, llista, entradaM05, entradaM04, fitxer };
+    llegeixDesat, client, avalua, signa, document: nomDocument, titolsDocument: TITOLS_DOCUMENT, traca, bytes, llista, entradaM05, entradaM04, entradaM19, fitxer };
 })();

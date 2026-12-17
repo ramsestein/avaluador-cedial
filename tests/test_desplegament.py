@@ -22,6 +22,7 @@ from base64 import b64encode
 from pathlib import Path
 from unittest import mock
 
+from motor_cedial.__main__ import evaluate_module
 from portal import construeix, expedient_demo, obte_pyodide, serveix
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -437,7 +438,7 @@ class CarpetesTests(unittest.TestCase):
         self.desa(serveix.API + 'M05/entrada.json', self.ENTRADA)
         for ruta in [
             '/dades/M05/altres.json',
-            '/dades/M19/entrada.json',
+            '/dades/M20/entrada.json',
             '/dades/m05/entrada.json',
             '/dades/M05/entrada.json/',
             '/dades/M05',
@@ -515,6 +516,10 @@ class CarpetesTests(unittest.TestCase):
             for pas in expedient_demo.executa()
             for camp in ['entrada', 'resultat', 'informe']
         ]
+        # M19, amb l’exemple de software comercial publicat: l’entrada, el resultat i el dictamen.
+        entrada = json.loads((ROOT / 'exemples/M19/baix-risc.json').read_text(encoding='utf-8'))
+        resultat, dictamen = evaluate_module('M19', entrada)
+        mides += [len(json.dumps(valor, ensure_ascii=False, indent=2).encode('utf-8')) for valor in (entrada, resultat, dictamen)]
         self.assertEqual(len(mides), 3 * len(serveix.MODULS))
         self.assertLess(max(mides) * 4, serveix.LIMIT)
 

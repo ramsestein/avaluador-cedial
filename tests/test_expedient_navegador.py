@@ -32,6 +32,8 @@ from test_revisor_antecedents import REVISOR, expedient_antecedents, node
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULS = list(expedient_demo.MODULS)
+# M19, la revisió de software comercial, no és a l’expedient sintètic: sense entrada, queda per avaluar (T-032).
+FORA_DEL_SINTETIC = {'M19': 'a_punt'}
 DIFERENT = 'es va avaluar amb un %s diferent del que hi ha ara a l’expedient'
 
 
@@ -501,7 +503,8 @@ class ExpedientSessioTests(unittest.TestCase):
 
     def test_each_entry_gets_the_antecedents_evaluated_in_the_session(self):
         self.assertEqual(
-            self.out['inicial'], {modul: 'falten' if modul in self.taula else 'a_punt' for modul in MODULS}
+            self.out['inicial'],
+            {**{modul: 'falten' if modul in self.taula else 'a_punt' for modul in MODULS}, **FORA_DEL_SINTETIC},
         )
         self.assertEqual([pas['modul'] for pas in self.out['cadena']], MODULS)
         for pas in self.out['cadena']:
@@ -511,7 +514,7 @@ class ExpedientSessioTests(unittest.TestCase):
                 self.assertEqual(pas['incorporats'], list(self.taula.get(pas['modul'], {})))
                 self.assertTrue(pas['igual'])
                 self.assertEqual(pas['intacte'], pas['modul'] not in self.taula)
-        self.assertEqual(self.out['complet'], dict.fromkeys(MODULS, 'avaluat'))
+        self.assertEqual(self.out['complet'], {**dict.fromkeys(MODULS, 'avaluat'), **FORA_DEL_SINTETIC})
         self.assertEqual(
             self.out['identitat'], {'expedients': [expedient_demo.EXPEDIENT], 'unitats': [expedient_demo.UNITAT['id']]}
         )
@@ -524,6 +527,7 @@ class ExpedientSessioTests(unittest.TestCase):
                 'M06': {'estat': 'desfasat', 'motius': [DIFERENT % 'M05']},
                 'M07': {'estat': 'desfasat', 'motius': ['M06 està desfasat']},
                 'M11': {'estat': 'desfasat', 'motius': ['M07 està desfasat']},
+                'M19': {'estat': 'a_punt'},
             },
         )
         self.assertEqual(len(self.out['barrejat']['unitats']), 2)
@@ -538,6 +542,7 @@ class ExpedientSessioTests(unittest.TestCase):
                 'M11': {'estat': 'desfasat', 'motius': ['M09 no és a l’expedient', 'M10 està desfasat']},
                 'M12': {'estat': 'desfasat', 'motius': ['M09 no és a l’expedient', 'M10 està desfasat']},
                 'M13': {'estat': 'desfasat', 'motius': ['M09 no és a l’expedient', 'M10 està desfasat']},
+                'M19': {'estat': 'a_punt'},
             },
         )
 
@@ -711,7 +716,7 @@ class ExpedientSessioTests(unittest.TestCase):
         for nom in {nom for noms in serveix.CARPETES.values() for nom in noms}:
             with self.subTest(fitxer=nom):
                 self.assertIn("'%s'" % nom, client)
-        self.assertEqual(serveix.MODULS, MODULS)
+        self.assertEqual(serveix.MODULS, [*MODULS, 'M19'])
 
     def test_form_and_review_in_progress_travel_with_the_session(self):
         self.assertEqual(
@@ -1024,7 +1029,7 @@ const out={};
   escoltes.pagehide();
   out.sortidaComercial={revisio:(p.desat()||{}).revisio===JSON.stringify(c.build())};
   // --- Revisió comercial: «Avalua M19» avalua el que el revisor exportaria i en desa l’entrada a la carpeta M19 --
-  c=revisor();
+  c=revisor({fets:{Q01:{}}});
   p=pagina({revisor:c});
   await p.id('pontM19').onclick();
   out.m19General={estat:p.text('pontEstat'),fils:fils.length};
@@ -1042,7 +1047,7 @@ const out={};
     revisio:d.revisio===JSON.stringify(c.build()),document:tots(p.id('pontResultat'),node=>node.tag==='summary').map(node=>node.textContent),
     baixades:tots(p.id('pontResultat'),node=>node.tag==='a'&&node.attrs.download).map(a=>a.attrs.download)};
   // Un dictamen M19 signat no es perd sense preguntar-ho: tornar a avaluar M19 treu la firma.
-  const signat={entrada:'{}',resultat:'{}',informe:'esborrany',resum:'r',signat:'signat',signatura:'{}'};
+  const signat={entrada:'{}',resultat:'{"modul": "M19", "artefacte_sortida": "dictamen.md"}',informe:'esborrany',resum:'r',signat:'signat',signatura:'{}'};
   p=pagina({revisor:c,sessio:{moduls:{M19:signat}},confirma:false});
   await p.id('pontM19').onclick();
   out.m19Signat={estat:p.text('pontEstat'),signat:p.desat().moduls.M19.signat};
@@ -1629,7 +1634,7 @@ class PontTests(unittest.TestCase):
             [(' ready', 'M00'), (' ready', 'M01'), (' stop', 'M06'), ('', 'M02')],
         )
         self.assertIn('M05 no és a l’expedient', carpetes['ruta'])
-        self.assertIn('3 de 19', carpetes['resum'])
+        self.assertIn('3 de 20', carpetes['resum'])
         self.assertIn('EXP-DEMO-2026-001', carpetes['resum'])
         # Com continuar: a la pàgina de l’expedient, al navegador (RF-026). L’ordre de terminal queda plegada.
         self.assertEqual(

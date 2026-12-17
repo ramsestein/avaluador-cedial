@@ -1,7 +1,7 @@
 // Fil de treball de la pàgina del motor: carrega Pyodide i els fitxers del motor des d’aquest mateix lloc
-// i avalua les entrades que li envia la pàgina. No demana res a cap altre servidor.
+// i avalua les entrades que li envia la pàgina, o hi signa un dictamen M19. No demana res a cap altre servidor.
 import { loadPyodide } from './pyodide/pyodide.mjs';
-import { avalua, munta } from './executor.mjs';
+import { avalua, munta, signa } from './executor.mjs';
 
 const BASE = new URL('./', import.meta.url);
 let motor = null;
@@ -35,6 +35,9 @@ self.onmessage = async event => {
       postMessage({ tipus: 'a_punt', ...resum });
     } else if (missatge.tipus === 'avalua') {
       const resultat = avalua(pyodide, missatge.modul, new Uint8Array(missatge.entrada), { depura: missatge.depura });
+      postMessage({ tipus: 'resultat', id: missatge.id, ...resultat });
+    } else if (missatge.tipus === 'signa') {
+      const resultat = signa(pyodide, new Uint8Array(missatge.resultat), new Uint8Array(missatge.dictamen), missatge.signant);
       postMessage({ tipus: 'resultat', id: missatge.id, ...resultat });
     }
   } catch (error) {
