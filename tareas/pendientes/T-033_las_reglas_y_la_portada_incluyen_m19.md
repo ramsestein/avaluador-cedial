@@ -31,6 +31,7 @@ Cuando `T-029`, `T-032` están en `tareas/revision/` (ritmo de `P-001` §6).
 
 ## Alcance
 - **Puede modificar:** regles/ (catálogo, `explicacions.json`, `genera-cataleg.py`, páginas), `index.html`, `marca/`, `tests/test_regles*.py`, `tests/test_portal.py`, portal/construeix.py (solo `PUBLICAT`)
+- **Ampliado durante la ejecución:** la portada de `main` no tiene tabla de módulos (`P-005` la llevó a la página de reglas, y `tests/test_portal.py` lo vigila: `test_the_fourth_step_of_the_home_page_is_the_review_of_the_rules`). M19 se nombra en el aviso, en la entradilla y en los pasos 2 y 3 del circuito, y en la página de reglas como grupo propio. El circuito de la portada sin motor (`portal/circuit-sense-motor.html`) queda fuera del alcance y no cambia; el aviso, que está fuera del circuito, llega a las dos portadas. El logo en color se recorta de `assets/logo-clinic-barcelona-color.png` de la rama del equipo (fondo transparente, 315 × 120, el triple de la barra) y sustituye `marca/clinic-barcelona.png` con el mismo nombre, así que ninguna página cambia. `tests/test_regles_correccio.py` cuenta 106 reglas en lugar de 93.
 - **No debe modificar:** `motor_cedial/`, `disseny/`, `formulari/`, `revisor/`, y cualquier fichero que no esté en la lista anterior
 
 ## Fuentes que debe leer

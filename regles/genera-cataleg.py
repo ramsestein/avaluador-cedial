@@ -3,7 +3,9 @@
 Uneix, sense canviar-ne res, el que ja hi ha al repositori:
 
 - les taules de decisió (`disseny/M*/taules-decisio.json`) i les preguntes de cada mòdul (`disseny/M*/formulari.json`);
-- el mapa del motor (`disseny/mapa-motor.json`): els mòduls, en ordre, i de quins depèn cadascun;
+- el mapa del motor (`disseny/mapa-motor.json`): els mòduls, en ordre, i de quins depèn cadascun; una carpeta de
+  disseny amb taula de decisió que no és al mapa és una ruta pròpia (M19, el software comercial) i va al final;
+- les decisions internes (`disseny/decisions/P-*.md`), que són la font de les regles de criteri intern;
 - els apartats del formulari (`formulari/index.html`) i els títols de les fonts (`referencies/`);
 - les explicacions per a juristes de cada regla i de cada mòdul (`regles/explicacions.json`).
 
@@ -23,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DESTI = ROOT / 'regles' / 'cataleg-regles.js'
 FORMAT = 'cedial-cataleg-regles-1.0'
 VARIABLE = 'window.CEDIAL_CATALEG_REGLES'
-# D’on ve cada regla, dit per a juristes. Les taules ho diuen a `naturalesa` (M06–M13) o a `tipus` (M05).
+# D’on ve cada regla, dit per a juristes. Les taules ho diuen a `naturalesa` (M06–M13, M19) o a `tipus` (M05, M16).
 ORIGENS = {
     'normativa': 'Norma',
     'normativa_i_guia': 'Norma i guia interpretativa',
@@ -31,7 +33,26 @@ ORIGENS = {
     'orientacio': 'Orientació',
     'politica_interna': 'Criteri intern de l’eina',
     'politica_operativa': 'Criteri intern de l’eina',
+    'criteri_intern': 'Criteri intern de l’eina',
+    'clausula_interna': 'Clàusula interna de l’eina',
+    'condicio_registre_annex_iii': 'Condició interna de l’eina',
 }
+# Quan una regla té un efecte per a cada cas (M16), la redacció els posa tots, cadascun amb el seu cas.
+CASOS = {
+    'efecte': 'Si es compleix',
+    'efecte_si': 'Si es compleix',
+    'efecte_no_desconegut': 'Si no es compleix o no se sap',
+    'efecte_si_registre_no_coincident': 'Si el registre no correspon al producte',
+    'efecte_si_registre_pendent': 'Si no s’ha pogut comprovar el registre',
+}
+# Els grups de condicions de la taula de M19 i quan les cita el dictamen (motor_cedial/m19.py, `_conditions`).
+GRUPS_CONDICIONS = {
+    'condicions_transversals': 'En tot dictamen favorable',
+    'condicions_internes': 'Quan la petició és d’una prova pilot, d’un desplegament o de recerca',
+    'condicions_alt_risc': 'Quan el sistema és d’alt risc',
+    'condicions_annex_iii': 'Quan la via és l’annex III',
+}
+DECISIO = re.compile(r'# (P-[A-Z0-9]+-\d{3}) — (.+)')
 CAMPS_MODUL = ('funcio', 'control', 'decideix', 'dades', 'revisio', 'despres')
 APARTAT = re.compile(r'<summary>(\d+)\. (M\d\d) · ([^<]+)</summary>')
 
@@ -58,11 +79,16 @@ def apartats_del_formulari():
 
 
 def titols_de_fonts():
-    """Referència (S01, REF-DOC-007…) → títol de la font."""
+    """Referència (S01, REF-DOC-007…, P-M19-001…) → títol de la font."""
     titols = {font['id']: font['titol_aportat'] for font in llegeix('referencies/cataleg-fonts.json')['fonts']}
     verificades = llegeix('referencies/04_notes/verificacio-m05-2026-09-17/fonts-verificades.json')
     for clau, font in verificades.items():
         titols[clau] = titols[font['ref']]
+    # Les decisions internes es diuen pel seu encapçalament: «P-M19-001 — Revisió de software comercial amb IA».
+    for decisio in sorted((ROOT / 'disseny' / 'decisions').glob('P-*.md')):
+        encapcalament = DECISIO.fullmatch(decisio.read_text(encoding='utf-8').splitlines()[0].strip())
+        if encapcalament:
+            titols[encapcalament.group(1)] = encapcalament.group(1) + ' — ' + encapcalament.group(2)
     return titols
 
 
@@ -114,7 +140,33 @@ def preguntes_de_la_regla(regla, explicacio, preguntes):
     return vistes
 
 
-def regla_de(regla, explicacio, preguntes, dependencies, titols):
+def literal_de(regla):
+    """La redacció de la taula tal com és. Una regla que la taula només anomena (M19) la té buida."""
+    efectes = [clau for clau in regla if clau.startswith('efecte')]
+    if 'resultat' in regla or efectes == ['efecte']:
+        resultat = regla.get('resultat') or regla['efecte']
+    else:
+        desconeguts = [clau for clau in efectes if clau not in CASOS]
+        if desconeguts:
+            raise ErrorCataleg(f'{regla["id"]}: no es reconeix l’efecte «{desconeguts[0]}».')
+        resultat = ' '.join(CASOS[clau] + ': ' + regla[clau] + '.' for clau in efectes)
+    return {'condicio': regla.get('condicio', ''), 'resultat': resultat, 'text': regla.get('text', '')}
+
+
+def condicions_de(regla, explicacio, taula):
+    """Les condicions de la taula que incorpora la regla (M19-R09), en l’ordre en què les cita el dictamen."""
+    condicions = []
+    for grup in explicacio.get('condicions', []):
+        if grup not in GRUPS_CONDICIONS or not isinstance(taula.get(grup), list):
+            raise ErrorCataleg(f'{regla["id"]}: la taula no té el grup de condicions «{grup}».')
+        condicions += [
+            {'grup': GRUPS_CONDICIONS[grup], 'article': condicio.get('article'), 'text': condicio['text']}
+            for condicio in taula[grup]
+        ]
+    return condicions
+
+
+def regla_de(regla, explicacio, preguntes, dependencies, titols, taula):
     antecedents = explicacio.get('antecedents', [])
     for modul in antecedents:
         if modul not in dependencies:
@@ -131,8 +183,9 @@ def regla_de(regla, explicacio, preguntes, dependencies, titols):
         'preguntes': preguntes_de_la_regla(regla, explicacio, preguntes),
         'antecedents': antecedents,
         'si_falta': regla.get('si_desconegut', ''),
+        'condicions': condicions_de(regla, explicacio, taula),
         # El text de la taula tal com és: el que s’aprova és la regla, no l’explicació.
-        'literal': {'condicio': regla['condicio'], 'resultat': regla.get('resultat') or regla['efecte']},
+        'literal': literal_de(regla),
     }
 
 
@@ -149,7 +202,7 @@ def modul_de(entrada, carpeta, explicacions, apartats, titols):
         explicacio = explicacions['regles'].get(regla['id'])
         if explicacio is None:
             raise ErrorCataleg(f'{regla["id"]}: no té explicació a regles/explicacions.json.')
-        regles.append(regla_de(regla, explicacio, preguntes, entrada['dependencies'], titols))
+        regles.append(regla_de(regla, explicacio, preguntes, entrada['dependencies'], titols, taula))
     return {
         'id': modul,
         **{camp: textos[camp] for camp in CAMPS_MODUL},
@@ -165,9 +218,17 @@ def construeix():
     """El catàleg sencer, o `ErrorCataleg` si les fonts no lliguen."""
     explicacions = llegeix('regles/explicacions.json')
     carpetes, apartats, titols = carpetes_de_disseny(), apartats_del_formulari(), titols_de_fonts()
+    mapa = llegeix('disseny/mapa-motor.json')['moduls']
+    # Una ruta pròpia (M19): té carpeta i taula de decisió però no és a la cadena del mapa. Va al final, sense antecedents.
+    al_mapa = {entrada['id'] for entrada in mapa}
+    propies = [
+        {'id': modul, 'dependencies': []}
+        for modul, carpeta in sorted(carpetes.items())
+        if modul not in al_mapa and (carpeta / 'taules-decisio.json').exists()
+    ]
     moduls = [
         modul_de(entrada, carpetes.get(entrada['id']), explicacions, apartats, titols)
-        for entrada in llegeix('disseny/mapa-motor.json')['moduls']
+        for entrada in mapa + propies
     ]
     amb_regla = {regla['id'] for modul in moduls for regla in modul['regles']}
     sobreres = sorted(set(explicacions['regles']) - amb_regla)

@@ -454,7 +454,7 @@ class DescarregaTests(unittest.TestCase):
         md = resultat['md']
         self.assertTrue(md.startswith('# Correcció de les regles del motor CEDIAL\n\nEstat després del canvi 0003. '))
         self.assertIn('Descarregada el 15/12/2026 12:00 UTC.', md)
-        self.assertIn('- Regles aprovades a la revisió: 2 de 93.\n- Comentaris: 1.\n', md)
+        self.assertIn('- Regles aprovades a la revisió: 2 de 106.\n- Comentaris: 1.\n', md)
         self.assertIn('- Canvis desats: 3.', md)
         self.assertIn(
             '- M05-R03 · %s — aprovada per Jurista A el 15/12/2026 10:00 UTC (taula 0.2.0)\n' % resultat['r03'], md
@@ -467,7 +467,7 @@ class DescarregaTests(unittest.TestCase):
         # D’un punt anterior: el que hi havia llavors, i l’historial fins llavors.
         abans = resultat['abans']
         self.assertIn('Estat després del canvi 0001.', abans)
-        self.assertIn('- Regles aprovades a la revisió: 1 de 93.\n- Comentaris: 0.\n', abans)
+        self.assertIn('- Regles aprovades a la revisió: 1 de 106.\n- Comentaris: 0.\n', abans)
         self.assertNotIn('- 0002 ·', abans)
         self.assertEqual(
             resultat['errors'],
@@ -548,7 +548,7 @@ class PaginaTests(unittest.TestCase):
         self.assertIn('es desa només en aquesta pestanya', text_de(element(html, 'on-es-desa')))
         self.assertIn('El teu nom queda escrit a cada canvi', text_de(panell))
         ids = re.findall(r'<details class="regla" id="regla-([^"]+)"', html)
-        self.assertEqual(len(ids), 93)
+        self.assertEqual(len(ids), 106)
         for id_ in ids:
             with self.subTest(regla=id_):
                 self.assertIn('<input type="checkbox" id="aprova-%s">' % id_, html)
@@ -557,7 +557,7 @@ class PaginaTests(unittest.TestCase):
                 )
                 self.assertIn('<textarea id="comentari-%s"' % id_, html)
                 self.assertIn('<button type="button" id="comenta-%s">Afegeix el comentari</button>' % id_, html)
-        self.assertIn('0 de 93 regles aprovades', text_de(element(html, 'recompte-correccio')))
+        self.assertIn('0 de 106 regles aprovades', text_de(element(html, 'recompte-correccio')))
 
     def test_without_a_name_the_tick_saves_nothing(self):
         informe = escrita([{'clic': '#aprova-M05-R03'}])
@@ -594,7 +594,7 @@ class PaginaTests(unittest.TestCase):
         for numero in ['0001', '0002', '0003', '0004']:
             self.assertIn(numero, historial)
         self.assertIn('Ha tret l’aprovació de la regla «M06-D08', historial)
-        self.assertIn('1 de 93 regles aprovades', text_de(element(html, 'recompte-correccio')))
+        self.assertIn('1 de 106 regles aprovades', text_de(element(html, 'recompte-correccio')))
         self.assertIn('4 canvis desats', text_de(element(html, 'recompte-correccio')))
 
     def test_on_the_application_server_the_page_shows_the_series_and_saves_the_next_number_there(self):

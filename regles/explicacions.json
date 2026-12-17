@@ -41,6 +41,12 @@
         "M17",
         "M18"
       ]
+    },
+    {
+      "titol": "Software comercial amb IA (ruta pròpia)",
+      "moduls": [
+        "M19"
+      ]
     }
   ],
   "moduls": {
@@ -175,9 +181,9 @@
     "M16": {
       "funcio": "Preparar la proposta",
       "control": "No adopta cap conclusió institucional.",
-      "decideix": "Prepara la proposta de dictamen amb els resultats, els bloquejos, la política de conclusió i la plantilla. No pot emetre una decisió del CEDIAL, i una conclusió favorable demana una política aprovada, que no hi hagi bloquejos i el resultat de M15 per a tots els requisits aplicables.",
+      "decideix": "Prepara la proposta de dictamen amb els resultats, els bloquejos, la política de conclusió i la plantilla. No pot emetre una decisió del CEDIAL, i una conclusió favorable demana una política aprovada, que no hi hagi bloquejos i el resultat de M15 per a tots els requisits aplicables. Si hi ha la revisió del software comercial, hi afegeix la clàusula interna d’ús hospitalari quan es confirma que l’ús a l’hospital coincideix amb el previst, i, per a la via de l’annex III, la condició de comprovar el registre del sistema.",
       "dades": "L’entrada del mòdul la prepara l’equip amb els resultats anteriors i es carrega a la pàgina de l’expedient.",
-      "revisio": "Cal comprovar que no hi ha cap bloqueig pendent (per exemple, un indici de M10) i que la política i la plantilla que s’apliquen estan aprovades.",
+      "revisio": "Cal comprovar que no hi ha cap bloqueig pendent (per exemple, un indici de M10) i que la política i la plantilla que s’apliquen estan aprovades. Si hi ha revisió comercial, cal comprovar també l’adequació a l’ús hospitalari i, per a l’annex III, el registre del sistema.",
       "despres": "La proposta passa a M17 perquè el CEDIAL en delibera."
     },
     "M17": {
@@ -195,6 +201,14 @@
       "dades": "L’entrada del mòdul la prepara l’equip amb les condicions i els canvis, i es carrega a la pàgina de l’expedient.",
       "revisio": "Cal comprovar quines condicions i terminis resten oberts i si algun canvi o incident obliga a tornar a avaluar.",
       "despres": "Diu si cal una nova avaluació. La política de reavaluació, amb els seus responsables i terminis, encara s’ha de definir."
+    },
+    "M19": {
+      "funcio": "Revisar el software comercial amb IA",
+      "control": "No requalifica ni reclassifica el producte: contrasta la via declarada amb els fets revisats.",
+      "decideix": "Per al software comercialitzat amb IA, contrasta la via que declara la persona sol·licitant (annex I, annex III o baix risc) amb la documentació que ha revisat la persona revisora, i en treu una sola classificació final. Prepara un dictamen favorable condicionat per signar, una orientació si és una consulta inicial, o deriva el cas a subsanació o a revisió manual. És una ruta pròpia: no passa per M16 ni per M17, i el codi obert en queda fora.",
+      "dades": "La persona sol·licitant omple la ruta de software comercialitzat del formulari; la persona revisora en revisa la documentació al revisor i en desa la revisió a l’expedient. A la pàgina de l’expedient, «Avalua M19» la porta al motor.",
+      "revisio": "Cal comprovar la documentació del proveïdor (declaració UE de conformitat, instruccions d’ús, certificat de l’organisme notificat, EUDAMED o registre d’IA d’alt risc), l’adequació a l’ús hospitalari, els actors de la Llei d’IA i que la classificació final coincideix amb els fets revisats.",
+      "despres": "Un dictamen favorable necessita la firma interna de la persona responsable, a la pàgina de l’expedient; la firma que s’hi registra és una confirmació interna, no una firma electrònica qualificada. Una orientació no es firma, i la subsanació i la revisió manual tornen el cas a les persones."
     }
   },
   "regles": {
@@ -857,6 +871,64 @@
       "dades": [
         "M13-Q11"
       ]
+    },
+    "M16-R01": {
+      "titol": "Clàusula d’ús d’acord amb la finalitat prevista",
+      "explicacio": "Si la revisió del software comercial confirma que la finalitat i el context d’ús a l’hospital coincideixen amb l’ús previst, l’entorn i la indicació de les instruccions d’ús, la proposta incorpora una clàusula interna: els responsables clínics o funcionals es comprometen a fer-lo servir només d’acord amb la finalitat prevista i les instruccions del fabricant. Si no es confirma o no se sap, la proposta queda pendent d’aquesta confirmació i no inclou la clàusula. La clàusula no declara la conformitat del producte."
+    },
+    "M16-R02": {
+      "titol": "Condició de registre per a l’alt risc de l’annex III",
+      "explicacio": "Si la revisió comercial és de la via de l’annex III, la proposta condiciona l’ús del sistema a comprovar que correspon a la seva fitxa del registre d’alt risc i, quan s’aplica l’article 49.3, a registrar l’hospital com a desplegador públic i l’ús a la base de dades de la UE; per al punt 2 de l’annex III, a comprovar el registre nacional de l’article 49.5. Si el registre no correspon al producte o no s’ha pogut comprovar, la proposta queda pendent i no es pot preparar."
+    },
+    "M19-R01": {
+      "titol": "Abast: software comercial amb IA, sense codi obert",
+      "explicacio": "M19 només s’aplica al software comercial amb IA. Les peticions de codi obert es deriven fora de M19, on s’examina per separat el tractament de qui posa a disposició eines o components amb llicència lliure i oberta (article 25.4 del Reglament d’IA). La regla no requalifica el producte com a IA."
+    },
+    "M19-R02": {
+      "titol": "Capçalera obligatòria i traçabilitat de la revisió",
+      "explicacio": "Exigeix la capçalera mínima de l’expedient i les dades de la revisió que permeten atribuir cada comprovació a qui l’ha feta i quan. Per si sola, no valida l’autenticitat dels documents."
+    },
+    "M19-R03": {
+      "titol": "Una sola classificació final, contrastada amb la via declarada",
+      "explicacio": "Conserva la via que declara la persona sol·licitant i hi registra una sola classificació final. Per a MDR classe I o IVDR classe A, separa la classe del fet revisat sobre si l’avaluació de conformitat demana la intervenció d’un tercer. Si la classificació no coincideix amb els fets revisats, el cas va a revisió manual: la regla no reclassifica el producte."
+    },
+    "M19-R04": {
+      "titol": "Annex I: documentació, EUDAMED i dades de risc",
+      "explicacio": "Per a la via de l’annex I, contrasta la declaració UE de conformitat, les instruccions d’ús, l’adequació a l’ús hospitalari i les dades d’EUDAMED. Si l’ús a l’hospital no coincideix amb la indicació del proveïdor, el cas va a revisió manual, no a subsanació. La persona revisora no assigna noves dades de risc."
+    },
+    "M19-R05": {
+      "titol": "Annex I: certificat de l’organisme notificat segons la classe",
+      "explicacio": "Exigeix un certificat validat de l’organisme notificat per a MDR IIa, IIb i III o IVDR B, C i D, i per a MDR I o IVDR A quan el fet revisat confirma que hi intervé un tercer. També cal corroborar la classe I o A. Un «no» documental es pot esmenar; una resposta buida, pendent o indeterminada porta a revisió manual."
+    },
+    "M19-R06": {
+      "titol": "Annex III: documentació, registre i exclusió del MDR i de l’IVDR",
+      "explicacio": "Per a la via de l’annex III, exigeix documentació favorable, adequació a l’ús hospitalari i correspondència amb el registre d’IA d’alt risc. Si es declara que el programari queda fora del MDR i de l’IVDR, cal validar-ne la justificació. El certificat de l’organisme notificat és opcional, però si s’aporta s’ha de revisar. L’excepció de l’article 6.3 es tracta a M19-R07."
+    },
+    "M19-R07": {
+      "titol": "Baix risc: contrast de l’annex III i declaració del proveïdor",
+      "explicacio": "Per al baix risc, exigeix justificar l’exclusió del MDR i de l’IVDR, i que la persona revisora confirmi que el programari queda fora de l’annex III o que, si hi encaixa, el proveïdor el comercialitza com a sistema que no és d’alt risc. El motor no consulta ni autentica registres externs: l’identificador, l’enllaç i els agents econòmics només conserven la traça del contrast que fa la persona."
+    },
+    "M19-R08": {
+      "titol": "Què preval: revisió manual, subsanació o resultat favorable",
+      "explicacio": "Si hi ha alguna dada indeterminada, el cas va a revisió manual encara que també hi hagi un incompliment que es podria esmenar; si no n’hi ha, un incompliment esmenable porta a subsanació, i només sense cap de les dues coses el resultat és favorable. El motor no prepara automàticament la llista de requeriments per a la persona sol·licitant."
+    },
+    "M19-R09": {
+      "titol": "Condicions del desplegador i data d’aplicació",
+      "explicacio": "Incorpora al dictamen les condicions que ha de complir l’hospital com a desplegador: la formació en IA de l’article 4 en tot dictamen favorable, l’inventari institucional segons la petició, i per a l’alt risc les de l’article 26 i, a l’annex III, el registre de l’article 49.3 i l’avaluació d’impacte de l’article 27. Les condicions no impedeixen per si soles el dictamen favorable condicionat, i la data d’aplicació es resol a la data de la firma.",
+      "condicions": [
+        "condicions_transversals",
+        "condicions_internes",
+        "condicions_alt_risc",
+        "condicions_annex_iii"
+      ]
+    },
+    "M19-R10": {
+      "titol": "Dictamen, orientació i firma interna",
+      "explicacio": "Prepara en català un dictamen, o una orientació si és una consulta inicial, i separa la firma com a pas propi, amb les empremtes del resultat i dels documents. Només es pot signar un resultat favorable; la firma és una confirmació interna, i la integració amb un certificat electrònic queda per a una fase posterior."
+    },
+    "M19-R11": {
+      "titol": "Actors de la Llei d’IA per al software d’alt risc",
+      "explicacio": "Per a l’alt risc, exigeix exactament un proveïdor i el Consorci Hospital Clínic de Barcelona com a desplegador i organisme públic; admet també representant autoritzat, importador, distribuïdor i fabricant, cadascun amb nom, identificador, enllaç i rol complets. Si en falta algun, es pot esmenar; una estructura, un rol o una identitat del desplegador que no són conformes porten a revisió manual."
     }
   }
 }
