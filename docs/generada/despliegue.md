@@ -120,7 +120,7 @@ Dos formas equivalentes, la misma prueba (`portal/fum.py`, RF-031). Elige una.
 #   PowerShell:  $env:CEDIAL_USUARI='...'; $env:CEDIAL_CONTRASENYA='...'
 #   macOS/Linux: export CEDIAL_USUARI='...'; export CEDIAL_CONTRASENYA='...'
 python portal/fum.py https://NOMBRE-DEL-SERVICIO.sliplane.app
-python portal/fum.py https://NOMBRE-DEL-SERVICIO.sliplane.app --escriu --exigeix-moduls 19   # prueba completa
+python portal/fum.py https://NOMBRE-DEL-SERVICIO.sliplane.app --escriu --exigeix-moduls 20   # prueba completa: expediente sintético (M00–M18) y M19
 ```
 
 **Cómo leer el resultado** (`portal/fum.py:1-30`, `portal/fum.py:568-602`): cada comprobación escribe una línea `BÉ`, `AVÍS`, `OMESA` o `FALLA`. Acaba con 0 si no falla ninguna, con 1 si falla alguna y con 2 si la dirección o las variables están mal. Las nueve comprobaciones: salud, acceso, página principal, cabeceras de seguridad, carpetas del expediente, ficheros del motor, módulos evaluados, ciclo desa–lee–quita (solo con `--escriu`) y métricas. **Un `FALLA` significa que el despliegue no se da por bueno: pasa a `docs/generada/rollback.md`.**

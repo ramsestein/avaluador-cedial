@@ -50,7 +50,7 @@ Si canvia una capa material, el paquet deixa de ser el mateix. Els fitxers `paqu
 
 ## 3. Estat actual i què encara no està aprovat
 
-Els mòduls M00–M18 tenen contractes, prototips i proves en diferents graus de maduresa. El projecte marca tots els resultats com a prototip no aprovat perquè encara falta l’aprovació jurídica i institucional de les regles i del procediment CEDIAL.
+Els mòduls M00–M18 i M19, la revisió del software comercial amb IA, tenen contractes, prototips i proves en diferents graus de maduresa. El projecte marca tots els resultats com a prototip no aprovat perquè encara falta l’aprovació jurídica i institucional de les regles i del procediment CEDIAL.
 
 En particular:
 
@@ -60,6 +60,7 @@ En particular:
 - M16 prepara una proposta només si política, plantilla i M15 ho permeten; no emet una conclusió institucional.
 - M17 registra una decisió que ja ha adoptat el CEDIAL; no la recomana ni la substitueix.
 - M18 obre tasques de revisió davant canvis, incidents o fonts noves; no recalcula cap resultat.
+- M19 prepara l’esborrany d’un dictamen o d’una orientació per al software comercial amb IA (secció 6.6). El dictamen necessita la firma interna de la persona responsable, i aquesta firma no és una firma electrònica qualificada ni una decisió aprovada del CEDIAL.
 
 La base documental es troba a [`referencies/`](referencies/README.md). El catàleg canònic és [`referencies/cataleg-fonts.json`](referencies/cataleg-fonts.json). La guia de l’AI Act Service Desk — Guideline Explorer és una font web interpretativa registrada com a `REF-WEB-001`; no es consulta automàticament durant l’execució.
 
@@ -131,6 +132,7 @@ El graf mostra que M00, M01 i M02 formen la base comuna de l’expedient: primer
 | M16 | Preparar proposta | No adopta una conclusió institucional. |
 | M17 | Registrar validació institucional | La decisió pertany al CEDIAL. |
 | M18 | Fer seguiment | Obre reavaluació quan hi ha canvis, incidents o fonts noves. |
+| M19 | Revisar el software comercial amb IA | Ruta pròpia, fora de la cadena: contrasta la via declarada amb els fets revisats i prepara el dictamen o l’orientació (secció 6.6). |
 
 El mapa complet i les dependències es troben a [`disseny/mapa-motor.json`](disseny/mapa-motor.json) i [`disseny/mapa-general-motor-cedial.md`](disseny/mapa-general-motor-cedial.md).
 
@@ -228,7 +230,36 @@ M15 només pot declarar conformitat quan existeix aquesta matriu i les evidènci
 
 ### 6.5. Proposta, decisió i seguiment
 
-M16 prepara un esborrany quan no hi ha bloquejos, hi ha plantilla i política aprovades i M15 és conforme. M17 conserva acta, participants, abstencions, justificació, signatura o mecanisme equivalent. M18 controla les condicions i obre reavaluacions; no modifica el dictamen antic.
+M16 prepara un esborrany quan no hi ha bloquejos, hi ha plantilla i política aprovades i M15 és conforme. Si l’entrada porta la revisió del software comercial, M16 hi afegeix la clàusula interna d’ús hospitalari (`M16-R01`) i, a la via de l’annex III, la condició de comprovar el registre del sistema (`M16-R02`). M17 conserva acta, participants, abstencions, justificació, signatura o mecanisme equivalent. M18 controla les condicions i obre reavaluacions; no modifica el dictamen antic.
+
+### 6.6. Software comercial amb IA (M19)
+
+M19 és una ruta pròpia per al software **comercialitzat amb IA**: no passa per la cadena M00–M18 ni per M16 i M17, i l’hospital hi actua sempre com a responsable del desplegament. Contrasta la via que declara la persona sol·licitant (annex I, annex III o baix risc) amb la documentació revisada i en registra una sola classificació final; no requalifica ni reclassifica el producte. El codi obert en queda fora.
+
+1. **Formulari.** La persona sol·licitant tria la ruta de software comercialitzat i n’omple les preguntes.
+2. **Revisor.** La persona revisora contrasta la documentació del proveïdor (declaració UE de conformitat, instruccions d’ús, certificat de l’organisme notificat, EUDAMED o el registre d’IA d’alt risc), l’adequació a l’ús hospitalari i els actors de la Llei d’IA, i en desa la revisió comercial a l’expedient.
+3. **Expedient.** «Avalua M19» porta la revisió al motor. La pàgina mostra l’estat, la traça (les regles que s’hi han aplicat, les condicions, els pendents i el que demana revisió manual) i el document que correspon al resultat.
+
+Els estats de sortida són:
+
+| Estat | Quan | Document |
+|---|---|---|
+| `dictamen_favorable` | Totes les comprovacions exigibles són favorables i no hi ha condicions prospectives | `dictamen.md`, per signar |
+| `dictamen_favorable_condicionado` | Totes les comprovacions exigibles són favorables i hi ha condicions prospectives (articles 4, 26, 27 i 49, i l’inventari institucional) | `dictamen.md`, per signar |
+| `orientacion_favorable` | Resultat favorable d’una consulta inicial: mostra la classificació i les condicions, sense dictamen | `orientacio.md` |
+| `pendiente_subsanacion` | Una comprovació exigible té un «no» que es pot esmenar | `informe.md` |
+| `revision_manual` | Hi ha una resposta pendent, buida o indeterminada, o un fet que el motor no pot confirmar; preval sobre la subsanació | `informe.md` |
+| `fuera_de_ambito` | La petició és de codi obert | `informe.md` |
+
+**La firma interna.** Només un dictamen favorable es pot signar. A la pàgina de l’expedient, la persona responsable n’informa el nom, el càrrec, la data de firma i una confirmació o identificador intern, i prem «Signa el dictamen». El motor comprova les empremtes de `resultat.json` i `dictamen.md`, conserva l’esborrany i escriu `dictamen-signat.md` i `signatura.json` a la carpeta `M19/`. Fora del navegador, el mateix pas és:
+
+```sh
+python3 -m motor_cedial exemples/M19/baix-risc.json --modul M19 --sortida sortides/prova-M19
+python3 -m motor_cedial --signar-m19 sortides/prova-M19 --nom-signant="Persona Signant Sintètica" \
+  --carrec-signant="Responsable sintètic" --data-firma=2026-12-17 --firma=CONF-SINT-001
+```
+
+La firma interna no és una firma electrònica qualificada: el nom l’escriu la mateixa persona i l’aplicació no té comptes. Tampoc no és una decisió aprovada del CEDIAL: les regles de M19 estan pendents d’aprovació (es revisen a la pàgina de regles), i la integració amb un certificat electrònic queda per a una fase posterior. Si es torna a avaluar M19 amb una entrada diferent, la firma es perd; amb la mateixa entrada es conserva.
 
 ## 7. Com utilitzar-lo
 
@@ -347,7 +378,7 @@ Aprovar una regla en aquesta pàgina és la revisió jurídica de la seva redacc
 python3 -m unittest discover -s tests -v
 ```
 
-La suite cobreix els 19 mòduls, els exemples publicats, les pàgines de l’aplicació (el formulari, el revisor, l’expedient, el pipeline i la revisió de les regles, executades amb `node`), el servidor i la construcció del portal. Abans d’acceptar una modificació s’han d’executar totes les proves, no només les del mòdul modificat.
+La suite cobreix els 20 mòduls (M00–M19), els exemples publicats, les pàgines de l’aplicació (el formulari, el revisor, l’expedient, el pipeline i la revisió de les regles, executades amb `node`), el servidor i la construcció del portal. Abans d’acceptar una modificació s’han d’executar totes les proves, no només les del mòdul modificat.
 
 ## 8. Punts de control obligatoris
 
@@ -597,7 +628,7 @@ Abans d’un desplegament institucional cal afegir:
 - tractament específic de dades especialment protegides;
 - revisió de ciberseguretat i gestió d’incidents.
 
-El JSON de resultat conté empremtes i decisions, però una empremta no és una signatura electrònica ni autentica per si sola qui ha aprovat una decisió.
+El JSON de resultat conté empremtes i decisions, però una empremta no és una signatura electrònica ni autentica per si sola qui ha aprovat una decisió. La firma interna de M19 tampoc: no és una firma electrònica qualificada.
 
 ## 14. Rols operatius recomanats
 

@@ -45,7 +45,7 @@ erDiagram
 
 ## 3. El expediente en carpetas (RF-027, RN-014)
 
-Un solo expediente, compartido por todas las personas que entran. Lista cerrada: carpeta → ficheros (`CARPETES`, `portal/serveix.py:109-115`). 21 carpetas y, como máximo, 79 ficheros. El servidor crea las carpetas al arrancar (`portal/serveix.py:559-562`).
+Un solo expediente, compartido por todas las personas que entran. Lista cerrada: carpeta → ficheros (`CARPETES`, `portal/serveix.py:115-123`). 22 carpetas y, como máximo, 87 ficheros: la carpeta `M19/` admite además `dictamen.md`, `orientacio.md`, `dictamen-signat.md` y `signatura.json` (ADR-012). El servidor crea las carpetas al arrancar (`portal/serveix.py:559-562`).
 
 | Carpeta | Fichero | Qué contiene | Quién lo escribe | Fuente |
 |---|---|---|---|---|
@@ -80,7 +80,7 @@ El servidor **no valida el contenido** más allá de que sea texto UTF-8: que un
 |---|---|---|
 | `format` | texto | `cedial-carpetes-1.0` (`portal/serveix.py:106`) |
 | `limit` | entero | 1048576 |
-| `carpetes` | objeto | `{carpeta: {fichero: texto}}` de los ficheros que existen; las 21 carpetas siempre aparecen, aunque vacías (`portal/serveix.py:660-671`) |
+| `carpetes` | objeto | `{carpeta: {fichero: texto}}` de los ficheros que existen; las 22 carpetas siempre aparecen, aunque vacías (`portal/serveix.py:660-671`) |
 
 Un fichero que no se puede leer o que no es UTF-8 se omite en silencio del estado (`portal/serveix.py:667-670`). Sonda local: con el expediente vacío, el script empieza por `window.CEDIAL_DADES = {"carpetes": {"M00": {}, "M01": {}, …`.
 
@@ -213,7 +213,7 @@ Ningún secreto se guarda en el repositorio ni en la carpeta de datos (`.env.exa
 
 ### 10.3. Coincide con el código
 
-21 carpetas y 79 ficheros; 1 MiB; texto UTF-8; escritura atómica; `cedial-carpetes-1.0`; forma de `window.CEDIAL_DADES`; campos del registro de auditoría y de la copia; las dependencias entre módulos.
+22 carpetas y 87 ficheros; 1 MiB; texto UTF-8; escritura atómica; `cedial-carpetes-1.0`; forma de `window.CEDIAL_DADES`; campos del registro de auditoría y de la copia; las dependencias entre módulos.
 
 ## 11. Datos personales
 

@@ -1,6 +1,6 @@
 # Avaluador CEDIAL
 
-Aplicació web autocontinguda per avaluar software sanitari amb un motor determinista i traçable: qualificació i classificació MDR, vies reguladores aplicables i anàlisi separada d’AI Act. Tot el circuit (formulari, revisió i avaluació) funciona al navegador; l’aplicació desplegada desa l’expedient en carpetes del seu servidor, una per cada part del circuit.
+Aplicació web autocontinguda per avaluar software sanitari amb un motor determinista i traçable: qualificació i classificació MDR, vies reguladores aplicables i anàlisi separada d’AI Act, i, a M19, revisió del software comercial amb IA. Tot el circuit (formulari, revisió i avaluació) funciona al navegador; l’aplicació desplegada desa l’expedient en carpetes del seu servidor, una per cada part del circuit.
 
 - [Manual complet del projecte](MANUAL-CEDIAL.md): arquitectura, ús, controls i gestió de canvis normatius.
 - [Aplicació web](portal/README.md): pàgina d’entrada, formulari, revisor, expedient amb el [motor al navegador](motor/README.md) i un expedient d’exemple. Es construeix amb `python portal/construeix.py` i se serveix amb `python portal/serveix.py`, que també en desa l’expedient; servida com a lloc estàtic, l’expedient es queda al navegador.
@@ -8,7 +8,7 @@ Aplicació web autocontinguda per avaluar software sanitari amb un motor determi
 - [Guia per a qui valida](GUIA-VALIDACIO.md): què s’hi pot comprovar i com, amb l’enllaç de l’aplicació i sense coneixements tècnics.
 - [Desplegament a Sliplane](portal/README.md#desplegar-la-a-sliplane): el servei es construeix des del repositori amb Railpack, i només si passen totes les proves.
 
-**Estat:** en desenvolupament. L’aplicació és completa i funcional, però les regles que aplica el motor estan pendents d’aprovació jurídica i institucional: només s’hi treballa amb dades fictícies, en un únic entorn desplegat de validació. Vegeu [Limitacions i riscos coneguts](#limitacions-i-riscos-coneguts).
+**Estat:** en desenvolupament. L’aplicació és completa i funcional, però les regles que aplica el motor estan pendents d’aprovació jurídica i institucional: només s’hi treballa amb dades fictícies, en un únic entorn desplegat de validació. M19 prepara l’esborrany d’un dictamen per al software comercial amb IA, que necessita la firma interna de la persona responsable; aquesta firma no és una firma electrònica qualificada ni una decisió aprovada del CEDIAL. Vegeu [Limitacions i riscos coneguts](#limitacions-i-riscos-coneguts).
 
 ## Què cal tenir
 
@@ -60,7 +60,7 @@ Aquests documents són en castellà, com la resta de la documentació de Kodex. 
 | Carpeta o fitxer | Què hi ha |
 |---|---|
 | `index.html`, `formulari/`, `revisor/`, `motor/`, `pipeline/`, `regles/`, `demo/`, `marca/` | Les pàgines de l’aplicació: entrada, formulari, revisor, expedient amb el motor al navegador, circuit, revisió de les regles, expedient d’exemple i identitat del Clínic |
-| `motor_cedial/` | El motor determinista (M00–M18), els seus contractes i paquets de regles. No es modifica sense una versió nova del motor |
+| `motor_cedial/` | El motor determinista (M00–M18, i M19 com a ruta pròpia), els seus contractes i paquets de regles. No es modifica sense una versió nova del motor |
 | `portal/` | Construcció del lloc, servidor, còpia de l’expedient, comprovació del desplegament i obtenció de l’intèrpret del navegador |
 | `disseny/` | El disseny de cada mòdul i les decisions d’abast |
 | `referencies/` | Base documental: fonts, fitxes i estat de verificació |
@@ -117,7 +117,8 @@ El projecte segueix l’estàndard Kodex: cada canvi neix d’una petició, es f
 - [M10–M13 — prohibicions, risc, transparència i GPAI](disseny/README.md): cribratge de l’article 5, vies d’alt risc i disparadors de revisió.
 - [M14 — obligacions i dates](disseny/M14-obligacions/README.md): circuit per compondre obligacions només quan hi hagi un paquet normatiu aprovat.
 - [M15–M18 — evidències, proposta, validació i seguiment](disseny/README.md): fases de governança amb decisió institucional separada del motor.
-- [Motor M00–M18](motor_cedial/README.md): funcionament, portes de governança i proves.
+- [M19 — software comercial amb IA](disseny/M19-revisio-comercial-ia/README.md): via autònoma que contrasta la via declarada (annex I, annex III o baix risc) amb els fets revisats i prepara un dictamen o una orientació; el dictamen es signa amb una firma interna.
+- [Motor M00–M19](motor_cedial/README.md): funcionament, portes de governança i proves.
 - [Proves ràpides M14–M18](exemples/M14-18-README.md): cinc entrades mínimes per executar els mòduls finals.
 
 ## Veure exemples del resultat
@@ -130,7 +131,7 @@ Els exemples són sintètics.
 
 ## Limitacions i riscos coneguts
 
-- **Les regles estan pendents d’aprovació.** El motor marca cada resultat com a prototip no aprovat i no emet dictàmens. Les comprovacions tècniques no substitueixen l’aprovació jurídica i institucional de les regles. No s’hi han d’introduir expedients reals.
+- **Les regles estan pendents d’aprovació.** El motor marca cada resultat com a prototip no aprovat i no emet dictàmens aprovats: M19 en prepara l’esborrany, que necessita la firma interna. Les comprovacions tècniques no substitueixen l’aprovació jurídica i institucional de les regles. No s’hi han d’introduir expedients reals.
 - **Un sol entorn, de validació, amb dades fictícies.** No hi ha comptes per persona: qui hi entra (amb la credencial compartida, si se n’ha posat) pot llegir, canviar i buidar tot l’expedient.
 - **L’entorn desplegat és obert i no conserva l’expedient.** Per decisió del responsable del 2026-12-15, el servei de Sliplane funciona sense contrasenya ni volum persistent:
   - qualsevol persona que en tingui l’adreça pot llegir, canviar i buidar l’expedient;

@@ -91,7 +91,7 @@ El estado de los límites está en la memoria del proceso: se pierde al reinicia
 | PUT, DELETE | cualquier otra ruta fuera de la lista cerrada | Sí, si hay credencial | `carpetes.desa` o `carpetes.treu` | Se lee y se ignora | 401, 404, 429 |
 | Cualquier otro método | cualquiera | No | `peticio` | — | 501 |
 
-Los estados 400, 408, 414, 431, 500 y 505 de la capa HTTP pueden darse en cualquier ruta (§5). Ninguna ruta lleva versión, y no hay paginación, filtros ni ordenación: el estado se devuelve entero (el expediente son, como máximo, 79 ficheros).
+Los estados 400, 408, 414, 431, 500 y 505 de la capa HTTP pueden darse en cualquier ruta (§5). Ninguna ruta lleva versión, y no hay paginación, filtros ni ordenación: el estado se devuelve entero (el expediente son, como máximo, 87 ficheros).
 
 ### 3.1. `GET`/`HEAD /salut`
 
@@ -172,7 +172,7 @@ Esta tabla es lo que atiende la API; la descripción del contenido está en `doc
 | `revisio` | `revisio.json` | 1 |
 | `M00` … `M18` | `entrada.json`, `resultat.json`, `informe.md`, `resum.txt` | 19 |
 
-Son 21 carpetas y, como máximo, 79 ficheros (`portal/serveix.py:109-115`). Cualquier otra combinación carpeta/fichero da `404` (`portal/serveix.py:595-597`). Todas las carpetas se crean al arrancar, y si no se puede escribir en la carpeta de datos el servidor no arranca (`portal/serveix.py:559-567`; sonda: no probado con permisos, lo cubre `tests/test_desplegament.py`).
+Son 22 carpetas y, como máximo, 87 ficheros (`portal/serveix.py:115-123`; la carpeta `M19/` admite cuatro más que las otras, ADR-012). Cualquier otra combinación carpeta/fichero da `404` (`portal/serveix.py:595-597`). Todas las carpetas se crean al arrancar, y si no se puede escribir en la carpeta de datos el servidor no arranca (`portal/serveix.py:559-567`; sonda: no probado con permisos, lo cubre `tests/test_desplegament.py`).
 
 ## 5. Errores de la capa HTTP y fallos de arranque
 
@@ -276,7 +276,7 @@ No se copian: se enlazan. Son el contrato de cada módulo, en Markdown, junto al
 | M05 | `motor_cedial/contracte-entrada.md` (no hay `contracte-m05.md`) | `motor_cedial/paquet-m05.lock.json` |
 | M06 … M18 | `motor_cedial/contracte-m06.md` … `contracte-m18.md` | `paquet-m06.lock.json` … `paquet-m18.lock.json` |
 
-- 19 ficheros `motor_cedial/paquet-mNN.lock.json` y 19 módulos `motor_cedial/mNN.py`; `motor_cedial/versions/0.1.0/` guarda 4 `lock` antiguos (M04, M14, M15, M16).
+- 20 ficheros `motor_cedial/paquet-mNN.lock.json` y 20 módulos `motor_cedial/mNN.py` (M19 desde `P-006`); `motor_cedial/versions/0.1.0/` guarda 4 `lock` antiguos (M04, M14, M15, M16).
 - **Esquemas formales (JSON Schema u otros): No encontrado en el código ni en specs.** Ningún fichero `*.schema.json`. Los contratos son prosa y los validan los propios módulos (`validate` de cada `mNN.py`, p. ej. `motor_cedial/m00.py:30-34`). Las plantillas de formulario de cada módulo (`disseny/Mnn-*/formulari.json`) describen el formulario del diseño, no son un esquema del motor.
 - **Salida:** el `resultat.json` de cada módulo lleva campos comunes (`modul`, `versio_motor`, `mode`, `habilitat_per_dictamens`, `estat`, `reproduccio`, `limits`: `motor_cedial/m00.py:46-52`) y el resto depende del módulo; el contrato de salida no está escrito aparte: se lee en el `evaluate` de cada módulo y en su `report`. `reproduccio` lleva `entrada_sha256`, `paquet_sha256` y `motor_sha256` (`motor_cedial/m00.py:49-50`).
 - **Antecedentes (RN-013):** M06←M05; M07←M06; M09←M08; M10←M09; M11←M07, M09, M10; M12←M09, M10; M13←M08, M09, M10; M15←M14; M16←M15, con el campo de huella de cada uno (`revisor/antecedents.js:7`).
@@ -303,7 +303,7 @@ D-01 a D-10 de la versión anterior de este §9 dejaron de ser ciertas con la re
 
 ### 9.3. Coincide con el código
 
-Comprobado con un guion de solo lectura sobre `1e9e8da`: las 20 claves de `ERRORS` (`portal/serveix.py:175-196`) son exactamente la lista de `CodigoDeError` del contrato menos `ENG-001` y `REG-001`, que el contrato añade porque no son HTTP (`docs/specs/api/README.md:86-87`); las 49 operaciones tienen `operationId` único; las 7 rutas del contrato (`/salut`, `/metriques`, `/dades/`, `/dades/expedient.js`, `/dades/{carpeta}/{fitxer}`, `/` y `/{ruta}`) son las del §3. Además coinciden, por lectura: los 79 ficheros y 21 carpetas, los límites de 1 MiB, 300 escrituras por minuto y 10 intentos en 300 s, el formato `cedial-carpetes-1.0`, los textos de los demás códigos, las cabeceras de seguridad y `Retry-After` mínimo 1.
+Comprobado con un guion de solo lectura sobre `1e9e8da`: las 20 claves de `ERRORS` (`portal/serveix.py:175-196`) son exactamente la lista de `CodigoDeError` del contrato menos `ENG-001` y `REG-001`, que el contrato añade porque no son HTTP (`docs/specs/api/README.md:86-87`); las 49 operaciones tienen `operationId` único; las 7 rutas del contrato (`/salut`, `/metriques`, `/dades/`, `/dades/expedient.js`, `/dades/{carpeta}/{fitxer}`, `/` y `/{ruta}`) son las del §3. Además coincidían, por lectura: los ficheros y las carpetas de entonces (79 y 21; con M19 son 87 y 22, ADR-012), los límites de 1 MiB, 300 escrituras por minuto y 10 intentos en 300 s, el formato `cedial-carpetes-1.0`, los textos de los demás códigos, las cabeceras de seguridad y `Retry-After` mínimo 1.
 
 ## 10. No encontrado en el código ni en specs
 

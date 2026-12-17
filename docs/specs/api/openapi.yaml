@@ -465,7 +465,7 @@ paths:
       - expediente
       summary: Vaciar todas las carpetas del expediente
       operationId: dades_delete
-      description: Quita los 79 ficheros posibles; lo ajeno a la lista y la auditoría no se tocan. Queda un registro `buida` con la huella del conjunto (`portal/serveix.py:652-658`, `buida`).
+      description: Quita los 87 ficheros posibles; lo ajeno a la lista y la auditoría no se tocan. Queda un registro `buida` con la huella del conjunto (`portal/serveix.py:652-658`, `buida`).
       responses:
         '200':
           description: '«tret»: se han quitado todos los ficheros de la lista cerrada.'
@@ -1595,7 +1595,7 @@ components:
           - 1048576
         carpetes:
           type: object
-          description: 'Carpeta → {fichero: texto}; las 21 carpetas, también las vacías.'
+          description: 'Carpeta → {fichero: texto}; las 22 carpetas, también las vacías.'
           additionalProperties:
             type: object
             additionalProperties:
