@@ -71,6 +71,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
+| 2026-12-17 | [`T-031_20261217-1339.md`](../../docs/logs/T-031_20261217-1339.md) | Implementada con test primero: rojo 74f0754 → verde f545510; el comportamiento 3 pasa a T-032; batería completa en verde al final de P-006 (682 pruebas sobre e9dd31e). Puerta de calidad pendiente del CI. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
