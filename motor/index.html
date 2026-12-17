@@ -145,8 +145,32 @@
         <p id="despres" class="meta"></p>
         <dl id="dades"></dl>
         <p id="baixades" class="files"></p>
-        <h3>Informe</h3>
+        <div id="traca" hidden>
+          <h3>Traça de les regles</h3>
+          <p id="tracaEstat" class="meta"></p>
+          <ul id="tracaRegles" class="plain"></ul>
+          <div id="tracaLlistes"></div>
+        </div>
+        <h3 id="titolDocument">Informe</h3>
         <pre id="informe" tabindex="0"></pre>
+        <div id="firma" class="box" hidden>
+          <h3>Firma interna del dictamen</h3>
+          <p class="meta">La firma la fa el motor, amb la mateixa funció que «--signar-m19»: escriu el dictamen signat i un registre amb les empremtes del resultat i de l’esborrany. És una confirmació interna, no una firma electrònica qualificada.</p>
+          <div class="fields">
+            <label>Nom i cognoms de la persona signant<input id="firmaNom" type="text" autocomplete="name"></label>
+            <label>Càrrec<input id="firmaCarrec" type="text" autocomplete="organization-title"></label>
+            <label>Data de firma<input id="firmaData" type="date"></label>
+            <label>Confirmació o identificador intern de firma<input id="firmaConfirmacio" type="text" autocomplete="off"></label>
+          </div>
+          <div class="actions">
+            <button id="signa" type="button" class="primary">Signa el dictamen</button>
+          </div>
+          <p id="avisFirma" class="meta" role="status" aria-live="polite"></p>
+        </div>
+        <div id="signat" hidden>
+          <h3>Dictamen signat</h3>
+          <pre id="textSignat" tabindex="0"></pre>
+        </div>
       </div>
     </section>
 
@@ -171,7 +195,9 @@
 (() => {
   const $ = id => document.getElementById(id);
   const E = window.CEDIAL_EXPEDIENT, A = window.CEDIAL_ANTECEDENTS, sessio = window.CEDIAL_PONT.sessio;
-  const TITOLS = {M00:'Context reproduïble',M01:'Admissió',M02:'Fets',M03:'Classificacions prèvies',M04:'Actors i rols',M05:'Qualificació MDR',M06:'Classificació MDR',M07:'Via reguladora',M08:'Sistema d’IA',M09:'Àmbit AI Act',M10:'Prohibicions',M11:'Alt risc per producte',M12:'Alt risc per ús',M13:'Transparència/GPAI',M14:'Obligacions',M15:'Evidències',M16:'Proposta',M17:'Validació',M18:'Seguiment'};
+  const TITOLS = {M00:'Context reproduïble',M01:'Admissió',M02:'Fets',M03:'Classificacions prèvies',M04:'Actors i rols',M05:'Qualificació MDR',M06:'Classificació MDR',M07:'Via reguladora',M08:'Sistema d’IA',M09:'Àmbit AI Act',M10:'Prohibicions',M11:'Alt risc per producte',M12:'Alt risc per ús',M13:'Transparència/GPAI',M14:'Obligacions',M15:'Evidències',M16:'Proposta',M17:'Validació',M18:'Seguiment',M19:'Software comercial amb IA'};
+  // L’expedient sintètic recorre M00–M18; M19, la revisió de software comercial, en té un exemple a part.
+  const SINTETICS = E.MODULS.filter(modul => modul !== 'M19');
   // On és l’expedient: a les carpetes del servidor (una per mòdul) o en aquesta pestanya.
   const alServidor = sessio.lloc === 'servidor';
   const MIDA_MAXIMA = sessio.limit || 5 * 1024 * 1024;
@@ -182,6 +208,7 @@
   let ocupat = false;
   let volIncorporar = true;
   let adreces = [];        // adreces de baixada del resultat que es mostra
+  let mostrat = '';        // el mòdul del resultat que es mostra
 
   function crea(nom, atributs, ...fills) {
     const node = document.createElement(nom);
@@ -277,8 +304,10 @@
       if (alServidor) {
         // Els fitxers de la carpeta del mòdul, tal com són al servidor: s’obren en una altra pestanya.
         const carpeta = crea('td', { class: 'carpeta' });
-        for (const [camp, nom] of [['entrada', 'entrada.json'], ['resultat', 'resultat.json'], ['informe', 'informe.md']]) {
-          if (camp === 'entrada' ? teEntrada : pas) carpeta.appendChild(crea('a', { href: E.adreca(modul, camp), target: '_blank', rel: 'noopener', text: nom }));
+        const nomDocument = pas ? E.document(modul, pas.resultat) : 'informe.md';
+        for (const [camp, nom] of [['entrada', 'entrada.json'], ['resultat', 'resultat.json'], ['informe', nomDocument], ['signat', 'dictamen-signat.md'], ['signatura', 'signatura.json']]) {
+          const hiEs = camp === 'entrada' ? teEntrada : camp === 'signat' || camp === 'signatura' ? Boolean(pas) && typeof pas.signat === 'string' : Boolean(pas);
+          if (hiEs) carpeta.appendChild(crea('a', { href: E.adreca(modul, camp, pas), target: '_blank', rel: 'noopener', text: nom }));
         }
         if (!teEntrada) carpeta.textContent = 'buida';
         fila.appendChild(carpeta);
@@ -315,7 +344,7 @@
   }
   function actualitzaBotons() {
     $('avalua').disabled = ocupat || entradaDe($('modul').value, sessio.estat()) === null;
-    for (const id of ['exemple', 'sintetic', 'fitxer', 'modul', 'desat']) $(id).disabled = ocupat;
+    for (const id of ['exemple', 'sintetic', 'fitxer', 'modul', 'desat', 'signa']) $(id).disabled = ocupat;
     $('etiquetaDesat').classList.toggle('disabled', ocupat);
   }
   function pinta() {
@@ -361,7 +390,8 @@
       // Sense empremta comparable, és una altra entrada.
     }
     if (igual) return modul;
-    if (demana && sessio.estat().moduls[modul] && !window.confirm('El mòdul ' + modul + ' ja està avaluat amb una altra entrada. Si la substitueixes, se’n perd el resultat i caldrà tornar-lo a avaluar. Vols continuar?')) {
+    const avaluat = sessio.estat().moduls[modul], firma = avaluat && typeof avaluat.signat === 'string' ? ' i la firma del dictamen' : '';
+    if (demana && avaluat && !window.confirm('El mòdul ' + modul + ' ja està avaluat amb una altra entrada. Si la substitueixes, se’n perd el resultat' + firma + ' i caldrà tornar-lo a avaluar. Vols continuar?')) {
       $('carregat').textContent = 'No s’ha canviat l’entrada de ' + modul + '.';
       return null;
     }
@@ -376,9 +406,10 @@
       if (comText) lector.readAsText(fitxer); else lector.readAsArrayBuffer(fitxer);
     });
   }
-  // L’entrada d’un mòdul a l’expedient sintètic que publica aquest lloc.
+  // L’entrada d’un mòdul a l’expedient sintètic que publica aquest lloc; la de M19, l’exemple sintètic de software
+  // comercial de la branca de l’equip.
   async function sintetica(modul) {
-    const resposta = await fetch('../demo/' + modul + '/entrada.json', { credentials: 'same-origin' });
+    const resposta = await fetch(modul === 'M19' ? '../exemples/M19/baix-risc.json' : '../demo/' + modul + '/entrada.json', { credentials: 'same-origin' });
     if (!resposta.ok) throw Error('Aquesta còpia del lloc no té l’expedient sintètic de ' + modul + '.');
     return resposta.arrayBuffer();
   }
@@ -415,20 +446,63 @@
     } catch (error) {
       // El resum ja es mostra; les empremtes són al fitxer.
     }
-    const baixades = $('baixades');
+    const baixades = $('baixades'), traca = E.traca(pas.resultat), signat = typeof pas.signat === 'string';
     baixades.replaceChildren();
-    for (const [camp, nom, tipus] of [['resultat', 'resultat.json', 'application/json'], ['informe', 'informe.md', 'text/markdown'], ['entrada', 'entrada.json', 'application/json']]) {
+    for (const [camp, nom, tipus] of [['resultat', 'resultat.json', 'application/json'], ['informe', traca.document, 'text/markdown'], ['entrada', 'entrada.json', 'application/json'],
+      ...(signat ? [['signat', 'dictamen-signat.md', 'text/markdown'], ['signatura', 'signatura.json', 'application/json']] : [])]) {
       if (alServidor) {
-        baixades.appendChild(crea('a', { href: E.adreca(modul, camp), target: '_blank', rel: 'noopener', text: 'Obre ' + nom }));
+        baixades.appendChild(crea('a', { href: E.adreca(modul, camp, pas), target: '_blank', rel: 'noopener', text: 'Obre ' + nom }));
         continue;
       }
       const adreca = URL.createObjectURL(new Blob([pas[camp]], { type: tipus }));
       adreces.push(adreca);
       baixades.appendChild(crea('a', { href: adreca, download: modul + '-' + nom, text: 'Baixa ' + nom }));
     }
+    mostraTraca(traca);
+    $('titolDocument').textContent = E.titolsDocument[traca.document] || 'Informe';
     $('informe').textContent = pas.informe;
+    // Un dictamen de M19 es pot signar una vegada; signat, se’n mostra el text final.
+    mostrat = modul;
+    $('firma').hidden = !traca.signable || signat;
+    $('avisFirma').textContent = '';
+    $('signat').hidden = !signat;
+    $('textSignat').textContent = signat ? pas.signat : '';
     $('sortida').scrollIntoView({ block: 'nearest' });
   }
+  // Les regles que el resultat declara aplicades i el que queda per fer, com el tauler de la branca de l’equip.
+  // Tot és text: res del resultat no es llegeix com a HTML.
+  function mostraTraca(traca) {
+    const llistes = [['Condicions d’implementació', traca.condicions], ['Pendents', traca.pendents], ['Revisió manual', traca.revisio_manual]];
+    $('traca').hidden = !traca.regles.length && llistes.every(([, valors]) => !valors.length);
+    $('tracaEstat').textContent = traca.estat ? 'Estat del resultat: ' + traca.estat + '.' : '';
+    $('tracaRegles').replaceChildren(...traca.regles.map(regla => crea('li', {}, crea('strong', { text: String(regla.regla || 'Regla') }),
+      ' · ' + String(regla.motiu || '') + (regla.font ? ' (' + String(regla.font) + (regla.localitzador ? ', ' + String(regla.localitzador) : '') + ')' : ''))));
+    const text = valor => typeof valor === 'string' ? valor : valor && typeof valor === 'object'
+      ? [valor.id, valor.article ? 'article ' + valor.article : '', valor.text || valor.motiu || ''].filter(Boolean).join(' · ') : String(valor);
+    $('tracaLlistes').replaceChildren(...llistes.filter(([, valors]) => valors.length).flatMap(([titol, valors]) =>
+      [crea('h4', { text: titol }), crea('ul', { class: 'plain' }, ...valors.map(valor => crea('li', { text: text(valor) })))]));
+  }
+  // Signa el dictamen que es mostra, amb el motor: la sessió el desa si les empremtes corresponen.
+  $('signa').onclick = async () => {
+    const modul = mostrat, pas = modul ? sessio.estat().moduls[modul] : null;
+    if (ocupat || !pas) return;
+    const signant = { nom: $('firmaNom').value, carrec: $('firmaCarrec').value, data_firma: $('firmaData').value, firma: $('firmaConfirmacio').value };
+    ocupa(true);
+    $('avisFirma').textContent = 'Signant el dictamen…';
+    try {
+      const firma = await E.signa(motor, pas, signant);
+      if (!firma.acceptat) {
+        $('avisFirma').textContent = firma.missatge;
+        return;
+      }
+      sessio.signa(modul, firma.signatura);
+      mostraResultat(modul, 'Dictamen signat i desat ' + on(modul) + '.');
+    } catch (error) {
+      $('avisFirma').textContent = error.message;
+    } finally {
+      ocupa(false);
+    }
+  };
 
   $('fitxer').onchange = async event => {
     const fitxer = event.target.files[0];
@@ -533,16 +607,16 @@
   $('sintetic').onclick = async () => {
     if (ocupat) return;
     const avis = $('avisExpedient'), estat = sessio.estat();
-    if (E.MODULS.some(modul => entradaDe(modul, estat) !== null)
-      && !window.confirm('Els mòduls que tinguin una altra entrada la perdran, amb el seu resultat. Vols posar l’expedient sintètic a tots els mòduls?')) return;
+    if (SINTETICS.some(modul => entradaDe(modul, estat) !== null)
+      && !window.confirm('Els mòduls de M00 a M18 que tinguin una altra entrada la perdran, amb el seu resultat. Vols posar-hi l’expedient sintètic?')) return;
     $('sortida').hidden = true;
     ocupa(true);
     try {
       avis.textContent = 'Carregant l’expedient sintètic…';
-      const entrades = await Promise.all(E.MODULS.map(sintetica));
-      const desats = E.MODULS.filter((modul, lloc) => posa('L’entrada sintètica de ' + modul, entrades[lloc], modul, false));
-      avis.textContent = desats.length === E.MODULS.length
-        ? 'Cada mòdul té l’entrada de l’expedient sintètic. Prem «Avalua tots els mòduls que tenen entrada».'
+      const entrades = await Promise.all(SINTETICS.map(sintetica));
+      const desats = SINTETICS.filter((modul, lloc) => posa('L’entrada sintètica de ' + modul, entrades[lloc], modul, false));
+      avis.textContent = desats.length === SINTETICS.length
+        ? 'Cada mòdul de M00 a M18 té l’entrada de l’expedient sintètic. Prem «Avalua tots els mòduls que tenen entrada». M19, el software comercial, té el seu exemple a «Avalua un mòdul».'
         : 'No s’ha pogut desar l’entrada sintètica de tots els mòduls.';
     } catch (error) {
       avis.textContent = error.message;
@@ -585,6 +659,14 @@
         sessio.anota(pas.modul, avaluacio.pas);
         fets.push(pas.modul);
         if (pas.resultat !== null && pas.resultat !== avaluacio.pas.resultat) canviats.push(pas.modul);
+        // La firma desada torna si és la del resultat i el dictamen que el motor ha tornat a escriure.
+        if (typeof pas.signat === 'string') {
+          try {
+            sessio.signa(pas.modul, { signat: pas.signat, signatura: pas.signatura });
+          } catch (error) {
+            rebutjats.push('la firma de ' + pas.modul + ' (' + error.message + ')');
+          }
+        }
       }
     } catch (error) {
       rebutjats.push('la càrrega s’ha interromput: ' + error.message);

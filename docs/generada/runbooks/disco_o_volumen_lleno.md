@@ -4,7 +4,7 @@
 
 ## Qué ocupa el volumen
 
-- **El expediente:** como máximo 79 ficheros (2 de `formulari/`, 1 de `revisio/` y 4 por módulo × 19), cada uno de hasta 1 MiB: unos 79 MiB (`portal/serveix.py:108-115 @ 5c089f8`).
+- **El expediente:** como máximo 87 ficheros (2 de `formulari/`, 1 de `revisio/`, 4 por módulo de `M00/` a `M19/` y 4 más en `M19/`), cada uno de hasta 1 MiB: unos 87 MiB (`portal/serveix.py:115-123`; ADR-012).
 - **La auditoría:** `<CEDIAL_DADES>/.auditoria/registre.jsonl`, un registro por escritura, borrado, vaciado o intento de entrada fallido, de menos de 1 kB cada uno (`portal/auditoria.py:4-7`, `:60 @ 5c089f8`). Solo crece; 100 000 registros son menos de 100 MB. Es lo único que crece sin tope.
 - El log del proceso no va al volumen: va a la salida estándar y lo guarda la plataforma (`docs/specs/observabilidad.md:98 @ 5c089f8`).
 

@@ -32,7 +32,7 @@ En este proyecto el «staging» es el único entorno desplegado, «Validación»
 1. Registrar el despliegue (§1) y haber hecho la copia previa (`backups_y_restauracion.md` §2).
 2. Infraestructura (§3).
 3. Salud y prueba de humo (§4).
-4. Motor con contraseña en un navegador real y 19 módulos (§5).
+4. Motor con contraseña en un navegador real y 20 módulos: los 19 de la cadena y M19, con su firma interna (§5).
 5. Integraciones (§6).
 6. Logs y métricas (§7).
 7. Ensayo de rollback y de restauración si hay tiempo (`rollback.md` §7; `backups_y_restauracion.md` §5).
@@ -61,12 +61,12 @@ Guardar la salida **íntegra**; contiene la identificación de la prueba (`fum-<
 |---|---|---|---|
 | Salud | `GET <dirección>/salut` → `200` y `ok` sin credencial | Salida de `curl -i` | `PENDING` |
 | Prueba de humo, solo lectura | `python portal/fum.py <dirección>` (credencial en variables de entorno) | Las nueve líneas y la última («La prova de fum ha passat: no falla cap comprovació.», `portal/fum.py:601 @ 5c089f8`) y el código de salida | `PENDING` |
-| Prueba de humo con escritura y 19 módulos | `python portal/fum.py <dirección> --escriu --exigeix-moduls 19`, **después** de evaluar los 19 módulos en el navegador (§5) | Ídem | `PENDING` |
+| Prueba de humo con escritura y 20 módulos | `python portal/fum.py <dirección> --escriu --exigeix-moduls 20`, **después** de evaluar los 20 módulos en el navegador (§5) | Ídem | `PENDING` |
 | La misma, desde GitHub | Flujo «Verifica el desplegament» (`.github/workflows/desplegament.yml`), con los secretos `CEDIAL_USUARI` y `CEDIAL_CONTRASENYA` si el servicio tiene contraseña | Enlace a la ejecución | `PENDING` |
 
 Nota: `--escriu` solo escribe el fichero `formulari/pendent-de-revisio.txt` si no existe y lo quita al terminar (`portal/fum.py:21-27`); entre comprobarlo y escribirlo no hay protección, y si alguien envía el formulario en ese instante puede pisarse su aviso (`Q-066`).
 
-## 5. Motor con contraseña y 19 módulos (criterio 3 y T-014)
+## 5. Motor con contraseña y 20 módulos (criterio 3, T-014 y T-032)
 
 El defecto de `T-014` (con contraseña el motor no cargaba) se corrigió en el código: `motor/treballador.mjs:15` y `motor/index.html:381` piden los ficheros con `credentials: 'same-origin'`. La batería lo comprueba leyendo el código, **no en un navegador contra un servicio con contraseña**; solo se vio en el navegador del entorno de desarrollo (`docs/logs/T-014_20261215-0023.md`, «Qué tienes que revisar»). Esta es la primera comprobación real con contraseña y con el servicio de Sliplane.
 
@@ -75,11 +75,12 @@ El defecto de `T-014` (con contraseña el motor no cargaba) se corrigió en el c
 | 1 | En un navegador real (Chrome o Edge, RNF-007; opcionalmente Firefox y Safari, `Q-041`), abrir la dirección y entrar con la credencial | Navegador y versión | `PENDING` |
 | 2 | Abrir «Obre l’expedient». La página tiene que decir «Motor a punt» | Captura | `PENDING` |
 | 3 | Con el servicio con contraseña, comprobar en la consola de red que los ficheros del motor se piden con credencial y responden 200 (no 401) | Captura de red | `PENDING` |
-| 4 | Poner la entrada del expediente sintético y pulsar «Avalua tots els mòduls que tenen entrada» | Captura de la tabla con 19 módulos con resultado | `PENDING` |
-| 5 | Recargar: los 19 módulos siguen evaluados y la tabla tiene la columna «Carpeta» (`portal/README.md:97`) | Captura | `PENDING` |
-| 6 | `python portal/fum.py <dirección> --exigeix-moduls 19` | Salida (§4) | `PENDING` |
+| 4 | Poner la entrada del expediente sintético y pulsar «Avalua tots els mòduls que tenen entrada» | Captura de la tabla con los 19 módulos de la cadena con resultado | `PENDING` |
+| 4b | En «Avalua un mòdul», elegir M19, pulsar «Fes servir l’entrada de l’expedient sintètic» y «Avalua»; después, firmar con datos ficticios en «Signa el dictamen» | Captura del dictamen firmado y de la carpeta `M19` con `dictamen-signat.md` y `signatura.json` | `PENDING` |
+| 5 | Recargar: los 20 módulos siguen evaluados, con la firma de M19, y la tabla tiene la columna «Carpeta» (`portal/README.md:97`) | Captura | `PENDING` |
+| 6 | `python portal/fum.py <dirección> --exigeix-moduls 20` | Salida (§4) | `PENDING` |
 
-KPI-01: 19 de 19 módulos evaluables en el entorno desplegado (`docs/RESUMEN_PROYECTO.md:107`). Rendimiento: lo medido en `T-007` es en local, no aquí (`Q-071`); si se quiere, `tests/performance/carrega.py` con `--adreca` mide solo lectura.
+KPI-01: 19 de 19 módulos de la cadena evaluables en el entorno desplegado, y M19 además (`docs/RESUMEN_PROYECTO.md:107`). Rendimiento: lo medido en `T-007` es en local, no aquí (`Q-071`); si se quiere, `tests/performance/carrega.py` con `--adreca` mide solo lectura.
 
 ## 6. Integraciones (criterio 4)
 

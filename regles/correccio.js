@@ -168,13 +168,22 @@
     aprova(op, cataleg) {
       const trobada = cataleg && trobaRegla(cataleg, op.regla);
       if (!trobada) return [];
+      const literal = trobada.regla.literal;
+      const taula = 'la taula de decisió de ' + trobada.modul.id + (op.taula ? ', versió ' + op.taula : '');
+      // Una regla que la taula només anomena (M19) s’aprova pel que diu l’apartat de la font.
+      if (!literal.condicio && !literal.resultat) {
+        return ['## Regla aprovada', '', 'A ' + taula + ' la regla només és l’apartat de la font:', '',
+          ...trobada.regla.fonts.map(una => '- **Font:** '
+            + (una.titol ? una.titol + (una.lloc ? ' — ' + una.lloc : '') : una.lloc))];
+      }
       return [
         '## Regla aprovada',
         '',
-        'Redacció a la taula de decisió de ' + trobada.modul.id + (op.taula ? ', versió ' + op.taula : '') + ':',
+        'Redacció a ' + taula + ':',
         '',
-        '- **Condició:** ' + trobada.regla.literal.condicio,
-        '- **Resultat:** ' + trobada.regla.literal.resultat,
+        '- **Condició:** ' + literal.condicio,
+        '- **Resultat:** ' + literal.resultat,
+        ...(literal.text ? ['- **Text de la clàusula:** ' + literal.text] : []),
       ];
     },
     comenta: op => ['## Comentari', '', ...op.text.split('\n').map(linia => '> ' + linia)],

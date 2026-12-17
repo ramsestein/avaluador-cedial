@@ -1,0 +1,26 @@
+{
+  "format": "cedial-formulari-preparacio-1.0",
+  "estat": "cas_de_prova_sintetic",
+  "identitat": {
+    "expedient": "M19-DEMO-BAIX-RISC-001",
+    "data_avaluacio": "2028-09-01",
+    "tipus_software": "software_comercialitzat_codi_obert",
+    "tipus_peticio_comercial": "avaluacio_solucio_comercial_previa_compra_contractacio",
+    "solucio": "Planificació Demo IA",
+    "versio": "1.0",
+    "nom_fabricant": "Proveïdor Fictici, SA",
+    "annex_i_ai_act": false,
+    "annex_iii_ai_act": false
+  },
+  "documents": {},
+  "evidencies": [],
+  "revisio_comercial": {
+    "versio": "1.0",
+    "cas": "altre",
+    "entrades": {
+      "classificacio_via_reguladora_ia": {"estat": "complet", "classificacio": "baix_risc", "via": "baix_risc", "via_declarada": "baix_risc", "revisor": "Revisor/a sintètic/a", "data_revisio": "2028-09-01"},
+      "validacio_exclusio_mdr_ivdr": {"estat": "complet", "exclusio_justificada": "si", "revisor": "Revisor/a sintètic/a", "data_revisio": "2028-09-01"},
+      "validacio_exclusio_annex_iii": {"versio": "1.2", "estat": "complet", "encaixa_formalment_annex_iii": "no", "proveidor_comercialitza_alt_risc": "", "dades_declarades": null, "revisor": "Revisor/a sintètic/a", "data_revisio": "2028-09-01"}
+    }
+  }
+}

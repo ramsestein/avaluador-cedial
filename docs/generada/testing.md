@@ -82,7 +82,7 @@ Salida `bé` o `MALAMENT` por comprobación; código de salida 0 si todas bien, 
 |---|---|---|---|---|
 | `lint` | `ruff check` (errores, seguridad `S`, complejidad, mida de funciones) y `ruff format --check` | Sin hallazgos | `scripts/qualitat.py:114-115`; `pyproject.toml:19-27` | Bien |
 | `tipus` | `mypy` sobre `motor_cedial`, `portal`, `scripts` | Sin errores | `scripts/qualitat.py:118-119`; `pyproject.toml:48-77` | Bien |
-| `motor` | Complejidad, tamaño y duplicación del motor frente a una línea base que no puede empeorar | 57 / 13 / 163 / 12 / 4 | `scripts/qualitat.py:59-70`, `:173-189` | Bien (57 / 13 / 163 / 12 / 4) |
+| `motor` | Complejidad, tamaño y duplicación del motor frente a una línea base que no puede empeorar | 57 / 14 / 163 / 13 / 4 (desde `P-006`, con M19) | `scripts/qualitat.py:59-72`, `:175-191` | Bien (57 / 13 / 163 / 12 / 4) |
 | `duplicacio` | Ningún bloque repetido de 8 líneas o más fuera del motor (`pylint`) | 0 | `scripts/qualitat.py:47-48`, `:192-197` | Bien: 0 |
 | `js` | Todo el JavaScript, también el de dentro de las páginas, es sintácticamente válido (`node --check`) | Sin errores y al menos un script | `scripts/qualitat.py:200-243` | Bien: 19 scripts |
 | `cobertura` | La batería entera con `coverage`: global ≥ 80 %, lógica crítica ≥ 90 % por fichero | 80 % / 90 % | `scripts/qualitat.py:49-58`, `:246-286` | Bien: global 95,0 % (3944 sentencias, 170 sin ejecutar); m05 95,2 · m06 92,4 · m07 97,2 · m08 94,6 · m09 93,9 · m10 97,5 · m11 100 · m12 100 · `__main__.py` 97,5 · `portal/serveix.py` 98,1 |

@@ -9,6 +9,7 @@ import re
 import subprocess
 import tempfile
 import unittest
+import zlib
 from pathlib import Path
 
 from portal import construeix, expedient_demo
@@ -61,6 +62,33 @@ process.stdout.write(JSON.stringify({buttons:(elements.nav.innerHTML.match(/<but
 
 def files(folder):
     return sorted(path.relative_to(folder).as_posix() for path in folder.rglob('*') if path.is_file())
+
+
+def colors_del_png(octets):
+    """Amplada, alçada i píxels (r, g, b, a) d’un PNG RGBA de 8 bits sense entrellaçar, amb els cinc filtres."""
+    assert octets[:8] == b'\x89PNG\r\n\x1a\n'
+    pos, idat = 8, b''
+    while pos < len(octets):
+        mida = int.from_bytes(octets[pos : pos + 4], 'big')
+        tipus, dades = octets[pos + 4 : pos + 8], octets[pos + 8 : pos + 8 + mida]
+        if tipus == b'IHDR':
+            amplada, alcada = int.from_bytes(dades[:4], 'big'), int.from_bytes(dades[4:8], 'big')
+            assert dades[8:13] == bytes([8, 6, 0, 0, 0]), 'RGBA de 8 bits'
+        elif tipus == b'IDAT':
+            idat += dades
+        pos += 12 + mida
+    cru, fila, anterior, pixels = zlib.decompress(idat), amplada * 4, bytearray(amplada * 4), []
+    for y in range(alcada):
+        filtre, linia = cru[y * (fila + 1)], bytearray(cru[y * (fila + 1) + 1 : (y + 1) * (fila + 1)])
+        for i in range(fila):
+            a, b = (linia[i - 4] if i >= 4 else 0), anterior[i]
+            c = anterior[i - 4] if i >= 4 else 0
+            p = a + b - c
+            prediccio = [0, a, b, (a + b) // 2, min((a, b, c), key=lambda v: abs(p - v))][filtre]
+            linia[i] = (linia[i] + prediccio) & 255
+        pixels += [tuple(linia[i : i + 4]) for i in range(0, fila, 4)]
+        anterior = linia
+    return amplada, alcada, pixels
 
 
 def barra_identitat(text, rel):
@@ -127,7 +155,8 @@ class PortalTests(unittest.TestCase):
         )
         self.assertEqual(
             [path for path in files(self.site) if path.startswith('exemples/')],
-            ['exemples/formulari-peticionari-complet-sintetic.json'],
+            # L’exemple sintètic de software comercial és l’entrada de M19 a la pàgina de l’expedient (T-032).
+            ['exemples/M19/baix-risc.json', 'exemples/formulari-peticionari-complet-sintetic.json'],
         )
 
     def test_published_files_are_byte_identical_copies(self):
@@ -173,6 +202,20 @@ class PortalTests(unittest.TestCase):
         self.assertIn('python -m motor_cedial', circuit)
         self.assertIn('href="pipeline/index.html"', circuit)
 
+    def test_the_home_page_names_m19_and_says_that_its_prepared_dictamen_needs_signing(self):
+        original = (ROOT / construeix.PORTADA).read_text(encoding='utf-8')
+        for nom, text in [('original', original), ('publicada', (self.site / 'index.html').read_text(encoding='utf-8'))]:
+            with self.subTest(portada=nom):
+                avis = re.search(r'<aside class="notice" role="note">(.*?)</aside>', text, re.S).group(1)
+                for frase in ('M19', 'software comercial amb IA', 'necessita la firma', 'no és una firma electrònica qualificada'):
+                    self.assertIn(frase, avis)
+        inici, fi = construeix.CIRCUIT
+        passos = re.findall(r'<li>(.*?)</li>', original.split(inici, 1)[1].split(fi, 1)[0], re.S)
+        # La revisió comercial porta a M19, i a l’expedient s’avalua i se signa.
+        self.assertIn('M19', passos[1])
+        self.assertIn('M19', passos[2])
+        self.assertIn('firma', passos[2])
+
     def test_the_fourth_step_of_the_home_page_is_the_review_of_the_rules(self):
         # P-005: el quart pas del circuit porta a la pàgina de regles, i la taula «Què fa cada mòdul» hi passa.
         original = (ROOT / construeix.PORTADA).read_text(encoding='utf-8')
@@ -216,6 +259,13 @@ class PortalTests(unittest.TestCase):
             with self.subTest(pagina=rel):
                 self.assertEqual(barra_identitat((self.site / rel).read_text(encoding='utf-8'), rel), [])
         self.assertEqual((self.site / 'marca/clinic-barcelona.png').read_bytes()[:8], b'\x89PNG\r\n\x1a\n')
+        # El logotip en color de la branca de l’equip (T-033): el verd del símbol i el blau pissarra del nom, a tres
+        # vegades la mida de la barra (105 × 40) perquè es vegi nítid en pantalles de densitat alta.
+        amplada, alcada, pixels = colors_del_png((self.site / 'marca/clinic-barcelona.png').read_bytes())
+        self.assertEqual((amplada, alcada), (315, 120))
+        opacs = [(r, g, b) for r, g, b, a in pixels if a > 200]
+        self.assertTrue(any(g > r + 40 and g > b + 60 for r, g, b in opacs), 'verd')
+        self.assertTrue(any(b > r + 30 and b > g + 10 for r, g, b in opacs), 'blau')
         self.assertEqual(
             [path for path in files(self.site) if path.startswith('marca/')],
             ['marca/clinic-barcelona.png', 'marca/clinic.css'],

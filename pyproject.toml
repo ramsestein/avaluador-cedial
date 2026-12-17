@@ -36,11 +36,13 @@ max-statements = 50
 [tool.ruff.lint.per-file-ignores]
 # El motor: mateix motiu que al formatter. La seva complexitat es vigila amb una línia base que no pot créixer
 # (scripts/qualitat.py). E401, E701, E702 i E731 són d’estil (diverses instruccions en una línia): les resoldria
-# el formatter. Les tres troballes següents queden anotades per a la pròxima versió del motor.
+# el formatter. Les quatre troballes següents queden anotades per a la pròxima versió del motor; la de M19 ve
+# tal com la porta la branca de l’equip (commit d424dba, P-006).
 "motor_cedial/*.py" = ["C901", "PLR0915", "E401", "E701", "E702", "E731"]
 "motor_cedial/m08.py" = ["F401"]
 "motor_cedial/m10.py" = ["F841"]
 "motor_cedial/m13.py" = ["F841"]
+"motor_cedial/m19.py" = ["F841"]
 # Les proves fan servir assert, executen el motor i node com a processos, i tenen dades de prova complexes.
 # S311: l’atzar de les proves no protegeix res.
 "tests/*.py" = ["S101", "S311", "S603", "S607", "C901", "PLR0915"]

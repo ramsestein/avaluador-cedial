@@ -11,6 +11,147 @@
     #antecedentStatus{margin-top:12px}#antecedentStatus:empty{display:none}.fingerprint{overflow-wrap:anywhere}
     .object-editor{font-weight:400}.object-editor .object-intro{margin:6px 0 0}.object-editor .object-part{border-top:1px solid #dce3ea;margin-top:12px;padding-top:10px}.object-editor input[type=checkbox]{width:auto}.object-editor .object-inline{display:inline;font-weight:400;margin:0}.object-editor button{margin-top:10px;padding:6px 10px}
     .fact>.grid>div:has(.object-editor){grid-column:1/-1}
+    /* Variables dels components de la revisió comercial (branca de l’equip) amb els colors Clínic. */
+    :root { --ink:#141b3a; --muted:#5e6b7e; --line:#dce3ea; --paper:#fff; --wash:#f7f9fb; --brand:#34506e; --brand-dark:#263d57; --warning:#c0185a; --warning-bg:#fbeff4; --focus:#dfe3f7; }
+    :root {
+      --blue-main:#34506e; --blue-1:#263d57; --blue-2:#5b62c0; --blue-3:#c5cfda;
+      --green-main:#8dc971; --green-1:#3f7d2b; --green-2:#d5e8cb;
+      --red-main:#c0185a; --red-1:#c0185a; --red-2:#efc3d5;
+      --yellow-main:#c0185a; --yellow-1:#c0185a; --yellow-2:#efc3d5;
+      --cyan-main:#8dc971; --cyan-1:#5b62c0; --cyan-2:#b9c2ee;
+    }
+    .export-feedback { margin:.55rem 0 1.15rem; padding:.7rem .85rem; border-left:4px solid var(--blue-1); border-radius:4px; background:#edf4fb; color:var(--brand-dark); }
+    .export-feedback.warning { border-left-color:var(--yellow-main); background:var(--warning-bg); color:#4d3a08; }
+    .export-feedback.error { border-left-color:var(--red-1); background:#fff0ee; color:#85251d; }
+    .review-notice { margin:.85rem 0; padding:.6rem .8rem; font-size:.85rem; line-height:1.35; }
+    .review-notice p { margin:0 0 .3rem; }
+    .review-notice ul { margin:0; padding-left:1rem; }
+    .review-notice li + li { margin-top:.15rem; }
+    [hidden] { display:none!important; }
+    .commercial-summary { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.75rem 1rem; margin:0; }
+    .commercial-route-summary { grid-template-columns:repeat(3,minmax(0,1fr)); margin:.75rem 0 0; }
+    #review-case-summary { grid-template-columns:repeat(3,minmax(0,1fr)); margin-bottom:1rem; }
+    .commercial-summary > div { min-width:0; }
+    .commercial-summary > dl { display:contents; }
+    .commercial-summary > dl > div { min-width:0; }
+    .commercial-summary > dl > .commercial-request-type,.commercial-summary > dl > .commercial-full-width { grid-column:1/-1; }
+    .commercial-summary dt { color:var(--brand-dark); font-weight:650; }
+    .commercial-summary dd { margin:.2rem 0 0; white-space:pre-wrap; overflow-wrap:anywhere; }
+    .commercial-summary dl { margin:.35rem 0 0; }
+    .commercial-summary dl > div { margin-bottom:.5rem; }
+    .commercial-summary ul { margin:.35rem 0 0; padding-left:1.25rem; }
+    .commercial-summary li + li { margin-top:.75rem; }
+    .commercial-linked-value { display:inline-flex; align-items:center; gap:.35rem; max-width:100%; }
+    .commercial-linked-value > span { min-width:0; }
+    .commercial-data-link { display:inline-flex; flex-shrink:0; align-items:center; justify-content:center; width:1.6rem; height:1.6rem; border-radius:4px; color:var(--blue-1); vertical-align:middle; text-decoration:none; }
+    .commercial-data-link svg { width:1.05rem; height:1.05rem; }
+    .commercial-data-link:hover { color:var(--brand-dark); background:var(--wash); }
+    .commercial-data-link:focus-visible { outline:3px solid var(--focus); outline-offset:2px; }
+    .evidence,.manufacturer-contact-card,.economic-agent-card,.responsible-contact-card,.registered-product-card,.product-identity-card,.applicant-contact-card { margin:1rem 0; padding:1rem; border:1px solid var(--line); border-radius:7px; background:#fbfdff; }
+    .evidence-file-status { margin:.5rem 0; color:var(--muted); font-size:.88rem; overflow-wrap:anywhere; }
+    .evidence-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:.65rem; margin-top:.65rem; }
+    .evidence-actions button,#addEvidence { min-height:2.2rem; padding:.42rem .7rem; font-size:.9rem; }
+    .evidence-imported { margin:.65rem 0; padding:.65rem .8rem; }
+    .evidence-summary { display:grid; grid-template-columns:3.5rem minmax(0,1fr) minmax(0,1.3fr); gap:.4rem 1rem; margin:0; }
+    .evidence-summary > div,.manufacturer-contact-card > dl > div,.economic-agent-card > dl > div,.responsible-contact-card > dl > div,.registered-product-card > dl > div,.product-identity-card > dl > div,.applicant-contact-card > dl > div { min-width:0; }
+    .evidence-summary dt,.manufacturer-contact-card dt,.economic-agent-card dt,.responsible-contact-card dt,.registered-product-card dt,.product-identity-card dt,.applicant-contact-card dt { font-size:.8rem; font-weight:650; color:var(--brand-dark); }
+    .evidence-summary dd,.manufacturer-contact-card dd,.economic-agent-card dd,.responsible-contact-card dd,.registered-product-card dd,.product-identity-card dd,.applicant-contact-card dd { margin:.1rem 0 0; font-size:.9rem; line-height:1.35; overflow-wrap:anywhere; }
+    .manufacturer-contacts,.economic-agents-cards,.declared-products-agents { display:grid; gap:.65rem; }
+    .commercial-summary > .economic-agents-cards { grid-column:1/-1; }
+    .manufacturer-contact-card,.economic-agent-card,.responsible-contact-card,.registered-product-card,.product-identity-card,.applicant-contact-card { margin:0; padding:.65rem .8rem; }
+    .manufacturer-contact-card > dl,.economic-agent-card > dl,.responsible-contact-card > dl,.registered-product-card > dl,.product-identity-card > dl,.applicant-contact-card > dl { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.4rem 1rem; margin:0; }
+    .applicant-contact-card { margin-bottom:.75rem; }
+    .product-identity-card { margin-bottom:1rem; }
+    .registered-product-card > dl { grid-template-columns:1fr; }
+    .responsible-match { margin-bottom:.65rem; }
+    .economic-agent-card > dl { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .economic-agent-card > dl > div { margin:0; }
+    .evidence-imported-footer { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.4rem .8rem; margin-top:.45rem; }
+    .evidence-imported-footer .evidence-file-status { margin:0; font-size:.8rem; }
+    .evidence-imported-footer button { padding:.3rem .55rem; font-size:.85rem; }
+    .commercial-subtitle { margin:1.25rem 0 .75rem; padding-top:.85rem; border-top:2px solid var(--green-main); font-size:1.05rem; }
+    .document-validation-card { padding:1rem; border:1px solid var(--line); border-radius:8px; background:#fbfdff; }
+    .document-validation-card + .document-validation-card { margin-top:.8rem; }
+    .document-validation-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.5rem 1rem; }
+    .document-validation-head h4 { margin:0; color:var(--brand-dark); font-size:1.05rem; }
+    .document-validation-evidence { margin:0; color:var(--muted); font-size:.86rem; }
+    .document-validation-evidence strong { color:var(--brand-dark); }
+    .validation-context { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.5rem 1rem; margin:1rem 0; padding:.65rem .8rem; border-left:4px solid var(--cyan-main); border-radius:4px; background:#f1fcfd; }
+    .validation-context span { display:block; font-size:.78rem; font-weight:650; color:var(--brand-dark); }
+    .validation-context strong { display:block; margin-top:.1rem; font-size:.9rem; overflow-wrap:anywhere; }
+    .document-validation-question { margin:.85rem 0 0; }
+    .validation-help { margin:.35rem 0 0; color:var(--muted); font-size:.86rem; font-weight:400; }
+    .determination-guide { margin:.85rem 0 0; padding:.55rem .7rem; border:1px solid var(--line); border-left:4px solid var(--cyan-main); border-radius:5px; background:#f5f8fc; font-size:.86rem; }
+    .determination-guide summary { color:var(--brand-dark); font-size:.9rem; font-weight:600; cursor:pointer; }
+    .determination-guide p { margin:.5rem 0 0; font-size:inherit; }
+    .determination-guide ol { margin:.5rem 0 0; padding-left:1.2rem; font-size:inherit; }
+    .determination-guide li + li { margin-top:.35rem; }
+    .eudamed-product-card { margin-top:1.25rem; padding:1rem; border:1px solid var(--line); border-radius:8px; background:#fbfdff; }
+    .review-question-card { margin-top:1.25rem; padding:1rem; border:1px solid var(--line); border-radius:8px; background:#fbfdff; }
+    .review-question-card h4 { margin:0; color:var(--brand-dark); font-size:1.05rem; }
+    .commercial-role-assignment { margin-top:1.25rem; padding:1rem; border:1px solid var(--line); border-radius:8px; background:#fbfdff; }
+    .commercial-role-assignment h3 { margin:0; color:var(--brand-dark); font-size:1.05rem; }
+    .m19-ai-actors-list { display:grid; gap:.8rem; margin-top:.8rem; }
+    .m19-ai-actor { position:relative; padding:2.25rem .85rem .85rem; border:1px solid var(--line); border-radius:7px; background:#fff; }
+    .m19-ai-actor-title { position:absolute; top:.55rem; left:.85rem; right:2.65rem; display:flex; align-items:center; gap:.45rem; margin:0; overflow:hidden; color:var(--brand-dark); font-size:.92rem; line-height:1.2; white-space:nowrap; }
+    .m19-ai-actor-name { overflow:hidden; text-overflow:ellipsis; }
+    .m19-ai-actor-role-chip { flex:none; padding:.13rem .45rem; border:1px solid #8dd8df; border-radius:999px; background:#e9f8fa; color:#145f68; font-size:.75rem; font-weight:600; line-height:1.1; }
+    .m19-ai-actor-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:.75rem; }
+    .m19-ai-actor-grid label { display:flex; flex-direction:column; margin:0; }
+    .m19-ai-actor-grid label > span { display:flex; align-items:flex-end; min-height:1.55rem; font-size:.78rem; line-height:1.2; white-space:nowrap; }
+    .m19-ai-actor-remove { position:absolute; top:.35rem; right:.55rem; }
+    .m19-ai-actors-actions { display:flex; justify-content:flex-end; margin-top:.8rem; }
+    .classification-warning { margin:.8rem 0; padding:.65rem .8rem; border-left:4px solid #d14343; border-radius:5px; background:#fff1f1; color:#7a2424; font-size:.88rem; line-height:1.4; }
+    .annex-iii-exclusion-step + .annex-iii-exclusion-step { margin-top:1rem; padding-top:1rem; border-top:1px solid var(--line); }
+    .annex-iii-exclusion-step h5 { margin:0; color:var(--brand-dark); font-size:1rem; }
+    .annex-iii-provider-inputs { margin-top:.85rem; padding:.8rem; border:1px solid var(--line); border-radius:6px; background:#f5f8fc; }
+    .annex-iii-provider-inputs > p { margin:.35rem 0 .65rem; color:var(--muted); font-size:.88rem; }
+    .annex-iii-provider-inputs h5 { margin:.8rem 0 0; color:var(--brand-dark); font-size:.95rem; }
+    .annex-iii-provider-grid,.annex-iii-provider-agent-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:.65rem .8rem; }
+    .annex-iii-provider-grid label,.annex-iii-provider-agent-grid label { margin:.2rem 0; font-size:.88rem; }
+    .annex-iii-provider-agents { display:grid; gap:.6rem; margin:.55rem 0; }
+    .annex-iii-provider-agent { position:relative; padding:2.1rem .7rem .7rem; border:1px solid var(--line); border-radius:6px; background:#fff; }
+    .annex-iii-provider-agent-actions { position:absolute; top:.35rem; right:.55rem; margin:0; }
+    .remove-annex-iii-provider-agent { width:auto; min-height:0; margin:0; padding:.05rem .2rem; border:0; border-radius:0; background:transparent; color:var(--red-1); font-size:1.45rem; font-weight:400; line-height:1; }
+    button.secondary.remove-annex-iii-provider-agent,button.secondary.remove-annex-iii-provider-agent:hover,button.secondary.remove-annex-iii-provider-agent:focus { border:0; background:transparent; color:var(--red-1); outline:none; box-shadow:none; }
+    .annex-iii-provider-add { display:block; min-height:2.2rem; margin-left:auto; padding:.38rem .65rem; font-size:.88rem; }
+    .applicant-declaration { margin:.85rem 0 0; padding:.55rem .7rem; border:1px solid var(--line); border-left:4px solid var(--cyan-main); border-radius:5px; background:#f5f8fc; }
+    .applicant-declaration summary { color:var(--brand-dark); font-size:.9rem; font-weight:600; cursor:pointer; }
+    .applicant-declaration dl { margin:.55rem 0 0; }
+    .applicant-declaration dl > div + div { margin-top:.45rem; }
+    .applicant-declaration dt,.applicant-declaration dd { display:inline; margin:0; font-size:.88rem; font-weight:400; }
+    .applicant-declaration dt { color:var(--muted); }
+    .applicant-declaration dt::after { content:': '; }
+    .eudamed-product-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.6rem 1rem; }
+    .eudamed-product-head h4 { margin:0; color:var(--brand-dark); font-size:1.05rem; }
+    .eudamed-source-link { display:inline-flex; align-items:center; min-height:2.1rem; padding:.35rem .65rem; border:1px solid var(--blue-1); border-radius:6px; color:var(--brand-dark); font-size:.88rem; font-weight:650; text-decoration:none; }
+    .eudamed-source-link:hover { color:#fff; background:var(--blue-1); }
+    .eudamed-fields { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:.8rem 1rem; margin-top:.85rem; }
+    .eudamed-fields label { margin:0; }
+    .eudamed-main-field-label { display:flex; flex-direction:column; }
+    .eudamed-main-field-label > span { display:flex; align-items:flex-end; min-height:2.7rem; line-height:1.25; white-space:nowrap; }
+    .eudamed-basic-udi-field { grid-column:1/-1; }
+    .eudamed-emdn-field { grid-column:1/-1; }
+    .unit-identity-wide { grid-column:1/-1; }
+    .fact-review-grid { grid-template-columns:1fr; }
+    .actor-editor { margin-top:.35rem; }
+    .actor-editor > p { margin:.45rem 0; font-size:.9rem; }
+    .actor-editor .notice { margin:.5rem 0; padding:.55rem .7rem; font-size:.9rem; }
+    .actor-editor .actors,.actor-editor .roles { margin:.55rem 0; }
+    .actor-editor .matrix { margin:.5rem 0; padding:.6rem .7rem; }
+    .actor-editor .matrix > summary { cursor:pointer; color:var(--brand-dark); font-weight:700; }
+    .actor-editor .matrix > .grid { gap:.6rem; margin:.45rem 0 .2rem; }
+    .actor-editor .matrix label { margin:.2rem 0; font-size:.9rem; }
+    .actor-editor .matrix textarea { min-height:4rem; }
+    .actor-editor .role-criterion { padding:.5rem .6rem; font-size:.86rem; }
+    @media(max-width:840px){
+      .grid,.matrix-row,.commercial-summary,.validation-context,.eudamed-fields { grid-template-columns:1fr; }
+      #review-case-summary { grid-template-columns:1fr; }
+      .evidence-summary { grid-template-columns:3.5rem minmax(0,1fr); }
+      .evidence-summary > div:last-child { grid-column:1/-1; }
+      .manufacturer-contact-card > dl,.economic-agent-card > dl,.responsible-contact-card > dl,.product-identity-card > dl,.applicant-contact-card > dl { grid-template-columns:1fr; }
+    }
+    .commercial-data-url { overflow-wrap:anywhere; font-size:.88em; }
   </style>
   <link rel="stylesheet" href="../marca/clinic.css">
 </head>
@@ -26,13 +167,14 @@
     <div class="muted">Supervisió humana entre el formulari de preparació i el motor determinista.</div>
     <div class="toolbar">
       <label class="file">Carrega JSON <input id="file" type="file" accept="application/json"></label>
-      <button id="save">Desa supervisió</button>
-      <button id="export" class="primary">Exporta tots els fets revisats</button>
-      <button id="exportM05">Exporta entrada del motor M05</button>
-      <button id="exportM06">Exporta entrada del motor M06</button>
-      <button id="exportM04">Exporta actors i rols per a M04</button>
+      <button id="save" type="button">Desa supervisió</button>
+      <button id="export" class="primary" type="button">Exporta tots els fets revisats</button>
+      <button id="exportM05" type="button">Exporta entrada del motor M05</button>
+      <button id="exportM06" type="button">Exporta entrada del motor M06</button>
+      <button id="exportM04" type="button">Exporta actors i rols per a M04</button>
     </div>
     <p id="status" class="muted">Carrega una preparació o un resultat de qualsevol mòdul. L’original no es modifica.</p>
+    <p id="export-feedback" class="export-feedback hidden"></p>
     <div id="out" class="notice" role="status" aria-live="polite"></div>
   </header>
 
@@ -49,28 +191,86 @@
     <div id="antecedentStatus" class="notice fingerprint" role="status" aria-live="polite"></div>
   </section>
 
-  <section class="panel">
+
+    <aside class="notice review-notice" role="note" aria-labelledby="review-notice-title">
+      <p id="review-notice-title"><strong>Una declaració del peticionari no és una dada verificada.</strong></p>
+      <ul>
+        <li>Llegeix «Què has de determinar», extreu la informació indicada i contrasta-la amb evidències.</li>
+        <li><strong>«Sí» i «No»</strong> responen a la condició del fet, no a si el text és correcte. La manca d’informació és <strong>«desconegut»</strong>, mai «No» per defecte.</li>
+        <li><strong>«Verificat»</strong> exigeix evidència, revisor, data i justificació; <strong>«declarat»</strong> conserva una afirmació pendent de contrast.</li>
+      </ul>
+    </aside>
+
+  <section class="panel" id="review-identification">
     <h2>1. Identificació de la revisió</h2>
+    <div class="commercial-summary" id="review-case-summary" hidden></div>
     <div class="grid">
       <div><label>Revisor<input id="reviewer" placeholder="Identificador real del revisor"></label></div>
       <div><label>Data de revisió<input id="reviewDate" type="date"></label></div>
     </div>
-    <div class="notice" style="margin-top:14px">Una declaració del peticionari no és una dada verificada. Llegeix «Què has de determinar», extreu la informació indicada i contrasta-la amb evidències. «Sí» i «No» responen a la condició del fet, no a si el text és correcte. La manca d’informació és «desconegut», mai «No» per defecte. «Verificat» exigeix evidència, revisor, data i justificació; «declarat» conserva una afirmació pendent de contrast.</div>
   </section>
 
-  <section class="panel">
+  <section class="panel" id="applicant-responsible" hidden>
+    <h2>Dades del sol·licitant i de la persona responsable</h2>
+    <div id="applicant-responsible-summary"></div>
+  </section>
+
+  <section class="panel" id="unit-identity">
     <h2>2. Identitat de la unitat</h2>
-    <p class="muted">Extreu la solució, versió i funció exactes, la finalitat prevista i el context d’ús. Es conserven com a textos identificatius per comprovar que cada mòdul avalua la mateixa unitat; no són respostes Sí/No. Un canvi de versió o finalitat pot invalidar la reutilització d’un resultat.</p>
+    <p class="muted">Extreu el tipus de software, el títol del projecte, la solució, versió i funció exactes, la finalitat prevista i el context d’ús. Es conserven com a textos identificatius per comprovar que cada mòdul avalua la mateixa unitat; no són respostes Sí/No. Un canvi de versió o finalitat pot invalidar la reutilització d’un resultat.</p>
     <div class="grid">
-      <div><label>ID<input id="u-id"></label></div><div><label>Solució<input id="u-solucio"></label></div>
+      <div><label>Identificador de l’expedient<input id="u-id" readonly aria-readonly="true"></label></div><div><label>Solució<input id="u-solucio"></label></div>
       <div><label>Versió<input id="u-versio"></label></div><div><label>Funció<input id="u-funcio"></label></div>
-      <div><label>Finalitat<input id="u-finalitat"></label></div><div><label>Context d’ús<input id="u-context"></label></div>
+      <div><label>Quin tipus de software es vol avaluar? *<select id="u-tipus_software" required disabled aria-disabled="true"><option value="">- Seleccioneu una opció -</option><option value="software_comercialitzat_codi_obert">Software comercialitzat o codi obert</option><option value="software_desenvolupat_internament">Software desenvolupat internament</option><option value="software_desenvolupat_per_tercer_us_intern">Software desenvolupat per un tercer per a ús intern</option></select></label></div><div><label>Títol del projecte *<input id="u-titol_projecte" required readonly aria-readonly="true"></label></div>
+      <div class="unit-identity-wide"><label>Finalitat<textarea id="u-finalitat" rows="3"></textarea></label></div>
+      <div class="unit-identity-wide"><label>Context d’ús<textarea id="u-context" rows="3"></textarea></label></div>
     </div>
   </section>
 
-  <section class="panel"><h2>3. Evidències</h2><p class="muted">Registra cada document amb ID únic, títol/versió i pàgina o apartat concret. Enllaça aquests IDs als fets que sustenten; afegir un document aquí no verifica automàticament cap fet. No cal incloure dades identificatives de pacients.</p><div id="evidences"></div><button id="addEvidence">+ Afegeix evidència</button></section>
-  <section class="panel"><h2>4. Fets revisats <span id="factCount" class="badge">0 carregats</span></h2><p class="muted">La llista es genera a partir dels fets del JSON carregat. Si és una preparació del formulari, les respostes es mostren com a declaracions pendents de contrast.</p><div id="facts"><p class="muted">Carrega un expedient per començar.</p></div></section>
+  <section class="panel" id="commercial-review" hidden>
+    <h2>Revisió de software comercialitzat o codi obert</h2>
+    <p class="muted">Informació declarada al formulari de preparació de l’expedient.</p>
+    <div id="commercial-summary"></div>
+  </section>
+
+  <section class="panel"><h2>3. Evidències</h2><p class="muted">Els documents importats del JSON es mostren com a dades de consulta. Pots afegir i adjuntar documents de revisió amb el seu títol i localitzador. Utilitza els IDs per relacionar les evidències amb els fets revisats.</p><div id="evidences"></div><button id="addEvidence" type="button">Afegeix un document</button></section>
+
+  <section class="panel" id="reviewed-facts">
+    <h2>4. Fets revisats <span id="factCount" class="badge">0 carregats</span></h2>
+    <div id="commercial-assessment" hidden>
+      <p><strong>Cas de revisió segons la sol·licitud:</strong> <span class="badge" id="commercial-review-case"></span></p>
+      <aside class="notice review-notice" id="annex-iii-applicability-notice" role="note" hidden><a href="#annex-3">Annex III</a> (<a href="#p-article-6-2">Article 6(2)</a>) són aplicables a partir del 2 de desembre de 2027.</aside>
+      <p class="muted">Registra la informació extreta de la documentació i relaciona-la amb els IDs de les evidències.</p>
+      <h3 class="commercial-subtitle">Validació dels documents presentats</h3>
+      <div id="commercial-questions"></div>
+    </div>
+    <section id="commercial-actor-role-assignment" class="commercial-role-assignment" hidden></section>
+    <div id="general-facts">
+      <p class="muted">La llista es genera a partir dels fets del JSON carregat. Si és una preparació del formulari, les respostes es mostren com a declaracions pendents de contrast.</p>
+      <div id="facts"><p class="muted">Carrega un expedient per començar.</p></div>
+    </div>
+  </section>
+
   <section class="panel"><h2>5. Notes</h2><textarea id="notes" aria-label="Notes de la revisió" placeholder="Observacions generals de la revisió"></textarea><p class="muted">Els missatges d’exportació es mostren a la capçalera, al costat dels botons.</p></section>
+
+  <section class="panel" id="referencies-normatives">
+    <h2>6. Referències normatives citades</h2>
+    <p class="muted">El lloc no enllaça cap web externa: les referències de la revisió porten aquí, i el text s’ha de consultar a la font oficial.</p>
+    <ul>
+      <li id="reglament-ia">Reglament (UE) 2024/1689 del Parlament Europeu i del Consell (Reglament d’intel·ligència artificial), text consolidat a EUR-Lex.</li>
+      <li id="annex-3">Reglament (UE) 2024/1689, annex III: sistemes d’IA d’alt risc a què es refereix l’article 6(2).</li>
+      <li id="p-article-6-2">Reglament (UE) 2024/1689, article 6(2): sistemes d’IA de l’annex III considerats d’alt risc.</li>
+      <li id="p-article-6-3">Reglament (UE) 2024/1689, article 6(3): excepcions a la classificació d’alt risc dels sistemes de l’annex III.</li>
+      <li id="p-article-6-4">Reglament (UE) 2024/1689, article 6(4): documentació de l’avaluació del proveïdor que considera que un sistema de l’annex III no és d’alt risc.</li>
+      <li id="p-article-49-2">Reglament (UE) 2024/1689, article 49: registre.</li>
+      <li id="p-article-71-4">Reglament (UE) 2024/1689, article 71: base de dades de la UE dels sistemes d’IA d’alt risc de l’annex III.</li>
+      <li id="article-80">Reglament (UE) 2024/1689, article 80: sistemes classificats pel proveïdor com a no d’alt risc en aplicació de l’annex III.</li>
+      <li id="article-85">Reglament (UE) 2024/1689, article 85: dret a presentar una reclamació davant d’una autoritat de vigilància del mercat.</li>
+      <li id="service-desk-article-26">AI Act Service Desk de la Comissió Europea, article 26: obligacions dels responsables del desplegament de sistemes d’IA d’alt risc.</li>
+      <li id="service-desk-article-49">AI Act Service Desk de la Comissió Europea, article 49: registre.</li>
+      <li id="aemps-qualificacio">Agència Espanyola de Medicaments i Productes Sanitaris (AEMPS): consultes relatives a la qualificació i la classificació de productes sanitaris i de productes sanitaris per a diagnòstic in vitro.</li>
+    </ul>
+  </section>
 
   </main>
 <script src="cataleg-fets.js"></script>
@@ -83,12 +283,22 @@
 <script>
 (() => {
   const $=id=>document.getElementById(id); let source=null, facts={}, baseline={};
+  let evidenceDocuments=new Map();
+  let originalEvidenceSource=null;
+  const evidenceFilesLoading=new Set();
+  // L’estat de cada fila d’evidència (importada, buida en carregar, lectura del document en curs), fora del DOM.
+  const evidenceRows=new WeakMap();
+  const rowState=row=>{let state=evidenceRows.get(row);if(!state)evidenceRows.set(row,state={});return state};
   const plain=x=>Boolean(x)&&typeof x==='object'&&!Array.isArray(x);
   // Review metadata of a loaded fact is kept while the fact stays as loaded; an edited fact takes the
   // reviewer and date of the header. «baseline» holds the signature of every fact loaded with its own metadata.
   const signature=f=>JSON.stringify([f.valor??null,f.estat||'',f.evidencies||[],(f.justificacio||'').trim()]);
   const latestDate=dates=>dates.filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d||'')).sort().pop()||'';
-  const names=['id','solucio','versio','funcio','finalitat','context_us'];
+  const names=['id','solucio','versio','funcio','tipus_software','titol_projecte','finalitat','context_us'];
+  // Els motors M04, M05 i M06 només admeten aquests camps de la unitat: el tipus de software i el títol del projecte
+  // són dades de l’expedient, no de la unitat avaluada.
+  const engineUnitNames=['id','solucio','versio','funcio','finalitat','context_us'];
+  const engineUnit=u=>Object.fromEntries(engineUnitNames.filter(n=>plain(u)&&Object.hasOwn(u,n)).map(n=>[n,u[n]]));
   const qFact={
     'M05-Q03':'finalitat_medica_propia','M05-Q04':'es_software','M05-Q05':'benefici_individual',
     'M05-Q08':'accio_mes_enlla','M05-Q09':'accio_mes_enlla','M05-Q10':'benefici_individual',
@@ -267,6 +477,1063 @@
   // M05 component/accessory is distinct from M06 independent/control relationship.
   enumFacts.relacio_dispositiu=['component','accessori'];
   const html=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  const commercialRoute='software_comercialitzat_codi_obert';
+  const commercialTypeAliases=new Set([commercialRoute,'software_ja_comercialitzat','solucio_comercialitzada']);
+  function isCommercial(value){
+    const entry=value?.entrada_revisada||value;
+    const type=entry?.identitat?.tipus_software??entry?.identitat?.tipus_solucio??entry?.unitat?.tipus_software;
+    return type!=null?commercialTypeAliases.has(type):entry?.ruta_revisio?.id===commercialRoute;
+  }
+  const commercialReviewCases={
+    annex_i:'Annex I declarat',
+    annex_iii:'Annex III declarat',
+    altre:'Altres situacions',
+    pendent:'Pendent d’indicar'
+  };
+  function annexIDeclared(identity){
+    return identity?.annex_i_ai_act;
+  }
+  function commercialReviewCase(value){
+    const entry=value?.entrada_revisada||value;
+    const identity=entry?.identitat||entry?.unitat||{};
+    if(annexIDeclared(identity)===true)return 'annex_i';
+    if(identity.annex_iii_ai_act===true)return 'annex_iii';
+    if(identity.annex_iii_ai_act===false)return 'altre';
+    return 'pendent';
+  }
+  const validationDecisionOptions='<option value="">Pendent de revisar</option><option value="si">Sí</option><option value="no">No</option><option value="no_es_pot_determinar">No es pot determinar</option>';
+  const eudamedRiskClasses={
+    mdr:[['I','Classe I'],['IIa','Classe IIa'],['IIb','Classe IIb'],['III','Classe III']],
+    ivdr:[['A','Classe A'],['B','Classe B'],['C','Classe C'],['D','Classe D']]
+  };
+  function validationDecision(label,className,help=''){
+    return `<label>${html(label)}<select class="${className}">${validationDecisionOptions}</select>${help?`<span class="validation-help">${html(help)}</span>`:''}</label>`;
+  }
+  const aiRegulatoryClassificationOptions=[
+    ['','Pendent de revisar'],
+    ['alt_risc_annex_i','Alt risc (Annex I)'],
+    ['alt_risc_annex_iii','Alt risc (Annex III)'],
+    ['baix_risc_annex_iii_exclos_proveidor','Baix risc (Annex III, exclòs pel proveïdor)'],
+    ['baix_risc_mdr_ivdr_classe_i_a','Baix risc (MDR/IVDR classe I/classe A)'],
+    ['baix_risc','Baix risc'],
+    ['no_es_pot_determinar','No es pot determinar']
+  ];
+  function aiRegulatoryClassificationCard(){
+    const options=aiRegulatoryClassificationOptions.map(([value,label])=>`<option value="${value}">${label}</option>`).join('');
+    return `<article class="review-question-card ai-regulatory-classification-card" aria-labelledby="ai-regulatory-classification-title">
+        <h4 id="ai-regulatory-classification-title">Classificació reguladora d’IA</h4>
+        <details class="determination-guide">
+          <summary>Què has de determinar?</summary>
+          <p>Després de contrastar la documentació del fabricant, selecciona la classificació final que correspon als fets revisats. Pots triar qualsevol opció; M19 contrastarà la selecció amb la via declarada i els fets revisats i derivarà les incoherències a revisió manual.</p>
+          <ul>
+            <li><strong>Alt risc (Annex I):</strong> quan EUDAMED i la documentació confirmen una classe diferent de MDR I o IVDR A, o bé que una classe I/A requereix avaluació de conformitat amb intervenció de tercer.</li>
+            <li><strong>Alt risc (Annex III):</strong> sistema d’IA d’alt risc declarat, amb contrast del registre d’IA d’alt risc.</li>
+            <li><strong>Baix risc (Annex III, exclòs pel proveïdor):</strong> encaix formal a l’Annex III i declaració revisada del proveïdor que el comercialitza com a no d’alt risc.</li>
+            <li><strong>Baix risc (MDR/IVDR classe I/classe A):</strong> Annex I amb MDR I o IVDR A corroborats, sense avaluació de conformitat amb intervenció de tercer.</li>
+            <li><strong>Baix risc:</strong> sistema que no encaixa formalment a l’Annex III.</li>
+          </ul>
+        </details>
+        <div class="document-validation-question">
+          <label>Classificació reguladora que confirma el revisor<select class="ai-regulatory-classification">${options}</select></label>
+        </div>
+      </article>`;
+  }
+  function configureAiRegulatoryClassification(container,storedValue=''){
+    const control=container.querySelector('.ai-regulatory-classification');
+    if(!control)return;
+    control.innerHTML=aiRegulatoryClassificationOptions.map(([value,label])=>`<option value="${value}">${label}</option>`).join('');
+    control.value=aiRegulatoryClassificationOptions.some(([value])=>value===storedValue)
+      ?storedValue
+      :storedValue?'no_es_pot_determinar':'';
+  }
+  function hospitalUseCard(identity,annexIII=false){
+    const question=annexIII
+      ? 'La finalitat prevista i el context d’ús declarats per a l’hospital estan alineats amb l’ús previst i les condicions d’ús descrits a les instruccions d’ús?'
+      : 'La finalitat prevista i el context d’ús declarats per a l’hospital estan alineats amb l’ús previst, l’entorn d’ús i la indicació mèdica descrits a les instruccions d’ús?';
+    return `<article class="review-question-card" aria-labelledby="hospital-use-title">
+        <h4 id="hospital-use-title">Adequació de l’ús hospitalari</h4>
+        <details class="applicant-declaration">
+          <summary>Declaració del sol·licitant</summary>
+          <dl>
+            <div><dt>Finalitat prevista</dt><dd>${html(identity.finalitat||'No informat')}</dd></div>
+            <div><dt>Context d’ús</dt><dd>${html(identity.context_us||'No informat')}</dd></div>
+          </dl>
+        </details>
+        <div class="document-validation-question">
+          ${validationDecision(question,'hospital-use-alignment')}
+        </div>
+      </article>`;
+  }
+  function configureEudamedRiskClasses(container,selectedRisk=''){
+    const legislation=container.querySelector('.eudamed-legislation');
+    const riskClass=container.querySelector('.eudamed-risk-class');
+    const options=eudamedRiskClasses[legislation.value]||[];
+    legislation.style.fontWeight=legislation.value?'700':'';
+    riskClass.disabled=options.length===0;
+    riskClass.innerHTML=options.length
+      ? '<option value="">Seleccioneu una opció</option>'+options.map(([value,label])=>`<option value="${value}">${label}</option>`).join('')
+      : '<option value="">Seleccioneu primer la legislació aplicable</option>';
+    if(options.some(([value])=>value===selectedRisk))riskClass.value=selectedRisk;
+  }
+  function requiresSelfClassificationReview(container){
+    const legislation=container.querySelector('.eudamed-legislation')?.value||'';
+    const riskClass=container.querySelector('.eudamed-risk-class')?.value||'';
+    return (legislation==='mdr'&&riskClass==='I')||(legislation==='ivdr'&&riskClass==='A');
+  }
+  function requiresThirdPartyConformityReview(container){
+    return requiresSelfClassificationReview(container);
+  }
+  function updateSelfClassificationReview(container,selectedValue=''){
+    const card=container.querySelector('.classification-question-card');
+    const control=card.querySelector('.classification-question-control');
+    const applies=requiresSelfClassificationReview(container);
+    card.hidden=!applies;
+    if(!applies)return;
+    const legislation=container.querySelector('.eudamed-legislation').value;
+    const question=legislation==='mdr'
+      ? 'La documentació del fabricant permet corroborar la classe I que declara, segons la regla 11 de l’annex VIII del MDR?'
+      : 'La documentació del fabricant permet corroborar la classe A que declara, segons l’annex VIII de l’IVDR?';
+    control.innerHTML=validationDecision(question,'self-classification-review');
+    control.querySelector('.self-classification-review').value=selectedValue;
+  }
+  function updateThirdPartyConformityReview(container,selectedValue=''){
+    const card=container.querySelector('.third-party-conformity-question-card');
+    const control=card.querySelector('.third-party-conformity-question-control');
+    const applies=requiresThirdPartyConformityReview(container);
+    card.hidden=!applies;
+    if(!applies)return;
+    const legislation=container.querySelector('.eudamed-legislation').value;
+    const riskClass=legislation==='mdr'?'classe I':'classe A';
+    const question=`La documentació disponible${container.dataset.certificateEvidenceId?', inclòs el certificat de l’organisme notificat aportat,':''} confirma que el producte de ${riskClass} requereix una avaluació de conformitat amb intervenció d’un tercer?`;
+    control.innerHTML=validationDecision(question,'third-party-conformity-review',
+      'No dedueixis «No» només de l’absència d’un certificat: contrasta el procediment de conformitat aplicable al producte.');
+    control.querySelector('.third-party-conformity-review').value=selectedValue;
+  }
+  function requiresMdrIvdrExclusionReview(entry){
+    const identity=entry?.identitat||entry?.unitat||{};
+    return annexIDeclared(identity)===false;
+  }
+  function mdrIvdrExclusionReviewCard(){
+    return `<article class="review-question-card mdr-ivdr-exclusion-card" aria-labelledby="mdr-ivdr-exclusion-title">
+        <h4 id="mdr-ivdr-exclusion-title">Justificació de l’exclusió del MDR i de l’IVDR</h4>
+        <p class="validation-help">Contrasta la finalitat prevista pel fabricant, les funcions, les sortides i l’ús proposat. Valora si la documentació justifica que el programari no és un producte sanitari (MDR) ni un producte sanitari per al diagnòstic <em>in vitro</em> (IVDR).</p>
+        <aside class="classification-warning" role="note">Si la documentació és insuficient, es pot demanar al fabricant una justificació documentada de l’exclusió. Si existeix, també es pot contrastar la resposta de l’<a href="#aemps-qualificacio">AEMPS a una consulta de qualificació</a> referida al producte i a la seva finalitat prevista.</aside>
+        <div class="document-validation-question">
+          ${validationDecision('La documentació justifica que el programari queda fora de l’àmbit del MDR i de l’IVDR?','mdr-ivdr-exclusion-review')}
+        </div>
+      </article>`;
+  }
+  const annexIIIProviderRoles=[
+    ['','Seleccioneu una opció'],
+    ['proveidor','Proveïdor'],
+    ['distribuidor','Distribuïdor'],
+    ['importador','Importador'],
+    ['representant_autoritzat','Representant autoritzat'],
+    ['fabricant_producte','Fabricant del producte']
+  ];
+  function annexIIIProviderAgentRow(agent={}){
+    const identifier=agent.actor_id_srn||agent.identificador_agent_economic||'';
+    const link=agent.enllac||'';
+    const role=agent.rol||'';
+    return `<div class="annex-iii-provider-agent">
+      <div class="annex-iii-provider-agent-grid">
+        <label>Identificador de l’agent econòmic<input type="text" class="annex-iii-provider-agent-id" value="${html(identifier)}"></label>
+        <label>Enllaç<input type="url" class="annex-iii-provider-agent-link" value="${html(link)}" placeholder="Enllaç a la plataforma de registre d’IA d’alt risc"></label>
+        <label>Rol<select class="annex-iii-provider-agent-role">${annexIIIProviderRoles.map(([value,label])=>`<option value="${value}"${value===role?' selected':''}>${label}</option>`).join('')}</select></label>
+      </div>
+      <div class="annex-iii-provider-agent-actions"><button type="button" class="secondary remove-annex-iii-provider-agent" aria-label="Elimina aquest agent econòmic" title="Elimina aquest agent econòmic">×</button></div>
+    </div>`;
+  }
+  function updateAnnexIIIProviderInputs(card){
+    const declaredAsNotHighRisk=(card.querySelector('.annex-iii-provider-high-risk')?.value||'')==='no';
+    card.querySelector('.annex-iii-provider-inputs').hidden=!declaredAsNotHighRisk;
+  }
+  function updateAnnexIIIExclusionSteps(card){
+    const formalScope=(card.querySelector('.annex-iii-formal-scope-review')?.value||'')==='si';
+    const providerStep=card.querySelector('.annex-iii-provider-declaration-step');
+    providerStep.hidden=!formalScope;
+    if(!formalScope){
+      card.querySelector('.annex-iii-provider-inputs').hidden=true;
+      return;
+    }
+    updateAnnexIIIProviderInputs(card);
+  }
+  function configureAnnexIIIExclusionReview(container,previous={},onClassificationChange=()=>{}){
+    const card=container.querySelector('.annex-iii-exclusion-question-card');
+    if(!card)return;
+    const declaredData=previous.dades_declarades||{};
+    card.querySelector('.annex-iii-formal-scope-review').value=previous.encaixa_formalment_annex_iii??'';
+    card.querySelector('.annex-iii-provider-high-risk').value=
+      previous.proveidor_comercialitza_alt_risc??'';
+    card.querySelector('.annex-iii-provider-product-id').value=declaredData.identificador_producte??'';
+    card.querySelector('.annex-iii-provider-registry-url').value=declaredData.enllac_plataforma_ia_alt_risc??'';
+    const agents=card.querySelector('.annex-iii-provider-agents');
+    const renderAgents=items=>{agents.innerHTML=(items.length?items:[{}]).map(annexIIIProviderAgentRow).join('');};
+    renderAgents(Array.isArray(declaredData.agents_economics)?declaredData.agents_economics:[]);
+    card.querySelector('.add-annex-iii-provider-agent').addEventListener('click',()=>agents.insertAdjacentHTML('beforeend',annexIIIProviderAgentRow()));
+    const syncEconomicAgents=()=>syncAnnexIIIEconomicAgentsWithM19Actors(card);
+    agents.addEventListener('input',syncEconomicAgents);
+    agents.addEventListener('change',syncEconomicAgents);
+    agents.addEventListener('click',event=>{
+      if(!event.target.closest('.remove-annex-iii-provider-agent'))return;
+      const row=event.target.closest('.annex-iii-provider-agent');
+      if(agents.querySelectorAll('.annex-iii-provider-agent').length===1){renderAgents([{}]);return;}
+      row.remove();
+    });
+    card.querySelector('.annex-iii-formal-scope-review').addEventListener('change',()=>{
+      updateAnnexIIIExclusionSteps(card);
+      onClassificationChange();
+    });
+    card.querySelector('.annex-iii-provider-high-risk').addEventListener('change',()=>{
+      updateAnnexIIIExclusionSteps(card);
+      onClassificationChange();
+    });
+    updateAnnexIIIExclusionSteps(card);
+  }
+  function annexIIIExclusionReviewCard(){
+    return `<article class="review-question-card annex-iii-exclusion-question-card" aria-labelledby="annex-iii-exclusion-title">
+        <h4 id="annex-iii-exclusion-title">Revisió de la declaració sobre l’Annex III (alt risc)</h4>
+        <section class="annex-iii-exclusion-step" aria-labelledby="annex-iii-formal-scope-title">
+          <h5 id="annex-iii-formal-scope-title">1. Encaix formal en l’Annex III</h5>
+          <details class="determination-guide">
+            <summary>Què has de determinar?</summary>
+            <p>Contrasta la finalitat prevista, les funcions, les persones afectades i el context d’ús amb els casos de l’<a href="#reglament-ia">annex III i l’article 6(2) del Reglament d’IA</a>.</p>
+            <p>Marca «Sí» si l’ús previst encaixa en un d’aquests casos, encara que el proveïdor declari que el sistema no és d’alt risc. Aquesta comprovació no substitueix la classificació del proveïdor ni és una conclusió automàtica del motor.</p>
+          </details>
+          <div class="document-validation-question">
+            ${validationDecision('El sistema encaixa formalment en un cas d’ús de l’Annex III?','annex-iii-formal-scope-review')}
+          </div>
+        </section>
+        <section class="annex-iii-exclusion-step annex-iii-provider-declaration-step" aria-labelledby="annex-iii-provider-declaration-title" hidden>
+          <h5 id="annex-iii-provider-declaration-title">2. Declaració comercial del proveïdor</h5>
+          <aside class="classification-warning" role="note"><strong>Si hi ha indicis de risc alt, es pot demanar per via contractual al proveïdor un aclariment documentat de la seva qualificació</strong> i contrastar les dades registrals accessibles abans d’acceptar la declaració.</aside>
+          <details class="determination-guide">
+            <summary>Què has de determinar?</summary>
+            <p>Si el sistema encaixa formalment en l’Annex III, determina si el proveïdor el comercialitza com a sistema d’alt risc.</p>
+            <p>La norma no atorga al responsable del desplegament un dret directe a obtenir la documentació interna de justificació. Per via contractual es pot demanar un aclariment documentat. El proveïdor ha de documentar la seva avaluació en els supòsits de l’<a href="#p-article-6-3">article 6(3)</a> i facilitar-la a les autoritats nacionals competents quan la demanin, segons l’<a href="#p-article-6-4">article 6(4)</a>.</p>
+            <p>Contrasta la inscripció que correspongui a la base de dades de la UE i la informació que hi sigui accessible, d’acord amb els <a href="#p-article-49-2">articles 49</a> i <a href="#p-article-71-4">71</a> i l’Annex VIII. Alguns registres poden seguir una via nacional o no ser públics.</p>
+            <p>Si persisteixen indicis d’incompliment, documenta’ls per a la revisió jurídica o reguladora. El Reglament preveu reclamacions davant l’autoritat de vigilància del mercat a l’<a href="#article-85">article 85</a> i atribueix facultats de supervisió i mesures correctores a l’<a href="#article-80">article 80</a>; aquest formulari no presenta cap reclamació automàticament.</p>
+          </details>
+          <div class="document-validation-question">
+            <label>El proveïdor comercialitza el sistema com a d’alt risc?<select class="annex-iii-provider-high-risk">${validationDecisionOptions}</select><span class="validation-help">Selecciona «No» si el proveïdor el comercialitza com a no d’alt risc.</span></label>
+          </div>
+          <div class="annex-iii-provider-inputs" hidden>
+            <p>Registra les dades facilitades pel proveïdor o localitzades al registre. Aquestes dades no acrediten, per si soles, que l’exclusió sigui procedent.</p>
+            <div class="annex-iii-provider-grid">
+              <label>Identificador del producte<input type="text" class="annex-iii-provider-product-id"></label>
+              <label>Plataforma de registre d’IA d’alt risc<input type="url" class="annex-iii-provider-registry-url" placeholder="Enllaç a la plataforma de registre d’IA d’alt risc"></label>
+            </div>
+            <h5>Agents econòmics</h5>
+            <p>Afegiu tots els agents econòmics que participen en la comercialització del producte.</p>
+            <div class="annex-iii-provider-agents"></div>
+            <button type="button" class="secondary annex-iii-provider-add add-annex-iii-provider-agent">Afegeix un agent econòmic</button>
+          </div>
+        </section>
+      </article>`;
+  }
+  function declarationEvidence(entry){
+    const evidences=entry?.evidencies||[];
+    return evidences.find(item=>entry?.documents_evidencies?.[item.id]?.camp_origen?.endsWith('declaracio_conformitat'))
+      ||evidences.find(item=>/declaration of conformity|declaraci[oó](?: ue)? de conformitat/i.test(item.referencia||''))
+      ||null;
+  }
+  function notifiedBodyCertificateEvidence(entry){
+    const evidences=entry?.evidencies||[];
+    return evidences.find(item=>entry?.documents_evidencies?.[item.id]?.camp_origen?.endsWith('certificat_ce_organisme_notificat'))
+      ||evidences.find(item=>/certificat(?: ce)? de l.organisme notificat/i.test(item.referencia||''))
+      ||null;
+  }
+  function instructionsEvidence(entry){
+    const evidences=entry?.evidencies||[];
+    return evidences.find(item=>entry?.documents_evidencies?.[item.id]?.camp_origen?.endsWith('instruccions_us'))
+      ||evidences.find(item=>/instructions? d.?[uú]s|instruccions? d.?[uú]s/i.test(item.referencia||''))
+      ||null;
+  }
+  function annexIIIDocumentEvidence(entry,field){
+    return (entry?.evidencies||[]).find(item=>entry?.documents_evidencies?.[item.id]?.camp_origen===`annex_iii.documents.${field}`)||null;
+  }
+  function renderAnnexIIIDocumentAssessment(entry){
+    const identity=entry?.identitat||entry?.unitat||{};
+    const annex=entry?.annex_iii||{};
+    const provider=(annex.agents_economics||[]).find(agent=>agent?.rol==='proveidor')||{};
+    const providerId=provider.actor_id_srn||'';
+    const platformUrl=annex.enllac_plataforma_ia_alt_risc||'';
+    const platformLink=/^https?:\/\//i.test(platformUrl)?`<a class="eudamed-source-link" href="${html(platformUrl)}" target="_blank" rel="noopener noreferrer">Obre el registre d’IA d’alt risc</a>`:'';
+    const evidence=(field)=>annexIIIDocumentEvidence(entry,field);
+    const evidenceLabel=item=>item?`${item.id} · ${item.referencia||item.localitzador||'Document'}`:'No disponible';
+    const declaration=evidence('declaracio_conformitat');
+    const certificate=evidence('certificat_ce_organisme_notificat');
+    const instructions=evidence('instruccions_us');
+    const previous=entry?.revisio_comercial?.entrades||{};
+    $('commercial-questions').innerHTML=`
+      <article class="document-validation-card" aria-labelledby="declaration-validation-title">
+        <div class="document-validation-head">
+          <h4 id="declaration-validation-title">Declaració UE de conformitat</h4>
+          <p class="document-validation-evidence">Evidència: <strong>${html(evidenceLabel(declaration))}</strong></p>
+        </div>
+        <div class="validation-context" aria-label="Dades del producte declarat a l’Annex III">
+          <div><span>Producte que es vol adquirir</span><strong>${html(identity.solucio||'No informat')}</strong></div>
+          <div><span>Identificador del producte</span><strong>${html(annex.identificador_producte||'No informat')}</strong></div>
+          <div><span>Proveïdor declarat</span><strong>${html(providerId||'No informat')}</strong></div>
+        </div>
+        <details class="determination-guide">
+          <summary>Què has de determinar?</summary>
+          <p>Contrasta la declaració amb el producte sol·licitat, la documentació aportada i, si hi consta, la fitxa de la plataforma de registre d’IA d’alt risc.</p>
+          <ol>
+            <li>Comprova que el nom, el model o la referència i l’identificador del producte corresponen a la solució avaluada.</li>
+            <li>Compara la identitat del proveïdor i dels altres agents indicats amb els declarats a la sol·licitud i al registre disponible.</li>
+            <li>Revisa que la finalitat prevista, la versió i la documentació de conformitat fan referència al mateix sistema.</li>
+            <li>Si es cita un certificat, comprova’n el número i l’abast amb el document aportat.</li>
+            <li>Verifica que la declaració té data, versió i signatura identificables.</li>
+          </ol>
+        </details>
+        <div class="document-validation-question">
+          ${validationDecision('La declaració UE de conformitat carregada correspon al producte que s’està avaluant?','dc-document-match')}
+        </div>
+      </article>
+      ${certificate?`<article class="document-validation-card" aria-labelledby="certificate-validation-title">
+        <div class="document-validation-head">
+          <h4 id="certificate-validation-title">Certificat de l’organisme notificat</h4>
+          <p class="document-validation-evidence">Evidència: <strong>${html(evidenceLabel(certificate))}</strong></p>
+        </div>
+        <div class="validation-context" aria-label="Dades del producte declarat a l’Annex III">
+          <div><span>Producte que es vol adquirir</span><strong>${html(identity.solucio||'No informat')}</strong></div>
+          <div><span>Identificador del producte</span><strong>${html(annex.identificador_producte||'No informat')}</strong></div>
+          <div><span>Proveïdor declarat</span><strong>${html(providerId||'No informat')}</strong></div>
+        </div>
+        <details class="determination-guide">
+          <summary>Què has de determinar?</summary>
+          <p>Comprova que el certificat aportat es refereix al mateix producte i a la documentació d’aquest expedient.</p>
+          <ol>
+            <li>Contrasta el número, l’organisme emissor i el titular amb la declaració de conformitat.</li>
+            <li>Verifica que el nom, l’identificador, el model o la versió del producte queden dins de l’abast indicat.</li>
+            <li>Revisa les dates d’emissió i caducitat i les modificacions que afectin la versió avaluada.</li>
+            <li>Si la plataforma de registre mostra dades del certificat, compara-les amb el document aportat.</li>
+          </ol>
+        </details>
+        <div class="document-validation-question">
+          ${validationDecision('El certificat de l’organisme notificat carregat correspon al producte que s’està avaluant?','cert-document-match')}
+        </div>
+      </article>`:''}
+      <article class="document-validation-card" aria-labelledby="instructions-validation-title">
+        <div class="document-validation-head">
+          <h4 id="instructions-validation-title">Instruccions d’ús</h4>
+          <p class="document-validation-evidence">Evidència: <strong>${html(evidenceLabel(instructions))}</strong></p>
+        </div>
+        <div class="validation-context" aria-label="Dades del producte declarat a l’Annex III">
+          <div><span>Identificador del producte</span><strong>${html(annex.identificador_producte||'No informat')}</strong></div>
+          <div><span>Versió declarada</span><strong>${html(identity.versio||'No informat')}</strong></div>
+          <div><span>Proveïdor declarat</span><strong>${html(providerId||'No informat')}</strong></div>
+        </div>
+        <details class="determination-guide">
+          <summary>Què has de determinar?</summary>
+          <p>Localitza la identificació del sistema a les instruccions d’ús i compara-la amb la sol·licitud i, si hi consta, amb la plataforma de registre d’IA d’alt risc.</p>
+          <ol>
+            <li>El nom del producte i el model o la referència, si n’hi ha.</li>
+            <li>L’identificador del producte i la versió que es vol utilitzar.</li>
+            <li>La identitat del proveïdor i la descripció del sistema.</li>
+            <li>La finalitat prevista i les condicions d’ús descrites pel proveïdor.</li>
+          </ol>
+        </details>
+        <div class="document-validation-question">
+          ${validationDecision('Les instruccions d’ús carregades corresponen al producte que s’està avaluant?','ifu-document-match')}
+        </div>
+      </article>
+      ${hospitalUseCard(identity,true)}
+      <article class="review-question-card" aria-labelledby="annex-iii-registry-title">
+        <div class="eudamed-product-head">
+          <h4 id="annex-iii-registry-title">Comprovació del registre d’IA d’alt risc</h4>
+          ${platformLink}
+        </div>
+        <details class="determination-guide">
+          <summary>Què has de determinar?</summary>
+          <p>Obre el registre indicat pel sol·licitant i compara l’identificador, el nom i la versió del sistema, el proveïdor i la finalitat prevista amb la solució que vol desplegar l’hospital. Si no es pot identificar la mateixa fitxa, deixa constància que no es pot determinar.</p>
+          <p>Per als desplegadors públics, consulta els <a href="#service-desk-article-26">articles 26.8</a> i <a href="#service-desk-article-49">49.3</a>. Els sistemes del punt 2 de l’annex III tenen registre nacional segons l’article 49.5.</p>
+        </details>
+        <div class="document-validation-question">
+          ${validationDecision('El sistema d’IA d’alt risc que es vol desplegar correspon al registre aportat pel sol·licitant?','annex-iii-registry-match')}
+        </div>
+      </article>
+      ${requiresMdrIvdrExclusionReview(entry)?mdrIvdrExclusionReviewCard():''}
+      ${aiRegulatoryClassificationCard()}`;
+    const container=$('commercial-questions');
+    container.dataset.evidenceId=declaration?.id||'';
+    container.dataset.certificateEvidenceId=certificate?.id||'';
+    container.dataset.instructionsEvidenceId=instructions?.id||'';
+    container.querySelector('.dc-document-match').value=previous.validacio_declaracio_conformitat?.document_correspon_producte??'';
+    container.querySelector('.dc-document-match').disabled=!declaration;
+    if(certificate)container.querySelector('.cert-document-match').value=previous.validacio_certificat_ce_organisme_notificat?.document_correspon_producte??'';
+    container.querySelector('.ifu-document-match').value=previous.validacio_instruccions_us?.document_correspon_producte??'';
+    container.querySelector('.ifu-document-match').disabled=!instructions;
+    container.querySelector('.hospital-use-alignment').value=previous.validacio_adequacio_us_hospitalari?.context_i_finalitat_alineats??'';
+    container.querySelector('.annex-iii-registry-match').value=previous.validacio_registre_ia_alt_risc?.registre_correspon_producte??'';
+    configureAiRegulatoryClassification(container,previous.classificacio_via_reguladora_ia?.classificacio??'');
+    if(requiresMdrIvdrExclusionReview(entry))container.querySelector('.mdr-ivdr-exclusion-review').value=previous.validacio_exclusio_mdr_ivdr?.exclusio_justificada??'';
+  }
+  const m19AiActorRoles=[
+    ['proveidor','Proveïdor'],
+    ['desplegador','Desplegador'],
+    ['representant_autoritzat','Representant autoritzat'],
+    ['importador','Importador'],
+    ['distribuidor','Distribuïdor'],
+    ['fabricant','Fabricant']
+  ];
+  const hospitalAiActorName='Consorci Hospital Clínic de Barcelona';
+  const hospitalAiActorLink='https://www.clinicbarcelona.org/';
+  const m19AiActorRoleLabel=value=>m19AiActorRoles.find(([id])=>id===value)?.[1]||'Rol pendent';
+  function m19AiActorTupleKey(actor={}){
+    return [actor.identificador_agent_economic,actor.enllac,actor.rol_declarat]
+      .map(value=>String(value??'').trim().toLocaleLowerCase()).join('\u001f');
+  }
+  function annexIIIEconomicAgents(entry){
+    const annexAgents=Array.isArray(entry?.annex_iii?.agents_economics)?entry.annex_iii.agents_economics:[];
+    const reviewedAgents=Array.isArray(entry?.revisio_comercial?.entrades?.validacio_exclusio_annex_iii?.dades_declarades?.agents_economics)
+      ?entry.revisio_comercial.entrades.validacio_exclusio_annex_iii.dades_declarades.agents_economics:[];
+    const generalAgents=Array.isArray(entry?.agents_economics)?entry.agents_economics:[];
+    const merged=[];
+    for(const agent of [...annexAgents,...reviewedAgents,...generalAgents]){
+      const id=String(agent?.actor_id_srn??agent?.identificador_agent_economic??'').trim();
+      const link=String(agent?.enllac??'').trim();
+      const role=String(agent?.rol??'').trim();
+      if(!id)continue;
+      const current=merged.find(item=>m19AiActorTupleKey({identificador_agent_economic:item.id,enllac:item.enllac,rol_declarat:item.rol})
+        ===m19AiActorTupleKey({identificador_agent_economic:id,enllac:link,rol_declarat:role}));
+      if(current)Object.assign(current,agent);
+      else merged.push({...agent,id,enllac:link,rol:role});
+    }
+    return merged;
+  }
+  function aiActEconomicRole(role){
+    return ['fabricant','fabricant_producte'].includes(role)?'proveidor':role;
+  }
+  function commercialEconomicAgents(entry){
+    return commercialReviewCase(entry)==='annex_i'
+      ?(Array.isArray(entry?.agents_economics)?entry.agents_economics:[])
+      :commercialReviewCase(entry)==='annex_iii'?annexIIIEconomicAgents(entry):[];
+  }
+  const hasM19AiActorRole=role=>m19AiActorRoles.some(([value])=>value===role);
+  function sourceM19AiActors(entry){
+    const actors=[];
+    for(const agent of commercialEconomicAgents(entry)){
+      const role=aiActEconomicRole(String(agent?.rol??'').trim());
+      if(!hasM19AiActorRole(role))continue;
+      const actor={
+        identificador_agent_economic:String(agent?.id??agent?.actor_id_srn??agent?.identificador_agent_economic??'').trim(),
+        enllac:String(agent?.enllac_plataforma_ia_alt_risc??agent?.enllac_eudamed??agent?.enllac??'').trim(),
+        nom:'',
+        rol_declarat:role,
+      };
+      if(!actor.identificador_agent_economic)continue;
+      const duplicate=actors.some(item=>m19AiActorTupleKey(item)===m19AiActorTupleKey(actor));
+      if(!duplicate)actors.push(actor);
+    }
+    if(!actors.some(actor=>actor.rol_declarat==='proveidor'))actors.unshift({
+      identificador_agent_economic:'',enllac:'',nom:'',rol_declarat:'proveidor',
+    });
+    return actors;
+  }
+  function fillM19AiActorGaps(target,source){
+    for(const field of ['identificador_agent_economic','enllac']){
+      if(!String(target[field]??'').trim())target[field]=source[field]||'';
+    }
+  }
+  function commercialAiActors(entry){
+    const savedPayload=entry?.revisio_comercial?.actors_ia;
+    const saved=Array.isArray(savedPayload?.actors)&&savedPayload.versio==='2.2'
+      ?savedPayload.actors.map(actor=>({...actor})):[];
+    const sourceActors=sourceM19AiActors(entry);
+    const actors=saved.length?saved:sourceActors.map(actor=>({...actor}));
+    if(saved.length){
+      for(const source of sourceActors){
+        const matched=actors.find(actor=>m19AiActorTupleKey(actor)===m19AiActorTupleKey(source))
+          ||actors.find(actor=>!String(actor?.identificador_agent_economic??'').trim()&&actor?.rol_declarat===source.rol_declarat);
+        if(matched)fillM19AiActorGaps(matched,source);
+        else actors.push({...source});
+      }
+    }
+    if(!saved.length)actors.push({
+      identificador_agent_economic:'Q0802070C',enllac:hospitalAiActorLink,
+      nom:hospitalAiActorName,rol_declarat:'desplegador',
+    });
+    const roleOrder={proveidor:0,desplegador:1};
+    actors.sort((left,right)=>(roleOrder[left.rol_declarat]??2)-(roleOrder[right.rol_declarat]??2));
+    return actors;
+  }
+  function m19AiActorInput(actor={}){
+    const name=actor.nom?.trim()||'Actor sense nom';
+    const role=m19AiActorRoleLabel(actor.rol_declarat||'');
+    const roleOptions=[['','Seleccioneu una opció'],...m19AiActorRoles];
+    return `<article class="m19-ai-actor"><button type="button" class="secondary remove-annex-iii-provider-agent m19-ai-actor-remove" data-m19-ai-actor-remove aria-label="Elimina l’actor" title="Elimina l’actor">×</button><h4 class="m19-ai-actor-title"><span class="m19-ai-actor-name">${html(name)}</span><span class="m19-ai-actor-role-chip">${html(role)}</span></h4><div class="m19-ai-actor-grid">
+      <label><span>Identificador de l’agent econòmic</span><input required data-m19-ai-actor="identificador_agent_economic" value="${html(actor.identificador_agent_economic||'')}"></label>
+      <label><span>Enllaç</span><input required type="url" data-m19-ai-actor="enllac" value="${html(actor.enllac||'')}"></label>
+      <label><span>Nom</span><input required data-m19-ai-actor="nom" value="${html(actor.nom||'')}"></label>
+      <label><span>Rol</span><select data-m19-ai-actor="rol_declarat">${roleOptions.map(([value,label])=>`<option value="${value}"${value===(actor.rol_declarat||'')?' selected':''}>${label}</option>`).join('')}</select></label>
+    </div></article>`;
+  }
+  function updateM19AiActorTitle(card){
+    const name=card.querySelector('[data-m19-ai-actor="nom"]')?.value.trim()||'Actor sense nom';
+    card.querySelector('.m19-ai-actor-name').textContent=name;
+    const role=card.querySelector('[data-m19-ai-actor="rol_declarat"]')?.value||'';
+    card.querySelector('.m19-ai-actor-role-chip').textContent=m19AiActorRoleLabel(role);
+  }
+  function m19AiActorSortRank(card){
+    const role=card.querySelector('[data-m19-ai-actor="rol_declarat"]')?.value||'';
+    if(role==='proveidor')return 0;
+    const id=card.querySelector('[data-m19-ai-actor="identificador_agent_economic"]')?.value.trim()||'';
+    const name=card.querySelector('[data-m19-ai-actor="nom"]')?.value.trim()||'';
+    if(id==='Q0802070C'||name===hospitalAiActorName)return 1;
+    return 2;
+  }
+  function sortM19AiActorCards(list){
+    [...list.querySelectorAll('.m19-ai-actor')]
+      .sort((left,right)=>m19AiActorSortRank(left)-m19AiActorSortRank(right))
+      .forEach(card=>list.append(card));
+  }
+  function syncAnnexIIIEconomicAgentsWithM19Actors(card){
+    const section=$('commercial-actor-role-assignment');
+    const list=section?.querySelector('#m19-ai-actors-list');
+    if(!list)return;
+    const existing=new Set([...list.querySelectorAll('.m19-ai-actor')].map(row=>m19AiActorTupleKey({
+      identificador_agent_economic:row.querySelector('[data-m19-ai-actor="identificador_agent_economic"]')?.value,
+      enllac:row.querySelector('[data-m19-ai-actor="enllac"]')?.value,
+      rol_declarat:row.querySelector('[data-m19-ai-actor="rol_declarat"]')?.value,
+    })));
+    for(const row of card.querySelectorAll('.annex-iii-provider-agent')){
+      const actor={
+        identificador_agent_economic:row.querySelector('.annex-iii-provider-agent-id')?.value.trim()||'',
+        enllac:row.querySelector('.annex-iii-provider-agent-link')?.value.trim()||'',
+        nom:'',
+        rol_declarat:aiActEconomicRole(row.querySelector('.annex-iii-provider-agent-role')?.value||''),
+      };
+      if(!actor.identificador_agent_economic||!actor.enllac||!hasM19AiActorRole(actor.rol_declarat))continue;
+      const key=m19AiActorTupleKey(actor);
+      if(existing.has(key))continue;
+      list.insertAdjacentHTML('beforeend',m19AiActorInput(actor));
+      existing.add(key);
+    }
+    sortM19AiActorCards(list);
+  }
+  function renderCommercialRoleAssignment(entry){
+    const section=$('commercial-actor-role-assignment');
+    const actors=commercialAiActors(entry);
+    const reviewCase=commercialReviewCase(entry);
+    const importedAgents=commercialEconomicAgents(entry);
+    const annexLabel=reviewCase==='annex_i'?'Annex I':'Annex III';
+    section.hidden=false;
+    section.innerHTML=`
+      <h3>Actors de la Llei d’IA</h3>
+      <details class="determination-guide">
+        <summary>Com l’he d’emplenar?</summary>
+        <ol>
+          <li>Les dades inicials dels agents econòmics s’incorporen automàticament des de l’Annex I o de l’Annex III. El desplegador és el Consorci Hospital Clínic de Barcelona.</li>
+          <li>Per a cada agent importat, consulta el registre oficial i completa manualment el <strong>nom</strong>. Contrasta també l’identificador, l’enllaç i el rol. El nom del fabricant no s’utilitza per omplir aquest camp.</li>
+          <li>La validació correspon al contrast del revisor: en desar la revisió, tant les dades completades com les confirmades sense canvis queden registrades com a informació revisada de l’expedient.</li>
+          <li>Pots afegir o eliminar actors. El selector inclou els rols de la Llei d’IA: proveïdor, desplegador, representant autoritzat, importador, distribuïdor i fabricant. Per al programari d’alt risc, M19 exigeix finalment exactament un <strong>proveïdor</strong> i un <strong>desplegador</strong>; es poden afegir altres rols declarats, sempre que siguin complets.</li>
+        </ol>
+      </details>
+      <div id="m19-ai-actors-list" class="m19-ai-actors-list">${actors.map(m19AiActorInput).join('')}</div>
+      <div class="m19-ai-actors-actions"><button type="button" class="secondary" data-m19-ai-actor-add>Afegeix un actor</button></div>`;
+    section.onclick=event=>{
+      const list=section.querySelector('#m19-ai-actors-list');
+      if(event.target.closest('[data-m19-ai-actor-add]')){
+        list.insertAdjacentHTML('beforeend',m19AiActorInput());
+        return;
+      }
+      const remove=event.target.closest('[data-m19-ai-actor-remove]');
+      if(remove){
+        remove.closest('.m19-ai-actor')?.remove();
+        sortM19AiActorCards(list);
+      }
+    };
+    section.oninput=event=>{
+      const card=event.target.closest('.m19-ai-actor');
+      if(card&&['nom','rol_declarat'].includes(event.target.dataset.m19AiActor))updateM19AiActorTitle(card);
+      if(card&&['nom','rol_declarat','identificador_agent_economic'].includes(event.target.dataset.m19AiActor)){
+        sortM19AiActorCards(section.querySelector('#m19-ai-actors-list'));
+      }
+    };
+    section.onchange=section.oninput;
+  }
+  function commercialAiActorsValue(){
+    const section=$('commercial-actor-role-assignment');
+    return [...section.querySelectorAll('.m19-ai-actor')].map(row=>Object.fromEntries(
+      [...row.querySelectorAll('[data-m19-ai-actor]')].map(input=>[input.dataset.m19AiActor,input.value.trim()])
+    )).filter(actor=>Object.values(actor).some(Boolean));
+  }
+  function renderCommercialAssessment(entry){
+    const reviewCase=commercialReviewCase(entry);
+    $('commercial-review-case').textContent=commercialReviewCases[reviewCase];
+    $('annex-iii-applicability-notice').hidden=reviewCase!=='annex_iii';
+    if(reviewCase==='annex_iii'){
+      renderAnnexIIIDocumentAssessment(entry);
+      return;
+    }
+    if(reviewCase!=='annex_i'){
+      const reviewMdrIvdrExclusion=requiresMdrIvdrExclusionReview(entry);
+      const reviewIdentity=entry?.identitat||entry?.unitat||{};
+      const reviewAnnexIII=reviewCase==='altre'&&reviewIdentity.annex_iii_ai_act===false&&annexIDeclared(reviewIdentity)===false;
+      const routeClassification=reviewCase==='altre'?aiRegulatoryClassificationCard():'';
+      $('commercial-questions').innerHTML=(reviewMdrIvdrExclusion?mdrIvdrExclusionReviewCard():'')+(reviewAnnexIII?annexIIIExclusionReviewCard():'')+routeClassification||'<p class="muted">Encara no hi ha validacions documentals definides per a aquest cas.</p>';
+      if(reviewMdrIvdrExclusion)$('commercial-questions').querySelector('.mdr-ivdr-exclusion-review').value=entry?.revisio_comercial?.entrades?.validacio_exclusio_mdr_ivdr?.exclusio_justificada??'';
+      if(reviewAnnexIII)configureAnnexIIIExclusionReview(
+        $('commercial-questions'),entry?.revisio_comercial?.entrades?.validacio_exclusio_annex_iii||{},
+        ()=>{
+          const control=$('commercial-questions').querySelector('.ai-regulatory-classification');
+          configureAiRegulatoryClassification($('commercial-questions'),control?.value||'');
+        });
+      if(reviewCase==='altre')configureAiRegulatoryClassification(
+        $('commercial-questions'),entry?.revisio_comercial?.entrades?.classificacio_via_reguladora_ia?.classificacio??'');
+      return;
+    }
+    const identity=entry?.identitat||entry?.unitat||{};
+    const manufacturerAgent=(entry?.agents_economics||[]).find(agent=>['fabricant','product_manufacturer','fabricant_producte'].includes(String(agent?.rol||'').toLowerCase()));
+    const manufacturerAgentId=manufacturerAgent?.actor_id_srn||manufacturerAgent?.identificador_agent_economic||'';
+    const previous=entry?.revisio_comercial?.entrades?.validacio_declaracio_conformitat||{};
+    const importedEvidence=declarationEvidence(entry);
+    const selectedEvidence=previous.evidencia_id||importedEvidence?.id||'';
+    const selectedEvidenceItem=(entry?.evidencies||[]).find(item=>item.id===selectedEvidence)||importedEvidence;
+    const evidenceLabel=selectedEvidenceItem?`${selectedEvidenceItem.id} · ${selectedEvidenceItem.referencia||selectedEvidenceItem.localitzador||'Document'}`:'No disponible';
+    const previousCertificate=entry?.revisio_comercial?.entrades?.validacio_certificat_ce_organisme_notificat||{};
+    const importedCertificate=notifiedBodyCertificateEvidence(entry);
+    const certificateEvidenceId=previousCertificate.evidencia_id||importedCertificate?.id||'';
+    const certificateEvidenceItem=(entry?.evidencies||[]).find(item=>item.id===certificateEvidenceId)||importedCertificate;
+    const certificateLabel=certificateEvidenceItem?`${certificateEvidenceItem.id} · ${certificateEvidenceItem.referencia||certificateEvidenceItem.localitzador||'Document'}`:'No disponible';
+    const previousInstructions=entry?.revisio_comercial?.entrades?.validacio_instruccions_us||{};
+    const importedInstructions=instructionsEvidence(entry);
+    const selectedInstructions=previousInstructions.evidencia_id||importedInstructions?.id||'';
+    const selectedInstructionsItem=(entry?.evidencies||[]).find(item=>item.id===selectedInstructions)||importedInstructions;
+    const instructionsLabel=selectedInstructionsItem?`${selectedInstructionsItem.id} · ${selectedInstructionsItem.referencia||selectedInstructionsItem.localitzador||'Document'}`:'No disponible';
+    const previousHospitalUse=entry?.revisio_comercial?.entrades?.validacio_adequacio_us_hospitalari
+      ||(previousInstructions.context_i_finalitat_alineats?{context_i_finalitat_alineats:previousInstructions.context_i_finalitat_alineats,evidencia_id:selectedInstructions}:{});
+    const previousSelfClassification=entry?.revisio_comercial?.entrades?.validacio_classificacio_sense_organisme_notificat||{};
+    const previousThirdPartyConformity=entry?.revisio_comercial?.entrades?.validacio_avaluacio_conformitat_tercer_annex_i||{};
+    const previousEudamed=entry?.revisio_comercial?.entrades?.informacio_eudamed_producte||{};
+    const eudamedUrl=identity.enllac_eudamed||'';
+    const eudamedLink=/^https?:\/\//i.test(eudamedUrl)?`<a class="eudamed-source-link" href="${html(eudamedUrl)}" target="_blank" rel="noopener noreferrer">Obre el registre a EUDAMED</a>`:'';
+    $('commercial-questions').innerHTML=`
+      <article class="document-validation-card" aria-labelledby="declaration-validation-title">
+        <div class="document-validation-head">
+          <h4 id="declaration-validation-title">Declaració UE de conformitat</h4>
+          <p class="document-validation-evidence">Evidència: <strong>${html(evidenceLabel)}</strong></p>
+        </div>
+        <div class="validation-context" aria-label="Dades del producte declarat">
+          <div><span>Producte que es vol adquirir</span><strong>${html(identity.solucio||'No informat')}</strong></div>
+          <div><span>Fabricant (agent econòmic)</span><strong>${html(manufacturerAgentId||'No informat')}</strong></div>
+          <div><span>UDI-DI declarat</span><strong>${html(identity.udi_di_producte||'No informat')}</strong></div>
+        </div>
+        <details class="determination-guide">
+          <summary>Què has de determinar?</summary>
+          <p>Contrasta la declaració UE de conformitat amb el producte, el registre d’EUDAMED i, quan correspongui, el certificat de l’organisme notificat:</p>
+          <ol>
+            <li><strong>Producte:</strong> comprova que el nom comercial, el model i la referència de la declaració identifiquen el producte avaluat i coincideixen amb «Device name» i «Device model» d’EUDAMED, quan hi constin.</li>
+            <li><strong>Basic UDI-DI:</strong> verifica que el de la declaració coincideix amb el de la fitxa del Basic UDI-DI a EUDAMED.</li>
+            <li><strong>Fabricant:</strong> contrasta el nom, l’adreça i l’SRN de la declaració amb «Organisation name» i les dades de l’agent econòmic a EUDAMED.</li>
+            <li><strong>Representant autoritzat:</strong> si el fabricant és fora de la UE, comprova que hi figura el representant autoritzat i que el mandat és actiu.</li>
+            <li><strong>Normativa i classe de risc:</strong> confirma que la declaració indica el reglament aplicable, MDR (UE) 2017/745 o IVDR (UE) 2017/746, i que la classe de risc coincideix amb EUDAMED.</li>
+            <li><strong>Organisme notificat, si escau:</strong> comprova que el nom i el número de quatre dígits coincideixen amb el certificat i amb el número al costat del marcatge CE; verifica a NANDO que l’organisme està designat per al reglament i l’abast corresponents.</li>
+            <li><strong>Certificat citat, si escau:</strong> contrasta’n el número i la data amb el mòdul d’organismes notificats i certificats d’EUDAMED i comprova’n l’estat i la vigència.</li>
+            <li><strong>Signatura:</strong> comprova que la declaració està signada per una persona que actua en nom del fabricant o del seu representant autoritzat, i que la data i la versió són identificables.</li>
+          </ol>
+        </details>
+        <div class="document-validation-question">
+          ${validationDecision('La declaració UE de conformitat carregada correspon al producte que s’està avaluant?','dc-document-match')}
+        </div>
+      </article>
+      ${certificateEvidenceItem?`<article class="document-validation-card" aria-labelledby="certificate-validation-title">
+        <div class="document-validation-head">
+          <h4 id="certificate-validation-title">Certificat de l’organisme notificat</h4>
+          <p class="document-validation-evidence">Evidència: <strong>${html(certificateLabel)}</strong></p>
+        </div>
+        <div class="validation-context" aria-label="Dades del producte declarat">
+          <div><span>Producte que es vol adquirir</span><strong>${html(identity.solucio||'No informat')}</strong></div>
+          <div><span>Fabricant (agent econòmic)</span><strong>${html(manufacturerAgentId||'No informat')}</strong></div>
+          <div><span>UDI-DI declarat</span><strong>${html(identity.udi_di_producte||'No informat')}</strong></div>
+        </div>
+        <details class="determination-guide">
+          <summary>Què has de determinar?</summary>
+          <p>Contrasta el certificat amb el registre d’EUDAMED, les dades del producte i el registre NANDO:</p>
+          <ol>
+            <li><strong>Número de certificat i organisme emissor:</strong> comprova que el certificat identifica l’organisme i que el número correspon a un organisme designat a NANDO per al MDR o l’IVDR aplicable.</li>
+            <li><strong>Fabricant:</strong> verifica que el nom i l’SRN coincideixen amb les dades del fabricant a EUDAMED.</li>
+            <li><strong>Abast:</strong> confirma que el Basic UDI-DI del producte, o els models inclosos, formen part de l’abast del certificat.</li>
+            <li><strong>Classe i procediment:</strong> comprova que el procediment de conformitat indicat, inclosos els annexos IX, X o XI quan s’hi facin constar, és coherent amb la classe registrada.</li>
+            <li><strong>Dates:</strong> revisa les dates d’emissió i de caducitat per confirmar que el certificat era vigent en la data de la revisió.</li>
+            <li><strong>Estat a EUDAMED:</strong> confirma que hi consta com a actiu, sense suspensió ni retirada, i vinculat al Basic UDI-DI corresponent.</li>
+            <li><strong>Modificacions:</strong> si el certificat inclou canvis aprovats, comprova que la versió del producte avaluat els incorpora.</li>
+          </ol>
+        </details>
+        <div class="document-validation-question">
+          ${validationDecision('El certificat de l’organisme notificat carregat correspon al producte que s’està avaluant?','cert-document-match')}
+        </div>
+      </article>`:''}
+      <article class="document-validation-card" aria-labelledby="instructions-validation-title">
+        <div class="document-validation-head">
+          <h4 id="instructions-validation-title">Instruccions d’ús</h4>
+          <p class="document-validation-evidence">Evidència: <strong>${html(instructionsLabel)}</strong></p>
+        </div>
+        <div class="validation-context" aria-label="Dades del producte declarat">
+          <div><span>UDI-DI declarat</span><strong>${html(identity.udi_di_producte||'No informat')}</strong></div>
+          <div><span>Versió declarada</span><strong>${html(identity.versio||'No informat')}</strong></div>
+          <div><span>Fabricant declarat</span><strong>${html(identity.nom_fabricant||'No informat')}</strong></div>
+        </div>
+        <details class="determination-guide">
+          <summary>Què has de determinar?</summary>
+          <p>Localitza l’etiqueta del producte a les instruccions d’ús i compara-la amb la fitxa corresponent d’EUDAMED.</p>
+          <ol>
+            <li>El nom de l’organització.</li>
+            <li>El codi UDI-DI.</li>
+            <li>El nom del dispositiu.</li>
+            <li>El model del dispositiu, si consta.</li>
+            <li>La descripció addicional del producte.</li>
+          </ol>
+        </details>
+        <div class="document-validation-question">
+          ${validationDecision('Les instruccions d’ús carregades corresponen al producte que s’està avaluant?','ifu-document-match')}
+        </div>
+      </article>
+      ${hospitalUseCard(identity)}
+      <article class="eudamed-product-card" aria-labelledby="eudamed-product-title">
+        <div class="eudamed-product-head">
+          <h4 id="eudamed-product-title">Informació del producte a EUDAMED</h4>
+          ${eudamedLink}
+        </div>
+        <p class="validation-help">Consulta el registre corresponent a l’UDI-DI <strong>${html(identity.udi_di_producte||'no informat')}</strong> i transcriu les dades declarades pel fabricant.</p>
+        <div class="eudamed-fields">
+          <label class="eudamed-main-field-label"><span>Legislació declarada a EUDAMED</span>
+            <select class="eudamed-legislation">
+              <option value="">Seleccioneu una opció</option>
+              <option value="mdr">MDR — Reglament (UE) 2017/745 sobre els productes sanitaris</option>
+              <option value="ivdr">IVDR — Reglament (UE) 2017/746 sobre els productes sanitaris per al diagnòstic in vitro</option>
+            </select>
+          </label>
+          <label class="eudamed-main-field-label"><span>Classe de risc declarada</span>
+            <select class="eudamed-risk-class" disabled>
+              <option value="">Seleccioneu primer la legislació aplicable</option>
+            </select>
+          </label>
+          <label class="eudamed-basic-udi-field">Basic UDI-DI<input class="eudamed-basic-udi-di" type="text" placeholder="Copieu el Basic UDI-DI tal com consta a EUDAMED"></label>
+          <label class="eudamed-emdn-field">Codi EMDN i descriptor<input class="eudamed-emdn-code" type="text" placeholder="Copieu el codi EMDN i el descriptor tal com consten a EUDAMED"></label>
+        </div>
+      </article>
+      <article class="review-question-card classification-question-card" aria-labelledby="self-classification-title" hidden>
+        <h4 id="self-classification-title">Revisió de la classificació declarada</h4>
+        <p class="validation-help">Per als productes de classe I (MDR) o A (IVDR), corrobora la classificació declarada amb les regles aplicables. El certificat, si s’ha aportat, es revisa de manera independent.</p>
+        <aside class="classification-warning" role="alert">Es recomana sol·licitar al fabricant una anàlisi de la classificació que inclogui la finalitat prevista, la regla aplicable de l’annex VIII i la justificació de per què el producte no encaixa en una classe superior.</aside>
+        <div class="document-validation-question classification-question-control"></div>
+      </article>
+      <article class="review-question-card third-party-conformity-question-card" aria-labelledby="third-party-conformity-title" hidden>
+        <h4 id="third-party-conformity-title">Avaluació de conformitat amb intervenció de tercer</h4>
+        <details class="determination-guide">
+          <summary>Què has de determinar?</summary>
+          <p>Per a un producte de classe I (MDR) o A (IVDR), determina si el procediment de conformitat aplicable requereix la intervenció d’un tercer. Si és així, la classificació pot ser <strong>alt risc (Annex I)</strong> segons l’article 6(1), sempre que concorrin els altres requisits d’aquesta via.</p>
+          <p>Un certificat de l’organisme notificat és una evidència que cal contrastar-ne l’abast i la vigència; la seva absència, per si sola, no acredita que no intervingui cap tercer.</p>
+        </details>
+        <div class="document-validation-question third-party-conformity-question-control"></div>
+      </article>
+      ${aiRegulatoryClassificationCard()}`;
+    const container=$('commercial-questions');
+    container.dataset.evidenceId=selectedEvidence;
+    container.dataset.certificateEvidenceId=certificateEvidenceId;
+    container.dataset.instructionsEvidenceId=selectedInstructions;
+    container.querySelector('.dc-document-match').value=previous.document_correspon_producte??previous.producte_coincideix??'';
+    if(certificateEvidenceItem)container.querySelector('.cert-document-match').value=previousCertificate.document_correspon_producte??'';
+    container.querySelector('.ifu-document-match').value=previousInstructions.document_correspon_producte??'';
+    container.querySelector('.hospital-use-alignment').value=previousHospitalUse.context_i_finalitat_alineats??'';
+    const legislationControl=container.querySelector('.eudamed-legislation');
+    const riskClassControl=container.querySelector('.eudamed-risk-class');
+    const previousAiRegulatoryClassification=entry?.revisio_comercial?.entrades?.classificacio_via_reguladora_ia?.classificacio??'';
+    legislationControl.value=previousEudamed.legislacio_aplicable??'';
+    configureEudamedRiskClasses(container,previousEudamed.classe_risc??'');
+    updateSelfClassificationReview(container,previousSelfClassification.classificacio_correcta??'');
+    updateThirdPartyConformityReview(container,previousThirdPartyConformity.avaluacio_conformitat_tercer_exigida??'');
+    configureAiRegulatoryClassification(container,previousAiRegulatoryClassification);
+    legislationControl.addEventListener('change',()=>{
+      configureEudamedRiskClasses(container);
+      updateSelfClassificationReview(container);
+      updateThirdPartyConformityReview(container);
+      configureAiRegulatoryClassification(container,container.querySelector('.ai-regulatory-classification').value);
+    });
+    riskClassControl.addEventListener('change',()=>{
+      updateSelfClassificationReview(container);
+      updateThirdPartyConformityReview(container);
+      configureAiRegulatoryClassification(container,container.querySelector('.ai-regulatory-classification').value);
+    });
+    container.querySelector('.third-party-conformity-question-control').addEventListener('change',()=>{
+      configureAiRegulatoryClassification(container,container.querySelector('.ai-regulatory-classification').value);
+    });
+    container.querySelector('.eudamed-basic-udi-di').value=previousEudamed.basic_udi_di??'';
+    container.querySelector('.eudamed-emdn-code').value=previousEudamed.codi_emdn??'';
+  }
+  function commercialAssessmentValues(){
+    const container=$('commercial-questions');
+    const identity=source?.identitat||source?.unitat||{};
+    const annexIII=commercialReviewCase(source)==='annex_iii';
+    const annex=source?.annex_iii||{};
+    const provider=(annex.agents_economics||[]).find(agent=>agent?.rol==='proveidor')||{};
+    const legislation=(container.querySelector('.eudamed-legislation')?.value||'').trim();
+    const riskClass=(container.querySelector('.eudamed-risk-class')?.value||'').trim();
+    const basicUdiDi=(container.querySelector('.eudamed-basic-udi-di')?.value||'').trim();
+    const emdnCode=(container.querySelector('.eudamed-emdn-code')?.value||'').trim();
+    const instructionMatch=(container.querySelector('.ifu-document-match')?.value||'').trim();
+    const registryMatch=(container.querySelector('.annex-iii-registry-match')?.value||'').trim();
+    const hospitalUseAlignment=(container.querySelector('.hospital-use-alignment')?.value||'').trim();
+    const mdrIvdrExclusion=(container.querySelector('.mdr-ivdr-exclusion-review')?.value||'').trim();
+    const annexIIIFormalScope=(container.querySelector('.annex-iii-formal-scope-review')?.value||'').trim();
+    const annexIIIProviderHighRiskRaw=(container.querySelector('.annex-iii-provider-high-risk')?.value||'').trim();
+    const annexIIIProviderProductIdRaw=(container.querySelector('.annex-iii-provider-product-id')?.value||'').trim();
+    const annexIIIProviderRegistryUrlRaw=(container.querySelector('.annex-iii-provider-registry-url')?.value||'').trim();
+    const annexIIIProviderAgentsRaw=[...container.querySelectorAll('.annex-iii-provider-agent')].map(row=>({
+      identificador_agent_economic:(row.querySelector('.annex-iii-provider-agent-id')?.value||'').trim(),
+      enllac:(row.querySelector('.annex-iii-provider-agent-link')?.value||'').trim(),
+      rol:(row.querySelector('.annex-iii-provider-agent-role')?.value||'').trim()
+    })).filter(agent=>agent.identificador_agent_economic||agent.enllac||agent.rol);
+    const annexIIIProviderHighRisk=annexIIIFormalScope==='si'?annexIIIProviderHighRiskRaw:'';
+    const annexIIIProviderNotHighRisk=annexIIIProviderHighRisk==='no';
+    const annexIIIProviderProductId=annexIIIProviderNotHighRisk?annexIIIProviderProductIdRaw:'';
+    const annexIIIProviderRegistryUrl=annexIIIProviderNotHighRisk?annexIIIProviderRegistryUrlRaw:'';
+    const annexIIIProviderAgents=annexIIIProviderNotHighRisk?annexIIIProviderAgentsRaw:[];
+    const hasAnnexIIIExclusionReview=annexIIIFormalScope||annexIIIProviderHighRisk||annexIIIProviderProductId||annexIIIProviderRegistryUrl||annexIIIProviderAgents.length;
+    const selfClassification=(container.querySelector('.self-classification-review')?.value||'').trim();
+    const thirdPartyConformity=(container.querySelector('.third-party-conformity-review')?.value||'').trim();
+    const aiRegulatoryClassification=(container.querySelector('.ai-regulatory-classification')?.value||'').trim();
+    const reviewedDocument=(match,evidenceId,criteria,version)=>match&&(!annexIII||evidenceId)?{versio:version,evidencia_id:evidenceId,document_correspon_producte:match,estat:'complet',
+      criteris_contrast:criteria,
+      referencia_producte:annexIII
+        ?{producte:identity.solucio||'',versio:identity.versio||'',identificador_producte:annex.identificador_producte||'',proveidor:provider.actor_id_srn||'',enllac_plataforma_ia_alt_risc:annex.enllac_plataforma_ia_alt_risc||''}
+        :{producte:identity.solucio||'',versio:identity.versio||'',fabricant:identity.nom_fabricant||'',udi_di:identity.udi_di_producte||'',enllac_eudamed:identity.enllac_eudamed||''},
+      evidencies:evidenceId?[evidenceId]:[],revisor:$('reviewer').value.trim(),data_revisio:$('reviewDate').value}:null;
+    const reviewedHospitalUse=(useAlignment,evidenceId)=>useAlignment?{versio:'1.0',evidencia_id:evidenceId,
+      context_i_finalitat_alineats:useAlignment,estat:'complet',
+      criteris_contrast:annexIII?['producte','identificador_producte','versio','proveidor','finalitat','context_us','us_previst','condicions_us']
+        :['etiqueta_producte','udi_di','versio','fabricant','finalitat','context_us','us_previst','entorn_us','indicacio_medica'],
+      context_hospitalari:{finalitat:identity.finalitat||'',context_us:identity.context_us||''},
+      evidencies:evidenceId?[evidenceId]:[],revisor:$('reviewer').value.trim(),data_revisio:$('reviewDate').value}:null;
+    const reviewedSelfClassification=requiresSelfClassificationReview(container)&&selfClassification?{versio:'1.0',
+      legislacio_aplicable:legislation,classe_risc:riskClass,classificacio_correcta:selfClassification,estat:'complet',
+      referencia_classificacio:legislation==='mdr'?'regla_11_annex_viii_mdr':'annex_viii_ivdr',
+      evidencies:container.dataset.instructionsEvidenceId?[container.dataset.instructionsEvidenceId]:[],revisor:$('reviewer').value.trim(),data_revisio:$('reviewDate').value}:null;
+    const reviewedThirdPartyConformity=requiresThirdPartyConformityReview(container)&&thirdPartyConformity?{versio:'1.0',
+      legislacio_aplicable:legislation,classe_risc:riskClass,
+      avaluacio_conformitat_tercer_exigida:thirdPartyConformity,estat:'complet',
+      criteris_contrast:['classe_risc','procediment_avaluacio_conformitat','certificat_organisme_notificat'],
+      evidencies:container.dataset.certificateEvidenceId?[container.dataset.certificateEvidenceId]:[],revisor:$('reviewer').value.trim(),data_revisio:$('reviewDate').value}:null;
+    const reviewCase=commercialReviewCase(source);
+    const declaredAiRoute=reviewCase==='annex_iii'?'annex_iii':reviewCase==='annex_i'?'annex_i':'baix_risc';
+    const reviewedAiRegulatoryClassification=aiRegulatoryClassification?{versio:'1.0',classificacio:aiRegulatoryClassification,via:declaredAiRoute,via_declarada:declaredAiRoute,estat:'complet',
+      criteris_contrast:aiRegulatoryClassification==='alt_risc_annex_i'
+        ?['declaracio_conformitat','certificat_organisme_notificat','instruccions_us','marcatge_ce','eudamed']
+        :aiRegulatoryClassification==='alt_risc_annex_iii'
+          ?['declaracio_conformitat','certificat_organisme_notificat','instruccions_us','registre_ia_alt_risc']
+          :aiRegulatoryClassification==='baix_risc_annex_iii_exclos_proveidor'
+            ?['documentacio_aportada','exclusio_mdr_ivdr','encaix_formal_annex_iii','declaracio_proveidor','registre_ia_alt_risc']
+            :aiRegulatoryClassification==='baix_risc_mdr_ivdr_classe_i_a'
+              ?['declaracio_conformitat','instruccions_us','eudamed','classificacio_mdr_ivdr']
+              :aiRegulatoryClassification==='baix_risc'
+            ?['documentacio_aportada','exclusio_mdr_ivdr','exclusio_annex_iii']
+            :['documentacio_aportada_insuficient'],
+      evidencies:[container.dataset.evidenceId,container.dataset.certificateEvidenceId,container.dataset.instructionsEvidenceId].filter(Boolean),
+      revisor:$('reviewer').value.trim(),data_revisio:$('reviewDate').value}:null;
+    return {
+      declaration:reviewedDocument((container.querySelector('.dc-document-match')?.value||'').trim(),container.dataset.evidenceId||'',
+        annexIII?['producte','identificador_producte','proveidor','plataforma_registre_ia','versio','signatura']:['producte','fabricant','classificacio_risc','codi_emdn','eudamed'],'1.1'),
+      certificate:container.dataset.certificateEvidenceId?reviewedDocument((container.querySelector('.cert-document-match')?.value||'').trim(),container.dataset.certificateEvidenceId,
+        annexIII?['producte','identificador_producte','proveidor','abast','vigencia']:['producte','fabricant','classe_risc'],'1.0'):null,
+      instructions:reviewedDocument(instructionMatch,container.dataset.instructionsEvidenceId||'',
+        annexIII?['producte','identificador_producte','versio','proveidor','finalitat_prevista']:['etiqueta_producte','udi_di','versio','fabricant'],'1.0'),
+      registry:annexIII&&registryMatch?{versio:'1.0',registre_correspon_producte:registryMatch,estat:'complet',
+        identificador_producte:annex.identificador_producte||'',font_url:annex.enllac_plataforma_ia_alt_risc||'',
+        criteris_contrast:['identificador_producte','nom_sistema','versio','proveidor','finalitat_prevista'],
+        revisor:$('reviewer').value.trim(),data_revisio:$('reviewDate').value}:null,
+      hospitalUse:reviewedHospitalUse(hospitalUseAlignment,container.dataset.instructionsEvidenceId||''),
+      mdrIvdrExclusion:requiresMdrIvdrExclusionReview(source)&&mdrIvdrExclusion?{versio:'1.0',exclusio_justificada:mdrIvdrExclusion,
+        ambit_declarat:identity.ambit_principal_utilitzacio,estat:'complet',
+        criteris_contrast:['finalitat_prevista','funcions','sortides','context_us','qualificacio_mdr_ivdr'],
+        evidencies:[],revisor:$('reviewer').value.trim(),data_revisio:$('reviewDate').value}:null,
+      annexIIIExclusion:!annexIII&&identity.annex_iii_ai_act===false&&annexIDeclared(identity)===false
+        ?(hasAnnexIIIExclusionReview
+          ?{versio:'1.2',encaixa_formalment_annex_iii:annexIIIFormalScope,proveidor_comercialitza_alt_risc:annexIIIProviderHighRisk,
+            dades_declarades:annexIIIProviderNotHighRisk?{identificador_producte:annexIIIProviderProductId,enllac_plataforma_ia_alt_risc:annexIIIProviderRegistryUrl,agents_economics:annexIIIProviderAgents}:null,
+            estat:annexIIIFormalScope==='no'||(annexIIIFormalScope==='si'&&annexIIIProviderHighRisk)?'complet':'pendent',
+            criteris_contrast:['finalitat_prevista','funcions','persones_afectades','context_us','annex_iii','article_6_2','declaracio_proveidor','article_6_3','article_6_4','registre_ue_article_49','informacio_publica_article_71'],
+            evidencies:[],revisor:$('reviewer').value.trim(),data_revisio:$('reviewDate').value}
+          :null)
+        :null,
+      selfClassification:reviewedSelfClassification,
+      thirdPartyConformity:reviewedThirdPartyConformity,
+      aiRegulatoryClassification:reviewedAiRegulatoryClassification,
+      eudamedProduct:legislation||riskClass||basicUdiDi||emdnCode?{versio:'1.1',udi_di:identity.udi_di_producte||'',font_url:identity.enllac_eudamed||'',
+        legislacio_aplicable:legislation,classe_risc:riskClass,basic_udi_di:basicUdiDi,codi_emdn:emdnCode,estat:legislation&&riskClass&&basicUdiDi&&emdnCode?'complet':'pendent',
+        revisor:$('reviewer').value.trim(),data_revisio:$('reviewDate').value}:null
+    };
+  }
+  const commercialLabels={
+    expedient:'Identificador d’expedient',id_finestra_clinic_digital:'Id Finestra Clínic Digital',data_avaluacio:'Data de preparació',
+    tipus_software:'Tipus de software',tipus_solucio:'Tipus de software',tipus_peticio_comercial:'Tipus de petició',
+    solucio:'Nom de software',versio:'Versió',nom_fabricant:'Nom del fabricant',url_oficial_producte:'Enllaç oficial del producte',
+    ambit_principal_utilitzacio:'Àmbit principal d’utilització',annex_i_ai_act:'Producte sanitari MDR/IVDR declarat','annex i ai act':'Producte sanitari MDR/IVDR declarat',annex_iii_ai_act:'Annex III declarat',
+    udi_di_producte:'UDI-DI del producte',enllac_eudamed:'Enllaç al registre a EUDAMED',
+    identificador_producte:'Identificador del producte',enllac_plataforma_ia_alt_risc:'Enllaç a la plataforma de registre d’IA d’alt risc',
+    nom_cognoms:'Nom i cognoms',correu_electronic:'Correu electrònic',telefon:'Telèfon',posicio:'Posició',
+    unitat_id:'Instituts / Direccions / Àrees',unitat_id_altres:'Altres instituts / direccions / àrees',servei:'Servei',servei_altres:'Altres serveis',
+    responsable_clinic_funcional_es_solicitant:'El/la responsable és la persona sol·licitant',responsable_nom_cognoms:'Nom del/de la responsable',
+    responsable_correu_electronic:'Correu electrònic del/de la responsable',responsable_telefon:'Telèfon del/de la responsable',
+    titol_projecte:'Títol del projecte',finalitat:'Finalitat prevista',context_us:'Context d’ús',funcio:'Funció o mòdul',
+    agents_economics:'Agents econòmics',actor_id_srn:'Identificador de l’agent econòmic',rol:'Rol declarat',documents:'Documents',
+    declaracio_conformitat:'Declaració UE de conformitat',certificat_ce_organisme_notificat:'Certificat de l’organisme notificat',instruccions_us:'Instruccions d’ús',protocol_ceim:'Protocol del CEIm',dictamen_ceim:'Dictamen del CEIm',
+    dictamen_ceim_pendent:'Dictamen del CEIm pendent',altres_documents:'Altres documents',nom_document:'Nom del document',fitxer:'Fitxer',
+    nom:'Nom del fitxer',tipus:'Tipus de fitxer',mida_bytes:'Mida en bytes',modificat:'Darrera modificació'
+  };
+  const commercialValues={
+    software_comercialitzat_codi_obert:'Software comercialitzat o codi obert',software_ja_comercialitzat:'Software comercialitzat o codi obert',solucio_comercialitzada:'Software comercialitzat o codi obert',
+    consulta_inicial:'Consulta inicial',avaluacio_solucio_comercial_previa_compra_contractacio:'Avaluació d’una solució comercial prèvia a la compra o contractació',
+    avaluacio_solucio_comercial_previa_prova_pilot:'Avaluació d’una solució comercial prèvia a una prova pilot',
+    avaluacio_solucio_comercial_previa_desplegament:'Avaluació d’una solució comercial prèvia al desplegament',
+    avaluacio_solucio_comercial_per_recerca:'Avaluació d’una solució comercial per a recerca',
+    avaluacio_solucio_codi_obert_open_source:'Avaluació d’una solució de codi obert (open source)',
+    assistencia:'Assistència',gestio_sanitaria:'Gestió sanitària',gestio_administrativa:'Gestió administrativa',salut_publica:'Salut pública',recerca:'Recerca',formacio_suport:'Formació / suport',
+    fabricant:'Fabricant',representant_autoritzat:'Representant autoritzat',importador:'Importador',distribuidor:'Distribuïdor',proveidor:'Proveïdor',fabricant_producte:'Fabricant del producte'
+  };
+  const commercialLinkTargets={
+    url_oficial_producte:['solucio'],
+    enllac_eudamed:['udi_di_producte','actor_id_srn'],
+    enllac_plataforma_ia_alt_risc:['identificador_producte','actor_id_srn']
+  };
+  function isCommercialLink(key,value){return /^(url_|enllac_)/.test(key)&&typeof value==='string'&&/^https?:\/\//i.test(value)}
+  function commercialLinkIcon(key,url,record={}){
+    const actor=Object.hasOwn(record,'actor_id_srn');
+    const title=key==='enllac_eudamed'
+      ? actor?'Enllaç al registre de l’actor a EUDAMED':'Enllaç al registre del dispositiu a EUDAMED'
+      : key==='enllac_plataforma_ia_alt_risc'
+        ? actor?'Enllaç':'Plataforma de registre d’IA d’alt risc'
+        : commercialLabels[key]||key.replaceAll('_',' ');
+    // El lloc no enllaça fora (és autocontingut): l’adreça declarada es mostra com a text, per copiar-la i contrastar-la.
+    return '<code class="commercial-data-url" title="'+html(title)+'">'+html(url)+'</code>';
+  }
+  function hasDeclaredDocument(value){
+    if(Array.isArray(value))return value.some(item=>hasDeclaredDocument(item?.fitxer||item));
+    return Boolean(value&&typeof value==='object'&&typeof value.nom==='string'&&value.nom.trim());
+  }
+  function commercialValue(value,key='',record={}){
+    if(value===null||value===undefined||value==='')return '<span class="muted">No informat</span>';
+    if(typeof value==='boolean')return value?'Sí':'No';
+    if(Array.isArray(value)){
+      if(key==='agents_economics')return '<div class="economic-agents-cards">'+(value.length?value.map(agent=>'<div class="economic-agent-card">'+commercialValue(agent)+'</div>').join(''):'<p class="muted">Cap agent econòmic declarat.</p>')+'</div>';
+      return value.length?'<ul>'+value.map(item=>'<li>'+commercialValue(item,key)+'</li>').join('')+'</ul>':'<span class="muted">Cap element declarat</span>';
+    }
+    if(typeof value==='object'){
+      const entries=Object.entries(value)
+        .filter(([name,item])=>key!=='documents'||(name==='dictamen_ceim_pendent'?item===true:!hasDeclaredDocument(item)))
+        .map(([name,item])=>key==='documents'&&name!=='dictamen_ceim_pendent'?[name,null]:[name,item]);
+      const attachedLinks=new Map(),compactLinks=new Set();
+      for(const [name,url] of entries){
+        if(!isCommercialLink(name,url))continue;
+        const target=(commercialLinkTargets[name]||[]).find(field=>Object.hasOwn(value,field)&&value[field]!==null&&value[field]!==undefined&&value[field]!==''&&typeof value[field]!=='object');
+        if(!target)continue;
+        if(!attachedLinks.has(target))attachedLinks.set(target,[]);
+        attachedLinks.get(target).push(commercialLinkIcon(name,url,value));
+        compactLinks.add(name);
+      }
+      return '<dl>'+entries.filter(([name])=>!compactLinks.has(name)).map(([name,item])=>{
+        const rendered=commercialValue(item,name,value),links=attachedLinks.get(name);
+        const content=links?'<span class="commercial-linked-value"><span>'+rendered+'</span>'+links.join('')+'</span>':rendered;
+        const fieldClass=name==='tipus_peticio_comercial'?'commercial-request-type':['finalitat','context_us'].includes(name)?'commercial-full-width':'';
+        return '<div'+(fieldClass?' class="'+fieldClass+'"':'')+'><dt>'+html(commercialLabels[name]||name.replaceAll('_',' '))+'</dt><dd>'+content+'</dd></div>';
+      }).join('')+'</dl>';
+    }
+    const text=String(value);
+    if(isCommercialLink(key,value))return commercialLinkIcon(key,text,record);
+    return html(commercialValues[text]||text);
+  }
+  const reviewCaseFields=['expedient','data_avaluacio','id_finestra_clinic_digital'];
+  const applicantFields=['nom_cognoms','correu_electronic','telefon','unitat_id','unitat_id_altres','servei','servei_altres'];
+  const responsibleFields=['responsable_clinic_funcional_es_solicitant','responsable_nom_cognoms','responsable_correu_electronic','responsable_telefon'];
+  function commercialSummaryGroup(title,value,key='',beforeContent=''){
+    const content=commercialValue(value,key);
+    if(key==='documents'&&content==='<dl></dl>')return '';
+    return '<h3 class="commercial-subtitle">'+html(title)+'</h3>'+beforeContent+'<div class="commercial-summary">'+content+'</div>';
+  }
+  function renderReviewContext(entry){
+    const identity=entry.identitat||{};
+    const details={expedient:identity.expedient??entry.expedient,data_avaluacio:identity.data_avaluacio,id_finestra_clinic_digital:identity.id_finestra_clinic_digital};
+    const caseData=Object.fromEntries(Object.entries(details).filter(([,value])=>value!==undefined));
+    $('review-case-summary').innerHTML=commercialValue(caseData);
+    $('review-case-summary').hidden=!Object.keys(caseData).length;
+    const pick=fields=>Object.fromEntries(fields.filter(field=>Object.hasOwn(identity,field)).map(field=>[field,identity[field]]));
+    const applicant=pick(applicantFields),responsible=pick(responsibleFields);
+    for(const [field,selection] of Object.entries({unitat_id_altres:'unitat_id',servei_altres:'servei'})){
+      if(identity[selection]!=='Altres'||typeof applicant[field]!=='string'||!applicant[field].trim())delete applicant[field];
+    }
+    const applicantContactFields=['nom_cognoms','correu_electronic','telefon'];
+    const applicantContact=Object.fromEntries(Object.entries(applicant).filter(([field])=>applicantContactFields.includes(field)));
+    const applicantOrganisation=Object.fromEntries(Object.entries(applicant).filter(([field])=>!applicantContactFields.includes(field)));
+    const applicantCard=Object.keys(applicantContact).length?'<div class="applicant-contact-card">'+commercialValue(applicantContact)+'</div>':'';
+    const responsibleMatch='responsable_clinic_funcional_es_solicitant';
+    const responsibleContact=Object.fromEntries(Object.entries(responsible).filter(([field])=>field!==responsibleMatch));
+    const responsibleSummary=Object.keys(responsible).length?'<h3 class="commercial-subtitle">Dades de la persona responsable</h3>'+
+      (Object.hasOwn(responsible,responsibleMatch)?'<div class="commercial-summary responsible-match">'+commercialValue({[responsibleMatch]:responsible[responsibleMatch]})+'</div>':'')+
+      (Object.keys(responsibleContact).length?'<div class="responsible-contact-card">'+commercialValue(responsibleContact)+'</div>':''):'';
+    $('applicant-responsible-summary').innerHTML=(Object.keys(applicant).length?commercialSummaryGroup('Dades del sol·licitant',applicantOrganisation,'',applicantCard):'')+
+      responsibleSummary;
+    $('applicant-responsible').hidden=!Object.keys(applicant).length&&!Object.keys(responsible).length;
+  }
+  function renderCommercialSummary(entry){
+    const group=commercialSummaryGroup;
+    const movedFields=new Set([...reviewCaseFields,...applicantFields,...responsibleFields]);
+    const identity=entry.identitat||entry.unitat||{};
+    const registryFields=['udi_di_producte','enllac_eudamed'];
+    const registeredProduct=Object.fromEntries(registryFields.filter(field=>Object.hasOwn(identity,field)).map(field=>[field,identity[field]]));
+    const hasRegisteredProduct=Object.values(registeredProduct).some(value=>value!==null&&value!==undefined&&String(value).trim()!=='');
+    const annexIII=entry.annex_iii||{};
+    const annexProduct=Object.fromEntries(['identificador_producte','enllac_plataforma_ia_alt_risc'].filter(field=>Object.hasOwn(annexIII,field)).map(field=>[field,annexIII[field]]));
+    const hasAnnexProduct=Object.values(annexProduct).some(value=>value!==null&&value!==undefined&&String(value).trim()!=='');
+    const economicAgents=Array.isArray(entry.agents_economics)?entry.agents_economics.map(agent=>({...agent})):[];
+    for(const agent of Array.isArray(annexIII.agents_economics)?annexIII.agents_economics:[]){
+      const existing=economicAgents.findIndex(item=>item.actor_id_srn&&item.actor_id_srn===agent.actor_id_srn&&item.rol===agent.rol);
+      if(existing<0)economicAgents.push(agent);
+      else economicAgents[existing]={...economicAgents[existing],...agent};
+    }
+    const productFields=Object.entries(identity).filter(([field,value])=>!movedFields.has(field)&&!['tipus_software','tipus_solucio','funcio',...registryFields].includes(field)&&
+      (field!=='annex_iii_ai_act'||value!==null&&value!==undefined&&String(value).trim()!==''));
+    const productIdentityFields=['solucio','url_oficial_producte','versio','nom_fabricant'];
+    const productIdentity=Object.fromEntries(productIdentityFields.filter(field=>Object.hasOwn(identity,field)).map(field=>[field,identity[field]]));
+    const productCard=Object.keys(productIdentity).length?'<div class="product-identity-card">'+commercialValue(productIdentity)+'</div>':'';
+    const regulatoryPathFields=['ambit_principal_utilitzacio','annex_i_ai_act','annex_iii_ai_act'];
+    const productData=Object.fromEntries(productFields.filter(([field])=>field!=='tipus_peticio_comercial'&&!productIdentityFields.includes(field)&&!regulatoryPathFields.includes(field)));
+    const regulatoryPathData=Object.fromEntries(regulatoryPathFields.filter(field=>Object.hasOwn(identity,field)).map(field=>[field,identity[field]]));
+    const requestType=Object.hasOwn(identity,'tipus_peticio_comercial')?'<div class="commercial-summary">'+commercialValue({tipus_peticio_comercial:identity.tipus_peticio_comercial})+'</div>':'';
+    const declaredDocuments=commercialReviewCase(entry)==='annex_iii'?(annexIII.documents||{}):(entry.documents||{});
+    const productSummary=group('Dades del producte',productData,'',productCard)+(Object.keys(regulatoryPathData).length?'<div class="commercial-summary commercial-route-summary">'+commercialValue(regulatoryPathData)+'</div>':'');
+    $('commercial-summary').innerHTML=requestType+productSummary+
+      '<h3 class="commercial-subtitle">Dades de contacte del fabricant</h3><div class="manufacturer-contacts">'+
+      (Array.isArray(entry.contactes_empresa)&&entry.contactes_empresa.length?entry.contactes_empresa.map(contact=>'<div class="manufacturer-contact-card">'+commercialValue(contact)+'</div>').join(''):'<p class="muted">Cap contacte declarat.</p>')+'</div>'+
+      '<h3 class="commercial-subtitle">Productes i agents econòmics declarats</h3><div class="declared-products-agents">'+
+      (hasRegisteredProduct?'<div class="registered-product-card">'+commercialValue(registeredProduct)+'</div>':'')+
+      (hasAnnexProduct?'<div class="registered-product-card">'+commercialValue(annexProduct)+'</div>':'')+
+      commercialValue(economicAgents,'agents_economics')+'</div>'+
+      group('Documentació declarada del producte',declaredDocuments,'documents');
+  }
+  function updateReviewRoute(commercial){
+    $('commercial-review').hidden=!commercial;
+    $('commercial-assessment').hidden=!commercial;
+    $('commercial-actor-role-assignment').hidden=!commercial;
+    $('general-facts').hidden=commercial;
+    $('factCount').hidden=commercial;
+    $('unit-identity').hidden=commercial;
+    for(const id of ['exportM05','exportM06','exportM04']){
+      $(id).hidden=commercial;
+      $(id).disabled=commercial;
+    }
+    if(!commercial){
+      $('commercial-summary').innerHTML='';
+      $('commercial-review-case').textContent='';
+      $('commercial-questions').innerHTML='';
+      $('commercial-actor-role-assignment').innerHTML='';
+    }
+    $('out').textContent='';
+  }
+  function requireGeneralRoute(){
+    if(isCommercial(source))throw Error('Aquest expedient correspon a la ruta de software comercialitzat o codi obert.');
+  }
   function guidanceFor(k,f={}){
     if(reviewGuide.fets_addicionals[k])return [reviewGuide.fets_addicionals[k]];
     const declared=Object.keys(f.declaracions_peticionari||{});
@@ -307,19 +1574,186 @@
   function valueControl(k,f){if(k==='Q02')return window.CEDIAL_ACTORS.control(f.valor);if(k==='unitat')return identityControl(f);if(isObjectFact(k))return objectFacts.control(k,f.valor);const raw=f.valor===undefined||f.valor===null?'':String(f.valor);if(matrixRules[k])return matrixControl(k,f);if(booleanFacts.has(k)||catalog[k]?.tipus==='boolea'||catalog[k]?.tipus==='fet_boolea'||typeof f.valor==='boolean')return `<select class="fval"><option value="">Desconegut / sense valor</option><option value="true" ${raw==='true'?'selected':''}>Sí</option><option value="false" ${raw==='false'?'selected':''}>No</option></select>`;if(enumFacts[k]||catalog[k]?.tipus==='enum'){const options=enumFacts[k]||catalog[k]?.opcions;return `<select class="fval"><option value="">Desconegut / sense valor</option>${options.map(x=>`<option value="${x}" ${raw===x?'selected':''}>${x}</option>`).join('')}</select>`}return `<textarea class="fval structured-text" placeholder="Descripció estructurada segons el contracte">${html(typeof f.valor==='object'?JSON.stringify(f.valor):raw)}</textarea>`}
   const fieldId=n=>n==='context_us'?'u-context':'u-'+n;
   function val(id){return $(fieldId(id)).value.trim()}
-  function setUnit(u={}){names.forEach(n=>$(fieldId(n)).value=(n==='id'?(u.id||u.unitat_id||''):u[n]||''))}
-  function addEvidence(e={}){const wrap=document.createElement('div');wrap.className='grid evidence';wrap.innerHTML=`<div><label>ID<input class="eid" value="${html(e.id||'')}" placeholder="E01"></label></div><div><label>Referència<input class="eref" value="${html(e.referencia||'')}"></label></div><div><label>Localitzador<input class="eloc" value="${html(e.localitzador||'')}"></label></div><div style="align-self:end"><button type="button" class="remove">Elimina</button></div>`;wrap.querySelector('.remove').onclick=()=>wrap.remove();$('evidences').append(wrap)}
-  function evidenceList(){return [...document.querySelectorAll('.evidence')].map(x=>({id:x.querySelector('.eid').value.trim(),referencia:x.querySelector('.eref').value.trim(),localitzador:x.querySelector('.eloc').value.trim()})).filter(x=>x.id||x.referencia||x.localitzador)}
+  function setUnit(u={}){names.forEach(n=>$(fieldId(n)).value=(n==='id'?(u.id||u.expedient||''):n==='tipus_software'?(u.tipus_software||u.tipus_solucio||''):u[n]||''))}
+  function nextEvidenceId(ids){let number=1;while(ids.has('E'+String(number).padStart(2,'0')))number++;return 'E'+String(number).padStart(2,'0')}
+  function prepareEvidenceEntry(value){
+    const entry=JSON.parse(JSON.stringify(value));
+    const records=Array.isArray(entry.evidencies)?entry.evidencies:[];
+    const documents=new Map(Object.entries(entry.documents_evidencies||{}));
+    const evidenceKey=(reference,locator)=>{
+      const normalizedReference=String(reference||'').trim().toLocaleLowerCase();
+      const normalizedLocator=String(locator||'').trim().toLocaleLowerCase();
+      return normalizedReference||normalizedLocator?normalizedReference+'\u0000'+normalizedLocator:'';
+    };
+    const remapEvidenceReferences=(current,idMap)=>{
+      if(!current||typeof current!=='object')return;
+      if(Array.isArray(current)){current.forEach(item=>remapEvidenceReferences(item,idMap));return;}
+      for(const [key,item] of Object.entries(current)){
+        if(key==='evidencies'&&Array.isArray(item))current[key]=item.map(id=>typeof id==='string'?idMap.get(id)||id:id);
+        else if(key==='evidencia_id'&&typeof item==='string')current[key]=idMap.get(item)||item;
+        else remapEvidenceReferences(item,idMap);
+      }
+    };
+    const duplicateIds=new Map(),canonicalRecords=[],canonicalByKey=new Map();
+    for(const record of records){
+      if(!record||typeof record!=='object'){canonicalRecords.push(record);continue;}
+      const key=evidenceKey(record.referencia,record.localitzador);
+      const canonical=record.id&&key?canonicalByKey.get(key):null;
+      if(canonical?.id&&record.id&&canonical.id!==record.id){
+        duplicateIds.set(record.id,canonical.id);
+        continue;
+      }
+      canonicalRecords.push(record);
+      if(record.id&&key)canonicalByKey.set(key,record);
+    }
+    if(duplicateIds.size){
+      records.splice(0,records.length,...canonicalRecords);
+      for(const [duplicateId,canonicalId] of duplicateIds){
+        const duplicateDocument=documents.get(duplicateId);
+        if(duplicateDocument&&!documents.has(canonicalId))documents.set(canonicalId,duplicateDocument);
+        documents.delete(duplicateId);
+      }
+      remapEvidenceReferences(entry,duplicateIds);
+    }
+    const ids=new Set([...records.map(record=>record.id).filter(Boolean),...documents.keys()]);
+    const titles={declaracio_conformitat:'DECLARACIÓ UE DE CONFORMITAT',certificat_ce_organisme_notificat:'CERTIFICAT DE L’ORGANISME NOTIFICAT',instruccions_us:'INSTRUCCIONS D’ÚS',protocol_ceim:'PROTOCOL DEL CEIm',dictamen_ceim:'DICTAMEN DEL CEIm'};
+    const add=(file,reference,path)=>{
+      if(!file||typeof file!=='object'||typeof file.nom!=='string'||!file.nom.trim())return;
+      const previous=[...documents.entries()].find(([,document])=>document?.camp_origen===path);
+      if(previous?.[1]?.exclos)return;
+      const match=previous?records.find(record=>record.id===previous[0]):records.find(record=>
+        evidenceKey(record.referencia,record.localitzador)===evidenceKey(reference,file.nom)||
+        path==='documents.declaracio_conformitat'&&record.localitzador===file.nom&&record.referencia==='DECLARATION OF CONFORMITY');
+      const id=previous?.[0]||match?.id||nextEvidenceId(ids);
+      ids.add(id);
+      if(!records.some(record=>record.id===id))records.push({id,referencia:reference,localitzador:file.nom});
+      if(previous)documents.set(id,{origen:'sollicitant',camp_origen:path,fitxer:file,...previous[1]});
+      else if(!documents.has(id))documents.set(id,{origen:'sollicitant',camp_origen:path,fitxer:file});
+    };
+    for(const [path,group] of [['documents',entry.documents],['annex_iii.documents',entry.annex_iii?.documents],['mes_informacio_software.documents',entry.mes_informacio_software?.documents]]){
+      for(const [field,file] of Object.entries(group||{})){
+        if(field==='altres_documents'&&Array.isArray(file)){
+          file.forEach((item,index)=>{
+            if(!item||typeof item!=='object')return;
+            const title=typeof item.nom_document==='string'?item.nom_document.trim():'';
+            add(item.fitxer,title||item.fitxer?.nom||'Altres documents',path+'.altres_documents.'+index);
+          });
+        }else add(file,titles[field]||commercialLabels[field]||field.replaceAll('_',' '),path+'.'+field);
+      }
+    }
+    const evidencePriority=record=>{
+      if(!record||typeof record!=='object')return 5;
+      const source=documents.get(record.id)?.camp_origen||'';
+      if(source.endsWith('.declaracio_conformitat')||/declaraci[oó].*conformitat|declaration.*conformity/i.test(record.referencia||''))return 0;
+      if(source.endsWith('.certificat_ce_organisme_notificat')||/certificat.*organisme notificat|notified body.*certificat/i.test(record.referencia||''))return 1;
+      if(source.endsWith('.instruccions_us')||/instruccions?.*d.?[uú]s|instructions?.*for.?use/i.test(record.referencia||''))return 2;
+      if(source.endsWith('.protocol_ceim')||/protocol.*ceim/i.test(record.referencia||''))return 3;
+      if(source.endsWith('.dictamen_ceim')||/dictamen.*ceim/i.test(record.referencia||''))return 4;
+      return 5;
+    };
+    records.splice(0,records.length,...records.map((record,index)=>({record,index})).sort((left,right)=>evidencePriority(left.record)-evidencePriority(right.record)||left.index-right.index).map(item=>item.record));
+    if(isCommercial(entry)){
+      const newIds=new Map(records.filter(record=>record?.id).map((record,index)=>[record.id,'E'+String(index+1).padStart(2,'0')]));
+      for(const oldId of documents.keys())if(!newIds.has(oldId))newIds.set(oldId,'E'+String(newIds.size+1).padStart(2,'0'));
+      remapEvidenceReferences(entry,newIds);
+      const renumberedDocuments=new Map();
+      for(const [oldId,metadata] of documents)renumberedDocuments.set(newIds.get(oldId)||oldId,metadata);
+      documents.clear();
+      for(const [id,metadata] of renumberedDocuments)documents.set(id,metadata);
+      records.forEach(record=>{if(record?.id)record.id=newIds.get(record.id)||record.id});
+    }
+    if(records.length||Object.hasOwn(entry,'evidencies'))entry.evidencies=records;
+    if(documents.size)entry.documents_evidencies=Object.fromEntries(documents);
+    return entry;
+  }
+  function hasEvidenceFile(file){return typeof file?.contingut_base64==='string'}
+  function notifyEvidenceChange(){document.dispatchEvent?.(new Event('change',{bubbles:true}))}
+  function addEvidence(e={}){
+    const ids=new Set([...evidenceDocuments.keys(),...[...document.querySelectorAll('.evidence')].map(row=>rowState(row).importedEvidence?.id||row.querySelector('.eid')?.value.trim()).filter(Boolean)]);
+    const id=e.id||nextEvidenceId(ids),registry=evidenceDocuments;
+    const reference=e.referencia;
+    const imported=Object.keys(e).length>0&&registry.get(id)?.origen!=='revisor';
+    const wrap=document.createElement('div');
+    wrap.className=imported?'evidence evidence-imported':'evidence';
+    rowState(wrap).evidencePlaceholder=!Object.keys(e).length;
+    if(imported){
+      rowState(wrap).importedEvidence={id,referencia:reference,localitzador:e.localitzador||''};
+      wrap.innerHTML=`<dl class="evidence-summary"><div><dt>ID</dt><dd>${html(id)}</dd></div><div><dt>Referència / títol</dt><dd>${html(reference)}</dd></div><div><dt>Localitzador</dt><dd>${html(e.localitzador||'')}</dd></div></dl><div class="evidence-imported-footer"><p class="evidence-file-status"></p>${hasEvidenceFile(registry.get(id)?.fitxer)?'<button type="button" class="evidence-download">Descarrega el document</button>':''}</div>`;
+    }else{
+      wrap.innerHTML=`<div class="grid"><div><label>ID<input class="eid" value="${html(id)}" readonly></label></div><div><label>Referència / títol<input class="eref" value="${html(reference)}"></label></div><div><label>Localitzador<input class="eloc" value="${html(e.localitzador||'')}" placeholder="Pàgina o apartat, si escau"></label></div><div><label>Adjunta el document<input class="efile" type="file"></label></div></div><p class="evidence-file-status"></p><div class="evidence-actions"><button type="button" class="evidence-download">Descarrega el document</button><button type="button" class="remove">Elimina</button></div>`;
+    }
+    const fileStatus=wrap.querySelector('.evidence-file-status'),downloadButton=wrap.querySelector('.evidence-download');
+    function updateFileStatus(){
+      const record=registry.get(id),file=record?.fitxer;
+      fileStatus.textContent=file?(imported?(hasEvidenceFile(file)?'Document inclòs al JSON.':'El JSON només conté les metadades del fitxer.'):(hasEvidenceFile(file)?'Document adjunt: '+file.nom:'Només es disposa de les metadades del fitxer.')):'';
+      if(downloadButton)downloadButton.disabled=!hasEvidenceFile(file);
+    }
+    const fileInput=imported?null:wrap.querySelector('.efile');
+    if(fileInput)fileInput.onchange=event=>{
+      const file=event.target.files?.[0];
+      if(!file)return;
+      if(rowState(wrap).pendingEvidenceReader){evidenceFilesLoading.delete(rowState(wrap).pendingEvidenceReader);rowState(wrap).pendingEvidenceReader.abort?.();}
+      const reader=new FileReader();
+      rowState(wrap).pendingEvidenceReader=reader;
+      evidenceFilesLoading.add(reader);
+      fileStatus.textContent='Carregant el document…';
+      reader.onload=()=>{
+        evidenceFilesLoading.delete(reader);
+        if(rowState(wrap).pendingEvidenceReader!==reader||evidenceDocuments!==registry||![...document.querySelectorAll('.evidence')].includes(wrap))return;
+        rowState(wrap).pendingEvidenceReader=null;
+        const content=String(reader.result||'').split(',')[1];
+        if(content===undefined){fileStatus.textContent='No s’ha pogut llegir el document.';return;}
+        const existing=registry.get(id);
+        registry.set(id,{...(existing||{origen:'revisor'}),fitxer:{nom:file.name,tipus:file.type||'application/octet-stream',mida_bytes:file.size,modificat:file.lastModified?new Date(file.lastModified).toISOString():null,contingut_base64:content}});
+        const reference=wrap.querySelector('.eref'),locator=wrap.querySelector('.eloc');
+        if(!reference.value.trim())reference.value=file.name;
+        if(!locator.value.trim()||locator.value===existing?.fitxer?.nom)locator.value=file.name;
+        updateFileStatus();
+        notifyEvidenceChange();
+      };
+      reader.onerror=()=>{evidenceFilesLoading.delete(reader);if(rowState(wrap).pendingEvidenceReader===reader){rowState(wrap).pendingEvidenceReader=null;fileStatus.textContent='No s’ha pogut llegir el document. Torna-ho a provar.';}};
+      reader.readAsDataURL(file);
+    };
+    if(downloadButton)downloadButton.onclick=()=>{
+      const file=registry.get(id)?.fitxer;
+      if(!hasEvidenceFile(file))return;
+      const bytes=Uint8Array.from(atob(file.contingut_base64),character=>character.charCodeAt(0));
+      const link=document.createElement('a');
+      link.href=URL.createObjectURL(new Blob([bytes],{type:file.tipus||'application/octet-stream'}));
+      link.download=file.nom;
+      link.click();
+      setTimeout(()=>URL.revokeObjectURL(link.href),500);
+    };
+    const removeButton=imported?null:wrap.querySelector('.remove');
+    if(removeButton)removeButton.onclick=()=>{
+      if(rowState(wrap).pendingEvidenceReader){evidenceFilesLoading.delete(rowState(wrap).pendingEvidenceReader);rowState(wrap).pendingEvidenceReader.abort?.();rowState(wrap).pendingEvidenceReader=null;}
+      const record=registry.get(id);
+      registry.set(id,{...(record||{origen:'revisor'}),exclos:true});
+      wrap.remove();
+      notifyEvidenceChange();
+    };
+    updateFileStatus();
+    $('evidences').append(wrap);
+    return wrap;
+  }
+  function evidenceList(){return [...document.querySelectorAll('.evidence')].map(row=>{
+    if(rowState(row).importedEvidence)return {...rowState(row).importedEvidence};
+    const record={id:row.querySelector('.eid').value.trim(),referencia:row.querySelector('.eref').value.trim(),localitzador:row.querySelector('.eloc').value.trim()};
+    if(rowState(row).evidencePlaceholder&&!record.referencia&&!record.localitzador&&!evidenceDocuments.has(record.id))return null;
+    if(!evidenceDocuments.has(record.id))evidenceDocuments.set(record.id,{origen:'revisor'});
+    return record;
+  }).filter(record=>record&&(record.id||record.referencia||record.localitzador))}
+  function renderFacts(){const keys=Object.keys(facts);$('factCount').textContent=keys.length+' carregats';$('facts').innerHTML='';if(!keys.length){$('facts').innerHTML='<p class="muted">No hi ha fets derivats en aquest JSON.</p>';return}keys.forEach(k=>{const f=facts[k]||{};const help=factHelp[k];const row=document.createElement('div');row.className='fact';row.innerHTML=`<div class="fact-head"><strong><code>${k}</code></strong><span class="badge">${labels[k]||f.pregunta||'Fet del mòdul'}</span></div>${help?`<div class="declaracio"><strong>Què ha de comprovar el revisor?</strong><br>${help[0]}<br><span class="muted"><strong>Evidència esperada:</strong> ${help[1]}</span></div>`:''}<div class="grid fact-review-grid"><div><label>Valor${valueControl(k,f)}</label></div><div><label>Estat<select class="fstate"><option value="verificat">verificat</option><option value="declarat">declarat</option><option value="desconegut">desconegut</option><option value="contradictori">contradictori</select></label></div><div><label>Evidències (IDs separats per comes)<input class="fev"></label></div><div><label>Justificació<textarea class="fjust"></textarea></label></div></div>`;const input=row.querySelector('.fval');row.querySelector('.fstate').value=f.estat||'desconegut';row.querySelector('.fev').value=(f.evidencies||[]).join(', ');row.querySelector('.fjust').value=f.justificacio||'';['input','change'].forEach(ev=>row.addEventListener(ev,()=>{facts[k]={...facts[k],valor:parseVal(input.value),estat:row.querySelector('.fstate').value,evidencies:row.querySelector('.fev').value.split(',').map(x=>x.trim()).filter(Boolean),justificacio:row.querySelector('.fjust').value}}));$('facts').append(row)})}
   function parseVal(v){if(v==='')return null;if(v==='true')return true;if(v==='false')return false;try{return JSON.parse(v)}catch(_){return v}}
   function matrixValue(row){return Object.fromEntries([...row.querySelectorAll('.matrix-row')].map(r=>{const choice=r.querySelector('.mval').value,base=facts.cribratge_mdr?.valor?.[r.dataset.rule]||{};if(choice==='derivat'){const {manual_override,...automatic}=base;return [r.dataset.rule,automatic]}return [r.dataset.rule,{valor:choice==='aplicable'||choice==='no_aplicable'?choice:null,estat:choice==='contradictori'?'contradictori':choice==='pendent'?'desconegut':'verificat',evidencies:r.querySelector('.mev').value.split(',').map(x=>x.trim()).filter(Boolean),revisor:$('reviewer').value.trim(),data_revisio:$('reviewDate').value,justificacio:r.querySelector('.mjust').value.trim(),manual_override:true}]}))}
-  function renderStructuredFacts(){const keys=Object.keys(facts);$('factCount').textContent=keys.length+' carregats';$('facts').innerHTML='';if(!keys.length){$('facts').innerHTML='<p class="muted">No hi ha fets derivats en aquest JSON.</p>';return}keys.forEach(k=>{const f=facts[k]||{};const meta=catalog[k]||{};const questionId=f.pregunta_id||Object.entries(qFact).find(([,field])=>field===k)?.[0]||k;const title=questionText[questionId]||meta.pregunta||factHelp[k]?.[0]||f.pregunta||`Pregunta ${questionId}`;const help=meta.evidencia||factHelp[k]?.[1]||'Consultar el contracte del mòdul i la documentació de l’expedient.';const declarations=f.declaracions_peticionari&&typeof f.declaracions_peticionari==='object'?Object.entries(f.declaracions_peticionari):[];const declarationText=declarations.length?declarations.map(([q,value])=>`<strong>${html(q)}:</strong> ${html(Array.isArray(value)?value.join(', '):value||'(sense resposta)')}`).join('<br>'):f.declaracio===undefined||f.declaracio===null?'(No hi ha declaració textual.)':html(Array.isArray(f.declaracio)?f.declaracio.join(', '):String(f.declaracio));const original=matrixRules[k]?typeof f.declaracio==='string'&&f.declaracio?'Declaració antiga preservada com a antecedent; no determina el cribratge.':'No hi ha cap declaració del peticionari: el cribratge es deriva de fets revisats.':declarationText;const row=document.createElement('div');row.className='fact';if(!row.dataset)row.dataset={};row.dataset.fact=k;row.innerHTML=`<div class="fact-head"><strong><code>${html(questionId)}</code> · ${html(k)}</strong><span class="badge">${html(meta.modul||questionId.split('-')[0]||'Mòdul')}</span></div><div class="declaracio"><strong>${matrixRules[k]?'Cribratge intern':'Pregunta del formulari del peticionari'}</strong><br>${html(title)}</div>${guidanceControl(k,f)}<div class="declaracio"><strong>${matrixRules[k]?'Antecedents conservats':'Ajuda i evidència esperada'}</strong><br>${matrixRules[k]?original:help}</div>${matrixRules[k]?'':`<div class="declaracio"><strong>Declaració del peticionari</strong><br>${original}</div>`}<div class="grid"><div><label>${k==='unitat'?'Identitat heretada i comparació':matrixRules[k]?'Matriu calculada':'Valor estructurat revisat'}${valueControl(k,f)}</label></div><div><label>Estat<select class="fstate"><option value="verificat">verificat</option><option value="declarat">declarat</option><option value="desconegut">desconegut</option><option value="contradictori">contradictori</option><option value="derivat">derivat</option></select></label></div><div><label>Evidències generals del fet (IDs separats per comes)<input class="fev"></label></div><div><label>Justificació general del fet<textarea class="fjust"></textarea></label></div></div>`;const input=row.querySelector('.fval');const match=row.querySelector('.identity-match');if(match)match.value=f.identitat_m05===true?'true':f.identitat_m05===false?'false':'';row.querySelector('.fstate').value=f.estat||'desconegut';row.querySelector('.fev').value=(f.evidencies||[]).join(', ');row.querySelector('.fjust').value=f.justificacio||'';['input','change'].forEach(ev=>row.addEventListener(ev,()=>{facts[k]={...facts[k],valor:readValue(k,row),estat:row.querySelector('.fstate').value,evidencies:row.querySelector('.fev').value.split(',').map(x=>x.trim()).filter(Boolean),justificacio:row.querySelector('.fjust').value};if(k==='unitat'&&match){facts[k].identitat_m05=match.value===''?null:match.value==='true';if(match.value==='false'&&facts[k].estat==='verificat'){facts[k].estat='contradictori';row.querySelector('.fstate').value='contradictori'}}refreshScreen()}));$('facts').append(row);if(isObjectFact(k))objectFacts.bind(row,()=>Object.fromEntries(names.map(n=>[n,val(n)])));if(k==='Q02'){row.querySelector('.fstate').disabled=true;row.querySelector('.fev').disabled=true;row.querySelector('.fjust').disabled=true;window.CEDIAL_ACTORS.bind(row)}if(matrixRules[k]){row.querySelector('.fstate').disabled=true;row.querySelector('.fev').disabled=true;row.querySelector('.fjust').disabled=true;row.querySelectorAll('.matrix-row').forEach(item=>{const choice=item.querySelector('.mval'),evidence=item.querySelector('.mev'),justification=item.querySelector('.mjust'),status=item.querySelector('.matrix-state');choice.addEventListener('change',()=>{const automatic=choice.value==='derivat';evidence.disabled=automatic;justification.disabled=automatic;if(automatic){evidence.value='';justification.value=''}else if(automaticNotes.includes(justification.value.trim()))justification.value='';const base=facts.cribratge_mdr?.valor?.[item.dataset.rule]||{};status.textContent=automatic?(base.estat==='derivat'?(base.valor==='no_aplicable'?'Derivat: no aplicable':base.valor==='aplicable'?'Derivat: aplicable':'Derivat pendent dels fets revisats'):'Derivat a recalcular'):choice.value==='pendent'?'Excepció pendent':choice.value==='contradictori'?'Excepció contradictòria':'Excepció seleccionada: '+choice.value.replaceAll('_',' ')})})}})}
+  function renderStructuredFacts(){const keys=Object.keys(facts);$('factCount').textContent=keys.length+' carregats';$('facts').innerHTML='';if(!keys.length){$('facts').innerHTML='<p class="muted">No hi ha fets derivats en aquest JSON.</p>';return}keys.forEach(k=>{const f=facts[k]||{};const meta=catalog[k]||{};const questionId=f.pregunta_id||Object.entries(qFact).find(([,field])=>field===k)?.[0]||k;const title=questionText[questionId]||meta.pregunta||factHelp[k]?.[0]||f.pregunta||`Pregunta ${questionId}`;const help=meta.evidencia||factHelp[k]?.[1]||'Consultar el contracte del mòdul i la documentació de l’expedient.';const declarations=f.declaracions_peticionari&&typeof f.declaracions_peticionari==='object'?Object.entries(f.declaracions_peticionari):[];const declarationText=declarations.length?declarations.map(([q,value])=>`<strong>${html(q)}:</strong> ${html(Array.isArray(value)?value.join(', '):value||'(sense resposta)')}`).join('<br>'):f.declaracio===undefined||f.declaracio===null?'(No hi ha declaració textual.)':html(Array.isArray(f.declaracio)?f.declaracio.join(', '):String(f.declaracio));const original=matrixRules[k]?typeof f.declaracio==='string'&&f.declaracio?'Declaració antiga preservada com a antecedent; no determina el cribratge.':'No hi ha cap declaració del peticionari: el cribratge es deriva de fets revisats.':declarationText;const row=document.createElement('div');row.className='fact';if(!row.dataset)row.dataset={};row.dataset.fact=k;row.innerHTML=`<div class="fact-head"><strong><code>${html(questionId)}</code> · ${html(k)}</strong><span class="badge">${html(meta.modul||questionId.split('-')[0]||'Mòdul')}</span></div><div class="declaracio"><strong>${matrixRules[k]?'Cribratge intern':'Pregunta del formulari del peticionari'}</strong><br>${html(title)}</div>${guidanceControl(k,f)}<div class="declaracio"><strong>${matrixRules[k]?'Antecedents conservats':'Ajuda i evidència esperada'}</strong><br>${matrixRules[k]?original:help}</div>${matrixRules[k]?'':`<div class="declaracio"><strong>Declaració del peticionari</strong><br>${original}</div>`}<div class="grid fact-review-grid"><div><label>${k==='unitat'?'Identitat heretada i comparació':matrixRules[k]?'Matriu calculada':'Valor estructurat revisat'}${valueControl(k,f)}</label></div><div><label>Estat<select class="fstate"><option value="verificat">verificat</option><option value="declarat">declarat</option><option value="desconegut">desconegut</option><option value="contradictori">contradictori</option><option value="derivat">derivat</option></select></label></div><div><label>Evidències generals del fet (IDs separats per comes)<input class="fev"></label></div><div><label>Justificació general del fet<textarea class="fjust"></textarea></label></div></div>`;const input=row.querySelector('.fval');const match=row.querySelector('.identity-match');if(match)match.value=f.identitat_m05===true?'true':f.identitat_m05===false?'false':'';row.querySelector('.fstate').value=f.estat||'desconegut';row.querySelector('.fev').value=(f.evidencies||[]).join(', ');row.querySelector('.fjust').value=f.justificacio||'';['input','change'].forEach(ev=>row.addEventListener(ev,()=>{facts[k]={...facts[k],valor:readValue(k,row),estat:row.querySelector('.fstate').value,evidencies:row.querySelector('.fev').value.split(',').map(x=>x.trim()).filter(Boolean),justificacio:row.querySelector('.fjust').value};if(k==='unitat'&&match){facts[k].identitat_m05=match.value===''?null:match.value==='true';if(match.value==='false'&&facts[k].estat==='verificat'){facts[k].estat='contradictori';row.querySelector('.fstate').value='contradictori'}}refreshScreen()}));$('facts').append(row);if(isObjectFact(k))objectFacts.bind(row,()=>Object.fromEntries(names.map(n=>[n,val(n)])));if(k==='Q02'){row.querySelector('.fstate').disabled=true;row.querySelector('.fev').disabled=true;row.querySelector('.fjust').disabled=true;window.CEDIAL_ACTORS.bind(row)}if(matrixRules[k]){row.querySelector('.fstate').disabled=true;row.querySelector('.fev').disabled=true;row.querySelector('.fjust').disabled=true;row.querySelectorAll('.matrix-row').forEach(item=>{const choice=item.querySelector('.mval'),evidence=item.querySelector('.mev'),justification=item.querySelector('.mjust'),status=item.querySelector('.matrix-state');choice.addEventListener('change',()=>{const automatic=choice.value==='derivat';evidence.disabled=automatic;justification.disabled=automatic;if(automatic){evidence.value='';justification.value=''}else if(automaticNotes.includes(justification.value.trim()))justification.value='';const base=facts.cribratge_mdr?.valor?.[item.dataset.rule]||{};status.textContent=automatic?(base.estat==='derivat'?(base.valor==='no_aplicable'?'Derivat: no aplicable':base.valor==='aplicable'?'Derivat: aplicable':'Derivat pendent dels fets revisats'):'Derivat a recalcular'):choice.value==='pendent'?'Excepció pendent':choice.value==='contradictori'?'Excepció contradictòria':'Excepció seleccionada: '+choice.value.replaceAll('_',' ')})})}})}
   function capture(){document.querySelectorAll('.fact').forEach(row=>{const k=row.dataset.fact;if(!k)return;facts[k]={...facts[k],valor:readValue(k,row),estat:row.querySelector('.fstate').value,evidencies:row.querySelector('.fev').value.split(',').map(x=>x.trim()).filter(Boolean),justificacio:row.querySelector('.fjust').value.trim()};const match=k==='unitat'?row.querySelector('.identity-match'):null;if(match){facts[k].identitat_m05=match.value===''?null:match.value==='true';if(match.value==='false'&&facts[k].estat==='verificat')facts[k].estat='contradictori'}});return facts}
   const screenStatus=row=>row.estat==='derivat'?(row.valor==='no_aplicable'?'Derivat: no aplicable':row.valor==='aplicable'?'Derivat: aplicable':'Derivat pendent dels fets revisats'):row.estat==='contradictori'?'Contradictòria':row.estat==='verificat'?(row.valor==='aplicable'?'Aplicable':'No aplicable'):'Pendent de revisió';
   // The screening is derived from the reviewed facts: recompute it whenever they change and before every
   // export, keeping only the rows that the reviewer marked as exceptions.
   function refreshScreen(){const fact=facts.cribratge_mdr;if(!fact)return;const rows=plain(fact.valor)?fact.valor:{};const manual=Object.keys(rows).filter(rule=>rows[rule]?.manual_override);const generated=buildM06Cribratge(facts).MDR;for(const rule of manual)if(generated[rule])generated[rule].manual_override=true;facts.cribratge_mdr={...fact,valor:generated};document.querySelectorAll('.fact').forEach(row=>{if(row.dataset.fact!=='cribratge_mdr')return;row.querySelectorAll('.matrix-row').forEach(item=>{const current=generated[item.dataset.rule];if(current&&item.querySelector('.mval').value==='derivat')item.querySelector('.matrix-state').textContent=screenStatus(current)})})}
   // A file that fails half-way must not leave the previous expedient's rows under the new identity.
-  function clearSession(){source=null;facts={};baseline={};setUnit({});$('reviewer').value='';$('reviewDate').value='';$('notes').value='';document.querySelectorAll('.evidence').forEach(x=>x.remove());addEvidence();renderStructuredFacts()}
+  function clearSession(){source=null;facts={};baseline={};evidenceDocuments=new Map();originalEvidenceSource=null;evidenceFilesLoading.clear();setUnit({});$('reviewer').value='';$('reviewDate').value='';$('notes').value='';document.querySelectorAll('.evidence').forEach(x=>x.remove());addEvidence();renderStructuredFacts()}
   function load(v){if(plain(v)&&plain(v.entrada_revisada))v=v.entrada_revisada;if(!plain(v))throw Error('el fitxer no conté un objecte JSON d’un expedient.');try{loadSession(v)}catch(err){clearSession();throw err}}
   function loadSession(v){source=v;baseline={};const wrapped=v.resultat||v.resultat_m05||v.resultat_m06||{};const data=Object.keys(v.fets||v.respostes||v.preguntes_pendents||{}).length?v:wrapped;setUnit(v.unitat||v.identitat||data.unitat||data.identitat||{});if(v.revisio){$('reviewer').value=v.revisio.revisor||'';$('reviewDate').value=v.revisio.data||''}else{$('reviewer').value='';$('reviewDate').value=''}$('notes').value=v.notes||'';$('m06Expedient').value=[v.expedient,v.identitat?.expedient].find(x=>typeof x==='string'&&x.trim())||'';document.querySelectorAll('.evidence').forEach(x=>x.remove());const loadedEvidence=[v.evidencies,data.evidencies].find(Array.isArray);(loadedEvidence||[]).filter(plain).forEach(addEvidence);if(!loadedEvidence)addEvidence();facts={};Object.entries(plain(data.fets)?data.fets:{}).forEach(([raw,f])=>{if(!plain(f))return;const k=qFact[raw]||raw;facts[k]={...(facts[k]||{}),...f,pregunta_id:f.pregunta_id||(/^M\d+-Q\d+$/.test(raw)?raw:undefined)}});const importedScreen=data.cribratge?.MDR||facts.cribratge_mdr?.valor;if(importedScreen&&!facts.cribratge_mdr)facts.cribratge_mdr={valor:importedScreen,estat:'derivat',evidencies:[],justificacio:'Cribratge importat per preservar la traçabilitat.'};Object.entries(plain(v.respostes)?v.respostes:{}).forEach(([q,a])=>{const declaration=a?.declaracio??'';if(q==='M06-Q12'){facts.cribratge_mdr={...(facts.cribratge_mdr||{}),declaracio:declaration};return}const k=qFact[q]||q;if(!facts[k])facts[k]={valor:initialValue(k,declaration),estat:'declarat',evidencies:[],declaracio:declaration,pregunta_id:q,justificacio:'Declaració pendent de contrast documental.',declaracions_peticionari:{[q]:declaration}};else facts[k].declaracions_peticionari={...(facts[k].declaracions_peticionari||{}),[q]:declaration}});const pendingSource=v.preguntes_pendents||data.preguntes_pendents||{};/* Engine results list them as [{fet, pregunta|preguntes, tipus}]; older files as {fet: text}. */const pendingFacts=Array.isArray(pendingSource)?pendingSource.filter(p=>plain(p)&&typeof p.fet==='string'&&p.fet).map(p=>[p.fet,p]):Object.entries(plain(pendingSource)?pendingSource:{});pendingFacts.forEach(([k,p])=>{if(!facts[k])facts[k]={valor:null,estat:'desconegut',evidencies:[],pregunta:typeof p==='string'?p:(p?.pregunta||p?.motiu||(Array.isArray(p?.preguntes)?p.preguntes.join(', '):'')),justificacio:'Pendent de supervisió humana.'}});/* A fact the applicant left unanswered still needs a row: without one the reviewer could never record it. */const seed=k=>{if(!facts[k])facts[k]={valor:null,estat:'desconegut',evidencies:[],justificacio:''}};const fromForm=v.format==='cedial-formulari-preparacio-1.0';if(fromForm||v.schema_version==='2.0')m05ExecutableFacts.forEach(seed);/* M06-Q01: with the identity row, the comparison with M05 recorded there is the engine's «mateixa_unitat». */if(v.schema_version==='M06-2.0')m06MotorFacts.forEach(k=>{if(k!=='mateixa_unitat'||!facts.unitat)seed(k)});/* M06-Q03 and M06-Q37: each optional object of the entry has its own row, taken from the entry when it brings one; the observation written inside the object becomes the review of the row. */if(v.schema_version==='M06-2.0')for(const key of objectFacts.keys)if(!facts[key])facts[key]={valor:v[key]===undefined?null:JSON.parse(JSON.stringify(v[key])),estat:'desconegut',evidencies:[],justificacio:'',pregunta_id:objectFacts.questions[key]};for(const key of objectFacts.keys)if(plain(facts[key]))objectFacts.normalize(key,facts[key]);if(fromForm&&!facts.Q02)facts.Q02={valor:{actors:[],rols:[]},estat:'declarat',declaracio:'',evidencies:[]};if(v.schema_version==='M04-1.0')facts.Q02={valor:{actors:v.actors||[],rols:v.rols||[]},estat:'declarat',declaracio:v.declaracio_Q02||'',evidencies:[]};if(facts.Q02){const f=facts.Q02;if(!f.valor||typeof f.valor!=='object'||Array.isArray(f.valor))f.valor={actors:[],rols:[]}}const priorRows=facts.cribratge_mdr?.valor||{};/* Rows written by the automatic derivation, also its pending and contradictory ones, are not exceptions. */const automaticRow=row=>row?.estat==='derivat'||automaticNotes.includes(row?.justificacio)&&!(row?.evidencies||[]).length&&!row?.revisor&&!row?.data_revisio;/* An exported M06 entry cannot carry «manual_override» (the engine rejects it): there a pending row is recognised as the reviewer's exception because the derivation did not write it. Dropping it would replace «pendent» by a derived value. */const manualOverrides=new Set(Object.entries(priorRows).filter(([,row])=>row?.manual_override||!automaticRow(row)&&['verificat','contradictori','desconegut'].includes(row?.estat)).map(([rule])=>rule));for(const rule of manualOverrides)if(priorRows[rule])priorRows[rule].manual_override=true;const generatedScreen=buildM06Cribratge(facts).MDR;for(const rule of manualOverrides)if(generatedScreen[rule])generatedScreen[rule].manual_override=true;facts.cribratge_mdr={...(facts.cribratge_mdr||{}),valor:generatedScreen,estat:'derivat',evidencies:[],justificacio:'Cribratge automàtic segons P-M06-003; les excepcions han de quedar justificades.'};renderStructuredFacts();capture();baseline=Object.fromEntries(Object.entries(facts).filter(([,f])=>f.revisor||f.data_revisio).map(([k,f])=>[k,signature(f)]));$('status').textContent='Expedient carregat: '+Object.keys(facts).length+' fets detectats. Revisa les dades i exporta quan la supervisió estigui completa.'}
   function declValue(v){if(v==='si')return true;if(v==='no')return false;if(v==='desconegut'||v==='contradictori'||!v)return null;return v}
@@ -328,7 +1762,10 @@
   // reviewer records the structured value.
   function initialValue(k,declaration){const v=declValue(declaration),type=catalog[k]?.tipus;if(type==='objecte')return plain(v)?v:null;if(type==='llista_objectes')return Array.isArray(v)?v:null;if(booleanFacts.has(k)||type==='boolea'||type==='fet_boolea')return typeof v==='boolean'?v:null;if(enumFacts[k]||type==='enum')return (enumFacts[k]||catalog[k]?.opcions||[]).includes(v)?v:null;return v}
   function build(){capture();refreshScreen();const ev=evidenceList();const reviewed=JSON.parse(JSON.stringify(source||{}));reviewed.unitat=Object.fromEntries(names.map(n=>[n,val(n)]));reviewed.evidencies=ev;reviewed.fets={};Object.entries(facts).forEach(([k,f])=>{if(k==='Q02'){const rows=[...(f.valor?.actors||[]),...(f.valor?.rols||[])];f.estat=rows.some(r=>r.revisio?.estat==='contradictori')?'contradictori':rows.length&&f.valor.actors.length&&f.valor.actors.every(a=>f.valor.rols.some(r=>r.actor_id===a.id))&&rows.every(r=>r.revisio?.estat==='verificat')?'verificat':'declarat'}const kept=baseline[k]!==undefined&&baseline[k]===signature(f);const fact={declaracio:f.declaracio===undefined?null:f.declaracio,valor:k==='Q02'||matrixRules[k]||isObjectFact(k)||f.estat!=='desconegut'&&f.estat!=='contradictori'?f.valor:null,estat:f.estat,evidencies:f.evidencies||[],revisor:kept?f.revisor||'':$('reviewer').value.trim(),data_revisio:kept?f.data_revisio||'':$('reviewDate').value,justificacio:f.justificacio||''};if(f.declaracions_peticionari)fact.declaracions_peticionari=f.declaracions_peticionari;if(k==='unitat'&&f.identitat_m05!==undefined)fact.identitat_m05=f.identitat_m05;reviewed.fets[k]=fact});reviewed.revisio={revisor:$('reviewer').value.trim(),data:$('reviewDate').value,estat:Object.values(reviewed.fets).every(f=>f.estat==='verificat'||f.estat==='derivat')?'supervisada':'parcial'};if(source?.schema_version==='M04-1.0'&&reviewed.fets.Q02){reviewed.actors=reviewed.fets.Q02.valor.actors;reviewed.rols=reviewed.fets.Q02.valor.rols}reviewed.notes=$('notes').value;return reviewed}
-  function buildM05(){const reviewed=build();const factsM05={};Object.entries(reviewed.fets||{}).forEach(([k,v])=>{if(m05ExecutableFacts.has(k)){const {declaracio,pregunta_id,declaracions_peticionari,...executable}=v;factsM05[k]=executable}});const fromM05=source?.schema_version==='2.0';const entry={schema_version:'2.0',data_avaluacio:latestDate([reviewed.data_avaluacio,...Object.values(factsM05).filter(f=>f.estat==='verificat').map(f=>f.data_revisio)])||$('reviewDate').value||new Date().toISOString().slice(0,10),unitat:reviewed.unitat||Object.fromEntries(names.map(n=>[n,val(n)])),evidencies:reviewed.evidencies||[],fets:factsM05,context:fromM05&&plain(source.context)?source.context:{}};if(fromM05&&plain(source.qualificacio_previa))entry.qualificacio_previa=source.qualificacio_previa;return entry}
+  // La data d’avaluació no pot precedir cap revisió verificada (el motor ho rebutja): és la de la revisió o, en una
+  // entrada M05 carregada, la seva, avançada fins a la revisió verificada més recent. El context i la
+  // qualificació prèvia d’una entrada M05 carregada es conserven.
+  function buildM05(){const reviewed=build();const factsM05={};Object.entries(reviewed.fets||{}).forEach(([k,v])=>{if(m05ExecutableFacts.has(k)){const {declaracio,pregunta_id,declaracions_peticionari,...executable}=v;factsM05[k]=executable}});const unitat=reviewed.unitat||{};const unitatM05=Object.fromEntries(engineUnitNames.map(key=>[key,String(unitat[key]??'').trim()]));const fromM05=source?.schema_version==='2.0';const base=fromM05?reviewed.data_avaluacio:reviewed.revisio?.data||$('reviewDate').value||reviewed.data_avaluacio;const entry={schema_version:'2.0',data_avaluacio:latestDate([base,...Object.values(factsM05).filter(f=>f.estat==='verificat').map(f=>f.data_revisio)])||$('reviewDate').value||new Date().toISOString().slice(0,10),unitat:unitatM05,evidencies:reviewed.evidencies||[],fets:factsM05,context:fromM05&&plain(source.context)?source.context:{}};if(fromM05&&plain(source.qualificacio_previa))entry.qualificacio_previa=source.qualificacio_previa;return entry}
   function buildM06Entry(source,reviewed,reviewer='',date=''){
     if(source?.schema_version!=='M06-2.0')throw Error('Per exportar M06, munta primer l’entrada a «Entrada M06 a partir de M05» amb l’entrada M05 executada i el seu resultat.json, o carrega una entrada M06-2.0 que ja els incorpori.');
     if(!source.expedient||!source.entrada_m05||!/^[0-9a-f]{64}$/.test(source.resultat_m05_sha256||''))throw Error('L’entrada carregada ha d’incloure expedient, entrada M05 i empremta del resultat M05.');
@@ -343,7 +1780,7 @@
     const filled=row=>{const copy={...row};for(const field of ['revisor','data_revisio','justificacio'])if(typeof copy[field]!=='string'||!copy[field].trim())delete copy[field];return copy};
     const screen=buildM06Cribratge(reviewed.fets,reviewer,date);
     const entry={schema_version:'M06-2.0',expedient:source.expedient,data_avaluacio:evaluationDate,
-      unitat:reviewed.unitat,entrada_m05:source.entrada_m05,resultat_m05_sha256:source.resultat_m05_sha256,
+      unitat:engineUnit(reviewed.unitat),entrada_m05:source.entrada_m05,resultat_m05_sha256:source.resultat_m05_sha256,
       evidencies:reviewed.evidencies,fets:{},
       cribratge:Object.fromEntries(Object.entries(screen).map(([regime,rows])=>[regime,Object.fromEntries(Object.entries(rows).map(([rule,row])=>[rule,filled(row)]))]))};
     for(const [key,fact] of Object.entries(reviewed.fets)){
@@ -377,6 +1814,7 @@
       if(match===null&&identity.estat==='verificat')throw Error('M06-Q01 (unitat): tria «Coincident» o «Discrepància» a la comparació amb M05 abans de donar-la per verificada.');
       entry.fets.mateixa_unitat=filled({valor:stated?match:null,estat:stated&&match===null?'desconegut':identity.estat,evidencies:identity.evidencies||[],revisor:identity.revisor,data_revisio:identity.data_revisio,justificacio:identity.justificacio});
     }
+    delete entry.documents_evidencies;
     return entry;
   }
   function buildM06(){return buildM06Entry(source,build(),$('reviewer').value.trim(),$('reviewDate').value)}
@@ -386,11 +1824,11 @@
   function attachM05(entryText,resultText,expedient){
     const {camps,resultats}=window.CEDIAL_ANTECEDENTS.fields('M06',{M05:{entrada:entryText,resultat:resultText}});
     const m05=camps.entrada_m05,unit=m05.unitat;
-    if(m05.schema_version!=='2.0'||!plain(unit)||names.some(n=>typeof unit[n]!=='string'||!unit[n].trim())||!/^\d{4}-\d{2}-\d{2}$/.test(m05.data_avaluacio||''))throw Error('El fitxer de l’entrada no és una entrada M05 (esquema 2.0) amb la identitat de la unitat i la data d’avaluació.');
+    if(m05.schema_version!=='2.0'||!plain(unit)||engineUnitNames.some(n=>typeof unit[n]!=='string'||!unit[n].trim())||!/^\d{4}-\d{2}-\d{2}$/.test(m05.data_avaluacio||''))throw Error('El fitxer de l’entrada no és una entrada M05 (esquema 2.0) amb la identitat de la unitat i la data d’avaluació.');
     const id=String(expedient??'').trim();
     if(!id)throw Error('Indica l’identificador de l’expedient: l’entrada M05 no el porta i M06 l’exigeix.');
     // A session about the same unit keeps its reviewed facts and the applicant's declarations; any other is replaced.
-    const kept=Boolean(source)&&names.every(n=>val(n)===unit[n]),replaced=Boolean(source)&&!kept;
+    const kept=Boolean(source)&&engineUnitNames.every(n=>val(n)===unit[n]),replaced=Boolean(source)&&!kept;
     const record=kept?build():{revisio:{revisor:$('reviewer').value.trim(),data:$('reviewDate').value},notes:replaced?'':$('notes').value};
     const evidences=kept?[...record.evidencies]:[],known=new Set(evidences.map(e=>e.id));
     for(const e of Array.isArray(m05.evidencies)?m05.evidencies:[])if(plain(e)&&!known.has(e.id))evidences.push({...e});
@@ -406,14 +1844,20 @@
   $('attachM05').onclick=async()=>{const note=$('antecedentStatus');try{const entry=$('m05Entry').files?.[0],result=$('m05Result').files?.[0];if(!entry||!result)throw Error('tria els dos fitxers: l’entrada M05 que s’ha executat i el resultat.json que el motor n’ha escrit.');note.textContent=attachM05(await readText(entry),await readText(result),$('m06Expedient').value);note.className='success fingerprint'}catch(err){note.className='notice fingerprint';note.textContent='No s’ha muntat l’entrada M06: '+err.message}};
   $('file').onchange=e=>{const file=e.target.files[0];if(!file){$('status').textContent='No s’ha seleccionat cap fitxer.';return}const r=new FileReader();r.onload=()=>{try{const parsed=JSON.parse(r.result);load(parsed);$('status').textContent='Fitxer carregat: '+file.name+' · '+Object.keys(facts).length+' fets detectats.'}catch(err){$('status').textContent='Error llegint '+file.name+': '+err.message}};r.onerror=()=>{$('status').textContent='No s’ha pogut llegir '+file.name};r.readAsText(file);e.target.value=''};
   $('addEvidence').onclick=()=>addEvidence();
-  $('save').onclick=()=>{download({tipus:'registre-supervisio-cedial-1.0',font:source,entrada_revisada:build()},'registre-supervisio.json');$('out').textContent='Registre de supervisió desat: conserva l’original carregat i l’estat actual de la revisió.'};
-  function exportReviewed(m05=false){try{if(!source)throw Error('Primer has de carregar un JSON.');const out=build();const errors=validateReviewed(m05?{...out,fets:Object.fromEntries(Object.entries(out.fets).filter(([k])=>m05ExecutableFacts.has(k)))}:out);if(errors.length)throw Error(errors.join(' · '));const entry=m05?buildM05():out;download(entry,(out.unitat?.id||'expedient')+(m05?'-M05-entrada.json':'-entrada-revisada.json'));$('out').textContent='Exportat. Els fets declarats o desconeguts continuen pendents de verificació; les entrades del motor requereixen els antecedents de cada mòdul.'+(m05&&source.data_avaluacio&&entry.data_avaluacio!==source.data_avaluacio?' La data d’avaluació passa a ser '+entry.data_avaluacio+': hi ha revisions posteriors a la del fitxer carregat ('+source.data_avaluacio+').':'');}catch(err){$('out').textContent='No es pot exportar: '+err.message;}}
+  $('save').onclick=()=>{download({tipus:'registre-supervisio-cedial-1.0',font:originalEvidenceSource||source,entrada_revisada:build()},'registre-supervisio.json');$('out').textContent='Registre de supervisió desat: conserva l’original carregat i l’estat actual de la revisió.'};
+  function showExportFeedback(message,tone='success'){const feedback=$('export-feedback');feedback.textContent=message;feedback.className='export-feedback '+tone;feedback.hidden=false;$('status').textContent=message}
+  function normaliseM05Entry(entry){const normalised=JSON.parse(JSON.stringify(entry)),evidenceIds=new Set((normalised.evidencies||[]).map(item=>item.id)),downgraded=[];for(const [factId,fact] of Object.entries(normalised.fets||{})){const complete=fact.valor!==null&&fact.valor!==undefined&&fact.evidencies?.length&&fact.evidencies.every(id=>evidenceIds.has(id))&&String(fact.revisor||'').trim()&&String(fact.justificacio||'').trim()&&/^\d{4}-\d{2}-\d{2}$/.test(fact.data_revisio||'')&&fact.data_revisio<=normalised.data_avaluacio;if(fact.estat==='verificat'&&!complete){fact.estat='declarat';downgraded.push(factId)}}if(downgraded.length)normalised.context={...(normalised.context||{}),notes:'Fets exportats com a declarats perquè la revisió no incorpora encara tota la traçabilitat requerida: '+downgraded.join(', ')+'.'};return {entry:normalised,downgraded}}
+  function validateM05Entry(entry){const errors=[],evidenceIds=new Set();if(!/^\d{4}-\d{2}-\d{2}$/.test(entry.data_avaluacio||''))errors.push('informa una data de revisió vàlida');const labels={id:'identificador de l’expedient',solucio:'solució',versio:'versió',funcio:'funció',finalitat:'finalitat',context_us:'context d’ús'};for(const [field,label] of Object.entries(labels))if(!String(entry.unitat?.[field]??'').trim())errors.push('falta '+label);for(const evidence of entry.evidencies||[]){if(!evidence.id||!evidence.referencia||!evidence.localitzador||evidenceIds.has(evidence.id))errors.push('evidència incompleta o duplicada: '+(evidence.id||'sense ID'));evidenceIds.add(evidence.id)}for(const [factId,fact] of Object.entries(entry.fets||{})){if(!['verificat','declarat','desconegut','contradictori'].includes(fact.estat)){errors.push(factId+': estat invàlid');continue}if((fact.evidencies||[]).some(id=>!evidenceIds.has(id)))errors.push(factId+': evidència absent o inexistent');if(fact.estat==='verificat'&&(fact.valor===null||fact.valor===undefined||!fact.evidencies?.length||!String(fact.revisor||'').trim()||!String(fact.justificacio||'').trim()||!/^\d{4}-\d{2}-\d{2}$/.test(fact.data_revisio||'')||fact.data_revisio>entry.data_avaluacio))errors.push(factId+': revisió verificada incompleta')}return errors}
+  // Una sola entrada M05: la que descarrega el botó és la que el lloc avalua (quan avalua M05).
+  function exportableM05(){const prepared=normaliseM05Entry(buildM05());const errors=validateM05Entry(prepared.entry);if(errors.length)throw Error(errors.join(' · '));return prepared}
+  function exportReviewed(m05=false){try{if(!source)throw Error('Primer has de carregar un JSON.');const out=build();let prepared;if(m05)prepared=exportableM05();else{const errors=validateReviewed(out);if(errors.length)throw Error(errors.join(' · '));prepared={entry:out,downgraded:[]}}const entry=prepared.entry;const filename=(out.unitat?.id||'expedient')+(m05?'-M05-entrada.json':'-entrada-revisada.json');download(entry,filename);const suffix=m05&&prepared.downgraded.length?` ${prepared.downgraded.length} fet(s) es conserven com a declarats.`:'';const moved=m05&&source.data_avaluacio&&entry.data_avaluacio!==source.data_avaluacio?' La data d’avaluació passa a ser '+entry.data_avaluacio+': hi ha revisions posteriors a la del fitxer carregat ('+source.data_avaluacio+').':'';const message=m05?`Entrada M05 exportada: ${filename}.${suffix}${moved}`:(isCommercial(source)?'Expedient de software comercialitzat o codi obert exportat.':'Fets revisats exportats.');showExportFeedback(message,m05&&prepared.downgraded.length?'warning':'success');$('out').textContent=message;return {entry,filename,downgraded:prepared.downgraded}}catch(err){const message='No es pot exportar: '+err.message;showExportFeedback(message,'error');$('out').textContent=message;return null}}
   // The M05 engine reads the device facts only on some routes, and they have no truthful value for
   // standalone software; the previous qualification is not part of this export. Requiring them always
   // would force the reviewer to invent a device. The engine remains the authority on what is missing.
   function m05RequiredFacts(){const verified=k=>facts[k]?.estat==='verificat'?facts[k].valor:undefined;const own=verified('finalitat_medica_propia'),control=verified('control_dispositiu')===true,device=control||verified('accessori')===true;const conditional={regim_dispositiu:own===false&&device,relacio_dispositiu:own===false&&device,regim_combinacio_clar:own===true&&control,previ_comparable:false};return [...m05ExecutableFacts].filter(k=>conditional[k]!==false)}
-  function missingM05ExportFields(){capture();const missing=[];const required=m05RequiredFacts();const namesFor={unitat_delimitada:'Unitat delimitada',finalitat_coherent:'Finalitat coherent',es_software:'És software',cas_especial:'Cas especial',finalitat_medica_propia:'Finalitat mèdica pròpia',accessori:'Accessori',control_dispositiu:'Control del dispositiu',regim_dispositiu:'Règim del dispositiu',relacio_dispositiu:'Relació amb el dispositiu',regim_combinacio_clar:'Combinació clara',accio_mes_enlla:'Acció més enllà de gestió elemental',benefici_individual:'Benefici individual',finalitat_mdr:'Finalitat MDR',previ_comparable:'Classificació prèvia comparable'};for(const k of required){const f=facts[k];const label=namesFor[k]||k;if(!f){missing.push(`${k}: falta informar el fet`);continue}if(f.estat!=='verificat'){missing.push(`${k} (${label}): l’estat ha de ser «verificat»`);continue}if(f.valor===null||f.valor===undefined||f.valor==='')missing.push(`${k} (${label}): falta el valor estructurat`);if(!f.evidencies?.length)missing.push(`${k} (${label}): falta almenys una evidència`);if(!f.justificacio?.trim())missing.push(`${k} (${label}): falta la justificació`);if(!f.revisor?.trim()&&!$('reviewer').value.trim())missing.push(`${k} (${label}): falta el revisor`);if(!f.data_revisio&&!$('reviewDate').value)missing.push(`${k} (${label}): falta la data de revisió`)}return missing}
-  function exportM05WithChecklist(){try{if(!source)throw Error('Primer has de carregar un JSON.');const missing=missingM05ExportFields();if(missing.length){$('out').innerHTML='<strong>No es pot habilitar l’exportació M05. Falta completar:</strong><ul>'+missing.map(x=>`<li>${html(x)}</li>`).join('')+'</ul>';return}exportReviewed(true)}catch(err){$('out').textContent='No es pot exportar M05: '+err.message}}
+  function pendingM05ExportFields(){capture();const missing=[];const reviewer=$('reviewer').value.trim(),reviewDate=$('reviewDate').value;const required=m05RequiredFacts();const namesFor={unitat_delimitada:'Unitat delimitada',finalitat_coherent:'Finalitat coherent',es_software:'És software',cas_especial:'Cas especial',finalitat_medica_propia:'Finalitat mèdica pròpia',accessori:'Accessori',control_dispositiu:'Control del dispositiu',regim_dispositiu:'Règim del dispositiu',relacio_dispositiu:'Relació amb el dispositiu',regim_combinacio_clar:'Combinació clara',accio_mes_enlla:'Acció més enllà de gestió elemental',benefici_individual:'Benefici individual',finalitat_mdr:'Finalitat MDR',previ_comparable:'Classificació prèvia comparable'};if(!reviewer)missing.push('Falta informar el revisor.');if(!/^\d{4}-\d{2}-\d{2}$/.test(reviewDate))missing.push('Falta informar una data de revisió vàlida.');for(const k of required){const f=facts[k];const label=namesFor[k]||k;if(!f){missing.push(`${k}: falta informar el fet`);continue}if(f.estat!=='verificat'){missing.push(`${k} (${label}): encara no està verificat`);continue}if(f.valor===null||f.valor===undefined||f.valor==='')missing.push(`${k} (${label}): falta el valor estructurat`);if(!f.evidencies?.length)missing.push(`${k} (${label}): falta almenys una evidència`);if(!f.justificacio?.trim())missing.push(`${k} (${label}): falta la justificació`)}return missing}
+  function showM05Checklist(missing,filename,downgraded=[]){const declared=downgraded.length?` ${downgraded.length} fet(s) s’han exportat com a declarats.`:'';const message=`Entrada M05 exportada: ${filename}. Queden ${missing.length} element(s) pendents de verificació.${declared}`;showExportFeedback(message,'warning');$('out').innerHTML='<strong>'+html(message)+'</strong><p>El motor conservarà aquests pendents en l’avaluació; completa’ls abans d’utilitzar el resultat com a conclusió.</p><ul>'+missing.map(x=>`<li>${html(x)}</li>`).join('')+'</ul>';$('out').scrollIntoView({behavior:'smooth',block:'start'})}
+  function exportM05WithChecklist(){try{if(!source)throw Error('Primer has de carregar un JSON.');const missing=pendingM05ExportFields();const exported=exportReviewed(true);if(exported&&missing.length)showM05Checklist(missing,exported.filename,exported.downgraded)}catch(err){const message='No es pot exportar M05: '+err.message;showExportFeedback(message,'error');$('out').textContent=message;$('out').scrollIntoView({behavior:'smooth',block:'start'})}}
   $('export').onclick=()=>exportReviewed();
   $('exportM05').onclick=exportM05WithChecklist;
   $('exportM06').onclick=()=>{try{const entry=buildM06();download(entry,entry.expedient+'-M06-entrada.json');$('out').textContent='Entrada M06 exportada amb les 22 regles MDR (24 criteris de motor) i el cribratge Q12 revisat.'}catch(err){$('out').textContent='No es pot exportar M06: '+err.message}};
@@ -421,6 +1865,12 @@
   function validateReviewed(out){
     const errors=[],ids=new Set();
     for(const e of out.evidencies||[]){if(!e.id||!e.referencia||!e.localitzador||ids.has(e.id))errors.push('Evidència incompleta o duplicada: '+(e.id||'sense ID'));ids.add(e.id)}
+    if(isCommercial(out)){
+      const complete=Object.values(out.revisio_comercial?.entrades||{}).filter(entry=>entry?.estat==='complet');
+      if(complete.length&&(!out.revisio?.revisor?.trim()||!/^\d{4}-\d{2}-\d{2}$/.test(out.revisio?.data||'')||
+          complete.some(entry=>!entry.revisor?.trim()||!/^\d{4}-\d{2}-\d{2}$/.test(entry.data_revisio||''))))
+        errors.push('Per exportar una revisió comercial completa, informa el revisor i la data de revisió.');
+    }
     function check(k,f,type,options){
       if(!['verificat','declarat','desconegut','contradictori'].includes(f.estat))errors.push(k+': estat invàlid');
       if((f.evidencies||[]).some(id=>!ids.has(id)))errors.push(k+': evidència inexistent');
@@ -455,7 +1905,7 @@
     }
     return errors;
   }
-  function download(v,name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(v,null,2)],{type:'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)}
+  function download(v,name){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(v,null,2)],{type:'application/json'}));a.href=url;a.download=name;a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);return name}
   const renderStructuredFactsBase=renderStructuredFacts;
   renderStructuredFacts=function(){
     renderStructuredFactsBase();
@@ -470,9 +1920,114 @@
       row.insertBefore(note,row.querySelector('.grid'));
     });
   };
-  window.CEDIAL_REVISOR_CONTRACT={questionToFact:qFact,questionText,questionFields,m06Questions,m08Questions,inHouseQuestions,matrixRules,matrixGroups,guidanceFor,guidanceControl,load,build,buildM05,buildM06,buildM06Entry,buildM06Cribratge,attachM05,buildM04:()=>window.CEDIAL_ACTORS.buildM04(build()),validateReviewed,m05RequiredFacts,missingM05ExportFields,snapshot:()=>facts};
+  const loadGeneral=load;
+  const loadReview=function(value){
+    if(!value||typeof value!=='object'||Array.isArray(value))throw Error('El fitxer ha de contenir un expedient JSON.');
+    const incoming=value.entrada_revisada||value;
+    if(!incoming||typeof incoming!=='object'||Array.isArray(incoming))throw Error('L’entrada revisada ha de ser un objecte JSON.');
+    const entry=prepareEvidenceEntry(incoming);
+    originalEvidenceSource=JSON.parse(JSON.stringify(value.font||incoming));
+    evidenceDocuments=new Map(Object.entries(entry.documents_evidencies||{}));
+    evidenceFilesLoading.clear();
+    if(!isCommercial(entry)){
+      loadGeneral(entry);
+      renderReviewContext(entry);
+      updateReviewRoute(false);
+      return;
+    }
+    source=JSON.parse(JSON.stringify(entry));
+    facts={};
+    const identity=source.unitat||source.identitat||{};
+    setUnit({...identity,id:identity.id||source.identitat?.expedient||source.expedient||''});
+    $('reviewer').value=source.revisio?.revisor||'';
+    $('reviewDate').value=source.revisio?.data||'';
+    $('notes').value=source.notes||'';
+    document.querySelectorAll('.evidence').forEach(row=>row.remove());
+    (source.evidencies||[]).forEach(addEvidence);
+    if(!source.evidencies?.length)addEvidence();
+    $('facts').innerHTML='';
+    $('factCount').textContent='0 carregats';
+    renderReviewContext(source);
+    renderCommercialSummary(source);
+    renderCommercialAssessment(source);
+    renderCommercialRoleAssignment(source);
+    updateReviewRoute(true);
+    $('status').textContent='Expedient carregat · Software comercialitzat o codi obert.';
+  };
+  // Un fitxer que falla a mig camí no deixa la revisió anterior sota la identitat nova (ni a la ruta comercial).
+  // El que no és un objecte JSON es rebutja abans de tocar la sessió.
+  load=function(value){if(!plain(value))throw Error('El fitxer ha de contenir un expedient JSON.');if(!plain(value.entrada_revisada||value))throw Error('L’entrada revisada ha de ser un objecte JSON.');try{loadReview(value)}catch(error){clearSession();renderReviewContext({});updateReviewRoute(false);throw error}};
+  const buildGeneral=build;
+  build=function(){
+    let reviewed;
+    if(!isCommercial(source))reviewed=buildGeneral();
+    else{
+      reviewed=JSON.parse(JSON.stringify(source));
+      reviewed.unitat={...(source.unitat||{}),...Object.fromEntries(names.map(name=>[name,val(name)]))};
+      reviewed.ruta_revisio={...(source.ruta_revisio||{}),id:commercialRoute,versio:'1.0'};
+      const commercialEntries=JSON.parse(JSON.stringify(source.revisio_comercial?.entrades||{}));
+      const documentReviews=commercialAssessmentValues();
+      if(documentReviews.declaration)commercialEntries.validacio_declaracio_conformitat=documentReviews.declaration;
+      else delete commercialEntries.validacio_declaracio_conformitat;
+      if(documentReviews.certificate)commercialEntries.validacio_certificat_ce_organisme_notificat=documentReviews.certificate;
+      else delete commercialEntries.validacio_certificat_ce_organisme_notificat;
+      if(documentReviews.instructions)commercialEntries.validacio_instruccions_us=documentReviews.instructions;
+      else delete commercialEntries.validacio_instruccions_us;
+      if(documentReviews.registry)commercialEntries.validacio_registre_ia_alt_risc=documentReviews.registry;
+      else delete commercialEntries.validacio_registre_ia_alt_risc;
+      if(documentReviews.hospitalUse)commercialEntries.validacio_adequacio_us_hospitalari=documentReviews.hospitalUse;
+      else delete commercialEntries.validacio_adequacio_us_hospitalari;
+      if(documentReviews.mdrIvdrExclusion)commercialEntries.validacio_exclusio_mdr_ivdr=documentReviews.mdrIvdrExclusion;
+      else delete commercialEntries.validacio_exclusio_mdr_ivdr;
+      if(documentReviews.annexIIIExclusion)commercialEntries.validacio_exclusio_annex_iii=documentReviews.annexIIIExclusion;
+      else delete commercialEntries.validacio_exclusio_annex_iii;
+      if(documentReviews.selfClassification)commercialEntries.validacio_classificacio_sense_organisme_notificat=documentReviews.selfClassification;
+      else delete commercialEntries.validacio_classificacio_sense_organisme_notificat;
+      if(documentReviews.thirdPartyConformity)commercialEntries.validacio_avaluacio_conformitat_tercer_annex_i=documentReviews.thirdPartyConformity;
+      else delete commercialEntries.validacio_avaluacio_conformitat_tercer_annex_i;
+      if(documentReviews.aiRegulatoryClassification)commercialEntries.classificacio_via_reguladora_ia=documentReviews.aiRegulatoryClassification;
+      else delete commercialEntries.classificacio_via_reguladora_ia;
+      if(documentReviews.eudamedProduct)commercialEntries.informacio_eudamed_producte=documentReviews.eudamedProduct;
+      else delete commercialEntries.informacio_eudamed_producte;
+      const aiActors=commercialAiActorsValue();
+      reviewed.revisio_comercial={...(source.revisio_comercial||{}),versio:'1.0',cas:commercialReviewCase(source),entrades:commercialEntries};
+      delete reviewed.revisio_comercial.assignacio_actors_rols_ia;
+      if(aiActors.length)reviewed.revisio_comercial.actors_ia={versio:'2.2',actors:aiActors};
+      else delete reviewed.revisio_comercial.actors_ia;
+      reviewed.evidencies=evidenceList();
+      reviewed.revisio={...(source.revisio||{}),revisor:$('reviewer').value.trim(),data:$('reviewDate').value,
+        estat:Object.keys(reviewed.revisio_comercial.entrades).length?'parcial':'pendent'};
+      reviewed.notes=$('notes').value;
+    }
+    if(evidenceDocuments.size||Object.hasOwn(source||{},'documents_evidencies'))reviewed.documents_evidencies=JSON.parse(JSON.stringify(Object.fromEntries(evidenceDocuments)));
+    return reviewed;
+  };
+  const buildGeneralM05=buildM05,buildGeneralM06=buildM06;
+  buildM05=function(){requireGeneralRoute();return buildGeneralM05()};
+  buildM06=function(){requireGeneralRoute();return buildGeneralM06()};
+  for(const id of ['exportM05','exportM06','exportM04']){
+    const generalExport=$(id).onclick;
+    $(id).onclick=()=>{
+      try{requireGeneralRoute();generalExport()}
+      catch(error){$('out').textContent=error.message}
+    };
+  }
+  for(const id of ['save','export','exportM05','exportM06','exportM04']){
+    const handler=$(id).onclick;
+    $(id).onclick=()=>{
+      if(evidenceFilesLoading.size){$('status').textContent='Espera que acabi de carregar el document abans de desar o exportar.';return;}
+      handler();
+    };
+  }
+  $('exportM05').onclick=()=>{
+    if(evidenceFilesLoading.size){showExportFeedback('Espera que acabi de carregar el document abans d’exportar M05.','warning');return;}
+    try{requireGeneralRoute();exportM05WithChecklist()}
+    catch(error){const message='No es pot exportar M05: '+error.message;showExportFeedback(message,'error');$('out').textContent=message;}
+  };
+  window.CEDIAL_REVISOR_CONTRACT={questionToFact:qFact,questionText,questionFields,m06Questions,m08Questions,inHouseQuestions,matrixRules,matrixGroups,guidanceFor,guidanceControl,isCommercial,commercialReviewCase,loaded:()=>Boolean(source),load,build,buildM05,buildM06,buildM06Entry,buildM06Cribratge,attachM05,buildM04:()=>{requireGeneralRoute();return window.CEDIAL_ACTORS.buildM04(build())},prepareEvidenceEntry,validateReviewed,m05RequiredFacts,missingM05ExportFields:pendingM05ExportFields,pendingM05ExportFields,exportableM05,snapshot:()=>facts};
   addEvidence();
 })();
 </script>
 <script src="identitat-m06.js"></script>
+<script src="esborrany-sessio.js"></script>
 </body></html>

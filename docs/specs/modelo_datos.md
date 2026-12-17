@@ -37,7 +37,7 @@ Un solo expediente, compartido: el contenido de la carpeta de datos (`portal/ser
 | `revisio/` | `revisio.json` | El revisor |
 | `M00/` … `M18/` (19 carpetas) | `entrada.json`, `resultat.json`, `informe.md`, `resum.txt` | El revisor (M04–M06) y la página del expediente (el resto) |
 
-Fuente: `portal/serveix.py:109-115` (`MODULS`, `CARPETES = {`). Son 21 carpetas y, como máximo, 79 ficheros.
+Fuente: `portal/serveix.py:115-123` (`MODULS`, `CARPETES = {`). Son 22 carpetas y, como máximo, 87 ficheros: los cuatro de cada módulo y, en `M19/`, cuatro más (`dictamen.md`, `orientacio.md`, `dictamen-signat.md` y `signatura.json`; ADR-012).
 
 | Restricción | Valor | Dónde se impone |
 |---|---|---|

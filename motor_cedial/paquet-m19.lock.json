@@ -1,0 +1,19 @@
+{
+  "modul": "M19",
+  "versio": "1.0.13",
+  "estat": "esborrany_pendent_aprovacio_institucional",
+  "fitxers": [
+    {
+      "ruta": "disseny/M19-revisio-comercial-ia/taules-decisio.json",
+      "sha256": "4da17046a8a1a9bb586995a312dcb0d825b96af603c563b8f43d256613827df1"
+    },
+    {
+      "ruta": "motor_cedial/contracte-m19.md",
+      "sha256": "f5a57067c00fbfffbdc663652620aeeaf45f44c44616f04059cec5ecdad0f1b4"
+    },
+    {
+      "ruta": "disseny/decisions/P-M19-001-revisio-comercial-ia.md",
+      "sha256": "fc7eb5e1fe556deae16acdd380a9498230d93284d46c018e16ab4b4dcd5ba599"
+    }
+  ]
+}

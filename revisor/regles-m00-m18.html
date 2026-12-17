@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Revisor de regles CEDIAL · M00–M18</title>
+  <style>
+    :root { --ink:#18324f; --muted:#5f7189; --brand:#365a82; --brand-dark:#244564; --line:#c9d8e8; --page:#f2f6fb; --panel:#fff; --pale:#eef5fc; --cyan:#49c6d1; --green:#4cbf67; --yellow:#ffbd32; --yellow-pale:#fff7df; --red:#b83737; --shadow:0 2px 12px rgba(26,53,82,.08); }
+    * { box-sizing:border-box; } body { margin:0; color:var(--ink); background:var(--page); font:16px/1.48 Arial,Helvetica,sans-serif; }
+    header { background:var(--brand); border-bottom:4px solid var(--green); color:#fff; padding:2.2rem max(1.2rem,calc((100% - 1160px)/2)); }
+    h1,h2,h3,p { margin-top:0; } h1 { margin-bottom:.45rem; font-size:2rem; } h2 { color:#2e68aa; font-size:1.3rem; } h3 { font-size:1rem; }
+    a { color:#155eaa; } code { overflow-wrap:anywhere; } main { width:min(1160px,calc(100% - 2rem)); margin:1.35rem auto 3rem; }
+    .subtitle { max-width:800px; margin-bottom:0; color:#e7eef7; }.card,.notice { border:1px solid var(--line); border-radius:8px; background:var(--panel); box-shadow:var(--shadow); }
+    .notice { margin-bottom:1rem; padding:.85rem 1rem; border-left:4px solid var(--yellow); background:var(--yellow-pale); color:#5b4513; }.notice strong { color:#4a390d; }
+    .section-title { display:flex; gap:.65rem; align-items:center; margin:1.35rem 0 .7rem; }.section-title::before { content:""; height:1.7rem; width:4px; background:var(--cyan); }.section-title h2 { margin:0; }
+    .small { color:var(--muted); font-size:.9rem; }.layout { display:grid; grid-template-columns:235px minmax(0,1fr); gap:1rem; }.module-nav { padding:.75rem; align-self:start; position:sticky; top:.7rem; }.module-nav h2 { margin:.15rem .25rem .6rem; font-size:1rem; color:var(--brand-dark); }
+    .module-nav button { width:100%; margin:.15rem 0; padding:.55rem .65rem; border:1px solid transparent; border-radius:5px; background:transparent; color:var(--ink); font:inherit; text-align:left; cursor:pointer; }.module-nav button:hover { background:#edf5fc; }.module-nav button[aria-current="true"] { border-color:#75a9df; background:#e6f1fc; color:#174f85; font-weight:700; }
+    .module-nav .id { display:inline-block; min-width:3.2rem; font-weight:700; }.module-nav .dot { display:inline-block; width:.5rem; height:.5rem; margin-right:.3rem; border-radius:50%; background:#a7b4c3; }.module-nav .dot.has-table { background:#49ae63; }.module-nav .dot.no-table { background:#dca42a; }
+    .card { padding:1rem; }.heading { display:flex; align-items:flex-start; justify-content:space-between; gap:.7rem; }.heading h2 { margin:0; }.badge { flex:0 0 auto; padding:.23rem .55rem; border-radius:999px; background:#e9eef4; color:#42546a; font-size:.83rem; font-weight:700; }.badge.draft { background:#fff0c4; color:#74550a; }.badge.unknown { background:#e8eef5; color:#556579; }
+    .summary-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:.65rem; margin-top:.8rem; }.summary-grid div { padding:.65rem .75rem; border:1px solid var(--line); border-radius:6px; background:#f8fbfe; }.summary-grid span,.field label,.review label { display:block; color:var(--muted); font-size:.82rem; font-weight:700; }.summary-grid strong { display:block; margin-top:.12rem; }
+    .review-grid { display:grid; grid-template-columns:1fr 1fr; gap:.75rem; }.field input,.field select,.field textarea,.review select,.review textarea { width:100%; margin-top:.25rem; padding:.52rem .62rem; border:1px solid #82afe4; border-radius:5px; color:var(--ink); background:#fff; font:inherit; }.field textarea,.review textarea { min-height:4.7rem; resize:vertical; }
+    button,.button { display:inline-flex; align-items:center; justify-content:center; min-height:2.4rem; padding:.48rem .78rem; border:1px solid #2864a6; border-radius:5px; background:#fff; color:var(--brand-dark); font:inherit; font-weight:700; text-decoration:none; cursor:pointer; }button:hover,.button:hover { background:#edf5fc; }button.primary { background:var(--brand); border-color:var(--brand); color:#fff; }.actions { display:flex; flex-wrap:wrap; gap:.6rem; margin-top:.8rem; }.hidden { display:none; }
+    .rules { display:grid; gap:.75rem; }.rule { overflow:hidden; border:1px solid var(--line); border-radius:8px; background:#fff; }.rule summary { display:flex; align-items:center; gap:.65rem; padding:.78rem .9rem; cursor:pointer; list-style:none; }.rule summary::-webkit-details-marker { display:none; }.rule summary::before { content:"▸"; color:#2864a6; }.rule[open] summary::before { content:"▾"; }.rule-id { color:var(--brand-dark); font-weight:700; }.rule-label { flex:1; }.rule-body { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(260px,.85fr); gap:1rem; padding:1rem; border-top:1px solid var(--line); background:#fcfdff; }.rule-body h3 { margin-bottom:.28rem; }.rule-body p { margin-bottom:.8rem; }.metadata { display:grid; grid-template-columns:max-content 1fr; gap:.35rem .7rem; margin:0; font-size:.92rem; }.metadata dt { font-weight:700; }.metadata dd { margin:0; overflow-wrap:anywhere; }.review { padding:.8rem; border-radius:6px; background:var(--pale); }.review textarea { min-height:5.5rem; }
+    .empty { padding:1rem; border-left:4px solid var(--yellow); background:var(--yellow-pale); color:#5b4513; }.secondary { display:grid; grid-template-columns:repeat(3,1fr); gap:.65rem; }.secondary article { padding:.75rem; border:1px solid var(--line); border-top:3px solid var(--cyan); border-radius:7px; background:#fff; }.secondary p { margin:.35rem 0 0; font-size:.92rem; }.footer { margin-top:1.5rem; color:var(--muted); font-size:.87rem; }
+    @media (max-width:850px) { header { padding:1.5rem 1rem; } main { width:min(100% - 1rem,1160px); margin-top:.75rem; } .layout,.rule-body { grid-template-columns:1fr; }.module-nav { position:static; }.module-nav nav { display:grid; grid-template-columns:repeat(3,1fr); gap:.15rem; }.summary-grid,.secondary { grid-template-columns:1fr; }.review-grid { grid-template-columns:1fr; } }
+    @media (max-width:520px) { h1 { font-size:1.55rem; }.module-nav nav { grid-template-columns:repeat(2,1fr); }.module-nav button { font-size:.9rem; }.heading { display:block; }.badge { display:inline-block; margin-top:.5rem; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Revisor de regles CEDIAL</h1>
+    <p class="subtitle">Consulta i revisió jurídica/institucional de les taules de decisió i criteris versionats dels mòduls M00–M18. No executa el motor ni aprova les regles.</p>
+  </header>
+  <main>
+    <aside class="notice"><strong>Distinció necessària:</strong> una taula de decisió, un criteri intern o una font de treball no equivalen a una regla aprovada. Aquest revisor conserva la traça de la valoració; l'aprovació requereix el procediment institucional corresponent.</aside>
+    <div class="layout">
+      <aside class="card module-nav"><h2>Mòdul a revisar</h2><nav id="module-nav" aria-label="Mòduls M00 a M18"></nav></aside>
+      <div>
+        <section class="card" aria-labelledby="module-title">
+          <div class="heading"><div><h2 id="module-title">Carregant mòdul…</h2><p id="module-description" class="small"></p></div><span id="module-status" class="badge unknown">—</span></div>
+          <div id="module-summary" class="summary-grid"></div>
+          <p id="module-note" class="small"></p>
+        </section>
+        <section class="card" style="margin-top:1rem" aria-labelledby="review-title">
+          <div class="heading"><h2 id="review-title">Registre de revisió del mòdul</h2><span id="review-status" class="badge unknown">Pendent</span></div>
+          <div class="review-grid">
+            <div class="field"><label for="reviewer">Persona revisora</label><input id="reviewer" autocomplete="name" placeholder="Nom i cognoms"></div>
+            <div class="field"><label for="review-date">Data de revisió</label><input id="review-date" type="date"></div>
+            <div class="field"><label for="overall-status">Conclusió global</label><select id="overall-status"><option value="pendent">Pendent</option><option value="validada">Validada</option><option value="observacions">Validada amb observacions</option><option value="no_validada">No validada</option></select></div>
+            <div class="field"><label for="approval-ref">Referència d'aprovació</label><input id="approval-ref" placeholder="Acord, acta o referència interna"></div>
+          </div>
+          <div class="actions"><button id="download" class="primary" type="button">Exporta registre de revisió</button><label class="button" for="upload">Importa registre</label><input id="upload" class="hidden" type="file" accept="application/json"><button id="clear" type="button">Neteja l'esborrany local</button></div>
+        </section>
+        <section aria-labelledby="rules-title"><div class="section-title"><h2 id="rules-title">Regles i criteris disponibles</h2></div><div id="rules" class="rules"></div></section>
+        <section id="extra-section" class="hidden" aria-labelledby="extra-title"><div class="section-title"><h2 id="extra-title">Elements complementaris</h2></div><div id="extra" class="secondary"></div></section>
+        <p class="footer">El contingut procedeix de fitxers locals versionats sota <code>disseny/</code>. Per a l'aprovació, consulta també <a href="../referencies/README.md" target="_blank" rel="noopener">la base documental</a> i els <a href="../referencies/04_notes/pendents-verificacio.md" target="_blank" rel="noopener">pendents de verificació</a>.</p>
+      </div>
+    </div>
+  </main>
+  <script>
+    (() => {
+      'use strict';
+      const MODULES = [
+        ['M00','Context','disseny/M00-context/README.md',null,'Documentació de context; no hi ha taula JSON de regles versionada.'],
+        ['M01','Admissió','disseny/M01-admissio/README.md',null,'Documentació d’admissió; no hi ha taula JSON de regles versionada.'],
+        ['M02','Fets','disseny/M02-fets/README.md',null,'Documentació de fets; no hi ha taula JSON de regles versionada.'],
+        ['M03','Classificacions prèvies','disseny/M03-classificacions-previes/README.md',null,'Documentació de classificacions prèvies; no hi ha taula JSON de regles versionada.'],
+        ['M04','Actors i rols','disseny/M04-actors-rols/README.md','disseny/M04-actors-rols/criteris-rols.json','Catàleg de criteris per a revisió humana; no infereix rols des de text.'],
+        ['M05','Qualificació MDR','disseny/M05-qualificacio-mdr-ivdr/README.md','disseny/M05-qualificacio-mdr-ivdr/taules-decisio.json','Taula de qualificació de software dins l’abast MDR.'],
+        ['M06','Classificació MDR','disseny/M06-classificacio-mdr-ivdr/README.md','disseny/M06-classificacio-mdr-ivdr/taules-decisio.json','Taula de classificació de software MDR.'],
+        ['M07','Via reguladora','disseny/M07-via-reguladora/README.md','disseny/M07-via-reguladora/taules-decisio.json','Vies reguladores i condicions in house.'],
+        ['M08','Sistema d’IA','disseny/M08-sistema-ia/README.md','disseny/M08-sistema-ia/taules-decisio.json','Identificació del sistema d’IA i dels models.'],
+        ['M09','Àmbit AI Act','disseny/M09-ambit-ai-act/README.md','disseny/M09-ambit-ai-act/taules-decisio.json','Àmbit territorial/personal i exclusions delimitades.'],
+        ['M10','Pràctiques prohibides','disseny/M10-prohibicions-ai-act/README.md','disseny/M10-prohibicions-ai-act/taules-decisio.json','Disparadors per a la revisió de pràctiques prohibides.'],
+        ['M11','Alt risc: producte','disseny/M11-alt-risc-producte/README.md','disseny/M11-alt-risc-producte/taules-decisio.json','Revisió d’alt risc vinculada al producte.'],
+        ['M12','Alt risc: cas d’ús','disseny/M12-alt-risc-cas-us/README.md','disseny/M12-alt-risc-cas-us/taules-decisio.json','Revisió d’alt risc vinculada al cas d’ús.'],
+        ['M13','Transparència i GPAI','disseny/M13-transparencia-gpai/README.md','disseny/M13-transparencia-gpai/taules-decisio.json','Disparadors de revisió de transparència i GPAI.'],
+        ['M14','Obligacions','disseny/M14-obligacions/README.md','disseny/M14-obligacions/taules-decisio.json','Paquet de mòdul sense regles normatives aprovades.'],
+        ['M15','Evidències','disseny/M15-evidencies/README.md','disseny/M15-evidencies/taules-decisio.json','Mòdul d’evidències sense taula de regles disponible.'],
+        ['M16','Proposta de dictamen','disseny/M16-proposta-dictamen/README.md','disseny/M16-proposta-dictamen/taules-decisio.json','Regles de preparació de la proposta de dictamen.'],
+        ['M17','Validació','disseny/M17-validacio/README.md','disseny/M17-validacio/taules-decisio.json','Validació institucional no automatitzable.'],
+        ['M18','Seguiment','disseny/M18-seguiment/README.md','disseny/M18-seguiment/taules-decisio.json','Mòdul de seguiment sense taula de regles disponible.']
+      ].map(([id,name,readme,dataPath,description]) => ({id,name,readme,dataPath,description}));
+      const root = document.getElementById('rules'), nav = document.getElementById('module-nav');
+      let current = MODULES[0], source = null, loadError = null;
+      const stateKey = id => `cedial.revisor-regles.${id}.v1`;
+      const escapeHtml = value => String(value ?? '').replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
+      const statusName = value => ({pendent:'Pendent',validada:'Validada',observacions:'Validada amb observacions',no_validada:'No validada'}[value] || 'Pendent');
+      const statusClass = value => value === 'no_validada' ? 'draft' : value === 'validada' ? '' : 'unknown';
+      const safeJson = key => { try { return JSON.parse(localStorage.getItem(key) || '{}'); } catch { return {}; } };
+      const moduleRules = data => {
+        if (!data) return [];
+        if (Array.isArray(data.regles)) return data.regles;
+        if (!data.regims) return [];
+        return Object.entries(data.regims).flatMap(([regim, roles]) => Object.entries(roles).map(([rol, value]) => ({ id:`M04-${regim}-${rol}`, branca:regim, condicio:value.criteri, resultat:`Rol revisat: ${rol}`, font:value.font, localitzador:value.article, naturalesa:regim === 'COMU' ? 'criteri_intern' : 'normativa' })));
+      };
+      const extraElements = data => {
+        if (!data) return [];
+        const known = new Set(['modul','versio','estat','regles','regims','nota','politica','nota_abast','alertes']);
+        const result = [];
+        Object.entries(data).forEach(([key,value]) => {
+          if (known.has(key) || !Array.isArray(value)) return;
+          value.forEach((item,index) => result.push({group:key,item,index}));
+        });
+        if (Array.isArray(data.alertes)) data.alertes.forEach((item,index) => result.push({group:'alertes',item,index}));
+        return result;
+      };
+      const description = rule => rule.condicio || rule.criteri || rule.text || rule.pregunta || 'Sense descripció estructurada.';
+      const result = rule => rule.resultat || rule.efecte || rule.efecte_si || rule.text || 'Sense efecte estructurat.';
+      const sourceLabel = rule => Array.isArray(rule.fonts) ? rule.fonts.join(' · ') : (rule.font || 'No informat');
+      const contextualLabel = rule => rule.fase || rule.branca || rule.tipus || rule.naturalesa || 'Regla';
+      const readReview = () => safeJson(stateKey(current.id));
+      const fields = ['reviewer','review-date','overall-status','approval-ref'];
+      const persist = () => {
+        const output = { module:current.id, version:source?.versio || null, rules:{}, exported_at:new Date().toISOString() };
+        fields.forEach(id => { output[id] = document.getElementById(id).value; });
+        moduleRules(source).forEach(rule => { output.rules[rule.id] = {status:document.getElementById(`rule-status-${rule.id}`).value, observations:document.getElementById(`rule-notes-${rule.id}`).value}; });
+        localStorage.setItem(stateKey(current.id),JSON.stringify(output));
+        const status = output['overall-status']; const badge = document.getElementById('review-status'); badge.className=`badge ${statusClass(status)}`; badge.textContent=statusName(status);
+        return output;
+      };
+      const choices = value => ['pendent','validada','observacions','no_validada'].map(x => `<option value="${x}"${x === value ? ' selected' : ''}>${statusName(x)}</option>`).join('');
+      const renderNav = () => { nav.innerHTML = MODULES.map(m => `<button type="button" data-module="${m.id}" aria-current="${m.id === current.id}"><span class="dot ${m.dataPath ? 'has-table' : 'no-table'}"></span><span class="id">${m.id}</span>${escapeHtml(m.name)}</button>`).join(''); };
+      const renderExtra = data => {
+        const list = extraElements(data), section = document.getElementById('extra-section'), target = document.getElementById('extra');
+        if (!list.length) { section.classList.add('hidden'); return; }
+        section.classList.remove('hidden');
+        target.innerHTML = list.map(({group,item,index}) => {
+          const label = item.id || `${group} ${index + 1}`;
+          const detail = item.text || item.pregunta || item.evidencia || Object.entries(item).filter(([key]) => key !== 'id').map(([key,value]) => `${key}: ${Array.isArray(value) ? value.join(', ') : value}`).join(' · ');
+          return `<article><span class="rule-id">${escapeHtml(label)}</span><h3>${escapeHtml(group.replaceAll('_',' '))}</h3><p>${escapeHtml(detail)}</p></article>`;
+        }).join('');
+      };
+      const render = () => {
+        const review = readReview(), rules = moduleRules(source);
+        document.getElementById('module-title').textContent = `${current.id} · ${current.name}`;
+        document.getElementById('module-description').textContent = current.description;
+        const moduleStatus = source?.estat || (current.dataPath ? 'No disponible' : 'Sense taula JSON de regles');
+        const moduleBadge = document.getElementById('module-status'); moduleBadge.textContent = moduleStatus; moduleBadge.className = `badge ${source ? 'draft' : 'unknown'}`;
+        document.getElementById('module-summary').innerHTML = `<div><span>Versió</span><strong>${escapeHtml(source?.versio || '—')}</strong></div><div><span>Regles / criteris</span><strong>${rules.length}</strong></div><div><span>Fitxer de disseny</span><strong><a href="../${current.readme}" target="_blank" rel="noopener">Obre README</a></strong></div>`;
+        document.getElementById('module-note').innerHTML = source?.nota ? `<strong>Nota del paquet:</strong> ${escapeHtml(source.nota)}` : (source ? `<strong>Taula carregada:</strong> <a href="../${current.dataPath}" target="_blank" rel="noopener">obre el JSON versionat</a>.` : (loadError ? `<strong>No s'ha pogut carregar la taula:</strong> ${escapeHtml(loadError)}` : 'No hi ha una taula JSON de regles versionada per a aquest mòdul.'));
+        fields.forEach(id => { document.getElementById(id).value = review[id] || (id === 'overall-status' ? 'pendent' : ''); });
+        const global = document.getElementById('review-status'); global.className=`badge ${statusClass(document.getElementById('overall-status').value)}`; global.textContent=statusName(document.getElementById('overall-status').value);
+        if (!rules.length) {
+          root.innerHTML = `<div class="empty"><strong>Cap regla disponible per revisar en aquesta pantalla.</strong><br>${source?.nota ? escapeHtml(source.nota) : 'El mòdul només disposa de documentació o de formulari en aquesta versió.'}</div>`;
+        } else {
+          root.innerHTML = rules.map(rule => {
+            const entry = (review.rules || {})[rule.id] || {};
+            return `<details class="rule"><summary><span class="rule-id">${escapeHtml(rule.id || 'Sense ID')}</span><span class="rule-label">${escapeHtml(contextualLabel(rule))}</span><span class="badge ${statusClass(entry.status || 'pendent')}">${statusName(entry.status || 'pendent')}</span></summary><div class="rule-body"><div><h3>Condició o criteri</h3><p>${escapeHtml(description(rule))}</p><h3>Resultat o efecte</h3><p>${escapeHtml(result(rule))}</p><dl class="metadata"><dt>Tipus / naturalesa</dt><dd>${escapeHtml(rule.tipus || rule.naturalesa || 'No informat')}</dd><dt>Font</dt><dd>${escapeHtml(sourceLabel(rule))}</dd><dt>Localitzador</dt><dd>${escapeHtml(rule.localitzador || 'No informat')}</dd>${rule.si_desconegut ? `<dt>Si és desconegut</dt><dd>${escapeHtml(rule.si_desconegut)}</dd>` : ''}</dl></div><div class="review"><label for="rule-status-${escapeHtml(rule.id)}">Valoració jurídica o institucional</label><select id="rule-status-${escapeHtml(rule.id)}" data-status="${escapeHtml(rule.id)}">${choices(entry.status || 'pendent')}</select><label for="rule-notes-${escapeHtml(rule.id)}" style="margin-top:.7rem">Observacions, condicions o canvi requerit</label><textarea id="rule-notes-${escapeHtml(rule.id)}" placeholder="Deixa la traça de la revisió.">${escapeHtml(entry.observations || '')}</textarea></div></div></details>`;
+          }).join('');
+        }
+        renderExtra(source); renderNav();
+      };
+      const loadModule = async id => {
+        current = MODULES.find(m => m.id === id) || MODULES[0]; source = null; loadError = null;
+        if (current.dataPath) {
+          try { const response = await fetch(`../${current.dataPath}`,{cache:'no-store'}); if (!response.ok) throw new Error(`HTTP ${response.status}`); source = await response.json(); }
+          catch (error) { loadError = error.message; }
+        }
+        render();
+      };
+      nav.addEventListener('click', event => { const button = event.target.closest('[data-module]'); if (button) loadModule(button.dataset.module); });
+      document.addEventListener('input', event => { if (event.target.matches('input,textarea')) persist(); });
+      document.addEventListener('change', event => { if (event.target.matches('select')) persist(); });
+      document.getElementById('download').addEventListener('click', () => { const content = JSON.stringify(persist(),null,2); const url = URL.createObjectURL(new Blob([content],{type:'application/json'})); const link = Object.assign(document.createElement('a'),{href:url,download:`${current.id}-registre-revisio-regles-${new Date().toISOString().slice(0,10)}.json`}); link.click(); URL.revokeObjectURL(url); });
+      document.getElementById('upload').addEventListener('change', event => { const [file] = event.target.files; if (!file) return; const reader = new FileReader(); reader.onload = () => { try { const imported = JSON.parse(reader.result); if (imported.module && imported.module !== current.id) throw new Error(`El registre correspon a ${imported.module}, no a ${current.id}.`); localStorage.setItem(stateKey(current.id),JSON.stringify(imported)); render(); } catch (error) { window.alert(`No s'ha pogut importar el registre: ${error.message}`); } }; reader.readAsText(file); event.target.value=''; });
+      document.getElementById('clear').addEventListener('click', () => { if (!window.confirm(`Vols eliminar l’esborrany local de ${current.id} d’aquest navegador?`)) return; localStorage.removeItem(stateKey(current.id)); render(); });
+      loadModule('M00');
+    })();
+  </script>
+</body>
+</html>

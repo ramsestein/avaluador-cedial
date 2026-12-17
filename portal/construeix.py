@@ -49,6 +49,7 @@ PUBLICAT = [
     'revisor/actors-rols.js',
     'revisor/antecedents.js',
     'revisor/cataleg-fets.js',
+    'revisor/esborrany-sessio.js',
     'revisor/criteris-rols.js',
     'revisor/guia-extraccio.js',
     'revisor/identitat-m06.js',
@@ -64,6 +65,7 @@ PUBLICAT = [
     'regles/noves.js',
     'regles/editor.js',
     'exemples/formulari-peticionari-complet-sintetic.json',
+    'exemples/M19/baix-risc.json',
     'marca/clinic-barcelona.png',
     'marca/clinic.css',
 ]

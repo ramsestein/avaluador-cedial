@@ -134,7 +134,7 @@ Un valor que no cumple el patrón no se copia al log ni a la respuesta.
 
 ## 9. Paginación, filtros y ordenación
 
-`N/A` propuesto. No hay colecciones: el estado del expediente es un conjunto fijo de, como máximo, 79 ficheros que se devuelve entero en `GET /dades/expedient.js`. Si resulta demasiado costoso en el entorno desplegado (`Q-071`), las páginas pueden pedir los ficheros de uno en uno, que ya es posible.
+`N/A` propuesto. No hay colecciones: el estado del expediente es un conjunto fijo de, como máximo, 87 ficheros (ADR-012) que se devuelve entero en `GET /dades/expedient.js`. Si resulta demasiado costoso en el entorno desplegado (`Q-071`), las páginas pueden pedir los ficheros de uno en uno, que ya es posible.
 
 ## 10. Versionado y compatibilidad
 

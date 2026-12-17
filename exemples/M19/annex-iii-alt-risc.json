@@ -1,0 +1,43 @@
+{
+  "format": "cedial-formulari-preparacio-1.0",
+  "estat": "cas_de_prova_sintetic",
+  "identitat": {
+    "expedient": "M19-DEMO-ANNEX-III-001",
+    "data_avaluacio": "2028-09-01",
+    "tipus_software": "software_comercialitzat_codi_obert",
+    "tipus_peticio_comercial": "avaluacio_solucio_comercial_previa_desplegament",
+    "solucio": "Gestió Demo IA",
+    "versio": "1.4",
+    "nom_fabricant": "Proveïdor Fictici, SA",
+    "annex_i_ai_act": false,
+    "annex_iii_ai_act": true
+  },
+  "annex_iii": {
+    "identificador_producte": "ALT-RISC-DEMO-001",
+    "documents": {
+      "declaracio_conformitat": {"nom": "declaracio.pdf"},
+      "instruccions_us": {"nom": "ifu.pdf"}
+    }
+  },
+  "documents": {},
+  "evidencies": [{"id": "E01"}, {"id": "E02"}],
+  "revisio_comercial": {
+    "versio": "1.0",
+    "cas": "annex_iii",
+    "actors_ia": {
+      "versio": "2.2",
+      "actors": [
+        {"nom": "Proveïdor Fictici, SA", "identificador_agent_economic": "ES-MF-DEMO-002", "enllac": "https://example.org/proveidor", "rol_declarat": "proveidor"},
+        {"nom": "Consorci Hospital Clínic de Barcelona", "identificador_agent_economic": "Q0802070C", "enllac": "https://www.clinicbarcelona.org/", "rol_declarat": "desplegador"}
+      ]
+    },
+    "entrades": {
+      "classificacio_via_reguladora_ia": {"estat": "complet", "classificacio": "alt_risc_annex_iii", "via": "annex_iii", "via_declarada": "annex_iii", "revisor": "Revisor/a sintètic/a", "data_revisio": "2028-09-01"},
+      "validacio_declaracio_conformitat": {"estat": "complet", "evidencia_id": "E01", "evidencies": ["E01"], "document_correspon_producte": "si", "revisor": "Revisor/a sintètic/a", "data_revisio": "2028-09-01"},
+      "validacio_instruccions_us": {"estat": "complet", "evidencia_id": "E02", "evidencies": ["E02"], "document_correspon_producte": "si", "revisor": "Revisor/a sintètic/a", "data_revisio": "2028-09-01"},
+      "validacio_adequacio_us_hospitalari": {"estat": "complet", "evidencia_id": "E02", "evidencies": ["E02"], "context_i_finalitat_alineats": "si", "revisor": "Revisor/a sintètic/a", "data_revisio": "2028-09-01"},
+      "validacio_registre_ia_alt_risc": {"estat": "complet", "registre_correspon_producte": "si", "revisor": "Revisor/a sintètic/a", "data_revisio": "2028-09-01"},
+      "validacio_exclusio_mdr_ivdr": {"estat": "complet", "exclusio_justificada": "si", "revisor": "Revisor/a sintètic/a", "data_revisio": "2028-09-01"}
+    }
+  }
+}

@@ -59,12 +59,14 @@ CRITICS = [
 # El text de cada mòdul del motor forma part de l’empremta dels seus resultats, i no es reescriu sense una versió
 # nova del motor (docs/specs/adr/ADR-004). Fins llavors, les seves mesures no poden empitjorar respecte de les
 # del 2026-12-14: complexitat ciclomàtica i sentències de la funció més gran, quantes funcions passen dels
-# llindars de la resta del codi (15 i 50) i quants blocs de 8 línies o més es repeteixen.
+# llindars de la resta del codi (15 i 50) i quants blocs de 8 línies o més es repeteixen. M19 (P-006, 2026-12-17)
+# entra tal com el porta la branca de l’equip, amb una funció de cada mena per sobre dels llindars: 13 i 12 passen
+# a 14 i 13. La resta de la base no canvia.
 LINIA_BASE = {
     'complexitat_maxima': 57,
-    'funcions_complexes': 13,
+    'funcions_complexes': 14,
     'sentencies_maximes': 163,
-    'funcions_llargues': 12,
+    'funcions_llargues': 13,
     'blocs_repetits': 4,
 }
 LLINDAR_COMPLEXITAT, LLINDAR_SENTENCIES, LINIES_REPETIDES = 15, 50, 8

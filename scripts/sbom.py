@@ -108,7 +108,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     text = genera()
     if not args.comprova:
         DESTI.parent.mkdir(parents=True, exist_ok=True)
-        DESTI.write_text(text, encoding='utf-8', newline='\n')
+        # Path.write_text no admet newline fins a Python 3.10, i el projecte funciona amb 3.9.
+        with DESTI.open('w', encoding='utf-8', newline='\n') as fitxer:
+            fitxer.write(text)
         print(f'{DESTI.relative_to(ROOT).as_posix()}: {len(json.loads(text)["components"])} components')
         return 0
     vigent = DESTI.is_file() and DESTI.read_text(encoding='utf-8') == text

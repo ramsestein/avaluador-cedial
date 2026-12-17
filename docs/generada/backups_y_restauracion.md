@@ -7,7 +7,7 @@
 
 ## 1. Qué se copia
 
-El **expediente**: los ficheros de la lista cerrada `serveix.CARPETES`: `formulari/` (`formulari.json`, `pendent-de-revisio.txt`), `revisio/` (`revisio.json`) y `M00/`…`M18/` (`entrada.json`, `resultat.json`, `informe.md`, `resum.txt`), hasta 79 ficheros, cada uno texto UTF-8 de hasta 1 MiB (`portal/serveix.py:106-111`; `portal/copia.py:74`; `docs/specs/adr/ADR-006_expediente_en_carpetas_compartidas.md:30-31`).
+El **expediente**: los ficheros de la lista cerrada `serveix.CARPETES`: `formulari/` (`formulari.json`, `pendent-de-revisio.txt`), `revisio/` (`revisio.json`) y `M00/`…`M19/` (`entrada.json`, `resultat.json`, `informe.md`, `resum.txt`; `M19/` además `dictamen.md`, `orientacio.md`, `dictamen-signat.md` y `signatura.json`, ADR-012), hasta 87 ficheros, cada uno texto UTF-8 de hasta 1 MiB (`portal/serveix.py:115-123`; `portal/copia.py:74`; `docs/specs/adr/ADR-006_expediente_en_carpetas_compartidas.md:30-31`).
 
 **No se copia:**
 - el registro de auditoría (`.auditoria/registre.jsonl`) (`portal/copia.py:20-21`);

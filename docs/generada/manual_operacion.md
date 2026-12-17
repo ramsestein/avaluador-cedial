@@ -18,7 +18,7 @@ Un único proceso Python, solo con la biblioteca estándar (`portal/serveix.py`)
 | Pieza | Qué es | Dónde |
 |---|---|---|
 | Sitio | `_site/`, construido por `python portal/construeix.py` | `portal/construeix.py` |
-| Expediente | 79 ficheros como máximo en 21 carpetas (`formulari/`, `revisio/`, `M00/`…`M18/`), texto UTF-8, hasta 1 MiB cada uno | `portal/serveix.py:108-115 @ 5c089f8` |
+| Expediente | 87 ficheros como máximo en 22 carpetas (`formulari/`, `revisio/`, `M00/`…`M19/`; `M19/` guarda además el dictamen o la orientación y la firma interna, ADR-012), texto UTF-8, hasta 1 MiB cada uno | `portal/serveix.py:115-123` |
 | Auditoría | `<CEDIAL_DADES>/.auditoria/registre.jsonl`, encadenada | `portal/auditoria.py:1-28 @ 5c089f8` |
 | Intérprete del navegador | Pyodide 314.0.8, fijado por tamaño y huella; se obtiene al construir | `portal/obte_pyodide.py`, `portal/pyodide.lock.json` |
 | Herramientas de operación | `portal/fum.py` (prueba de humo), `portal/copia.py` (copia y restauración), `portal/auditoria.py verifica` | §8 |
@@ -47,7 +47,7 @@ Opciones de la orden: `--lloc`, `--dades`, `--adreca` (por defecto `127.0.0.1`; 
 
 **En local** (desde la raíz): `python portal/obte_pyodide.py`, `python portal/construeix.py` y `python portal/serveix.py` (http://127.0.0.1:8080/) (`AGENTS.md` §2). Para un sitio sin motor, `construeix.py --sense-motor`.
 
-**Qué hace el proceso al arrancar:** carga el sitio, crea las 21 carpetas y comprueba que puede escribir (si no, `ENG-001`), continúa la cadena de auditoría (si el último registro no está entero, `ENG-001`) y escribe la línea `Servei engegat a …: N fitxers, amb contrasenya|obert` con `operation: servei.engega` y los campos `files`, `access`, `data_folder`, `audit_records` (`portal/serveix.py:551-567`, `:1217-1242 @ 5c089f8`). **Mirar `access`: `obert` significa que no hay contraseña** (`AL-14`).
+**Qué hace el proceso al arrancar:** carga el sitio, crea las 22 carpetas y comprueba que puede escribir (si no, `ENG-001`), continúa la cadena de auditoría (si el último registro no está entero, `ENG-001`) y escribe la línea `Servei engegat a …: N fitxers, amb contrasenya|obert` con `operation: servei.engega` y los campos `files`, `access`, `data_folder`, `audit_records` (`portal/serveix.py:551-567`, `:1217-1242 @ 5c089f8`). **Mirar `access`: `obert` significa que no hay contraseña** (`AL-14`).
 
 ## 4. Parada
 
@@ -130,7 +130,7 @@ El criterio «los comandos se han probado en staging» de `T-F10-01` **no se pue
 
 **Capacidad objetivo** (resumen RNF-001, RNF-003, §3.2/Q-005, propuestas): hasta 10 personas, 5 a la vez, y como mínimo 20 clientes concurrentes sin errores en una instancia; servidor con p95 ≤ 500 ms.
 
-**Qué hay medido y qué no.** `T-007` midió la carga en una sola máquina local (servidor y clientes juntos, sin red, sin proxy, sin TLS); **no se ha medido el entorno desplegado** (`docs/logs/T-007_20261214-2332.md`, `Q-071`). La cola de escucha es de 128 conexiones (con las 5 por defecto se rechazaban conexiones con 100 clientes); el servidor atiende cada conexión en un hilo, y una conexión que no acaba de enviar la petición se corta a los 30 s (`portal/serveix.py:1161-1165`, `:214`, `:737-764 @ 5c089f8`). Topes duros: 1 MiB por fichero, 79 ficheros, 10 000 direcciones recordadas por el límite (`portal/serveix.py:108`, `:211 @ 5c089f8`).
+**Qué hay medido y qué no.** `T-007` midió la carga en una sola máquina local (servidor y clientes juntos, sin red, sin proxy, sin TLS); **no se ha medido el entorno desplegado** (`docs/logs/T-007_20261214-2332.md`, `Q-071`). La cola de escucha es de 128 conexiones (con las 5 por defecto se rechazaban conexiones con 100 clientes); el servidor atiende cada conexión en un hilo, y una conexión que no acaba de enviar la petición se corta a los 30 s (`portal/serveix.py:1161-1165`, `:214`, `:737-764 @ 5c089f8`). Topes duros: 1 MiB por fichero, 87 ficheros, 10 000 direcciones recordadas por el límite (`portal/serveix.py:108`, `:211 @ 5c089f8`).
 
 **Cuándo revisar la política:** si los validadores pasan de 10, si KPI-04 o RNF-001 se incumplen en el entorno desplegado, o si aparece cualquier necesidad de dos instancias (entonces el expediente tendría que dejar de ser una carpeta: decisión de diseño, no de operación).
 
@@ -145,7 +145,7 @@ No hay sistema de alertas continuo (`docs/specs/observabilidad.md:181-187 @ 5c08
 | `AL-12` | **Crítica** | La verificación de la auditoría da 1, o la última huella no coincide | [`auditoria_revisar_y_rotar.md`](runbooks/auditoria_revisar_y_rotar.md) |
 | `AL-03` | Alta | `5xx` en 15 minutos | [`errores_5xx.md`](runbooks/errores_5xx.md) |
 | `AL-07` | Alta | `cedial_errors_registre_total` > 0 | [`disco_o_volumen_lleno.md`](runbooks/disco_o_volumen_lleno.md) |
-| `AL-08` | Alta | Tras un despliegue, `cedial_moduls_avaluats` < 19 | [`motor_no_carga.md`](runbooks/motor_no_carga.md) |
+| `AL-08` | Alta | Tras un despliegue y evaluar el expediente sintético (los 19 módulos de la cadena), `cedial_moduls_avaluats` < 19 | [`motor_no_carga.md`](runbooks/motor_no_carga.md) |
 | `AL-09` | Alta | 10 o más autenticaciones fallidas en 5 minutos | [`autenticaciones_fallidas.md`](runbooks/autenticaciones_fallidas.md) |
 | `AL-14` | Alta | Arranque con acceso abierto | [`cambiar_contrasena.md`](runbooks/cambiar_contrasena.md) |
 | `AL-04` | Media | Menos del 95 % de peticiones bajo 0,5 s en 15 minutos | §9 (capacidad); sin runbook propio |

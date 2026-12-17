@@ -4,7 +4,7 @@ Aquesta guia és per a qui ha de comprovar que l’Avaluador aplica bé les regl
 
 ## Abans de començar
 
-- **Les regles estan pendents d’aprovació.** L’aplicació és completa i funciona, però no emet dictàmens del CEDIAL: cada resultat és una proposta que el motor marca com a «Prototip no aprovat».
+- **Les regles estan pendents d’aprovació.** L’aplicació és completa i funciona, però no emet dictàmens aprovats del CEDIAL: cada resultat és una proposta que el motor marca com a «Prototip no aprovat». Per al software comercial amb IA, M19 prepara l’esborrany d’un dictamen que necessita la firma interna de la persona responsable; aquesta firma no és una firma electrònica qualificada.
 - **Tots els casos d’exemple són ficticis.** No hi introdueixis dades que identifiquin pacients.
 - **El que hi poses es desa a l’aplicació, i ho veu tothom qui hi entra.** El motor s’executa al teu navegador, però el formulari, la revisió, les entrades i els resultats es desen en carpetes del servidor de l’aplicació. Hi ha un sol expedient, compartit per totes les persones que tenen l’enllaç: fes-hi servir només casos ficticis.
 - **Queda constància del que es canvia.** Cada vegada que es desa, es treu o es buida alguna cosa, l’aplicació ho anota en un registre d’auditoria amb l’hora, l’usuari compartit i l’adreça des d’on es connecta, sense el contingut. També hi queda cada intent d’entrar amb una contrasenya equivocada. Aquest registre només el veu qui administra l’aplicació.
@@ -24,13 +24,13 @@ La pàgina d’entrada mostra el circuit: formulari, revisió, expedient i avalu
 
 ### 1. Llegir un expedient ja avaluat
 
-«**Mostra l’expedient d’exemple**» obre un cas fictici recorregut pels 19 mòduls. Per a cada mòdul hi ha l’informe que ha escrit el motor: l’estat, la conclusió, la regla aplicada i la informació que falta.
+«**Mostra l’expedient d’exemple**» obre un cas fictici recorregut pels 19 mòduls de la cadena, de M00 a M18. Per a cada mòdul hi ha l’informe que ha escrit el motor: l’estat, la conclusió, la regla aplicada i la informació que falta.
 
 ### 2. Fer avaluar un mòdul al moment
 
 «**Obre l’expedient**» carrega el motor al navegador. Per recórrer el cas d’exemple sencer:
 
-1. prem «**Posa-hi l’expedient sintètic**»: desa l’entrada dels 19 mòduls, cadascuna a la carpeta del seu mòdul;
+1. prem «**Posa-hi l’expedient sintètic**»: desa l’entrada dels 19 mòduls de la cadena, de M00 a M18, cadascuna a la carpeta del seu mòdul;
 2. prem «**Avalua tots els mòduls que tenen entrada**».
 
 Per a un sol mòdul, a «Avalua un mòdul»: tria’l, prem «**Fes servir l’entrada de l’expedient sintètic**» i després «**Avalua**». A la taula, cada mòdul té també el seu botó per avaluar-lo o tornar-lo a avaluar.
@@ -45,7 +45,8 @@ La taula «Expedient» mostra la carpeta de cada mòdul, i cada fitxer s’obre 
 |---|---|
 | `formulari` | `formulari.json`: les respostes que el formulari ha enviat al revisor; `pendent-de-revisio.txt`, mentre el revisor encara no les ha carregat. |
 | `revisio` | `revisio.json`: la revisió en curs. |
-| `M00` … `M18` | `entrada.json`, el que rep el motor; `resultat.json` i `informe.md`, el que n’escriu; `resum.txt`, la línia de resum que en mostra la pàgina. |
+| `M00` … `M19` | `entrada.json`, el que rep el motor; `resultat.json` i `informe.md`, el que n’escriu; `resum.txt`, la línia de resum que en mostra la pàgina. |
+| `M19`, a més | En lloc de `informe.md`, `dictamen.md` si el resultat és un dictamen favorable o `orientacio.md` si és una orientació; i, quan el dictamen s’ha signat, `dictamen-signat.md` i `signatura.json`. |
 
 Cada pàgina hi desa el que produeix i hi recull el que li cal: el revisor troba el formulari, l’expedient troba el que s’ha avaluat al revisor, i cada mòdul rep el resultat dels anteriors.
 
@@ -59,6 +60,16 @@ Per veure què fa una regla amb uns altres fets, tria el mòdul i fes servir «*
 2. «**Continua al revisor →**» desa el formulari a l’expedient i obre el revisor, que el carrega tot sol. El revisor mostra cada declaració: s’hi indica el valor, si està verificat, amb quina evidència i per què. La revisió es desa a mesura que es fa, i «**Desa supervisió**» la desa en aquell moment.
 3. «**Avalua M05**» qualifica el software. «**Munta l’entrada M06 amb aquest M05**» i «**Avalua M06**» el classifiquen. Cada avaluació queda a la carpeta del seu mòdul.
 4. «**Continua a l’expedient: mòduls següents →**» per a la resta de mòduls: hi trobaràs ja avaluats els del revisor.
+
+#### Software comercial amb IA (M19)
+
+M19 és una ruta pròpia per al software comercialitzat amb IA: contrasta la via que declara la persona sol·licitant (annex I, annex III o baix risc) amb la documentació revisada i en prepara un dictamen o una orientació.
+
+1. Al formulari, tria la ruta de software comercialitzat i respon-ne les preguntes. Al revisor, contrasta la documentació del proveïdor i l’adequació a l’ús hospitalari, i desa la revisió.
+2. A l’expedient, «**Avalua M19**» la porta al motor. Per provar-ho sense omplir res: a «Avalua un mòdul», tria M19, prem «**Fes servir l’entrada de l’expedient sintètic**» (una revisió comercial d’un proveïdor fictici) i després «**Avalua**».
+3. El resultat mostra l’estat, les regles que s’hi han aplicat, les condicions que cita el dictamen, el que queda pendent i el que demana revisió manual. Si és un dictamen favorable, la persona responsable n’escriu el nom, el càrrec, la data de firma i una confirmació interna, i prem «**Signa el dictamen**».
+
+La firma interna queda a la carpeta `M19`, al costat del dictamen, i no és una firma electrònica qualificada: el nom l’escriu la mateixa persona i l’aplicació no té comptes. Tampoc no és una decisió aprovada del CEDIAL. Si es torna a avaluar M19 amb una altra entrada, la firma es perd.
 
 ### 4. Revisar les regles una a una
 

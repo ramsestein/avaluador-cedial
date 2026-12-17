@@ -1,136 +1,112 @@
 """El formulari només exporta el que el peticionari ha respost, i una importació substitueix l’expedient.
 
-Executa les funcions reals de `formulari/index.html` (lectura de respostes, exportació, importació) sobre un
-DOM mínim: una pregunta sense resposta no pot aparèixer a l’expedient com si s’hagués contestat.
+Executa la pàgina sencera de `formulari/index.html` al DOM mínim (`tests/formulari_al_dom.py`): una pregunta sense
+resposta no pot aparèixer a l’expedient com si s’hagués contestat. Les preguntes són de la via reguladora, que el
+formulari de la branca de l’equip mostra i exporta per al software desenvolupat internament (T-030).
 """
 
 import json
-import subprocess
 import unittest
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+from tests.formulari_al_dom import ROOT, escriu, obre, ordre, tria
 
-NODE = r'''
-const fs=require('fs');
-const page=fs.readFileSync('formulari/index.html','utf8');
-const source=page.match(/\n(\s*function selectValue\(name\)[\s\S]*?)\n\s*function updateSummary\(\)/)[1];
+ESTRANY = [
+    {'format': 'una-altra-cosa'},
+    None,
+    {'format': 'cedial-formulari-preparacio-1.0', 'respostes': []},
+    {'format': 'cedial-formulari-preparacio-1.0', 'identitat': 'text'},
+]
 
-// DOM mínim: camps amb nom, preguntes (articles) i els pocs elements amb id que fan servir aquestes funcions.
-const fields=[],articles=[];
-const add=(name,type,value='')=>{const field={name,type,value,checked:false};fields.push(field);return field};
-const classes=()=>{const set=new Set();return {toggle:(c,on)=>{on?set.add(c):set.delete(c)},contains:c=>set.has(c)}};
-const question=(id,type,options=[],group='base')=>{
-  articles.push({dataset:{id},classList:classes(),group});
-  if(type==='text')add(id,'textarea');else options.forEach(option=>add(id,type,option));
-  add('e-'+id,'textarea');
-};
-question('Q01','radio',['si','no','desconegut']);
-question('Q05','checkbox',['a','b','c']);
-question('Q09','text');
-question('Q-M07-via_solicitada','radio',['ordinaria','in_house','recerca']);
-question('Q-M07-H03','text',[],'in-house');
-question('M06-Q02','radio',['independent','accessori','nomes_control']);
-question('M06-Q03','text');
-question('M06-Q39','text');
-articles.push({dataset:{id:'M06-Q12',informative:'true'},classList:classes(),group:'base'});  // sense camps: es genera a la revisió
-['expedient','unitat_id'].forEach(name=>add(name,'text'));
-const byId={'cedial-form':{reset(){fields.forEach(f=>{f.checked=false;if(f.type!=='radio'&&f.type!=='checkbox')f.value=''})}},
-  notes:{value:''},reviewer:{value:''},'review-date':{value:''}};
-const nameOf=selector=>(/^\[name="(.+)"\]$/.exec(selector)||[])[1];
-const document={
-  querySelectorAll:selector=>{const name=nameOf(selector);if(name!==undefined)return fields.filter(f=>f.name===name);
-    if(selector==='.question')return articles;if(selector==='.in-house')return articles.filter(a=>a.group==='in-house');return []},
-  querySelector:selector=>{const id=(/^\.question\[data-id="(.+)"\]$/.exec(selector)||[])[1];return articles.find(a=>a.dataset.id===id)||null}
-};
-const $=selector=>selector[0]==='#'?byId[selector.slice(1)]:fields.find(f=>f.name===nameOf(selector))||null;
-const api=new Function('document','$','basic','updateSummary','defaultDate',
-  source+';return {selectValue,data,applyData,updateVisibility};')(document,$,[['expedient'],['unitat_id']],()=>{},()=>{});
-const check=(name,value)=>{fields.find(f=>f.name===name&&f.value===value).checked=true};
-const text=(name,value)=>{fields.find(f=>f.name===name).value=value};
-const answers=draft=>api.data(draft).respostes;
-const out={};
-
-api.updateVisibility();
-out.blank=answers();
-out.blankValues={radio:api.selectValue('Q01'),checkbox:api.selectValue('Q05'),text:api.selectValue('Q09')};
-
-check('Q01','no');check('Q05','b');text('Q09','Text lliure');
-out.answered=answers();
-
-// Preguntes condicionals: ocultes, no s’exporten però es conserven a l’esborrany.
-check('Q-M07-via_solicitada','in_house');text('Q-M07-H03','Transferència a un altre centre');
-check('M06-Q02','nomes_control');text('M06-Q39','Ajusta el cabal');
-api.updateVisibility();
-out.visible=answers();
-fields.filter(f=>f.name==='Q-M07-via_solicitada'||f.name==='M06-Q02').forEach(f=>{f.checked=false});
-check('Q-M07-via_solicitada','recerca');check('M06-Q02','accessori');
-api.updateVisibility();
-out.hiddenExport=answers();
-out.hiddenDraft=answers(true);
-
-// Importació: substitueix, i informa del que no ha pogut aplicar.
-text('expedient','EXP-ANTERIOR');
-out.unmatched=api.applyData({format:'cedial-formulari-preparacio-1.0',identitat:{expedient:'EXP-NOU'},respostes:{
-  Q05:{declaracio:['a','c'],evidencies_declarades:'Manual'},Q09:{declaracio:'Nou text'},
-  Q01:{declaracio:'Text lliure en una pregunta tancada'},Q77:{declaracio:'si'},
-  'M06-Q12':{declaracio:{'1':{valor:'aplicable'}}},Q05b:null}});
-out.imported={Q01:api.selectValue('Q01'),Q05:api.selectValue('Q05'),Q09:api.selectValue('Q09'),
-  expedient:$('[name="expedient"]').value,evidence:$('[name="e-Q05"]').value,route:api.selectValue('Q-M07-via_solicitada')};
-
-// Un fitxer que no és del formulari es rebutja sense tocar el que hi havia.
-check('Q01','si');
-out.rejected=[{format:'una-altra-cosa'},null,{format:'cedial-formulari-preparacio-1.0',respostes:[]},
-  {format:'cedial-formulari-preparacio-1.0',identitat:'text'}].map(value=>{try{api.applyData(value);return 'acceptat'}catch(error){return 'rebutjat'}});
-out.afterRejected=api.selectValue('Q01');
-process.stdout.write(JSON.stringify(out));
-'''
+ACCIONS = [
+    tria('tipus_software', 'software_desenvolupat_internament'),
+    # 0–3: en blanc.
+    *ordre('dades'), *ordre('valor', nom='Q06'), *ordre('valor', nom='Q08'), *ordre('valor', nom='Q01'),
+    # 4: respostes donades.
+    tria('Q06', 'no'), tria('Q08', 'arxiva'), escriu('Q01', 'Text lliure'),
+    *ordre('dades'),
+    # 5: preguntes condicionals visibles.
+    tria('Q-M07-via_solicitada', 'in_house'), escriu('Q-M07-H03', 'Transferència a un altre centre'),
+    tria('M06-Q02', 'nomes_control'), escriu('M06-Q39', 'Ajusta el cabal'),
+    *ordre('dades'),
+    # 6–7: les mateixes, ocultes: no s’exporten però es conserven a l’esborrany.
+    tria('Q-M07-via_solicitada', 'recerca'), tria('M06-Q02', 'accessori'),
+    *ordre('dades'), *ordre('esborrany'),
+    # 8–14: importació, que substitueix i diu el que no ha pogut aplicar.
+    escriu('expedient', 'F-ANT456'),
+    *ordre('carrega', valor={
+        'format': 'cedial-formulari-preparacio-1.0',
+        'identitat': {'expedient': 'F-NOU123', 'tipus_software': 'software_desenvolupat_internament'},
+        'respostes': {
+            'Q08': {'declaracio': ['arxiva', 'calcula'], 'evidencies_declarades': 'Manual'},
+            'Q01': {'declaracio': 'Nou text'},
+            'Q06': {'declaracio': 'Text lliure en una pregunta tancada'},
+            'Q77': {'declaracio': 'si'},
+            'Q05b': None,
+        },
+    }),
+    *ordre('valor', nom='Q06'), *ordre('valor', nom='Q08'), *ordre('valor', nom='Q01'),
+    *ordre('valor', nom='expedient'), *ordre('valor', nom='e-Q08'), *ordre('valor', nom='Q-M07-via_solicitada'),
+    # 15–18: un fitxer que no és del formulari es rebutja sense tocar el que hi havia; 19: el que hi havia.
+    tria('Q06', 'si'),
+    *[accio for valor in ESTRANY for accio in ordre('carrega', valor=valor)],
+    *ordre('valor', nom='Q06'),
+]
 
 
 class FormulariRespostesTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        result = subprocess.run(
-            ['node', '-e', NODE], cwd=ROOT, capture_output=True, text=True, encoding='utf-8', check=True
-        )
-        cls.out = json.loads(result.stdout)
+        cls.r, cls.informe = obre(ACCIONS)
+
+    def ok(self, index):
+        return self.r[index]['ok']
+
+    def test_the_page_runs_without_errors_in_the_minimal_dom(self):
+        self.assertEqual({clau: self.informe[clau] for clau in ('errors', 'mancances')}, {'errors': [], 'mancances': []})
 
     def test_unanswered_questions_are_not_exported(self):
         # Només els dos marcadors intencionats del detall de control; cap pregunta tancada rep un valor per defecte.
-        self.assertEqual(sorted(self.out['blank']), ['M06-Q03', 'M06-Q39'])
-        self.assertEqual(self.out['blankValues'], {'radio': '', 'checkbox': [], 'text': ''})
+        self.assertEqual(sorted(self.ok(0)['respostes']), ['M06-Q03', 'M06-Q39'])
+        self.assertEqual([self.ok(1), self.ok(2), self.ok(3)], ['', [], ''])
 
     def test_answers_are_exported_as_given(self):
-        answered = self.out['answered']
-        self.assertEqual(answered['Q01']['declaracio'], 'no')
-        self.assertEqual(answered['Q05']['declaracio'], ['b'])
-        self.assertEqual(answered['Q09']['declaracio'], 'Text lliure')
+        answered = self.ok(4)['respostes']
+        self.assertEqual(answered['Q06']['declaracio'], 'no')
+        self.assertEqual(answered['Q08']['declaracio'], ['arxiva'])
+        self.assertEqual(answered['Q01']['declaracio'], 'Text lliure')
 
     def test_hidden_conditional_answers_stay_in_the_draft_only(self):
-        self.assertEqual(self.out['visible']['Q-M07-H03']['declaracio'], 'Transferència a un altre centre')
-        self.assertEqual(self.out['visible']['M06-Q39']['declaracio'], 'Ajusta el cabal')
+        visible, ocult, esborrany = self.ok(5)['respostes'], self.ok(6)['respostes'], self.ok(7)['respostes']
+        self.assertEqual(visible['Q-M07-H03']['declaracio'], 'Transferència a un altre centre')
+        self.assertEqual(visible['M06-Q39']['declaracio'], 'Ajusta el cabal')
         for question in ['Q-M07-H03', 'M06-Q03', 'M06-Q39']:
-            self.assertNotIn(question, self.out['hiddenExport'])
-        self.assertEqual(self.out['hiddenDraft']['Q-M07-H03']['declaracio'], 'Transferència a un altre centre')
-        self.assertEqual(self.out['hiddenDraft']['M06-Q39']['declaracio'], 'Ajusta el cabal')
+            self.assertNotIn(question, ocult)
+        self.assertEqual(esborrany['Q-M07-H03']['declaracio'], 'Transferència a un altre centre')
+        self.assertEqual(esborrany['M06-Q39']['declaracio'], 'Ajusta el cabal')
 
     def test_import_replaces_the_form_and_reports_what_it_could_not_apply(self):
-        self.assertEqual(self.out['unmatched'], ['Q01', 'Q77', 'M06-Q12', 'Q05b'])
+        self.assertEqual(self.ok(8), ['Q06', 'Q77', 'Q05b'])
         self.assertEqual(
-            self.out['imported'],
-            {
-                'Q01': '',
-                'Q05': ['a', 'c'],
-                'Q09': 'Nou text',
-                'expedient': 'EXP-NOU',
-                'evidence': 'Manual',
-                'route': '',
-            },
+            [self.ok(index) for index in range(9, 15)],
+            ['', ['arxiva', 'calcula'], 'Nou text', 'F-NOU123', 'Manual', ''],
         )
 
     def test_foreign_files_are_rejected_without_touching_the_form(self):
-        self.assertEqual(self.out['rejected'], ['rebutjat'] * 4)
-        self.assertEqual(self.out['afterRejected'], 'si')
+        self.assertEqual([sorted(self.r[index]) for index in range(15, 19)], [['error']] * 4)
+        self.assertEqual(self.ok(19), 'si')
+
+
+class FormulariSinteticTests(unittest.TestCase):
+    """El formulari sintètic que el lloc ofereix arriba al revisor amb totes les respostes que el formulari pot aplicar."""
+
+    def test_the_synthetic_form_hands_over_its_answers(self):
+        sintetic = json.loads((ROOT / 'exemples/formulari-peticionari-complet-sintetic.json').read_text(encoding='utf-8'))
+        (no_aplicades, dades), informe = obre([*ordre('carrega', valor=sintetic), *ordre('dades')])
+        self.assertEqual((informe['errors'], informe['mancances']), ([], []))
+        # Les mateixes cinc que no s’aplicaven amb el formulari anterior: opcions o files que el formulari no té.
+        self.assertEqual(no_aplicades['ok'], ['M06-Q12', 'M09-Q16', 'M10-Q08', 'M12-Q01', 'M13-Q11'])
+        self.assertEqual(dades['ok']['identitat']['tipus_software'], 'software_desenvolupat_internament')
+        self.assertEqual(len(dades['ok']['respostes']), 112)
 
 
 if __name__ == '__main__':

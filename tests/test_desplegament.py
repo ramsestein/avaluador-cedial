@@ -22,6 +22,7 @@ from base64 import b64encode
 from pathlib import Path
 from unittest import mock
 
+from motor_cedial.__main__ import evaluate_module
 from portal import construeix, expedient_demo, obte_pyodide, serveix
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -330,11 +331,18 @@ class CarpetesTests(unittest.TestCase):
         return json.loads(text[len('window.CEDIAL_DADES = ') : -2])
 
     def test_there_is_one_folder_for_each_part_of_the_circuit(self):
-        moduls = ['M%02d' % numero for numero in range(19)]
+        moduls = ['M%02d' % numero for numero in range(20)]
         self.assertEqual(sorted(serveix.CARPETES), sorted(['formulari', 'revisio'] + moduls))
         self.assertEqual(
-            {serveix.CARPETES[modul] for modul in moduls},
+            {serveix.CARPETES[modul] for modul in moduls[:19]},
             {('entrada.json', 'resultat.json', 'informe.md', 'resum.txt')},
+        )
+        # M19 escriu un dictamen o una orientació en lloc de l’informe, i la firma interna hi afegeix el dictamen
+        # signat i el registre de firma (ADR-012).
+        self.assertEqual(
+            serveix.CARPETES['M19'],
+            ('entrada.json', 'resultat.json', 'informe.md', 'resum.txt', 'dictamen.md', 'orientacio.md',
+             'dictamen-signat.md', 'signatura.json'),
         )
         # Les carpetes hi són des que el servidor s’engega, encara que no s’hi hagi desat res.
         self.assertEqual(
@@ -387,6 +395,29 @@ class CarpetesTests(unittest.TestCase):
         self.assertEqual(self.desa(serveix.API + 'M05/entrada.json', '{}'), (200, b'desat\n'))
         self.assertEqual(self.demana('GET', serveix.API + 'M05/entrada.json')[2], b'{}')
 
+    def test_only_m19_keeps_the_dictamen_the_orientation_and_the_signature(self):
+        for ruta, tipus in [
+            ('M19/dictamen.md', 'text/plain; charset=utf-8'),
+            ('M19/orientacio.md', 'text/plain; charset=utf-8'),
+            ('M19/dictamen-signat.md', 'text/plain; charset=utf-8'),
+            ('M19/signatura.json', 'application/json; charset=utf-8'),
+        ]:
+            with self.subTest(fitxer=ruta):
+                self.assertEqual(self.desa(serveix.API + ruta, '{}'), (200, b'desat\n'))
+                estat, capcaleres, cos = self.demana('GET', serveix.API + ruta)
+                self.assertEqual((estat, capcaleres['Content-Type'], cos), (200, tipus, b'{}'))
+        # A la resta de mòduls, aquests noms no són a la llista: no s’hi desa res.
+        for ruta in ['M05/dictamen.md', 'M18/signatura.json', 'M19/firma.json', 'M19/dictamen-signat.txt']:
+            with self.subTest(fitxer=ruta):
+                self.assertEqual(self.desa(serveix.API + ruta, '{}')[0], 404)
+        self.assertEqual(
+            self.desats(), ['M19/dictamen-signat.md', 'M19/dictamen.md', 'M19/orientacio.md', 'M19/signatura.json']
+        )
+        self.assertEqual(
+            sorted(self.carpetes()['carpetes']['M19']),
+            ['dictamen-signat.md', 'dictamen.md', 'orientacio.md', 'signatura.json'],
+        )
+
     def test_a_file_is_removed_alone_and_the_folders_are_emptied_at_once(self):
         for ruta in ['M05/entrada.json', 'M05/resultat.json', 'M07/entrada.json', 'revisio/revisio.json']:
             self.desa(serveix.API + ruta, '{}')
@@ -407,7 +438,7 @@ class CarpetesTests(unittest.TestCase):
         self.desa(serveix.API + 'M05/entrada.json', self.ENTRADA)
         for ruta in [
             '/dades/M05/altres.json',
-            '/dades/M19/entrada.json',
+            '/dades/M20/entrada.json',
             '/dades/m05/entrada.json',
             '/dades/M05/entrada.json/',
             '/dades/M05',
@@ -485,6 +516,10 @@ class CarpetesTests(unittest.TestCase):
             for pas in expedient_demo.executa()
             for camp in ['entrada', 'resultat', 'informe']
         ]
+        # M19, amb l’exemple de software comercial publicat: l’entrada, el resultat i el dictamen.
+        entrada = json.loads((ROOT / 'exemples/M19/baix-risc.json').read_text(encoding='utf-8'))
+        resultat, dictamen = evaluate_module('M19', entrada)
+        mides += [len(json.dumps(valor, ensure_ascii=False, indent=2).encode('utf-8')) for valor in (entrada, resultat, dictamen)]
         self.assertEqual(len(mides), 3 * len(serveix.MODULS))
         self.assertLess(max(mides) * 4, serveix.LIMIT)
 

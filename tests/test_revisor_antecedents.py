@@ -55,7 +55,7 @@ let rows=[];const downloads=[];let blob='';
 function element(){
   const fields={};
   const e={value:'',textContent:'',innerHTML:'',className:'',style:{},dataset:{},files:[],querySelectorAll:()=>[],
-    append:child=>{if(child.className==='grid evidence')rows.push(child)},addEventListener:()=>{},
+    append:child=>{if(/(^| )evidence( |$)/.test(child.className))rows.push(child)},addEventListener:()=>{},
     remove:()=>{rows=rows.filter(row=>row!==e)},click:()=>{if(e.download)downloads.push({name:e.download,text:blob})},
     // Els tres camps d’una fila d’evidència es llegeixen del que la pàgina hi ha escrit.
     querySelector:selector=>{
@@ -69,7 +69,7 @@ function element(){
 const elements={};
 const $=id=>elements[id]||(elements[id]=element());
 global.window={};
-global.document={getElementById:$,createElement:()=>element(),querySelectorAll:selector=>selector==='.evidence'?rows:[]};
+global.document={body:{appendChild:()=>{}},getElementById:$,createElement:()=>element(),querySelectorAll:selector=>selector==='.evidence'?rows:[]};
 global.FileReader=class{readAsText(file){if(file.broken){this.onerror();return}this.result=file.text;this.onload()}};
 global.Blob=class{constructor(parts){this.text=parts.join('')}};
 global.URL={createObjectURL:value=>{blob=value.text;return 'blob:'},revokeObjectURL:()=>{}};
@@ -86,7 +86,8 @@ const input=JSON.parse(fs.readFileSync(0,'utf8'));
 const read=file=>JSON.parse(fs.readFileSync(file,'utf8'));
 const copy=value=>JSON.parse(JSON.stringify(value));
 const header=(reviewer,date)=>{elements.reviewer.value=reviewer;elements.reviewDate.value=date};
-function evidence(e){elements.addEvidence.onclick();const row=rows[rows.length-1];
+// Com a la pàgina: la fila buida que hi ha en carregar és la primera evidència; si no n’hi ha, se n’afegeix una.
+function evidence(e){let row=rows.find(r=>!r.querySelector('.eref').value);if(!row){elements.addEvidence.onclick();row=rows[rows.length-1]}
   row.querySelector('.eid').value=e.id;row.querySelector('.eref').value=e.referencia;row.querySelector('.eloc').value=e.localitzador}
 const verify=(key,value,extra={})=>{const facts=c.snapshot();
   facts[key]={...facts[key],valor:value,estat:'verificat',evidencies:['E01'],justificacio:'Contrastat amb la documentació.',...extra}};

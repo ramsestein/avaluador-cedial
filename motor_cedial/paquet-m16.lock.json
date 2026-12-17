@@ -1,24 +1,13 @@
 {
   "modul": "M16",
-  "versio": "0.2.0",
+  "versio": "0.4.0",
   "estat": "prototip_no_aprovat",
-  "creat": "2026-12-05",
   "fitxers": [
-    {
-      "ruta": "disseny/M16-proposta-dictamen/formulari.json",
-      "sha256": "142945df5ba788dccd0aaa6563763ab46dd357f869a4693467ca476ba376267f"
-    },
-    {
-      "ruta": "disseny/M16-proposta-dictamen/taules-decisio.json",
-      "sha256": "70d468e118252d169497f0e3a2aa253ebd5f0c9ee17c865895af465a0d1fc222"
-    },
-    {
-      "ruta": "motor_cedial/contracte-m16.md",
-      "sha256": "1f6d89a1f72457c4aef80db97bd199b8e64e0ce66866be2be7947813de6b4024"
-    },
-    {
-      "ruta": "motor_cedial/paquet-m15.lock.json",
-      "sha256": "3a3e9947460d414e9b19af2b8c792395a6bb3205e9da73877998201da1dbcfab"
-    }
+    {"ruta": "disseny/M16-proposta-dictamen/formulari.json", "sha256": "0c5baafbef790de15e5d5bd6422f22175a6c842ad4af96c7ee55a27b8b6d16cd"},
+    {"ruta": "disseny/M16-proposta-dictamen/taules-decisio.json", "sha256": "117101982cae9158bd5197f19ec28e64403570502f7c0b329bcb578abbf7b5c1"},
+    {"ruta": "motor_cedial/contracte-m16.md", "sha256": "ad74a81970d2f86f75f5a2f129764fa2cf14922d09d63bf5222b852de81bbbc1"},
+    {"ruta": "motor_cedial/paquet-m15.lock.json", "sha256": "3a3e9947460d414e9b19af2b8c792395a6bb3205e9da73877998201da1dbcfab"},
+    {"ruta": "disseny/decisions/P-M16-002-clausula-us-hospitalari.md", "sha256": "105f0ce33bfb6d83491f7a560039d2589039cdf3766b49620b7c31d5cfa886c8"},
+    {"ruta": "disseny/decisions/P-M16-003-registre-annex-iii.md", "sha256": "c823cc9777660fec3605a844470dfe72d906351e79cf6307d5df21b8b3de0236"}
   ]
 }

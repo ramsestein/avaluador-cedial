@@ -183,7 +183,8 @@
   // --- Revisor: recupera la sessió i avalua amb el motor ---------------------------------------------------------
   function revisor(contracte) {
     const motor = E.client('../motor/treballador.mjs');
-    const carregat = () => Object.keys(contracte.snapshot()).length > 0;
+    // Una revisió de software comercial no té files de fets: el revisor diu si n’hi ha una de carregada.
+    const carregat = () => (typeof contracte.loaded === 'function' && contracte.loaded()) || Object.keys(contracte.snapshot()).length > 0;
     let adreces = [], ocupat = false;
 
     const marca = crea('span', { class: 'badge', text: 'sense carregar' });
@@ -193,15 +194,16 @@
       munta: crea('button', { type: 'button', id: 'pontMunta', text: 'Munta l’entrada M06 amb aquest M05' }),
       M06: crea('button', { type: 'button', id: 'pontM06', class: 'primary', text: 'Avalua M06' }),
       M04: crea('button', { type: 'button', id: 'pontM04', text: 'Avalua M04' }),
+      M19: crea('button', { type: 'button', id: 'pontM19', text: 'Avalua M19 (software comercial)' }),
     };
     const reintenta = crea('button', { type: 'button', id: 'pontReintenta', text: 'Torna a carregar el motor' });
     reintenta.hidden = true;
     const resum = crea('p', {}), empremta = crea('p', { class: 'pont-empremta' }), fitxers = crea('p', { class: 'pont-fitxers' });
     const seguent = crea('a', { href: '../motor/index.html', text: 'Continua a l’expedient: mòduls següents →' });
     seguent.onclick = event => surt(event, '../motor/index.html');
-    const informe = crea('pre', { class: 'pont-informe', tabindex: '0' });
+    const informe = crea('pre', { class: 'pont-informe', tabindex: '0' }), titolInforme = crea('summary', { text: 'Informe' });
     const resultat = crea('div', { id: 'pontResultat' }, resum, empremta, fitxers,
-      crea('details', {}, crea('summary', { text: 'Informe' }), informe),
+      crea('details', {}, titolInforme, informe),
       crea('p', {}, seguent));
     resultat.hidden = true;
     const substitueix = crea('button', { type: 'button', id: 'pontFormulariNou', text: 'Substitueix la revisió per les respostes noves' });
@@ -213,7 +215,7 @@
       crea('p', { class: 'muted', text: 'Avalua aquí mateix l’entrada que exportaries, sense baixar fitxers ni fer servir la línia d’ordres. És el mateix motor i dona el mateix resultat. Les regles estan pendents d’aprovació: el resultat no és cap dictamen.'
         + (alServidor ? ' L’entrada, el resultat i l’informe es desen a la carpeta del mòdul, i la revisió en curs, a la carpeta «revisio».' : '') }),
       formulariNou,
-      crea('div', { class: 'toolbar' }, botons.M05, botons.munta, botons.M06, botons.M04, reintenta),
+      crea('div', { class: 'toolbar' }, botons.M05, botons.munta, botons.M06, botons.M04, botons.M19, reintenta),
       estat, resultat);
     const antecedents = $('antecedents');
     antecedents.parentNode.insertBefore(tauler, antecedents);
@@ -258,17 +260,20 @@
       resum.textContent = modul + ' · ' + avaluacio.pas.resum;
       empremta.textContent = 'Empremta del resultat (sha256): ' + avaluacio.empremta;
       fitxers.replaceChildren();
-      for (const [camp, nom, tipus] of [['resultat', 'resultat.json', 'application/json'], ['informe', 'informe.md', 'text/markdown'], ['entrada', 'entrada.json', 'application/json']]) {
+      // El document és l’informe o, a M19, el dictamen o l’orientació que correspon al resultat.
+      const document = E.document(modul, avaluacio.pas.resultat);
+      for (const [camp, nom, tipus] of [['resultat', 'resultat.json', 'application/json'], ['informe', document, 'text/markdown'], ['entrada', 'entrada.json', 'application/json']]) {
         if (!avaluacio.fitxers[nom]) continue;
         if (alServidor) {
           // Ja són a la carpeta del mòdul: s’obren des d’allà, sense baixar res.
-          fitxers.appendChild(crea('a', { href: E.adreca(modul, camp), target: '_blank', rel: 'noopener', text: 'Obre ' + nom }));
+          fitxers.appendChild(crea('a', { href: E.adreca(modul, camp, avaluacio.pas), target: '_blank', rel: 'noopener', text: 'Obre ' + nom }));
           continue;
         }
         const adreca = URL.createObjectURL(new Blob([avaluacio.fitxers[nom]], { type: tipus }));
         adreces.push(adreca);
         fitxers.appendChild(crea('a', { href: adreca, download: modul + '-' + nom, text: 'Baixa ' + nom }));
       }
+      titolInforme.textContent = E.titolsDocument[document] || 'Informe';
       informe.textContent = avaluacio.pas.informe;
       resultat.hidden = false;
     }
@@ -279,6 +284,12 @@
         entrada = construeix();
       } catch (error) {
         return diu('notice', 'No es pot avaluar ' + modul + ': ' + error.message);
+      }
+      // Un dictamen signat només es treu si la persona ho vol: tornar a avaluar el mòdul se n’emporta la firma.
+      const anterior = sessio.estat().moduls[modul];
+      if (anterior && typeof anterior.signat === 'string' && anterior.entrada !== E.fitxer(entrada)
+        && !window.confirm('L’expedient té un dictamen ' + modul + ' signat. Si el tornes a avaluar, se’n perd la firma i caldrà tornar-lo a signar. Vols continuar?')) {
+        return diu('notice', 'No s’ha avaluat ' + modul + ': l’expedient en té un dictamen signat, i tornar-lo a avaluar en treu la firma.');
       }
       ocupat = true;
       resultat.hidden = true;
@@ -351,7 +362,9 @@
         if (!pas) throw Error('avalua primer M05 en aquest navegador.');
         // El M05 de l’expedient pot ser d’un altre cas: muntar-lo substituiria la revisió que hi ha carregada.
         const actual = contracte.build().unitat, entradaAvaluada = JSON.parse(pas.entrada), avaluada = entradaAvaluada.unitat || {};
-        if (carregat() && !Object.keys(actual).every(clau => actual[clau] === avaluada[clau])) {
+        // Es comparen els camps de la unitat que porta l’entrada M05 (la revisió en té més: el tipus de software i el
+        // títol del projecte són de l’expedient), com els escriu el revisor a l’entrada, sense espais als extrems.
+        if (carregat() && !Object.keys(avaluada).every(clau => String(actual[clau] ?? '').trim() === String(avaluada[clau] ?? '').trim())) {
           throw Error(LLOC.m05 + ' és d’una altra unitat (' + String(avaluada.id || 'sense identificador') + '). Avalua primer el M05 d’aquesta revisió.');
         }
         // …o de la mateixa unitat, però d’abans que es canviés algun fet de M05 a la revisió.
@@ -370,6 +383,12 @@
         if (!$('m06Expedient').value.trim()) $('m06Expedient').focus();
       }
     };
+    // La revisió de software comercial és l’entrada de M19: la mateixa que exporta el revisor, amb les mateixes
+    // comprovacions. El dictamen o l’orientació, la traça i la firma són a la pàgina de l’expedient.
+    botons.M19.onclick = () => avalua('M19', () => {
+      if (!carregat()) throw Error('primer has de carregar un JSON.');
+      return E.entradaM19(contracte);
+    }, 'El dictamen o l’orientació, la traça i la firma són a la pàgina de l’expedient.');
     reintenta.onclick = () => { motor.prepara(true).catch(() => {}); };
     substitueix.onclick = () => {
       if (!window.confirm('Es perdrà la revisió en curs ' + LLOC.de + ': fets revisats, evidències i justificacions. Fes servir abans ' + CONSERVA + ' si la vols conservar. Vols continuar?')) return;

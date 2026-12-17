@@ -16,7 +16,9 @@ Fa tres coses, i només amb la biblioteca estàndard de Python:
 
       formulari/   formulari.json                               el que envia el formulari
       revisio/     revisio.json                                 la revisió en curs
-      M00/ … M18/  entrada.json  resultat.json  informe.md      el que rep i el que escriu el motor a cada mòdul
+      M00/ … M19/  entrada.json  resultat.json  informe.md      el que rep i el que escriu el motor a cada mòdul
+      M19/         dictamen.md  orientacio.md                 el document de M19 en lloc de l’informe (ADR-012)
+                   dictamen-signat.md  signatura.json         la firma interna d’un dictamen M19
 
   Les pàgines hi desen el que produeixen (`PUT`), cada pàgina hi recull el que li cal en obrir-se (`ESTAT`) i
   qualsevol fitxer es pot obrir amb la seva adreça. No hi ha usuaris: tothom qui entra a l’aplicació veu i
@@ -110,12 +112,14 @@ ESTAT = API + 'expedient.js'
 FORMAT_CARPETES = 'cedial-carpetes-1.0'
 # Mida màxima de cada fitxer. Una entrada del motor fa desenes de kB.
 LIMIT = 1024 * 1024
-MODULS = ['M%02d' % numero for numero in range(19)]
-# Llista tancada: carpeta → fitxers que hi pot haver. No s’hi desa res més.
+MODULS = ['M%02d' % numero for numero in range(20)]
+# Llista tancada: carpeta → fitxers que hi pot haver. No s’hi desa res més. M19 escriu un dictamen o una orientació
+# en lloc de l’informe, i la firma interna d’un dictamen hi afegeix el dictamen signat i el registre (ADR-012).
 CARPETES = {
     'formulari': ('formulari.json', 'pendent-de-revisio.txt'),
     'revisio': ('revisio.json',),
-    **{modul: ('entrada.json', 'resultat.json', 'informe.md', 'resum.txt') for modul in MODULS},
+    **{modul: ('entrada.json', 'resultat.json', 'informe.md', 'resum.txt') for modul in MODULS[:-1]},
+    'M19': ('entrada.json', 'resultat.json', 'informe.md', 'resum.txt', 'dictamen.md', 'orientacio.md', 'dictamen-signat.md', 'signatura.json'),
 }
 # La correcció de les regles (P-005, ADR-011): a part de la llista tancada, una sèrie de canvis que només creix,
 # regles/canvi-0001.md, canvi-0002.md… S’hi afegeix el número següent; no se sobreescriu ni es treu res, i buidar

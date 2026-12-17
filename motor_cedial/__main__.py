@@ -1,4 +1,5 @@
 import argparse
+import hashlib
 import importlib
 import json
 import math
@@ -7,7 +8,10 @@ import re
 import sys
 from .m05 import InputError, PackageError, digest
 
-MODULES = ['M%02d' % n for n in range(19)]
+MODULES = ['M%02d' % n for n in range(20)]
+# Estats de M19 que preparen un document en lloc d’un informe (branca de l’equip, contracte M19).
+DICTAMEN = {'dictamen_favorable', 'dictamen_favorable_condicionado'}
+ORIENTACIO = 'orientacion_favorable'
 # Cap contracte no passa de vuit nivells d’objectes i llistes niats. El límit és explícit perquè el rebuig no
 # depengui de la pila de cada intèrpret: dins del navegador, un JSON molt niat atura Python en lloc de produir
 # un RecursionError.
@@ -130,10 +134,12 @@ def summary(modul, result):
         outcome = '; '.join(result.get('disparadors_transparencia', [])) or 'sense_disparador'
     elif modul == 'M18':
         outcome = 'reavaluacio_requerida' if result['necessitat_nova_avaluacio'] else 'seguiment_actiu'
+    elif modul == 'M19':
+        outcome = result['estat']
     else:
         outcome = result.get('qualificacio', result.get('classe_proposada') or 'pendent/no aplicable')
     common = {'M00', 'M01', 'M02', 'M03', 'M04'}
-    governance = {'M14', 'M15', 'M16', 'M17', 'M18'}
+    governance = {'M14', 'M15', 'M16', 'M17', 'M18', 'M19'}
     regime = result.get('regim', 'base comuna' if modul in common else 'MDR + AI Act' if modul in governance else 'AI Act')
     return outcome, regime
 
@@ -141,20 +147,71 @@ def write_utf8(path, text):
     with open(path, 'w', encoding='utf-8', newline='\n') as handle:
         handle.write(text)
 
+def artifact(result):
+    """Nom del document de sortida: M19 prepara un dictamen o una orientació; la resta, un informe."""
+    if result.get('estat') in DICTAMEN:
+        return 'dictamen.md'
+    return 'orientacio.md' if result.get('estat') == ORIENTACIO else 'informe.md'
+
+SIGNER_PROMPTS = {
+    'nom': 'Nom i cognoms de la persona signant: ',
+    'carrec': 'Càrrec de la persona signant: ',
+    'data_firma': 'Data de firma (AAAA-MM-DD): ',
+    'firma': 'Confirmació o identificador intern de firma: ',
+}
+
+def sign_m19(folder, signer):
+    """Firma interna d’un dictamen M19 ja preparat, sense modificar-ne el borrador (branca de l’equip)."""
+    from .m19 import sign_document
+    result_path, draft_path = folder / 'resultat.json', folder / 'dictamen.md'
+    signed_path, signature_path = folder / 'dictamen-signat.md', folder / 'signatura.json'
+    if not result_path.is_file() or not draft_path.is_file():
+        raise InputError('La carpeta no conté resultat.json i dictamen.md de M19.')
+    if signed_path.exists() or signature_path.exists():
+        raise InputError('La carpeta ja conté una firma M19; no se sobreescriu.')
+    result = json.loads(result_path.read_text(encoding='utf-8'), object_pairs_hook=no_duplicates)
+    draft = draft_path.read_text(encoding='utf-8')
+    try:
+        for key, prompt in SIGNER_PROMPTS.items():
+            if not signer[key]:
+                signer[key] = input(prompt).strip()
+    except (EOFError, KeyboardInterrupt) as exc:
+        raise InputError('Firma M19 cancel·lada o sense dades a la consola.') from exc
+    signed, signature = sign_document(result, draft, signer, {
+        'resultat_sha256': hashlib.sha256(result_path.read_bytes()).hexdigest(),
+        'dictamen_esborrany_sha256': hashlib.sha256(draft_path.read_bytes()).hexdigest(),
+    })
+    signed_path.write_bytes(signed.encode('utf-8'))
+    write_utf8(signature_path, serialize(signature))
+    return signed_path
+
 def main(argv=None):
-    parser = argparse.ArgumentParser(description='CEDIAL experimental: M00–M04 i M05–M18 amb fets revisats.')
-    parser.add_argument('entrada', type=Path)
+    parser = argparse.ArgumentParser(description='CEDIAL experimental: M00–M19 amb fets revisats.')
+    parser.add_argument('entrada', type=Path, nargs='?')
     parser.add_argument('--modul', choices=MODULES, default='M05', help='Mòdul de prova; M05 per defecte.')
-    parser.add_argument('--sortida', type=Path, required=True, help='Carpeta nova per conservar entrada, resultat i informe.')
+    parser.add_argument('--sortida', type=Path, help='Carpeta nova per conservar entrada, resultat i artefactes.')
     parser.add_argument('--depura', action='store_true', help='Si l’avaluació falla per un error no previst, en mostra la traça de Python.')
+    parser.add_argument('--signar-m19', type=Path, metavar='CARPETA', help='Firma interna d’un dictamen M19 ja preparat.')
+    parser.add_argument('--nom-signant', help='Nom de la persona signant M19.')
+    parser.add_argument('--carrec-signant', help='Càrrec de la persona signant M19.')
+    parser.add_argument('--data-firma', help='Data ISO de la firma M19.')
+    parser.add_argument('--firma', help='Confirmació o identificador intern de firma M19.')
     args = parser.parse_args(argv)
     try:
+        if args.signar_m19:
+            if args.entrada or args.sortida:
+                raise InputError('La firma M19 no rep entrada ni carpeta de sortida noves.')
+            signer = {'nom': args.nom_signant, 'carrec': args.carrec_signant, 'data_firma': args.data_firma, 'firma': args.firma}
+            print('Firma M19 registrada: ' + str(sign_m19(args.signar_m19, signer)))
+            return 0
+        if args.entrada is None or args.sortida is None:
+            raise InputError('Cal informar una entrada i --sortida, o bé --signar-m19.')
         data = read_input(args.entrada)
         result, report_text = (evaluate_module if args.depura else evaluate_input)(args.modul, data)
         args.sortida.mkdir(parents=True, exist_ok=False)
         for filename, value in [('entrada.json', data), ('resultat.json', result)]:
             write_utf8(args.sortida / filename, serialize(value))
-        write_utf8(args.sortida / 'informe.md', report_text)
+        write_utf8(args.sortida / artifact(result), report_text)
         outcome, regime = summary(args.modul, result)
         print(f"{result['estat']}: {outcome} / {regime}. Prototip no aprovat.")
         # Els mòduls que incorporen aquest resultat com a antecedent n’han de declarar l’empremta.

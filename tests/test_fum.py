@@ -423,18 +423,18 @@ class FumTests(unittest.TestCase):
         self.omple(servidor, {'M07/entrada.json': '{}'})
         codi, sortida, _ = self.prova(servidor)
         self.assertEqual((codi, self.estats(sortida)[MODULS]), (0, 'BÉ'), sortida)
-        self.assertIn('3 de 19', self.comprovacions(sortida)[MODULS][1])
+        self.assertIn('3 de 20', self.comprovacions(sortida)[MODULS][1])
         codi, sortida, _ = self.prova(servidor, '--exigeix-moduls', '3')
         self.assertEqual((codi, self.estats(sortida)[MODULS]), (0, 'BÉ'), sortida)
-        codi, sortida, _ = self.prova(servidor, '--exigeix-moduls', '19')
+        codi, sortida, _ = self.prova(servidor, '--exigeix-moduls', '20')
         self.assertEqual(codi, 1, sortida)
         self.assert_nomes_falla(sortida, MODULS)
-        self.assertIn('3 de 19', self.comprovacions(sortida)[MODULS][1])
+        self.assertIn('3 de 20', self.comprovacions(sortida)[MODULS][1])
         # Amb tots els mòduls avaluats (KPI-01), l’exigència es compleix.
         self.omple(servidor, {modul + '/resultat.json': '{}' for modul in serveix.MODULS})
-        codi, sortida, _ = self.prova(servidor, '--exigeix-moduls', '19')
+        codi, sortida, _ = self.prova(servidor, '--exigeix-moduls', '20')
         self.assertEqual((codi, self.estats(sortida)[MODULS]), (0, 'BÉ'), sortida)
-        self.assertIn('19 de 19', self.comprovacions(sortida)[MODULS][1])
+        self.assertIn('20 de 20', self.comprovacions(sortida)[MODULS][1])
         # Si se n’exigeixen i no es poden comptar, falla: no es pot donar per bo el que no s’ha vist.
         sense = self.servei(tancat=False, carpetes=False)
         codi, sortida, _ = self.prova(sense, '--exigeix-moduls', '1')
@@ -632,7 +632,7 @@ class FumTests(unittest.TestCase):
             (['--escriu'], self.entorn),
             ([adreca, 'una-altra-cosa'], self.entorn),
             ([adreca, '--contrasenya', self.contrasenya], {}),
-            ([adreca, '--exigeix-moduls', '20'], self.entorn),
+            ([adreca, '--exigeix-moduls', '21'], self.entorn),
             ([adreca, '--exigeix-moduls', '-1'], self.entorn),
             ([adreca, '--exigeix-moduls', 'tots'], self.entorn),
             (['ftp://127.0.0.1'], self.entorn),

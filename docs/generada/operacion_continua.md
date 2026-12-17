@@ -148,7 +148,7 @@ Política, ubicación y frecuencia de las copias: [`backups_y_restauracion.md`](
 
 ## 9. Deuda técnica
 
-Mensual: abrir `docs/generada/registro_defectos.md` y `docs/PREGUNTAS.md` y contar lo abierto; mirar la línea base de complejidad y duplicación del motor (`python scripts/qualitat.py motor`; `LINIA_BASE` = 57 / 13 / 163 / 12 / 4, que no puede empeorar: `scripts/qualitat.py:59-69 @ 5c089f8`); mirar la lista de código que parece sobrar (`Q-082`, `Q-099`, `Q-100`). Cada punto se convierte en una tarea o se acepta con fecha. Dónde se lleva la lista de deuda, aparte de esos documentos: `Q-139`. El código está congelado; la deuda de código solo se paga con tareas de corrección aprobadas.
+Mensual: abrir `docs/generada/registro_defectos.md` y `docs/PREGUNTAS.md` y contar lo abierto; mirar la línea base de complejidad y duplicación del motor (`python scripts/qualitat.py motor`; `LINIA_BASE` = 57 / 14 / 163 / 13 / 4 desde `P-006`, que no puede empeorar: `scripts/qualitat.py:59-71`); mirar la lista de código que parece sobrar (`Q-082`, `Q-099`, `Q-100`). Cada punto se convierte en una tarea o se acepta con fecha. Dónde se lleva la lista de deuda, aparte de esos documentos: `Q-139`. El código está congelado; la deuda de código solo se paga con tareas de corrección aprobadas.
 
 ## 10. Seguimiento de los KPI (`CT-75`)
 

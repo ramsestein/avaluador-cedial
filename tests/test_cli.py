@@ -93,6 +93,21 @@ class CliTests(unittest.TestCase):
             )
             self.assertEqual(digest(written), m06_entry['resultat_m05_sha256'])
 
+    def test_m19_writes_a_dictamen_or_an_orientation_instead_of_a_report(self):
+        # T-028: la sortida de M19 es diu com a la branca de l’equip; la resta de mòduls escriuen informe.md.
+        entrada = json.loads((ROOT / 'exemples/M19/baix-risc.json').read_text(encoding='utf-8'))
+        consulta = copy.deepcopy(entrada)
+        consulta['identitat']['tipus_peticio_comercial'] = 'consulta_inicial'
+        # Tot dictamen favorable porta la condició de l’article 4: el cas de baix risc surt «condicionado».
+        for dades, esperat, estat in [(entrada, 'dictamen.md', 'dictamen_favorable_condicionado'), (consulta, 'orientacio.md', 'orientacion_favorable')]:
+            with self.subTest(fitxer=esperat), tempfile.TemporaryDirectory() as tmp:
+                origen = Path(tmp) / 'entrada.json'
+                origen.write_text(json.dumps(dades, ensure_ascii=False), encoding='utf-8')
+                resultat = run(origen, '--modul', 'M19', '--sortida', Path(tmp) / 'sortida')
+                self.assertEqual(resultat.returncode, 0, resultat.stderr)
+                self.assertTrue(resultat.stdout.startswith(estat + ': ' + estat + ' / '), resultat.stdout)
+                self.assertEqual(sorted(f.name for f in (Path(tmp) / 'sortida').iterdir()), sorted(['entrada.json', 'resultat.json', esperat]))
+
     def test_refuses_an_existing_output_folder_and_invalid_input(self):
         with tempfile.TemporaryDirectory() as tmp:
             existing = run(ROOT / 'exemples/M05/diagnostic-sintetic.json', '--sortida', tmp)

@@ -51,7 +51,33 @@
   }
 
   function font(una) {
-    return el('li', null, una.titol ? [el('cite', null, una.titol), ' — ' + una.lloc] : una.lloc);
+    return el('li', null, una.titol ? [el('cite', null, una.titol), una.lloc ? ' — ' + una.lloc : ''] : una.lloc);
+  }
+
+  // Les condicions que la regla incorpora al dictamen (M19-R09), agrupades per quan s’hi citen.
+  function condicions(llista) {
+    const grups = [];
+    for (const una of llista) {
+      const darrer = grups[grups.length - 1];
+      if (darrer && darrer.grup === una.grup) darrer.condicions.push(una);
+      else grups.push({ grup: una.grup, condicions: [una] });
+    }
+    return [el('h4', null, 'Condicions que cita el dictamen'), grups.map(grup => [
+      el('p', { class: 'grup-condicions' }, grup.grup + ':'),
+      el('ul', { class: 'condicions' }, grup.condicions.map(una =>
+        el('li', null, (una.article ? 'Article ' + una.article : 'Criteri intern') + ': ' + una.text))),
+    ])];
+  }
+
+  // La redacció de la taula. Una regla que la taula només anomena (M19) remet a l’apartat de la font.
+  function redaccio(literal) {
+    if (!literal.condicio && !literal.resultat) {
+      return el('p', null, 'En aquesta regla, la taula de decisió només en dona l’apartat de la font: el que '
+        + 's’aprova és el que diu aquell apartat.');
+    }
+    return el('dl', null,
+      el('dt', null, 'Condició'), el('dd', null, literal.condicio),
+      el('dt', null, 'Resultat'), el('dd', null, literal.resultat));
   }
 
   function regla(una, modul, perId) {
@@ -66,18 +92,19 @@
       el('div', { class: 'cos' },
         el('p', { class: 'explicacio' }, una.explicacio),
         el('p', { class: 'meta' }, 'Origen: ' + una.origen + '.'),
+        una.literal.text ? [el('h4', null, 'Text que s’afegeix a la proposta'),
+          el('blockquote', { class: 'clausula' }, una.literal.text)] : null,
         el('h4', null, 'Recorregut de les dades'),
         el('ol', { class: 'passos' },
           pas('On s’introdueixen les dades', onEntren(una, modul, perId)),
           pas('Què ha de revisar la persona revisora', modul.revisio),
           pas('Què en fa el motor', motor, una.si_falta ? ' Si falta un fet: ' + una.si_falta : ''),
           pas('Després', modul.despres)),
+        una.condicions.length ? condicions(una.condicions) : null,
         una.fonts.length ? [el('h4', null, 'Fonts'), el('ul', { class: 'fonts' }, una.fonts.map(font))] : null,
         el('details', { class: 'literal' },
           el('summary', null, 'Redacció a la taula de decisió'),
-          el('dl', null,
-            el('dt', null, 'Condició'), el('dd', null, una.literal.condicio),
-            el('dt', null, 'Resultat'), el('dd', null, una.literal.resultat)),
+          redaccio(una.literal),
           el('p', { class: 'meta' }, taula)),
         // El tic i els comentaris els hi posa revisio.js.
         el('div', { class: 'revisio', 'data-regla': una.id, 'data-taula': modul.taula.versio })));

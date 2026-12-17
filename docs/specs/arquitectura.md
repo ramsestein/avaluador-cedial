@@ -283,11 +283,11 @@ Volumen previsto (resumen §3.2): hasta 10 personas, 5 a la vez, 20 evaluaciones
 
 | Recurso | Carga prevista | Capacidad del diseño | Medido |
 |---|---|---|---|
-| Cálculo | 20 expedientes × 19 módulos al día | En el navegador de cada persona: no consume servidor | Bajo `node`, sin navegador: expediente completo en 0,538 s (`docs/logs/T-007_20261214-2332.md:9` (`0,538 s`)); el navegador no se ha medido (`Q-069`) |
+| Cálculo | 20 expedientes × 20 módulos al día | En el navegador de cada persona: no consume servidor | Bajo `node`, sin navegador: expediente completo en 0,538 s (`docs/logs/T-007_20261214-2332.md:9` (`0,538 s`)); el navegador no se ha medido (`Q-069`) |
 | Peticiones | Una evaluación completa son 76 escrituras más las lecturas | Un hilo por conexión, cola de 128; el sitio, desde memoria con `ETag` y gzip | En local, 20 clientes: p95 del total 227,5 ms (`docs/logs/T-007_20261214-2332.md:83-84` (`227,5 ms`)). El entorno desplegado no se ha medido (`Q-040`, `Q-071`) |
 | Límite de escrituras | 300 por minuto y dirección | Con todas las personas detrás de una dirección, la cuarta evaluación completa del mismo minuto ya se frena | `docs/logs/T-007_20261214-2332.md:11` (`76 escrituras`); decisión: `Q-070`, `Q-022`, `Q-026` |
-| Estado del expediente | `GET /dades/expedient.js` lee todos los ficheros en cada petición | Como máximo 79 ficheros de 1 MiB | Es la operación más cara («estat» en la medida de `T-007`) |
-| Disco | 79 ficheros de texto y la auditoría | Un volumen pequeño | La auditoría no rota (§9 de `docs/specs/observabilidad.md`) |
+| Estado del expediente | `GET /dades/expedient.js` lee todos los ficheros en cada petición | Como máximo 87 ficheros de 1 MiB | Es la operación más cara («estat» en la medida de `T-007`) |
+| Disco | 87 ficheros de texto y la auditoría | Un volumen pequeño | La auditoría no rota (§9 de `docs/specs/observabilidad.md`) |
 | Instancias | Una | El cerrojo, las métricas y el límite son del proceso | No se escala a varias instancias |
 
 Estrategia: escalado vertical dentro del plan de Sliplane si la medida en el entorno lo pide; el horizontal exigiría sacar el expediente del proceso (otra arquitectura, otro ADR).
