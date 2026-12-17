@@ -9,11 +9,13 @@ import subprocess
 import unittest
 from pathlib import Path
 
-from motor_cedial import m05
+from motor_cedial import m05, m19
 from portal import expedient_demo
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULS = ['M%02d' % n for n in range(19)]
+# Les ordres que el pipeline pot proposar: els mòduls de l’expedient i M19, la revisió de software comercial (T-032).
+ORDRES = [*MODULS, 'M19']
 # Noms de fitxer que, enganxats en un terminal, tancarien l’argument o executarien una altra ordre.
 NOMS_PERILLOSOS = [
     'a$(echo PWNED).json',
@@ -90,6 +92,9 @@ class PipelineTests(unittest.TestCase):
             cases['resultat-' + modul] = (pas['resultat'], 'resultat.json')
         fora_abast = json.loads((ROOT / 'exemples/M05/software-fora-abast.json').read_text(encoding='utf-8'))
         m05_entry = cls.passos['M05']['entrada']
+        # La ruta de software comercial: la revisió que exporta el revisor és l’entrada de M19; el formulari, encara no.
+        m19_entry = json.loads((ROOT / 'exemples/M19/baix-risc.json').read_text(encoding='utf-8'))
+        formulari_comercial = {key: value for key, value in m19_entry.items() if key != 'revisio_comercial'}
         cases.update(
             {
                 'reavaluacio': ({**cls.passos['M18']['resultat'], 'necessitat_nova_avaluacio': True}, 'resultat.json'),
@@ -131,6 +136,9 @@ class PipelineTests(unittest.TestCase):
                     {'modul': 'M05', 'estat': 'qualificat', 'derivacions': ['M06', 'M08 | echo PWNED']},
                     'resultat.json',
                 ),
+                'entrada-M19': (m19_entry, 'baix-risc.json'),
+                'resultat-M19': (m19.evaluate(m19_entry), 'resultat.json'),
+                'formulari-comercial': (formulari_comercial, 'formulari.json'),
                 'llista': ([1, 2], 'llista.json'),
                 'nul': (None, 'nul.json'),
             }
@@ -252,9 +260,24 @@ class PipelineTests(unittest.TestCase):
                     found = ORDRE.fullmatch(line)
                     self.assertIsNotNone(found)
                     self.assertEqual({found[2]}, {found[3], found[4].upper()})
-                    self.assertIn(found[2], MODULS)
+                    self.assertIn(found[2], ORDRES)
                     ordres += 1
         self.assertGreater(ordres, 60)
+
+    def test_the_commercial_route_leads_to_m19_and_to_its_signature(self):
+        entrada = self.views['entrada-M19']
+        self.assertEqual(entrada['module'], 'M19-INPUT')
+        self.assertEqual(entrada['lines'], ['python3 -m motor_cedial baix-risc.json --modul M19 --sortida sortides/M19/prova-m19-001'])
+        resultat = self.views['resultat-M19']
+        self.assertEqual((resultat['module'], resultat['next'], resultat['command']), ('M19', [], '—'))
+        # El dictamen favorable es pot signar: la firma interna és un pas a part, amb la seva ordre o a l’expedient.
+        self.assertIn('es pot signar', resultat['listed'])
+        self.assertIn('--signar-m19', resultat['listed'])
+        # El formulari d’un software comercial encara no és l’entrada: primer el contrasta el revisor.
+        formulari = self.views['formulari-comercial']
+        self.assertEqual((formulari['module'], formulari['command']), ('', '—'))
+        self.assertIn('ruta de software comercialitzat', formulari['listed'])
+        self.assertIn('M19', formulari['listed'])
 
     def test_unexpected_files_do_not_break_the_page(self):
         self.assertEqual(self.views['claus-de-prototip']['next'], [])

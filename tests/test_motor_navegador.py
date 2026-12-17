@@ -50,7 +50,8 @@ const motor = path.join(site, 'motor');
 const out = { casos: {} };
 try {
   const { loadPyodide } = await import(pathToFileURL(path.join(motor, 'pyodide', 'pyodide.mjs')).href);
-  const { munta, avalua, MIDA_MAXIMA } = await import(pathToFileURL(path.join(motor, 'executor.mjs')).href);
+  const executor = await import(pathToFileURL(path.join(motor, 'executor.mjs')).href);
+  const { munta, avalua, MIDA_MAXIMA } = executor;
   const manifest = JSON.parse(fs.readFileSync(path.join(motor, 'paquet.json'), 'utf8'));
   const pyodide = await loadPyodide({ indexURL: path.join(motor, 'pyodide') + path.sep, stdout: () => {}, stderr: () => {} });
   const llegeix = async ruta => {
@@ -64,6 +65,17 @@ try {
     const resultat = avalua(pyodide, cas.modul, new Uint8Array(fs.readFileSync(cas.entrada)));
     out.casos[cas.nom] = { codi: resultat.codi, stdout: resultat.stdout, stderr: resultat.stderr,
       fitxers: Object.fromEntries(Object.entries(resultat.fitxers).map(([nom, dades]) => [nom, Buffer.from(dades).toString('base64')])) };
+  }
+  // La firma de M19: el resultat i el dictamen tal com els ha escrit el motor, i les dades de qui signa.
+  out.firmes = {};
+  for (const firma of jobs.firmes || []) {
+    try {
+      const resultat = executor.signa(pyodide, new Uint8Array(fs.readFileSync(firma.resultat)), new Uint8Array(fs.readFileSync(firma.dictamen)), firma.signant);
+      out.firmes[firma.nom] = { codi: resultat.codi, stdout: resultat.stdout, stderr: resultat.stderr,
+        fitxers: Object.fromEntries(Object.entries(resultat.fitxers).map(([nom, dades]) => [nom, Buffer.from(dades).toString('base64')])) };
+    } catch (error) {
+      out.firmes[firma.nom] = { error: String(error && error.message || error) };
+    }
   }
   if (jobs.cadena) {
     // L’expedient de la pàgina: els mateixos dos scripts, una sessió a la memòria i el motor sense el fil
@@ -380,7 +392,35 @@ class LlocAmbMotorTests(unittest.TestCase):
             return re.search(r'const %s\s*=\s*(\{[^}]*\})' % nom, (ROOT / rel).read_text(encoding='utf-8')).group(1)
 
         self.assertEqual(titols('motor/index.html', 'TITOLS'), titols('pipeline/index.html', 'titles'))
-        self.assertEqual(re.findall(r'\bM\d\d(?=:)', titols('motor/index.html', 'TITOLS')), list(expedient_demo.MODULS))
+        # Els de l’expedient sintètic i M19, la revisió de software comercial (T-032).
+        self.assertEqual(
+            re.findall(r'\bM\d\d(?=:)', titols('motor/index.html', 'TITOLS')), [*expedient_demo.MODULS, 'M19']
+        )
+
+
+# Qui signa, als casos de firma de M19: dades sintètiques. «guionet» comprova que un valor que comença amb «-» no
+# es llegeix com una opció de la línia d’ordres.
+SIGNANT = {'nom': 'Persona Signant Sintètica', 'carrec': 'Responsable sintètic', 'data_firma': '2026-12-17', 'firma': 'CONF-SINT-001'}
+FIRMES = {
+    'completa': SIGNANT,
+    'guionet': {**SIGNANT, 'nom': '--modul M05', 'firma': '-x'},
+    'data-invalida': {**SIGNANT, 'data_firma': '17/12/2026'},
+}
+
+
+def natiu_firma(origen, carpeta, signant):
+    """El que fa `--signar-m19` amb el resultat i el document que hi ha a «origen»: codi, text i fitxers nous."""
+    carpeta.mkdir()
+    for nom in ('resultat.json', 'dictamen.md'):
+        (carpeta / nom).write_bytes((origen / nom).read_bytes())
+    abans = set(path.name for path in carpeta.iterdir())
+    out, err = io.StringIO(), io.StringIO()
+    argv = ['--signar-m19', str(carpeta), '--nom-signant=' + signant['nom'], '--carrec-signant=' + signant['carrec'],
+            '--data-firma=' + signant['data_firma'], '--firma=' + signant['firma']]
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        codi = main(argv)
+    fitxers = {path.name: path.read_bytes() for path in carpeta.iterdir() if path.name not in abans}
+    return {'codi': codi, 'stdout': out.getvalue(), 'stderr': err.getvalue(), 'fitxers': fitxers}
 
 
 def natiu(modul, entrada, sortida):
@@ -448,6 +488,26 @@ class MotorAlNavegadorTests(unittest.TestCase):
             cls.natiu[nom] = natiu(modul, fitxer, tmp / ('sortida-%d' % index))
             feines.append({'nom': nom, 'modul': modul, 'entrada': str(fitxer)})
         cls.feines = feines
+        # La firma de M19 (T-032): sobre el dictamen que el motor ha escrit per a un exemple de l’equip, i sobre un
+        # informe que no és de M19, que la firma ha de rebutjar com la línia d’ordres.
+        index_m19 = next(index for index, (nom, *_) in enumerate(cls.casos) if nom == 'exemple-M19-baix-risc')
+        index_m05 = next(index for index, (nom, *_) in enumerate(cls.casos) if nom == 'demo-M05')
+        m19, m05 = tmp / ('sortida-%d' % index_m19), tmp / ('sortida-%d' % index_m05)
+        (tmp / 'no-m19').mkdir()
+        (tmp / 'no-m19/resultat.json').write_bytes((m05 / 'resultat.json').read_bytes())
+        (tmp / 'no-m19/dictamen.md').write_bytes((m05 / 'informe.md').read_bytes())
+        origens = {nom: m19 for nom in FIRMES}
+        origens['no-m19'] = tmp / 'no-m19'
+        signants = {**FIRMES, 'no-m19': SIGNANT, 'incompleta': {**SIGNANT, 'carrec': '  '}}
+        origens['incompleta'] = m19
+        cls.firma_natiu = {
+            nom: natiu_firma(origens[nom], tmp / ('firma-%s' % nom), signants[nom]) for nom in FIRMES.keys() | {'no-m19'}
+        }
+        firmes = [
+            {'nom': nom, 'resultat': str(origens[nom] / 'resultat.json'), 'dictamen': str(origens[nom] / 'dictamen.md'),
+             'signant': signants[nom]}
+            for nom in signants
+        ]
         # L’expedient sintètic sense els antecedents: la pàgina els hi ha d’incorporar a partir del que avalua.
         cls.demo = {pas['modul']: pas for pas in expedient_demo.executa()}
         cls.antecedents = expedient_antecedents(cls.demo)
@@ -465,14 +525,16 @@ class MotorAlNavegadorTests(unittest.TestCase):
             feines,
             cadena=cadena,
             altre_m05=(ROOT / 'exemples/M05/diagnostic-sintetic.json').read_text(encoding='utf-8'),
+            firmes=firmes,
         )
 
     @classmethod
-    def executa(cls, feines, altera='', cadena=None, altre_m05=''):
+    def executa(cls, feines, altera='', cadena=None, altre_m05='', firmes=None):
         tmp = Path(cls.tmp.name)
         jobs, out = tmp / 'feines.json', tmp / 'resultats.json'
         jobs.write_text(
-            json.dumps({'casos': feines, 'altera': altera, 'cadena': cadena, 'altreM05': altre_m05}), encoding='utf-8'
+            json.dumps({'casos': feines, 'altera': altera, 'cadena': cadena, 'altreM05': altre_m05, 'firmes': firmes or []}),
+            encoding='utf-8',
         )
         subprocess.run(
             ['node', '--input-type=module', '-e', NODE, str(cls.site), str(jobs), str(out)],
@@ -518,6 +580,30 @@ class MotorAlNavegadorTests(unittest.TestCase):
                         self.assertEqual(obtingut['stderr'], esperat['stderr'])
         # Els 19 mòduls de l’expedient sintètic s’accepten; si no, la comparació no provaria res.
         self.assertGreaterEqual(acceptats, 19)
+
+    def test_signing_m19_in_the_browser_writes_what_the_command_line_writes(self):
+        firmes = self.navegador['firmes']
+        for nom, esperat in self.firma_natiu.items():
+            with self.subTest(cas=nom):
+                obtingut = firmes[nom]
+                self.assertNotIn('error', obtingut)
+                self.assertEqual((obtingut['codi'], obtingut['stderr']), (esperat['codi'], esperat['stderr']))
+                self.assertEqual(
+                    {nom: base64.b64decode(dades) for nom, dades in obtingut['fitxers'].items()}, esperat['fitxers']
+                )
+        # La signatura completa escriu el dictamen signat i el registre, i diu on (la carpeta és la de cada lloc).
+        self.assertEqual(sorted(self.firma_natiu['completa']['fitxers']), ['dictamen-signat.md', 'signatura.json'])
+        self.assertTrue(firmes['completa']['stdout'].startswith('Firma M19 registrada: '), firmes['completa']['stdout'])
+        self.assertEqual(sorted(self.firma_natiu['guionet']['fitxers']), ['dictamen-signat.md', 'signatura.json'])
+        self.assertIn('- **Persona signant:** --modul M05', self.firma_natiu['guionet']['fitxers']['dictamen-signat.md'].decode('utf-8'))
+        for nom in ('data-invalida', 'no-m19'):
+            self.assertEqual((self.firma_natiu[nom]['codi'], self.firma_natiu[nom]['fitxers']), (2, {}), nom)
+        # Sense totes les dades, la línia d’ordres les demana a la consola; al navegador no hi ha consola i no se signa.
+        self.assertEqual(
+            firmes['incompleta'],
+            {'codi': 2, 'stdout': '', 'fitxers': {},
+             'stderr': REBUIG + 'M19: cal informar nom, càrrec, data de firma i confirmació interna.\n'},
+        )
 
     def test_the_synthetic_file_gives_the_results_the_site_publishes(self):
         for pas in expedient_demo.executa():

@@ -330,11 +330,18 @@ class CarpetesTests(unittest.TestCase):
         return json.loads(text[len('window.CEDIAL_DADES = ') : -2])
 
     def test_there_is_one_folder_for_each_part_of_the_circuit(self):
-        moduls = ['M%02d' % numero for numero in range(19)]
+        moduls = ['M%02d' % numero for numero in range(20)]
         self.assertEqual(sorted(serveix.CARPETES), sorted(['formulari', 'revisio'] + moduls))
         self.assertEqual(
-            {serveix.CARPETES[modul] for modul in moduls},
+            {serveix.CARPETES[modul] for modul in moduls[:19]},
             {('entrada.json', 'resultat.json', 'informe.md', 'resum.txt')},
+        )
+        # M19 escriu un dictamen o una orientació en lloc de l’informe, i la firma interna hi afegeix el dictamen
+        # signat i el registre de firma (ADR-012).
+        self.assertEqual(
+            serveix.CARPETES['M19'],
+            ('entrada.json', 'resultat.json', 'informe.md', 'resum.txt', 'dictamen.md', 'orientacio.md',
+             'dictamen-signat.md', 'signatura.json'),
         )
         # Les carpetes hi són des que el servidor s’engega, encara que no s’hi hagi desat res.
         self.assertEqual(
@@ -386,6 +393,29 @@ class CarpetesTests(unittest.TestCase):
         # Desar-hi de nou substitueix el fitxer sencer.
         self.assertEqual(self.desa(serveix.API + 'M05/entrada.json', '{}'), (200, b'desat\n'))
         self.assertEqual(self.demana('GET', serveix.API + 'M05/entrada.json')[2], b'{}')
+
+    def test_only_m19_keeps_the_dictamen_the_orientation_and_the_signature(self):
+        for ruta, tipus in [
+            ('M19/dictamen.md', 'text/plain; charset=utf-8'),
+            ('M19/orientacio.md', 'text/plain; charset=utf-8'),
+            ('M19/dictamen-signat.md', 'text/plain; charset=utf-8'),
+            ('M19/signatura.json', 'application/json; charset=utf-8'),
+        ]:
+            with self.subTest(fitxer=ruta):
+                self.assertEqual(self.desa(serveix.API + ruta, '{}'), (200, b'desat\n'))
+                estat, capcaleres, cos = self.demana('GET', serveix.API + ruta)
+                self.assertEqual((estat, capcaleres['Content-Type'], cos), (200, tipus, b'{}'))
+        # A la resta de mòduls, aquests noms no són a la llista: no s’hi desa res.
+        for ruta in ['M05/dictamen.md', 'M18/signatura.json', 'M19/firma.json', 'M19/dictamen-signat.txt']:
+            with self.subTest(fitxer=ruta):
+                self.assertEqual(self.desa(serveix.API + ruta, '{}')[0], 404)
+        self.assertEqual(
+            self.desats(), ['M19/dictamen-signat.md', 'M19/dictamen.md', 'M19/orientacio.md', 'M19/signatura.json']
+        )
+        self.assertEqual(
+            sorted(self.carpetes()['carpetes']['M19']),
+            ['dictamen-signat.md', 'dictamen.md', 'orientacio.md', 'signatura.json'],
+        )
 
     def test_a_file_is_removed_alone_and_the_folders_are_emptied_at_once(self):
         for ruta in ['M05/entrada.json', 'M05/resultat.json', 'M07/entrada.json', 'revisio/revisio.json']:

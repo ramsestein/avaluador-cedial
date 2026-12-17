@@ -24,7 +24,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from motor_cedial.__main__ import evaluate_module, serialize
+from motor_cedial.__main__ import evaluate_module, main, serialize
 from portal import construeix, expedient_demo, obte_pyodide, serveix
 from test_motor_navegador import FALS, arxiu_fals
 from test_portal import barra_identitat
@@ -59,6 +59,29 @@ def demo():
         for modul, pas in passos.items()
     ]
     return fitxers, pelades, taula
+
+
+def m19_natiu():
+    """M19 amb un exemple de l’equip, tal com l’escriu i el signa la línia d’ordres (dades de firma sintètiques)."""
+    entrada = text('exemples/M19/baix-risc.json')
+    with tempfile.TemporaryDirectory() as tmp:
+        carpeta, fitxer = Path(tmp) / 'M19', Path(tmp) / 'entrada.json'
+        fitxer.write_text(entrada, encoding='utf-8')
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            assert main([str(fitxer), '--modul', 'M19', '--sortida', str(carpeta)]) == 0
+        avaluat = {nom: (carpeta / nom).read_text(encoding='utf-8') for nom in ('resultat.json', 'dictamen.md')}
+        with contextlib.redirect_stdout(io.StringIO()):
+            assert main(['--signar-m19', str(carpeta), '--nom-signant=Persona Signant Sintètica',
+                         '--carrec-signant=Responsable sintètic', '--data-firma=2026-12-17', '--firma=CONF-SINT-001']) == 0
+        return {
+            'entrada': entrada,
+            'stdout': out.getvalue(),
+            'resultat': avaluat['resultat.json'],
+            'dictamen': avaluat['dictamen.md'],
+            'signat': (carpeta / 'dictamen-signat.md').read_text(encoding='utf-8'),
+            'signatura': (carpeta / 'signatura.json').read_text(encoding='utf-8'),
+        }
 
 
 def altre_m05():
@@ -197,6 +220,7 @@ class LlocEnllacatTests(unittest.TestCase):
                 'load',
                 'loaded',
                 'exportableM05',
+                'isCommercial',
                 'validateReviewed',
                 'data',
                 'answered',
@@ -888,9 +912,9 @@ function pagina({sessio,magatzem=true,revisor,formulari,pipeline,confirma=true,c
 function revisor(opcions={}){
   return {fets:opcions.fets||{},unitat:opcions.unitat||{id:'U-1',versio:'1'},carregats:[],muntats:[],falten:opcions.falten||[],rebutja:opcions.rebutja||null,
     snapshot(){return this.fets},
-    build(){return {unitat:{...this.unitat},fets:this.fets}},
+    build(){return this.comercial&&this.m19?JSON.parse(JSON.stringify(this.m19)):{unitat:{...this.unitat},fets:this.fets}},
     load(valor){if(valor.peta)throw Error('fitxer estrany');this.carregats.push(valor);this.fets=valor.fets||{Q01:{}};if(valor.unitat)this.unitat=valor.unitat},
-    missingM05ExportFields(){return this.falten},validateReviewed(){return []},
+    missingM05ExportFields(){return this.falten},validateReviewed(){return this.errors||[]},isCommercial(){return Boolean(this.comercial)},
     exportableM05(){if(this.rebutja)throw Error(this.rebutja);return {entry:this.buildM05(),downgraded:[]}},
     loaded(){return Boolean(this.comercial)||Object.keys(this.fets).length>0},
     buildM05(){return this.m05||JSON.parse(input.m05.entrada)},buildM06(){if(!this.m06)throw Error('munta primer l’entrada');return this.m06},
@@ -999,6 +1023,29 @@ const out={};
   p=pagina({revisor:c});
   escoltes.pagehide();
   out.sortidaComercial={revisio:(p.desat()||{}).revisio===JSON.stringify(c.build())};
+  // --- Revisió comercial: «Avalua M19» avalua el que el revisor exportaria i en desa l’entrada a la carpeta M19 --
+  c=revisor();
+  p=pagina({revisor:c});
+  await p.id('pontM19').onclick();
+  out.m19General={estat:p.text('pontEstat'),fils:fils.length};
+  c.comercial=true;c.m19=JSON.parse(input.m19.entrada);c.errors=['Per exportar una revisió comercial completa, informa el revisor i la data de revisió.'];
+  await p.id('pontM19').onclick();
+  out.m19Incomplet={estat:p.text('pontEstat'),fils:fils.length};
+  c.errors=[];
+  const ambM19=resposta;
+  resposta=m=>m.modul==='M19'?{codi:0,stderr:'',stdout:input.m19.stdout,
+    fitxers:{'resultat.json':bytes(input.m19.resultat),'dictamen.md':bytes(input.m19.dictamen),'entrada.json':bytes(Buffer.from(m.entrada).toString('utf8'))}}:ambM19(m);
+  await p.id('pontM19').onclick();
+  let d=p.desat();
+  out.m19={estat:p.text('pontEstat'),enviada:Buffer.from(fils[0].rebuts.find(m=>m.modul==='M19').entrada).toString('utf8')===JSON.stringify(c.build(),null,2),
+    pas:{entrada:d.moduls.M19.entrada===JSON.stringify(c.build(),null,2),informe:d.moduls.M19.informe===input.m19.dictamen,resum:d.moduls.M19.resum},
+    revisio:d.revisio===JSON.stringify(c.build()),document:tots(p.id('pontResultat'),node=>node.tag==='summary').map(node=>node.textContent),
+    baixades:tots(p.id('pontResultat'),node=>node.tag==='a'&&node.attrs.download).map(a=>a.attrs.download)};
+  // Un dictamen M19 signat no es perd sense preguntar-ho: tornar a avaluar M19 treu la firma.
+  const signat={entrada:'{}',resultat:'{}',informe:'esborrany',resum:'r',signat:'signat',signatura:'{}'};
+  p=pagina({revisor:c,sessio:{moduls:{M19:signat}},confirma:false});
+  await p.id('pontM19').onclick();
+  out.m19Signat={estat:p.text('pontEstat'),signat:p.desat().moduls.M19.signat};
 
   // --- Amb les carpetes del servidor: cada pàgina hi recull el que li cal i hi desa el que produeix ------------
   const espera=async()=>{for(let i=0;i<12;i++)await tick()};
@@ -1104,6 +1151,155 @@ const out={};
 '''
 
 
+M19 = r'''
+const fs=require('fs'),vm=require('vm');
+global.window={};
+for(const rel of ['revisor/antecedents.js','motor/expedient.js'])vm.runInThisContext(fs.readFileSync(rel,'utf8'),{filename:rel});
+const E=window.CEDIAL_EXPEDIENT;
+const input=JSON.parse(fs.readFileSync(0,'utf8'));
+const intenta=fn=>{try{return {valor:fn()}}catch(error){return {error:error.message}}};
+const bytes=text=>new TextEncoder().encode(text);
+const tick=()=>new Promise(resol=>setImmediate(resol));
+const out={};
+(async()=>{
+  // El motor escriu el dictamen en lloc de l’informe: la sessió el desa com el document del mòdul.
+  const motor={avalua:async()=>({codi:0,stdout:input.stdout,stderr:'',
+    fitxers:{'entrada.json':bytes(input.entrada),'resultat.json':bytes(input.resultat),'dictamen.md':bytes(input.dictamen)}})};
+  const avaluacio=await E.avalua(motor,'M19',E.bytes(input.entrada)),pas=avaluacio.pas;
+  out.avaluat={acceptat:avaluacio.acceptat,informe:pas.informe===input.dictamen,resum:pas.resum,document:E.document('M19',input.resultat),altres:E.document('M05','{}')};
+  out.traca=E.traca(input.resultat);
+  out.tracaM05=E.traca('{"modul": "M05", "estat": "qualificat"}');
+  // A les carpetes: el document amb el seu nom, i la firma només si correspon al resultat i al dictamen.
+  const enviats=[];
+  const carpetes=E.compartit({carpetes:{}},async(ruta,text)=>{enviats.push((text===null?'treu ':'desa ')+ruta)});
+  const sessio=E.obre(carpetes.magatzem);
+  sessio.anota('M19',pas);await carpetes.desat();
+  out.anotat=enviats.splice(0);
+  out.adreces=[E.adreca('M19','informe',sessio.estat().moduls.M19),E.adreca('M19','signat'),E.adreca('M19','signatura'),E.adreca('M05','informe')];
+  out.signaAltre=intenta(()=>sessio.signa('M19',{signat:input.signat.replace('Persona','Altra'),signatura:input.signatura}));
+  out.signaM05=intenta(()=>sessio.signa('M05',{signat:input.signat,signatura:input.signatura}));
+  await carpetes.desat();
+  out.senseCanvis=enviats.splice(0);
+  sessio.signa('M19',{signat:input.signat,signatura:input.signatura});await carpetes.desat();
+  out.signat=enviats.splice(0);
+  out.pasSignat=[sessio.estat().moduls.M19.signat===input.signat,sessio.estat().moduls.M19.signatura===input.signatura];
+  // El fitxer desat porta la firma: torna si el motor torna a escriure el mateix resultat i el mateix dictamen.
+  out.desat=E.llegeixDesat(E.exporta(sessio.estat())).map(desat=>[desat.modul,desat.signat===input.signat,desat.signatura===input.signatura]);
+  // Una entrada nova treu el que el motor havia escrit, i la firma.
+  sessio.posaEntrada('M19','{"altre": true}');await carpetes.desat();
+  out.novaEntrada=enviats.splice(0);
+  const de=fitxers=>{const estat=E.obre(E.compartit({carpetes:{M19:fitxers}},async()=>{}).magatzem).estat(),pas=estat.moduls.M19;
+    return pas?{avaluat:true,document:pas.informe===input.dictamen,signat:typeof pas.signat,signatura:typeof pas.signatura}:{avaluat:false,pendent:typeof estat.pendents.M19}};
+  const tots={'entrada.json':input.entrada,'resultat.json':input.resultat,'dictamen.md':input.dictamen,'resum.txt':pas.resum,
+    'dictamen-signat.md':input.signat,'signatura.json':input.signatura};
+  const sense=nom=>Object.fromEntries(Object.entries(tots).filter(([clau])=>clau!==nom));
+  out.carpetes={tots:de(tots),alterat:de({...tots,'dictamen-signat.md':input.signat+'\n'}),senseRegistre:de(sense('signatura.json')),
+    comAInforme:de({...sense('dictamen.md'),'informe.md':input.dictamen})};
+  // El client del motor: la firma passa pel mateix fil, una petició a la vegada.
+  const fils=[];
+  const client=E.client('treballador.mjs',url=>{const fil={rebuts:[],postMessage(m){this.rebuts.push(m)},terminate(){}};fils.push(fil);return fil});
+  const signant={nom:'N',carrec:'C',data_firma:'2026-12-17',firma:'F'};
+  const promesa=E.signa(client,pas,signant);
+  await tick();fils[0].onmessage({data:{tipus:'a_punt'}});await tick();
+  const missatge=fils[0].rebuts[1];
+  out.missatge={tipus:missatge.tipus,id:missatge.id,signant:missatge.signant,
+    resultat:Buffer.from(missatge.resultat).toString('utf8')===input.resultat,dictamen:Buffer.from(missatge.dictamen).toString('utf8')===input.dictamen};
+  fils[0].onmessage({data:{tipus:'resultat',id:missatge.id,codi:0,stdout:'Firma M19 registrada: /feina/1/dictamen-signat.md\n',stderr:'',
+    fitxers:{'dictamen-signat.md':bytes(input.signat),'signatura.json':bytes(input.signatura)}}});
+  const signada=await promesa;
+  out.signa={acceptat:signada.acceptat,signat:signada.signatura.signat===input.signat,signatura:signada.signatura.signatura===input.signatura};
+  const rebuig=E.signa(client,pas,{...signant,carrec:''});await tick();
+  const segon=fils[0].rebuts[2];
+  fils[0].onmessage({data:{tipus:'resultat',id:segon.id,codi:2,stdout:'',fitxers:{},
+    stderr:'No s’ha completat l’avaluació: M19: cal informar nom, càrrec, data de firma i confirmació interna.\n'}});
+  const rebutjada=await rebuig;
+  out.rebuig={acceptat:rebutjada.acceptat,signatura:rebutjada.signatura,missatge:rebutjada.missatge};
+})().then(()=>process.stdout.write(JSON.stringify(out)),error=>{console.error(error);process.exit(1)});
+'''
+
+
+class M19ExpedientTests(unittest.TestCase):
+    """M19 a l’expedient (T-032): el dictamen o l’orientació en lloc de l’informe, la traça i la firma interna."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.m19 = m19_natiu()
+        cls.resultat = json.loads(cls.m19['resultat'])
+        cls.out = node(M19, cls.m19)
+
+    def test_the_engine_output_keeps_its_document_and_its_name(self):
+        self.assertEqual(
+            self.out['avaluat'],
+            {'acceptat': True, 'informe': True, 'resum': self.m19['stdout'].splitlines()[0], 'document': 'dictamen.md', 'altres': 'informe.md'},
+        )
+        self.assertEqual(self.resultat['artefacte_sortida'], 'dictamen.md')
+
+    def test_the_trace_is_what_the_result_declares(self):
+        self.assertEqual(
+            self.out['traca'],
+            {
+                'estat': self.resultat['estat'],
+                'document': 'dictamen.md',
+                'signable': True,
+                'regles': self.resultat['traca'],
+                'condicions': self.resultat['condicions_implementacio'],
+                'pendents': self.resultat['pendents'],
+                'revisio_manual': self.resultat['revisio_manual'],
+            },
+        )
+        self.assertEqual(
+            self.out['tracaM05'],
+            {'estat': 'qualificat', 'document': 'informe.md', 'signable': False, 'regles': [], 'condicions': [], 'pendents': [], 'revisio_manual': []},
+        )
+
+    def test_the_folder_m19_gets_the_document_and_only_a_signature_that_matches(self):
+        self.assertEqual(self.out['anotat'], ['desa M19/entrada.json', 'desa M19/resultat.json', 'desa M19/dictamen.md', 'desa M19/resum.txt'])
+        self.assertEqual(
+            self.out['adreces'],
+            ['../dades/M19/dictamen.md', '../dades/M19/dictamen-signat.md', '../dades/M19/signatura.json', '../dades/M05/informe.md'],
+        )
+        self.assertEqual(self.out['signaAltre'], {'error': 'La firma no correspon al resultat i al dictamen de M19 que hi ha a l’expedient.'})
+        self.assertEqual(self.out['signaM05'], {'error': 'M05 no té cap dictamen per signar a l’expedient.'})
+        self.assertEqual(self.out['senseCanvis'], [])
+        self.assertEqual(self.out['signat'], ['desa M19/dictamen-signat.md', 'desa M19/signatura.json'])
+        self.assertEqual(self.out['pasSignat'], [True, True])
+        self.assertEqual(self.out['desat'], [['M19', True, True]])
+        self.assertEqual(
+            self.out['novaEntrada'],
+            ['treu M19/resultat.json', 'treu M19/dictamen.md', 'treu M19/resum.txt', 'treu M19/dictamen-signat.md',
+             'treu M19/signatura.json', 'desa M19/entrada.json'],
+        )
+
+    def test_from_the_folders_a_signature_counts_only_if_it_is_of_that_result_and_that_dictamen(self):
+        signat = {'avaluat': True, 'document': True, 'signat': 'string', 'signatura': 'string'}
+        sense = {'avaluat': True, 'document': True, 'signat': 'undefined', 'signatura': 'undefined'}
+        self.assertEqual(
+            self.out['carpetes'],
+            {'tots': signat, 'alterat': sense, 'senseRegistre': sense, 'comAInforme': {'avaluat': False, 'pendent': 'string'}},
+        )
+
+    def test_the_signature_goes_through_the_engine_thread(self):
+        self.assertEqual(
+            self.out['missatge'],
+            {'tipus': 'signa', 'id': 1, 'signant': {'nom': 'N', 'carrec': 'C', 'data_firma': '2026-12-17', 'firma': 'F'},
+             'resultat': True, 'dictamen': True},
+        )
+        self.assertEqual(self.out['signa'], {'acceptat': True, 'signat': True, 'signatura': True})
+        self.assertEqual(
+            self.out['rebuig'],
+            {'acceptat': False, 'signatura': None,
+             'missatge': 'No s’ha completat l’avaluació: M19: cal informar nom, càrrec, data de firma i confirmació interna.'},
+        )
+
+    def test_the_page_shows_the_trace_and_asks_who_signs(self):
+        pagina = text('motor/index.html')
+        for etiqueta in ('Nom i cognoms de la persona signant', 'Càrrec', 'Data de firma', 'Confirmació o identificador intern de firma'):
+            self.assertIn(etiqueta, pagina)
+        for crida in ('E.traca(', 'E.signa(motor', 'sessio.signa(', 'E.document('):
+            self.assertIn(crida, pagina)
+        self.assertIn('<button id="signa" type="button" class="primary">Signa el dictamen</button>', pagina)
+
+
 class PontTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -1120,7 +1316,8 @@ class PontTests(unittest.TestCase):
             for modul in ['M00', 'M01', 'M06']
         }
         pipeline = re.search(r'<script>\n(.*?)</script>', text('pipeline/index.html'), re.S).group(1)
-        cls.out = node(PONT, {'m05': m05, 'pipeline': pipeline, 'carpetes': carpetes})
+        cls.m19 = m19_natiu()
+        cls.out = node(PONT, {'m05': m05, 'pipeline': pipeline, 'carpetes': carpetes, 'm19': cls.m19})
         cls.unitat = json.loads(m05['entrada'])['unitat']['id']
 
     def test_the_form_shows_the_circuit_and_hands_its_answers_to_the_reviewer(self):
@@ -1265,6 +1462,32 @@ class PontTests(unittest.TestCase):
         # Amb el M05 de la pestanya i els mateixos fets, l’entrada arriba al motor.
         self.assertEqual(self.out['m06Coherent'], {'estat': 'M06: rebutjat pel motor de prova', 'enviats': 1})
         self.assertEqual(self.out['m06AltraUnitat'], {'estat': 'M06: rebutjat pel motor de prova', 'enviats': 1})
+
+    def test_the_reviewer_evaluates_m19_with_the_commercial_review_it_would_export(self):
+        # Només la ruta de software comercial, i només el que el revisor exportaria.
+        self.assertEqual(
+            self.out['m19General'],
+            {'estat': 'No es pot avaluar M19: M19 revisa software comercialitzat o codi obert, i la revisió carregada és d’una altra ruta.', 'fils': 0},
+        )
+        self.assertEqual(
+            self.out['m19Incomplet'],
+            {'estat': 'No es pot avaluar M19: Per exportar una revisió comercial completa, informa el revisor i la data de revisió.', 'fils': 0},
+        )
+        m19 = self.out['m19']
+        self.assertEqual(
+            m19['estat'],
+            'M19 avaluat i desat a l’expedient d’aquesta pestanya. El dictamen o l’orientació, la traça i la firma són a la pàgina de l’expedient.',
+        )
+        self.assertTrue(m19['enviada'])
+        self.assertEqual(m19['pas'], {'entrada': True, 'informe': True, 'resum': self.m19['stdout'].splitlines()[0]})
+        self.assertTrue(m19['revisio'])
+        # El document que escriu el motor és el dictamen, i es baixa amb el seu nom.
+        self.assertEqual(m19['document'], ['Dictamen (esborrany pendent de firma)'])
+        self.assertEqual(m19['baixades'], ['M19-resultat.json', 'M19-dictamen.md', 'M19-entrada.json'])
+        self.assertEqual(
+            self.out['m19Signat'],
+            {'estat': 'No s’ha avaluat M19: l’expedient en té un dictamen signat, i tornar-lo a avaluar en treu la firma.', 'signat': 'signat'},
+        )
 
     def test_leaving_the_page_saves_the_review_only_if_there_is_one(self):
         self.assertEqual(self.out['sortida'], {'revisio': True})
