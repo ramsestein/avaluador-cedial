@@ -494,14 +494,10 @@
 
   // --- Entrades del revisor: les mateixes comprovacions i el mateix fitxer que els seus botons d’exportació -----
   // «contracte» és window.CEDIAL_REVISOR_CONTRACT; «actors», window.CEDIAL_ACTORS. Llancen el missatge si hi falta res.
+  // L’entrada M05 que exporta el revisor, la mateixa funció que el botó: amb els fets pendents, com la branca de
+  // l’equip (el motor els conserva); el que el revisor no exportaria, el lloc no ho avalua.
   function entradaM05(contracte) {
-    const falten = contracte.missingM05ExportFields();
-    if (falten.length) throw Error('Falta completar: ' + falten.join(' · '));
-    const revisat = contracte.build(), entrada = contracte.buildM05();
-    const errors = contracte.validateReviewed({ ...revisat,
-      fets: Object.fromEntries(Object.entries(revisat.fets).filter(([clau]) => own(entrada.fets, clau) !== undefined)) });
-    if (errors.length) throw Error(errors.join(' · '));
-    return entrada;
+    return contracte.exportableM05().entry;
   }
   function entradaM04(contracte, actors) {
     const entrada = actors.buildM04(contracte.build());

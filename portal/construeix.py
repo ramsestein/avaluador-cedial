@@ -49,6 +49,7 @@ PUBLICAT = [
     'revisor/actors-rols.js',
     'revisor/antecedents.js',
     'revisor/cataleg-fets.js',
+    'revisor/esborrany-sessio.js',
     'revisor/criteris-rols.js',
     'revisor/guia-extraccio.js',
     'revisor/identitat-m06.js',

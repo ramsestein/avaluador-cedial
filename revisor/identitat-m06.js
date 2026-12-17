@@ -7,6 +7,8 @@
   contract.load = value => {
     // Anything that is not a JSON object is rejected by the reviewer itself, before it touches the session.
     if (!value || typeof value !== 'object' || Array.isArray(value)) return originalLoad(value);
+    // Commercial software has its own review: the in-house identity mapping does not apply.
+    if (contract.isCommercial(value)) return originalLoad(value);
     const input = JSON.parse(JSON.stringify(value));
     const answers = input.respostes || {};
     const q01 = answers.Q01;

@@ -31,6 +31,7 @@ Cuando `T-028`, `T-030` están en `tareas/revision/` (ritmo de `P-001` §6).
 
 ## Alcance
 - **Puede modificar:** `revisor/index.html`, `revisor/actors-rols.js`, `revisor/esborrany-sessio.js`, `revisor/identitat-m06.js`, `revisor/README.md`, `revisor/regles.html`, `revisor/regles-m00-m18.html`, motor/pont.js (solo lo que lleva la entrada M19 a las carpetas), `tests/test_revisor_comercial.cjs`, tests/test_revisor_comercial.py (nuevo: la ejecuta con node), las pruebas del revisor de `main`
+- **Ampliado durante la ejecución:** `motor/expedient.js` (solo `entradaM05`: el sitio evalúa la entrada M05 que exporta el revisor, con los pendientes, como en la rama del equipo), `motor/pont.js` (también para reconocer una revisión comercial cargada y comparar la unidad de M05 por sus seis campos de motor), y en las pruebas del revisor de `main` (`tests/test_revisor_antecedents.py`, `tests/test_revisor_objectes_m06.py`) solo su DOM de prueba: las filas de evidencia del equipo, `document.body` y la fila vacía inicial
 - **No debe modificar:** `motor_cedial/`, `disseny/`, `formulari/`, `portal/` salvo `PUBLICAT` si hace falta, y cualquier fichero que no esté en la lista anterior
 
 ## Fuentes que debe leer
@@ -42,7 +43,7 @@ Cuando `T-028`, `T-030` están en `tareas/revision/` (ritmo de `P-001` §6).
 |---|---|---|---|
 | 1 | La prueba de la rama del equipo pasa con node desde la batería | RF-022 | `test_revisor_comercial` |
 | 2 | El revisor exporta una entrada M19 que el motor acepta | RF-026 | `test_revisor_comercial` y `test_m19` |
-| 3 | «Desa supervisió» guarda también la revisión comercial en las carpetas, y la entrada M19 llega a `M19/entrada.json` | RF-027 | `test_expedient_navegador` |
+| 3 | «Desa supervisió» guarda también la revisión comercial en las carpetas (la llegada de la entrada M19 a `M19/entrada.json` pasa a `T-032`, que crea la carpeta `M19/`) | RF-027 | `test_expedient_navegador` |
 | 4 | El montaje de M06, el escape de valores y la identidad siguen como en `main` | RF-022 | pruebas del revisor de `main` |
 
 ## Ciclo obligatorio para cada comportamiento (test primero)

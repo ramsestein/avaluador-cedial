@@ -44,7 +44,7 @@ Cuando `T-028`, `T-031` están en `tareas/revision/` (ritmo de `P-001` §6).
 | 1 | El motor en el navegador evalúa M19 y su resultado coincide byte a byte con el de la línea de órdenes | OKR-02 | `test_motor_navegador` |
 | 2 | La firma en el navegador genera los mismos `dictamen-signat.md` y `signatura.json` que `--signar-m19` | OKR-02 | `test_motor_navegador` |
 | 3 | El servidor acepta los ficheros de M19 de la lista cerrada y rechaza los demás | RF-027 | `test_portal` |
-| 4 | La página muestra el dictamen u orientación y la traza, y guarda la firma en `M19/` | RF-026 | `test_expedient_navegador` |
+| 4 | La página muestra el dictamen u orientación y la traza, y guarda la firma en `M19/`; la revisión comercial del revisor llega a `M19/entrada.json` (viene de `T-031`) | RF-026 | `test_expedient_navegador` |
 | 5 | El pipeline propone M19 para una entrada o un resultado de software comercial | RF-023 | `test_pipeline` |
 
 ## Ciclo obligatorio para cada comportamiento (test primero)

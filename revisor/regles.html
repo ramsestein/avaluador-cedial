@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Revisor de regles CEDIAL · M19</title>
+  <style>
+    :root {
+      --ink:#18324f; --muted:#5f7189; --brand:#365a82; --brand-dark:#244564;
+      --line:#c9d8e8; --panel:#fff; --page:#f2f6fb; --blue-pale:#edf5fc;
+      --cyan:#49c6d1; --green:#4cbf67; --yellow:#ffbd32; --yellow-pale:#fff7df;
+      --red:#bf3535; --red-pale:#fff0f0; --shadow:0 2px 12px rgba(26,53,82,.08);
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:var(--page); font:16px/1.48 Arial,Helvetica,sans-serif; }
+    header { position:relative; background:var(--brand); color:#fff; border-bottom:4px solid var(--green); padding:2.25rem max(1.2rem,calc((100% - 1120px)/2)); }
+    h1 { margin:0; font-size:2rem; line-height:1.12; }
+    h2 { margin:0; font-size:1.28rem; color:#2e68aa; }
+    h3 { margin:0; font-size:1.02rem; }
+    p { margin:.45rem 0; }
+    a { color:#135eae; }
+    .subtitle { max-width:760px; margin:.55rem 0 0; color:#e5edf7; }
+    .tag { display:inline-block; margin-top:.85rem; padding:.17rem .55rem; border-radius:999px; background:#dbe9fa; color:#183c60; font-size:.85rem; font-weight:700; }
+    main { width:min(1120px,calc(100% - 2rem)); margin:1.45rem auto 3rem; }
+    .notice,.card { border:1px solid var(--line); border-radius:8px; background:var(--panel); box-shadow:var(--shadow); }
+    .notice { margin-bottom:1rem; padding:.85rem 1rem; border-left:4px solid var(--yellow); background:var(--yellow-pale); color:#5d4714; }
+    .notice strong { color:#4a390d; }
+    .grid { display:grid; gap:1rem; }
+    .overview { grid-template-columns:1.05fr .95fr; margin-bottom:1rem; }
+    .card { padding:1.1rem; }
+    .title-line { display:flex; gap:.7rem; align-items:center; justify-content:space-between; margin-bottom:.75rem; }
+    .section-title { display:flex; align-items:center; gap:.6rem; margin:1.55rem 0 .75rem; }
+    .section-title::before { content:""; width:4px; height:1.65rem; background:var(--cyan); }
+    .facts { display:grid; grid-template-columns:repeat(3,1fr); gap:.65rem; margin-top:.65rem; }
+    .fact { padding:.7rem .8rem; border:1px solid var(--line); border-radius:6px; background:#f8fbfe; }
+    .fact span,.field label,.review-cell label { display:block; color:var(--muted); font-size:.83rem; font-weight:700; }
+    .fact strong { display:block; margin-top:.12rem; }
+    .source-list { margin:.4rem 0 0; padding-left:1.15rem; }
+    .source-list li { margin:.25rem 0; }
+    .small { color:var(--muted); font-size:.9rem; }
+    .review-form { display:grid; grid-template-columns:1fr 1fr; gap:.8rem; }
+    .field input,.field select,.field textarea,.review-cell select,.review-cell textarea { width:100%; margin-top:.28rem; padding:.55rem .65rem; border:1px solid #82afe4; border-radius:5px; color:var(--ink); background:#fff; font:inherit; }
+    .field textarea { min-height:4.75rem; resize:vertical; }
+    button,.button { display:inline-flex; align-items:center; justify-content:center; min-height:2.45rem; padding:.5rem .85rem; border:1px solid #2864a6; border-radius:5px; background:#fff; color:var(--brand-dark); font:inherit; font-weight:700; text-decoration:none; cursor:pointer; }
+    button:hover,.button:hover { background:#edf5fc; }
+    button.primary { border-color:var(--brand); background:var(--brand); color:#fff; }
+    button.primary:hover { background:var(--brand-dark); }
+    button.danger { color:#8b2424; border-color:#d79090; }
+    .actions { display:flex; flex-wrap:wrap; gap:.65rem; margin-top:.8rem; }
+    .status { padding:.25rem .55rem; border-radius:999px; background:#e9eef4; color:#40536a; font-size:.83rem; font-weight:700; white-space:nowrap; }
+    .status.pendent { background:#fff2c7; color:#76570b; }
+    .status.validada { background:#def5e3; color:#17662b; }
+    .status.observacions { background:#e7f1ff; color:#15538e; }
+    .status.no-validada { background:#ffe3e3; color:#912525; }
+    .rule-list { display:grid; gap:.8rem; }
+    .rule { overflow:hidden; border:1px solid var(--line); border-radius:8px; background:#fff; }
+    .rule summary { display:flex; gap:.7rem; align-items:center; cursor:pointer; padding:.85rem 1rem; list-style:none; }
+    .rule summary::-webkit-details-marker { display:none; }
+    .rule summary::before { content:"▸"; color:#2864a6; font-size:1.1rem; }
+    .rule[open] summary::before { content:"▾"; }
+    .rule-id { font-weight:700; color:var(--brand-dark); }
+    .rule-name { flex:1; }
+    .rule-body { border-top:1px solid var(--line); padding:1rem; background:#fbfdff; }
+    .rule-body-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:1rem; }
+    .rule-text { margin:.15rem 0 .85rem; }
+    .rule-flow { margin:.2rem 0 1rem; border:1px solid var(--line); border-radius:6px; background:#fff; }
+    .rule-flow h3 { padding:.65rem .8rem; border-bottom:1px solid var(--line); background:var(--blue-pale); }
+    .rule-flow dl { display:grid; grid-template-columns:8.5rem minmax(0,1fr); margin:0; }
+    .rule-flow dt,.rule-flow dd { margin:0; padding:.55rem .8rem; border-bottom:1px solid #e5edf5; }
+    .rule-flow dt { color:var(--brand-dark); font-weight:700; }
+    .rule-flow dd { overflow-wrap:anywhere; }
+    .rule-flow dl > :nth-last-child(-n+2) { border-bottom:0; }
+    .input-chips { display:flex; flex-wrap:wrap; gap:.55rem .45rem; }
+    .input-item { display:flex; flex-direction:column; align-items:flex-start; gap:.15rem; min-width:0; max-width:100%; }
+    .input-label { color:var(--muted); font-size:.78rem; line-height:1.25; }
+    .input-chip { display:inline-block; max-width:100%; padding:.25rem .55rem; border:1px solid #9ed5df; border-radius:8px; background:#eaf8fa; color:#174f61; font-size:.8rem; line-height:1.3; overflow-wrap:anywhere; }
+    .rule-meta { display:grid; grid-template-columns:max-content 1fr; gap:.35rem .75rem; margin:0; font-size:.92rem; }
+    .rule-meta dt { font-weight:700; }
+    .rule-meta dd { margin:0; }
+    .review-cell { padding:.8rem; border-radius:6px; background:var(--blue-pale); }
+    .review-cell textarea { min-height:5.65rem; resize:vertical; }
+    .conditions { grid-template-columns:minmax(0,1fr); }
+    .condition { overflow:hidden; border:1px solid var(--line); border-top:3px solid var(--cyan); border-radius:7px; background:#fff; }
+    .condition summary { position:relative; padding:.8rem; cursor:pointer; list-style:none; }
+    .condition summary::-webkit-details-marker { display:none; }
+    .condition summary::before { content:"▸"; position:absolute; top:.75rem; left:.8rem; color:#2864a6; }
+    .condition[open] summary::before { content:"▾"; }
+    .condition-summary-id { display:block; padding-left:1.5rem; padding-right:7rem; }
+    .condition-summary-status { position:absolute; top:.7rem; right:.8rem; pointer-events:none; }
+    .condition-summary-article { display:block; margin-top:.4rem; font-weight:700; }
+    .condition-summary-text { display:block; margin-top:.4rem; font-size:.93rem; }
+    .condition-body { padding:.8rem; border-top:1px solid var(--line); }
+    .condition-meta { margin:.65rem 0; font-size:.88rem; }
+    .condition-meta dt { margin-top:.4rem; font-weight:700; }
+    .condition-meta dd { margin:0; }
+    .condition-review { margin-top:.8rem; }
+    #general-observations { min-height:8rem; resize:vertical; }
+    .footer-note { margin-top:1.5rem; padding-top:1rem; border-top:1px solid var(--line); color:var(--muted); font-size:.88rem; }
+    .hidden { display:none; }
+    @media (max-width:800px) {
+      header { padding:1.5rem 1rem; }
+      h1 { font-size:1.6rem; }
+      main { width:min(100% - 1rem,1120px); margin-top:.8rem; }
+      .overview { grid-template-columns:1fr; }
+      .facts,.conditions { grid-template-columns:1fr; }
+      .review-form { grid-template-columns:1fr; }
+      .rule summary { align-items:flex-start; }
+      .rule-flow dl { grid-template-columns:1fr; }
+      .rule-flow dt { padding-bottom:0; border-bottom:0; }
+      .rule-flow dd { padding-top:.15rem; }
+      .rule-flow dl > :nth-last-child(2) { border-bottom:0; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Revisor de regles CEDIAL</h1>
+    <p class="subtitle">Revisió jurídica i institucional de les regles versionades del motor. Aquesta pantalla no executa ni modifica el motor.</p>
+    <span class="tag">M19 · Software comercial amb IA</span>
+  </header>
+
+  <main>
+    <aside class="notice" aria-label="Límit de l'eina">
+      <strong>Esborrany pendent d'aprovació.</strong> La validació registrada aquí és una traça de treball local. No substitueix l'aprovació jurídica o institucional ni fa que una regla sigui executable per si mateixa.
+    </aside>
+
+    <div class="grid overview">
+      <section class="card" aria-labelledby="module-heading">
+        <div class="title-line"><h2 id="module-heading">Paquet sotmès a revisió</h2><span id="overall-pill" class="status pendent">Pendent</span></div>
+        <p>Via autònoma per al software comercial amb IA, amb les branques excloents Annex I, Annex III i baix risc.</p>
+        <div class="facts">
+          <div class="fact"><span>Mòdul</span><strong>M19</strong></div>
+          <div class="fact"><span>Versió</span><strong id="package-version">1.0.13</strong></div>
+          <div class="fact"><span>Regles</span><strong>11</strong></div>
+        </div>
+        <p class="small">Font de la taula: <a href="../disseny/M19-revisio-comercial-ia/taules-decisio.json" target="_blank" rel="noopener">taules-decisio.json</a> · estat del paquet: <code>esborrany_pendent_aprovacio_institucional</code>.</p>
+      </section>
+
+      <section class="card" aria-labelledby="review-heading">
+        <div class="title-line"><h2 id="review-heading">Registre de revisió</h2></div>
+        <div class="review-form">
+          <div class="field"><label for="reviewer">Persona revisora</label><input id="reviewer" autocomplete="name" placeholder="Nom i cognoms"></div>
+          <div class="field"><label for="review-date">Data de revisió</label><input id="review-date" type="date"></div>
+          <div class="field"><label for="overall-status">Conclusió global</label>
+            <select id="overall-status"><option value="pendent">Pendent</option><option value="validada">Validada</option><option value="observacions">Validada amb observacions</option><option value="no_validada">No validada</option></select>
+          </div>
+          <div class="field"><label for="approval-ref">Referència d'aprovació</label><input id="approval-ref" placeholder="Acord, acta o referència interna"></div>
+        </div>
+        <div class="actions">
+          <button id="download" class="primary" type="button">Exporta registre de revisió</button>
+          <label class="button" for="upload">Importa registre</label><input id="upload" class="hidden" type="file" accept="application/json">
+          <button id="clear" class="danger" type="button">Neteja l'esborrany local</button>
+        </div>
+      </section>
+    </div>
+
+    <section aria-labelledby="sources-heading">
+      <div class="section-title"><h2 id="sources-heading">Fonts i límits de la revisió</h2></div>
+      <div class="card">
+        <p><strong>Criteri intern:</strong> <a href="../disseny/decisions/P-M19-001-revisio-comercial-ia.md" target="_blank" rel="noopener">P-M19-001 · Revisió de software comercial amb IA</a>. És un esborrany executable, no una font normativa ni una aprovació.</p>
+        <p><strong>Normativa de contrast:</strong> AI Act, articles 4, 6, 26, 27, 49 i 113. La fitxa <a href="../referencies/fitxes/REF-DOC-007.md" target="_blank" rel="noopener">REF-DOC-007</a> documenta una verificació parcial; cal confirmar vigència, versió i aplicabilitat abans de l'aprovació.</p>
+        <p><strong>Pendents:</strong> consulta <a href="../referencies/04_notes/pendents-verificacio.md" target="_blank" rel="noopener">pendents de verificació</a>. El motor ha d'usar només el paquet versionat i aprovat; mai consultes web durant l'execució.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="rules-heading">
+      <div class="section-title"><h2 id="rules-heading">Regles del paquet M19</h2></div>
+      <p class="small">Obre una regla per revisar-ne les dades d’entrada, el contrast, l’efecte, la branca de risc, l’objectiu, el límit i la traçabilitat. La valoració i les observacions es desen automàticament només en aquest navegador fins que s’exportin.</p>
+      <div id="rules" class="rule-list"></div>
+    </section>
+
+    <section aria-labelledby="conditions-heading">
+      <div class="section-title"><h2 id="conditions-heading">Condicions prospectives a contrastar</h2></div>
+      <p class="small">Revisa la redacció, el supòsit d’activació i la font de cada condició del M19. La valoració es desa amb el registre de revisió; no comprova si l’obligació ja s’ha complert en un expedient.</p>
+      <div id="conditions" class="grid conditions"></div>
+    </section>
+
+    <section aria-labelledby="general-observations-heading">
+      <div class="section-title"><h2 id="general-observations-heading">Observacions generals</h2></div>
+      <div class="card field"><label for="general-observations">Observacions del conjunt de la revisió</label><textarea id="general-observations" placeholder="Anota les observacions generals del paquet M19."></textarea></div>
+    </section>
+
+    <p class="footer-note">Revisor de regles local · no conté dades d'expedients ni substitueix la signatura institucional. Dades del paquet M19 1.0.13.</p>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+      const packageVersion = document.getElementById('package-version').textContent;
+      const STORAGE_KEY = `cedial.revisor-regles.M19.${packageVersion}`;
+      const rules = [
+        { id:'M19-R01', title:'Abast comercial amb IA i exclusió de codi obert', branch:'Abast', description:'Confirma que la via només s’aplica a software comercial amb IA. Les peticions de codi obert es deriven fora de M19 per examinar separadament el tractament dels tercers que posen a disposició eines, serveis o components amb una llicència lliure i oberta, previst a l’article 25(4) del Reglament d’IA. L’aplicabilitat del Reglament al sistema es determina en aquesta altra via.', limit:'No requalifica el producte com a IA ni tracta codi obert.', source:'P-M19-001', locator:'Abast comercial amb IA i exclusió de codi obert' },
+        { id:'M19-R02', title:'Capçalera obligatòria i traçabilitat de la revisió', branch:'Traçabilitat', description:'Exigeix la capçalera mínima de l’expedient i les metadades de revisió necessàries per atribuir cada comprovació.', limit:'No valida l’autenticitat documental per si sola.', source:'P-M19-001', locator:'Capçalera obligatòria i traçabilitat de la revisió' },
+        { id:'M19-R03', title:'Classificació final explícita i traçabilitat de la via', branch:'Classificació', description:'Conserva la via declarada i registra una sola conclusió final. Per a MDR I o IVDR A, separa la classe del fet revisat sobre intervenció de tercer en l’avaluació de conformitat.', limit:'La conclusió ha de coincidir amb els fets revisats; una discrepància produeix revisió manual i no reclassifica el producte.', source:'P-M19-001', locator:'Classificació final explícita, tercer de conformitat i traçabilitat de la via declarada' },
+        { id:'M19-R04', title:'Annex I: documentació, EUDAMED i dades de risc', branch:'Annex I', description:'Contrasta la Declaració UE de conformitat, les instruccions d’ús, l’adequació de l’ús hospitalari i les dades d’EUDAMED.', limit:'Una discrepància entre l’ús hospitalari i la indicació del proveïdor porta a revisió manual; no es tracta com a subsanació documental. El revisor no assigna noves dades de risc.', source:'P-M19-001', locator:'Annex I: documentació, EUDAMED i dades de risc' },
+        { id:'M19-R05', title:'Annex I: certificat notificat i classes MDR/IVDR', branch:'Annex I', description:'Exigeix un certificat d’organisme notificat validat per a MDR IIa/IIb/III o IVDR B/C/D i, per a MDR I/IVDR A, quan el fet revisat confirma intervenció de tercer. També exigeix corroborar la classificació I/A.', limit:'Un «no» documental és subsanable; un valor buit, pendent o indeterminat porta a revisió manual.', source:'P-M19-001', locator:'Annex I: certificat notificat i classes MDR/IVDR' },
+        { id:'M19-R06', title:'Annex III: documentació, registre i exclusió del MDR i de l’IVDR', branch:'Annex III', description:'Exigeix documentació favorable, adequació d’ús i correspondència amb el registre d’IA d’alt risc. Si el sol·licitant declara que el programari queda fora del MDR i de l’IVDR, cal validar-ne la justificació.', limit:'Una discrepància d’ús hospitalari porta a revisió manual. El certificat de l’organisme notificat és opcional; si s’aporta, cal revisar-lo. L’excepció de l’article 6(3) es tracta a M19-R07.', source:'P-M19-001', locator:'Annex III: documentació, registre i exclusió del MDR i de l’IVDR' },
+        { id:'M19-R07', title:'Baix risc: contrast de l’Annex III i declaració del proveïdor', branch:'Baix risc', description:'Exigeix justificar l’exclusió del MDR i de l’IVDR. El revisor també ha de confirmar que el programari queda fora de l’Annex III o que, si hi encaixa, el proveïdor el comercialitza com a sistema que no és d’alt risc.', limit:'El motor no consulta ni autentica registres externs; identificador, enllaç i agents econòmics només conserven la traça del contrast humà.', source:'P-M19-001', locator:'Baix risc: contrast de l’Annex III i declaració del proveïdor' },
+        { id:'M19-R08', title:'Precedència entre revisió manual, subsanació i sortida favorable', branch:'Resultat', description:'Prioritza la revisió manual davant d’una indeterminació, fins i tot si també hi ha un incompliment subsanable.', limit:'No genera automàticament una llista de requeriments per al sol·licitant.', source:'P-M19-001', locator:'Precedència entre revisió manual, subsanació i sortida favorable' },
+        { id:'M19-R09', title:'Condicions prospectives del desplegador i aplicabilitat temporal', branch:'Obligacions', description:'Incorpora la condició transversal de l’article 4 per a tots els dictàmens i, quan pertoqui, l’article 26, el registre d’Annex III, la FRIA i l’inventari institucional.', limit:'Les condicions no bloquegen per si soles el dictamen favorable condicionat; l’aplicabilitat es resol a la data de signatura.', source:'P-M19-001', locator:'Condicions prospectives del desplegador i aplicabilitat temporal' },
+        { id:'M19-R10', title:'Dictamen, orientació i signatura interna', branch:'Sortida', description:'Prepara dictamen o orientació en català i separa la signatura M19 com a pas propi, amb empremtes dels artefactes.', limit:'La signatura és disponible només per als resultats favorables; la integració amb certificat electrònic resta per a una fase posterior.', source:'P-M19-001', locator:'Dictamen, orientació i signatura interna' },
+        { id:'M19-R11', title:'Actors obligatoris de la Llei d’IA en alt risc', branch:'Actors', description:'Per a alt risc exigeix exactament un proveïdor i el Consorci Hospital Clínic de Barcelona com a desplegador organisme públic; admet també representant autoritzat, importador, distribuïdor i fabricant, amb nom, identificador, enllaç URL i rol complets.', limit:'L’absència és subsanable; una estructura, versió, rol no admès, duplicació dels rols obligatoris o identitat del desplegador no conformes exigeixen revisió manual. No s’interpreten esquemes anteriors.', source:'P-M19-001', locator:'Actors obligatoris de la Llei d’IA per al software d’alt risc' }
+      ];
+      // Lectura funcional del comportament de motor_cedial/m19.py; no modifica el paquet executable.
+      const ruleFlow = {
+        'M19-R01': {
+          inputs:[['Tipus de software','identitat.tipus_software'], ['Tipus de petició comercial','identitat.tipus_peticio_comercial']],
+          contrast:'Comprova si la petició és de software comercial amb IA i separa les solucions de codi obert.',
+          effect:'Deixa el codi obert fora de l’abast de M19; una via comercial desconeguda passa a revisió manual. Si és dins l’abast, continua l’avaluació.',
+          risk:'Totes les branques; encara no classifica el risc.'
+        },
+        'M19-R02': {
+          inputs:[['Número d’expedient','identitat.expedient'], ['Data d’avaluació','identitat.data_avaluacio'], ['Nom de la solució','identitat.solucio'], ['Versió','identitat.versio'], ['Fabricant','identitat.nom_fabricant']],
+          contrast:'Valida el número d’expedient i la data d’avaluació en l’entrada, i comprova que solució, versió i fabricant constin a la capçalera.',
+          effect:'Un expedient absent o una data invàlida impedeixen avaluar l’entrada. La manca de solució, versió o fabricant afegeix una incidència subsanable.',
+          risk:'Totes les branques; control transversal de traçabilitat.'
+        },
+        'M19-R03': {
+          inputs:[['Annex I declarat','identitat.annex_i_ai_act'], ['Annex III declarat','identitat.annex_iii_ai_act'], ['Classificació confirmada pel revisor','revisio_comercial.entrades.classificacio_via_reguladora_ia.classificacio'], ['Classe MDR/IVDR','revisio_comercial.entrades.informacio_eudamed_producte.classe_risc'], ['Intervenció de tercer','revisio_comercial.entrades.validacio_avaluacio_conformitat_tercer_annex_i.avaluacio_conformitat_tercer_exigida'], ['Exclusió d’Annex III','revisio_comercial.entrades.validacio_exclusio_annex_iii']],
+          contrast:'Compara la via declarada amb una única classificació final coherent amb els fets revisats. Si Annex I és afirmatiu, aquesta via té prioritat.',
+          effect:'Fixa la classificació que es mostra al resultat. Una classificació absent, indeterminada o contradictòria activa revisió manual.',
+          risk:'Alt risc (Annex I o III), baix risc (classe I/A, Annex III exclòs pel proveïdor o baix risc general).'
+        },
+        'M19-R04': {
+          inputs:[['UDI-DI declarat','identitat.udi_di_producte'], ['Basic UDI-DI a EUDAMED','revisio_comercial.entrades.informacio_eudamed_producte.basic_udi_di'], ['UDI-DI a EUDAMED','revisio_comercial.entrades.informacio_eudamed_producte.udi_di'], ['Codi EMDN','revisio_comercial.entrades.informacio_eudamed_producte.codi_emdn'], ['Legislació aplicable','revisio_comercial.entrades.informacio_eudamed_producte.legislacio_aplicable'], ['Classe de risc MDR/IVDR','revisio_comercial.entrades.informacio_eudamed_producte.classe_risc'], ['Declaració UE de conformitat','documents.declaracio_conformitat'], ['Instruccions d’ús','documents.instruccions_us'], ['Adequació de l’ús hospitalari','revisio_comercial.entrades.validacio_adequacio_us_hospitalari.context_i_finalitat_alineats']],
+          contrast:'Compara producte i UDI-DI amb EUDAMED, comprova la traça i correspondència dels documents i verifica que la finalitat i el context d’ús s’alineïn.',
+          effect:'Pot afegir subsanació per dades o documents absents o desfavorables, i revisió manual per dades registrals, traça incoherent o discrepància de l’ús hospitalari. Alimenta la classificació Annex I.',
+          risk:'Annex I: alt risc o baix risc MDR classe I / IVDR classe A, segons la classe i la intervenció de tercer.'
+        },
+        'M19-R05': {
+          inputs:[['Legislació EUDAMED','revisio_comercial.entrades.informacio_eudamed_producte.legislacio_aplicable'], ['Classe EUDAMED','revisio_comercial.entrades.informacio_eudamed_producte.classe_risc'], ['Intervenció de tercer exigida','revisio_comercial.entrades.validacio_avaluacio_conformitat_tercer_annex_i.avaluacio_conformitat_tercer_exigida'], ['Certificat d’organisme notificat','documents.certificat_ce_organisme_notificat'], ['Validació del certificat','revisio_comercial.entrades.validacio_certificat_ce_organisme_notificat'], ['Corroboració de classe I/A','revisio_comercial.entrades.validacio_classificacio_sense_organisme_notificat.classificacio_correcta']],
+          contrast:'Determina quan cal certificat: MDR IIa/IIb/III, IVDR B/C/D o classe I/A amb tercer exigible. Si s’aporta un certificat en la resta de casos, també en revisa la correspondència.',
+          effect:'Un certificat obligatori absent o no corresponent genera subsanació; una validació pendent o sense traça exigeix revisió manual. La classe I/A amb tercer exigible pot ser alt risc Annex I.',
+          risk:'Annex I: alt risc i baix risc MDR classe I / IVDR classe A.'
+        },
+        'M19-R06': {
+          inputs:[['Identificador del producte Annex III','annex_iii.identificador_producte'], ['Declaració de conformitat','annex_iii.documents.declaracio_conformitat'], ['Instruccions d’ús','annex_iii.documents.instruccions_us'], ['Adequació de l’ús hospitalari','revisio_comercial.entrades.validacio_adequacio_us_hospitalari.context_i_finalitat_alineats'], ['Validació del registre d’IA d’alt risc','revisio_comercial.entrades.validacio_registre_ia_alt_risc.registre_correspon_producte'], ['Exclusió MDR/IVDR, si escau','revisio_comercial.entrades.validacio_exclusio_mdr_ivdr.exclusio_justificada'], ['Certificat aportat, si n’hi ha','annex_iii.documents.certificat_ce_organisme_notificat']],
+          contrast:'Revisa correspondència documental i registral i adequació de l’ús. El certificat d’organisme notificat no és obligatori en aquesta branca, però s’ha de validar si s’aporta.',
+          effect:'Les absències o respostes documentals desfavorables poden portar a subsanació; la discrepància de l’ús hospitalari, els fets pendents o la traça insuficient porten a revisió manual. Si tot és favorable, continua cap al dictamen d’alt risc.',
+          risk:'Alt risc (Annex III).'
+        },
+        'M19-R07': {
+          inputs:[['Exclusió MDR/IVDR','revisio_comercial.entrades.validacio_exclusio_mdr_ivdr.exclusio_justificada'], ['Encaix formal en Annex III','revisio_comercial.entrades.validacio_exclusio_annex_iii.encaixa_formalment_annex_iii'], ['Declaració comercial del proveïdor','revisio_comercial.entrades.validacio_exclusio_annex_iii.proveidor_comercialitza_alt_risc']],
+          contrast:'Confirma que el producte queda fora de MDR/IVDR i que no encaixa en Annex III, o que el proveïdor no el comercialitza com a alt risc quan sí que hi encaixa.',
+          effect:'Permet la branca de baix risc general o d’Annex III exclòs pel proveïdor. Una declaració comercial d’alt risc impedeix el favorable de baix risc; les respostes pendents exigeixen revisió manual.',
+          risk:'Baix risc general o baix risc (Annex III, exclòs pel proveïdor).'
+        },
+        'M19-R08': {
+          inputs:[['Incidències de revisió manual','revisio_manual'], ['Incidències subsanables','pendents'], ['Tipus de petició','identitat.tipus_peticio_comercial']],
+          contrast:'Resol el resultat amb precedència: revisió manual, després incidències subsanables i, si no n’hi ha, sortida favorable. A la consulta inicial, les incidències solen requerir revisió manual, excepte la manca d’actors obligatoris d’alt risc.',
+          effect:'Activa revisió manual, pendent de subsanació, orientació favorable per a consulta inicial sense incidències o dictamen favorable per a la resta.',
+          risk:'Totes les branques; consolida l’estat, no canvia la classificació de risc.'
+        },
+        'M19-R09': {
+          inputs:[['Risc final','qualificacio_risc_ia'], ['Via revisada','via_revisada'], ['Tipus de petició','identitat.tipus_peticio_comercial'], ['Condicions transversals','condicions_transversals'], ['Condicions d’alt risc','condicions_alt_risc'], ['Condicions d’Annex III','condicions_annex_iii'], ['Condicions internes','condicions_internes']],
+          contrast:'Selecciona alfabetització en IA (article 4) per a tot dictamen; en alt risc, condicions de l’article 26; en Annex III, registre i FRIA; segons la petició, inventari institucional.',
+          effect:'Afegeix condicions al dictamen favorable condicionat. La consulta inicial genera orientació sense la condició transversal de l’article 4; les condicions no bloquegen per si soles la sortida.',
+          risk:'Totes les branques per a l’article 4; alt risc per a l’article 26; Annex III per als articles 49(3) i 27.'
+        },
+        'M19-R10': {
+          inputs:[['Estat resolt','estat'], ['Classificació reguladora','classificacio_reguladora_ia'], ['Capçalera de l’expedient','capcalera'], ['Actors verificats','actors_llei_ia'], ['Condicions aplicables','condicions_implementacio'], ['Tipus de petició','tipus_peticio_comercial']],
+          contrast:'Escull entre dictamen i orientació en català i separa la signatura interna de la generació de l’artefacte.',
+          effect:'Prepara dictamen favorable (amb condicions si escau) o orientació favorable de consulta inicial; la signatura només s’habilita per a dictàmens favorables.',
+          risk:'Totes les branques quan el resultat és favorable.'
+        },
+        'M19-R11': {
+          inputs:[['Versió dels actors de la Llei d’IA','revisio_comercial.actors_ia.versio'], ['Nom','revisio_comercial.actors_ia.actors[].nom'], ['Identificador de l’agent econòmic','revisio_comercial.actors_ia.actors[].identificador_agent_economic'], ['Enllaç URL','revisio_comercial.actors_ia.actors[].enllac'], ['Rol','revisio_comercial.actors_ia.actors[].rol_declarat']],
+          contrast:'Exigeix exactament un proveïdor i un desplegador que sigui el Consorci (NIF Q0802070C). Verifica els quatre camps, URL i rols admesos; marca el Consorci com a organisme públic.',
+          effect:'La manca de dades o de la parella obligatòria genera subsanació; identitat, duplicació o estructura incoherents exigeixen revisió manual. Els actors verificats passen al dictamen.',
+          risk:'Només alt risc (Annex I o Annex III).'
+        }
+      };
+      const conditions = [
+        { id:'M19-A04-01', article:'Article 4', text:'Adoptar mesures per donar suport al desenvolupament de l’alfabetització en matèria d’IA del personal i de les persones que operin o utilitzin el sistema en nom de l’hospital, tenint en compte el seu perfil i el context d’ús.' },
+        { id:'M19-A26-01', article:'Article 26(1)', text:'Ús del sistema d’acord amb les instruccions del proveïdor.' },
+        { id:'M19-A26-02', article:'Article 26(2)', text:'Supervisió humana per persones amb competència, formació, autoritat i suport.' },
+        { id:'M19-A26-04', article:'Article 26(4)', text:'Pertinència i representativitat de les dades d’entrada sota control de l’hospital.' },
+        { id:'M19-A26-05', article:'Article 26(5)', text:'Vigilància, suspensió d’ús i comunicació de riscos o incidents greus.' },
+        { id:'M19-A26-06', article:'Article 26(6)', text:'Conservació dels registres generats automàticament durant el termini aplicable.' },
+        { id:'M19-A26-11', article:'Article 26(11)', text:'Informació a les persones afectades quan la norma ho exigeixi.' },
+        { id:'M19-A49-03', article:'Article 49(3)', text:'Registre de l’hospital i de l’ús del sistema abans de posar-lo en servei, per a Annex III.' },
+        { id:'M19-A27-01', article:'Article 27', text:'FRIA quan pertoqui, coordinada per l’Oficina de Transformació Digital i la persona responsable clínica o funcional.' },
+        { id:'M19-INT-INV', article:'Criteri intern', text:'Informar l’Oficina de Transformació Digital per incorporar el software a l’inventari institucional.' }
+      ];
+      const aiActUrl = 'https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32024R1689';
+      const conditionScope = condition => {
+        if (condition.id === 'M19-A04-01') return { risk:'Totes les classificacions', trigger:'Dictamen favorable (condició transversal)' };
+        if (condition.id === 'M19-INT-INV') return { risk:'Totes les classificacions', trigger:'Sol·licituds de prova pilot, desplegament o recerca' };
+        if (condition.id === 'M19-A49-03' || condition.id === 'M19-A27-01') return { risk:'Alt risc (Annex III)', trigger:'Sortida favorable de la branca Annex III' };
+        return { risk:'Alt risc (Annex I i Annex III)', trigger:'Sortida favorable d’alt risc' };
+      };
+      const fields = ['reviewer','review-date','overall-status','approval-ref','general-observations'];
+      const rulesRoot = document.getElementById('rules');
+      const conditionsRoot = document.getElementById('conditions');
+      const overallPill = document.getElementById('overall-pill');
+
+      const escapeHtml = value => String(value).replace(/[&<>'"]/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', "'":'&#39;', '"':'&quot;' })[char]);
+      const inputChips = inputs => `<div class="input-chips">${inputs.map(([label, key]) => `<span class="input-item"><span class="input-label">${escapeHtml(label)}</span><code class="input-chip">${escapeHtml(key)}</code></span>`).join('')}</div>`;
+      const saved = () => {
+        try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
+        catch { return {}; }
+      };
+      const statusName = value => ({ pendent:'Pendent', validada:'Validada', observacions:'Validada amb observacions', no_validada:'No validada' }[value] || 'Pendent');
+      const updatePill = value => {
+        overallPill.className = `status ${value === 'no_validada' ? 'no-validada' : value}`;
+        overallPill.textContent = statusName(value);
+      };
+      const persist = () => {
+        const review = {};
+        fields.forEach(id => { review[id] = document.getElementById(id).value; });
+        review.rules = {};
+        rules.forEach(rule => {
+          review.rules[rule.id] = {
+            status: document.getElementById(`status-${rule.id}`).value,
+            observations: document.getElementById(`notes-${rule.id}`).value
+          };
+        });
+        review.conditions = {};
+        conditions.forEach(condition => {
+          review.conditions[condition.id] = {
+            status: document.getElementById(`status-${condition.id}`).value,
+            observations: document.getElementById(`notes-${condition.id}`).value
+          };
+        });
+        review.meta = { module:'M19', version:packageVersion, exported_at:new Date().toISOString() };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(review));
+        updatePill(review['overall-status']);
+        return review;
+      };
+      const statusOptions = value => ['pendent','validada','observacions','no_validada'].map(item => `<option value="${item}"${value === item ? ' selected' : ''}>${statusName(item)}</option>`).join('');
+      const render = data => {
+        fields.forEach(id => { document.getElementById(id).value = data[id] || (id === 'overall-status' ? 'pendent' : ''); });
+        rulesRoot.innerHTML = rules.map(rule => {
+          const review = (data.rules || {})[rule.id] || {};
+          const flow = ruleFlow[rule.id];
+          return `<details class="rule" id="${rule.id}">
+            <summary><span class="rule-id">${rule.id}</span><span class="rule-name">${escapeHtml(rule.title)}</span><span class="status ${review.status === 'no_validada' ? 'no-validada' : (review.status || 'pendent')}">${statusName(review.status || 'pendent')}</span></summary>
+            <div class="rule-body"><div class="rule-body-grid"><div>
+              <h3>Objectiu de la regla</h3><p class="rule-text">${escapeHtml(rule.description)}</p>
+              <section class="rule-flow" aria-label="Funcionament de ${rule.id}"><h3>Com s’aplica</h3><dl>
+                <dt>Dades d’entrada</dt><dd>${inputChips(flow.inputs)}</dd>
+                <dt>Què contrasta</dt><dd>${escapeHtml(flow.contrast)}</dd>
+                <dt>Què activa</dt><dd>${escapeHtml(flow.effect)}</dd>
+                <dt>Branca de risc</dt><dd>${escapeHtml(flow.risk)}</dd>
+              </dl></section>
+              <h3>Límit explícit</h3><p class="rule-text">${escapeHtml(rule.limit)}</p>
+              <dl class="rule-meta"><dt>Branca</dt><dd>${escapeHtml(rule.branch)}</dd><dt>Naturalesa</dt><dd>Criteri intern executable</dd><dt>Font</dt><dd>${escapeHtml(rule.source)}</dd><dt>Localitzador</dt><dd>${escapeHtml(rule.locator)}</dd></dl>
+            </div><div class="review-cell">
+              <label for="status-${rule.id}">Valoració jurídica o institucional</label><select id="status-${rule.id}" data-rule-status="${rule.id}">${statusOptions(review.status || 'pendent')}</select>
+              <label for="notes-${rule.id}" style="margin-top:.7rem">Observacions, condicions o canvi requerit</label><textarea id="notes-${rule.id}" data-rule-notes="${rule.id}" placeholder="Deixa la traça de la revisió.">${escapeHtml(review.observations || '')}</textarea>
+            </div></div></div>
+          </details>`;
+        }).join('');
+        conditionsRoot.innerHTML = conditions.map(condition => {
+          const review = (data.conditions || {})[condition.id] || {};
+          const scope = conditionScope(condition);
+          const status = review.status || 'pendent';
+          const source = condition.article === 'Criteri intern'
+            ? 'Criteri intern; sense referència normativa específica'
+            : `<a href="${aiActUrl}" target="_blank" rel="noopener noreferrer">Reglament (UE) 2024/1689, ${escapeHtml(condition.article)}</a>`;
+          return `<details class="condition" id="${condition.id}">
+            <summary><span class="rule-id condition-summary-id">${condition.id}</span><span class="status condition-summary-status ${status === 'no_validada' ? 'no-validada' : status}">${statusName(status)}</span><span class="condition-summary-article">${escapeHtml(condition.article)}</span><span class="condition-summary-text">${escapeHtml(condition.text)}</span></summary>
+            <div class="condition-body">
+            <dl class="condition-meta"><dt>Classificació que l’activa</dt><dd>${escapeHtml(scope.risk)}</dd>
+              <dt>Quan s’incorpora</dt><dd>${escapeHtml(scope.trigger)}</dd>
+              <dt>Font</dt><dd>${source}</dd></dl>
+            <div class="review-cell condition-review">
+              <label for="status-${condition.id}">Valoració jurídica o institucional</label><select id="status-${condition.id}" data-condition-status="${condition.id}">${statusOptions(status)}</select>
+              <label for="notes-${condition.id}" style="margin-top:.7rem">Observacions, condicions o canvi requerit</label><textarea id="notes-${condition.id}" data-condition-notes="${condition.id}" placeholder="Deixa la traça de la revisió.">${escapeHtml(review.observations || '')}</textarea>
+            </div></div>
+          </details>`;
+        }).join('');
+        updatePill(document.getElementById('overall-status').value);
+      };
+      const fileNameDate = () => new Date().toISOString().slice(0, 10);
+      render(saved());
+      document.addEventListener('input', event => { if (event.target.matches('input, textarea')) persist(); });
+      document.addEventListener('change', event => {
+        if (event.target.matches('select')) {
+          persist();
+          const id = event.target.dataset.ruleStatus;
+          if (id) {
+            const pill = document.querySelector(`#${id} summary .status`);
+            const value = event.target.value;
+            pill.className = `status ${value === 'no_validada' ? 'no-validada' : value}`;
+            pill.textContent = statusName(value);
+          }
+          const conditionId = event.target.dataset.conditionStatus;
+          if (conditionId) {
+            const pill = document.querySelector(`#${conditionId} summary .status`);
+            const value = event.target.value;
+            pill.className = `status condition-summary-status ${value === 'no_validada' ? 'no-validada' : value}`;
+            pill.textContent = statusName(value);
+          }
+        }
+      });
+      document.getElementById('download').addEventListener('click', () => {
+        const content = JSON.stringify(persist(), null, 2);
+        const url = URL.createObjectURL(new Blob([content], { type:'application/json' }));
+        const link = Object.assign(document.createElement('a'), { href:url, download:`M19-registre-revisio-regles-${fileNameDate()}.json` });
+        link.click(); URL.revokeObjectURL(url);
+      });
+      document.getElementById('upload').addEventListener('change', event => {
+        const [file] = event.target.files;
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const imported = JSON.parse(reader.result);
+            if (imported?.meta?.module !== 'M19' || imported.meta.version !== packageVersion) {
+              throw new Error(`El registre ha de correspondre al paquet M19 ${packageVersion}.`);
+            }
+            render(imported); persist();
+          } catch (error) { window.alert(`No s'ha pogut importar el registre: ${error.message}`); }
+        };
+        reader.readAsText(file); event.target.value = '';
+      });
+      document.getElementById('clear').addEventListener('click', () => {
+        if (!window.confirm('Vols eliminar només l’esborrany local de revisió de M19 d’aquest navegador?')) return;
+        localStorage.removeItem(STORAGE_KEY); render({});
+      });
+    })();
+  </script>
+</body>
+</html>

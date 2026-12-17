@@ -183,7 +183,8 @@
   // --- Revisor: recupera la sessió i avalua amb el motor ---------------------------------------------------------
   function revisor(contracte) {
     const motor = E.client('../motor/treballador.mjs');
-    const carregat = () => Object.keys(contracte.snapshot()).length > 0;
+    // Una revisió de software comercial no té files de fets: el revisor diu si n’hi ha una de carregada.
+    const carregat = () => (typeof contracte.loaded === 'function' && contracte.loaded()) || Object.keys(contracte.snapshot()).length > 0;
     let adreces = [], ocupat = false;
 
     const marca = crea('span', { class: 'badge', text: 'sense carregar' });
@@ -351,7 +352,9 @@
         if (!pas) throw Error('avalua primer M05 en aquest navegador.');
         // El M05 de l’expedient pot ser d’un altre cas: muntar-lo substituiria la revisió que hi ha carregada.
         const actual = contracte.build().unitat, entradaAvaluada = JSON.parse(pas.entrada), avaluada = entradaAvaluada.unitat || {};
-        if (carregat() && !Object.keys(actual).every(clau => actual[clau] === avaluada[clau])) {
+        // Es comparen els camps de la unitat que porta l’entrada M05 (la revisió en té més: el tipus de software i el
+        // títol del projecte són de l’expedient), com els escriu el revisor a l’entrada, sense espais als extrems.
+        if (carregat() && !Object.keys(avaluada).every(clau => String(actual[clau] ?? '').trim() === String(avaluada[clau] ?? '').trim())) {
           throw Error(LLOC.m05 + ' és d’una altra unitat (' + String(avaluada.id || 'sense identificador') + '). Avalua primer el M05 d’aquesta revisió.');
         }
         // …o de la mateixa unitat, però d’abans que es canviés algun fet de M05 a la revisió.

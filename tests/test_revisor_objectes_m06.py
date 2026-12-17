@@ -39,7 +39,7 @@ function written(html,key){
 function element(){
   let html='';const found={};
   const e={value:'',textContent:'',className:'',style:{},dataset:{},files:[],querySelectorAll:()=>[],addEventListener:()=>{},
-    append:child=>{if(child.className==='grid evidence')evidences.push(child);else if(e.rows&&child.className==='fact')e.rows.push(child)},
+    append:child=>{if(/(^| )evidence( |$)/.test(child.className))evidences.push(child);else if(e.rows&&child.className==='fact')e.rows.push(child)},
     remove:()=>{evidences=evidences.filter(row=>row!==e)},click:()=>{if(e.download)downloads.push({name:e.download,text:blob})},
     querySelector:selector=>{
       if(selector in found)return found[selector];
@@ -62,7 +62,7 @@ global.URL={createObjectURL:value=>{blob=value.text;return 'blob:'},revokeObject
 global.setTimeout=()=>0;
 // Només les files dels dos objectes es llegeixen dels seus controls; la resta de fets, de l’estat.
 const OBJECTS=['dispositiu_controlat','classe_previa'];
-global.document={getElementById:$,createElement:()=>element(),
+global.document={body:{appendChild:()=>{}},getElementById:$,createElement:()=>element(),
   querySelectorAll:selector=>selector==='.evidence'?evidences:selector==='.fact'?$('facts').rows.filter(row=>OBJECTS.includes(row.dataset.fact)):[]};
 // Els mateixos scripts que la pàgina i en el mateix ordre: abans i després del script principal.
 const inline=page.match(/<script>\r?\n([\s\S]*?)\r?\n<\/script>/);
@@ -77,7 +77,8 @@ const input=JSON.parse(fs.readFileSync(0,'utf8'));
 const read=file=>JSON.parse(fs.readFileSync(file,'utf8'));
 const copy=value=>JSON.parse(JSON.stringify(value));
 const header=(reviewer,date)=>{elements.reviewer.value=reviewer;elements.reviewDate.value=date};
-function evidence(e){elements.addEvidence.onclick();const row=evidences[evidences.length-1];
+// Com a la pàgina: la fila buida que hi ha en carregar és la primera evidència; si no n’hi ha, se n’afegeix una.
+function evidence(e){let row=evidences.find(r=>!r.querySelector('.eref').value);if(!row){elements.addEvidence.onclick();row=evidences[evidences.length-1]}
   row.querySelector('.eid').value=e.id;row.querySelector('.eref').value=e.referencia;row.querySelector('.eloc').value=e.localitzador}
 const verify=(key,value,extra={})=>{const facts=c.snapshot();
   facts[key]={...facts[key],valor:value,estat:'verificat',evidencies:['E01'],justificacio:'Contrastat amb la documentació.',...extra}};
