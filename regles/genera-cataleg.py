@@ -252,7 +252,9 @@ def main(arguments):
         print(f'No es pot generar el catàleg: {exc}', file=sys.stderr)
         return 1
     if '--escriu' in arguments:
-        DESTI.write_text(text, encoding='utf-8', newline='\n')
+        # Path.write_text no admet newline fins a Python 3.10, i el projecte funciona amb 3.9.
+        with DESTI.open('w', encoding='utf-8', newline='\n') as fitxer:
+            fitxer.write(text)
     else:
         sys.stdout.reconfigure(encoding='utf-8', newline='\n')
         sys.stdout.write(text)
