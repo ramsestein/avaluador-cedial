@@ -291,7 +291,7 @@ class LlocAmbMotorTests(unittest.TestCase):
     def test_the_package_is_the_engine_code_and_everything_its_locks_verify(self):
         codi = {path.relative_to(ROOT).as_posix() for path in (ROOT / 'motor_cedial').glob('*.py')}
         locks = sorted(path.relative_to(ROOT).as_posix() for path in (ROOT / 'motor_cedial').glob('paquet-*.lock.json'))
-        self.assertEqual(len(locks), 19)
+        self.assertEqual(len(locks), 20)
         verificats = {
             item['ruta'] for lock in locks for item in json.loads((ROOT / lock).read_text(encoding='utf-8'))['fitxers']
         }
@@ -505,7 +505,9 @@ class MotorAlNavegadorTests(unittest.TestCase):
                 if esperat['codi'] == 0:
                     acceptats += 1
                     self.assertEqual(obtingut['stderr'], '')
-                    self.assertEqual(sorted(obtingut['fitxers']), ['entrada.json', 'informe.md', 'resultat.json'])
+                    # M19 escriu dictamen.md o orientacio.md en lloc d’informe.md (T-028).
+                    document = 'informe.md' if modul != 'M19' else next(n for n in obtingut['fitxers'] if n in {'dictamen.md', 'orientacio.md', 'informe.md'})
+                    self.assertEqual(sorted(obtingut['fitxers']), sorted(['entrada.json', document, 'resultat.json']))
                 else:
                     self.assertEqual((esperat['codi'], esperat['fitxers'], esperat['stdout']), (2, {}, ''))
                     self.assertTrue(obtingut['stderr'].startswith(REBUIG), obtingut['stderr'])

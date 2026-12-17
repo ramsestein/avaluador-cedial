@@ -4,8 +4,9 @@
 // línia d’ordres (tests/test_motor_navegador.py).
 
 export const ARREL = '/cedial';
-export const SORTIDES = ['entrada.json', 'resultat.json', 'informe.md'];
-export const MODULS = Array.from({ length: 19 }, (_, n) => 'M' + String(n).padStart(2, '0'));
+// M19 escriu un dictamen o una orientació en lloc de l’informe (motor_cedial/__main__.py, `artifact`).
+export const SORTIDES = ['entrada.json', 'resultat.json', 'informe.md', 'dictamen.md', 'orientacio.md'];
+export const MODULS = Array.from({ length: 20 }, (_, n) => 'M' + String(n).padStart(2, '0'));
 // Les entrades reals no arriben a 50 kB. El límit evita que un fitxer equivocat ocupi la memòria del navegador.
 export const MIDA_MAXIMA = 5 * 1024 * 1024;
 
