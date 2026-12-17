@@ -23,7 +23,9 @@ ESTATS_M19 = [
     'fuera_de_ambito',
 ]
 # «No emet dictàmens» sense «aprovats»: M19 en prepara, d’esborrany, i la guia no ho pot negar.
-NEGA_DICTAMENS = re.compile(r'no (?:emet|prepara|genera) (?:cap )?(?:dictamen|dictàmens)\b(?! aprovats?)')
+NEGA_DICTAMENS = re.compile(
+    r'\bno (?:emet|prepara|genera) (?:cap )?(?:dictamen|dictàmens)\b(?! aprovats?)', re.IGNORECASE
+)
 # Els documents del projecte que compten els fitxers, les carpetes o els mòduls de l’expedient.
 DOCUMENTS = [
     'docs/specs/modelo_datos.md',
