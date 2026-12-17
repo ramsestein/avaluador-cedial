@@ -48,7 +48,15 @@
     "derivacions": []
   },
   "resultat_m15_sha256": "c0c6ea3060fdf9baadf08249f002b524a17dedf8c120f29c0bf8b4b572473303",
-  "resultats": {},
+  "resultats": {
+    "revisio_comercial": {
+      "entrades": {
+        "validacio_adequacio_us_hospitalari": {
+          "context_i_finalitat_alineats": "si"
+        }
+      }
+    }
+  },
   "bloquejos": [],
   "politica_conclusio": {
     "id": "P-PROVA",

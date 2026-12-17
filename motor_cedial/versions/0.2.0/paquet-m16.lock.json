@@ -1,0 +1,24 @@
+{
+  "modul": "M16",
+  "versio": "0.2.0",
+  "estat": "prototip_no_aprovat",
+  "creat": "2026-12-05",
+  "fitxers": [
+    {
+      "ruta": "disseny/M16-proposta-dictamen/formulari.json",
+      "sha256": "142945df5ba788dccd0aaa6563763ab46dd357f869a4693467ca476ba376267f"
+    },
+    {
+      "ruta": "disseny/M16-proposta-dictamen/taules-decisio.json",
+      "sha256": "70d468e118252d169497f0e3a2aa253ebd5f0c9ee17c865895af465a0d1fc222"
+    },
+    {
+      "ruta": "motor_cedial/contracte-m16.md",
+      "sha256": "1f6d89a1f72457c4aef80db97bd199b8e64e0ce66866be2be7947813de6b4024"
+    },
+    {
+      "ruta": "motor_cedial/paquet-m15.lock.json",
+      "sha256": "3a3e9947460d414e9b19af2b8c792395a6bb3205e9da73877998201da1dbcfab"
+    }
+  ]
+}

@@ -57,8 +57,9 @@ class M16Tests(unittest.TestCase):
 
     def test_m16_no_accepta_politica_i_plantilla_autodeclarades(self):
         upstream = conforming_m15()
+        # Com a la branca de l’equip, la revisió comercial confirma l’ús hospitalari (M16-R01, T-029).
         with patch.object(m15, 'evaluate', return_value=upstream):
-            result = evaluate(approve(base(upstream)))
+            result = evaluate(commercial(approve(base(upstream))))
         self.assertEqual(result['estat'], 'pendent_informacio')
         self.assertEqual(result['bloquejos'], ['plantilla_versionada_aprovada', 'politica_conclusio_aprovada'])
 
@@ -74,7 +75,7 @@ class M16Tests(unittest.TestCase):
             patch.object(m15, 'evaluate', return_value=upstream),
             patch.object(m16, 'load_package', return_value=registry()),
         ):
-            result = evaluate(approve(base(upstream)))
+            result = evaluate(commercial(approve(base(upstream))))
         self.assertEqual(result['estat'], 'proposta_preparada')
         self.assertEqual(result['proposta']['conclusio'], 'valoracio_pendent')
         self.assertFalse(result['habilitat_per_dictamens'])
