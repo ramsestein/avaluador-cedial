@@ -806,14 +806,18 @@ class RevisorEntradesTests(unittest.TestCase):
         self.assertEqual(json.loads(self.out['m06']['pont']['text'])['schema_version'], 'M06-2.0')
         self.assertTrue(self.out['muntat'].startswith('Entrada M06 preparada per a l’expedient'), self.out['muntat'])
 
-    def test_what_the_reviewer_would_not_export_is_not_evaluated(self):
+    def test_a_review_with_pending_facts_is_evaluated_as_the_reviewer_exports_it(self):
+        # Com a la branca de l’equip, el revisor exporta l’entrada M05 amb els fets que encara no ha verificat
+        # (declarats o desconeguts) i n’enumera els pendents; el motor els conserva. El lloc avalua aquesta entrada.
         sense = self.out['senseRevisar']
         self.assertGreater(len(sense['falten']), 5)
-        self.assertEqual(sense['pont'], {'error': 'Falta completar: ' + ' · '.join(sense['falten'])})
-        self.assertNotIn('text', sense['pagina'])
-        # Una evidència que no existeix: el mateix missatge que dona el botó d’exportació.
+        self.assertIn('text', sense['pagina'], sense['pagina'].get('message'))
+        self.assertEqual(sense['pont'], {'text': sense['pagina']['text']})
+        fets = json.loads(sense['pont']['text'])['fets']
+        self.assertNotIn('verificat', {fet['estat'] for fet in fets.values()})
+        # Una evidència que no existeix: el revisor no exporta i el lloc no avalua, amb el mateix missatge.
         evidencia = self.out['evidencia']
-        self.assertIn('evidència inexistent', evidencia['pont']['error'])
+        self.assertIn('evidència absent o inexistent', evidencia['pont']['error'])
         self.assertEqual(evidencia['pagina'], {'message': 'No es pot exportar: ' + evidencia['pont']['error']})
 
     def test_the_review_saved_in_the_session_comes_back_the_same(self):
@@ -881,11 +885,13 @@ function pagina({sessio,magatzem=true,revisor,formulari,pipeline,confirma=true,c
 }
 // El contracte del revisor, reduït al que el pont en fa servir.
 function revisor(opcions={}){
-  return {fets:opcions.fets||{},unitat:opcions.unitat||{id:'U-1',versio:'1'},carregats:[],muntats:[],falten:opcions.falten||[],
+  return {fets:opcions.fets||{},unitat:opcions.unitat||{id:'U-1',versio:'1'},carregats:[],muntats:[],falten:opcions.falten||[],rebutja:opcions.rebutja||null,
     snapshot(){return this.fets},
     build(){return {unitat:{...this.unitat},fets:this.fets}},
     load(valor){if(valor.peta)throw Error('fitxer estrany');this.carregats.push(valor);this.fets=valor.fets||{Q01:{}};if(valor.unitat)this.unitat=valor.unitat},
     missingM05ExportFields(){return this.falten},validateReviewed(){return []},
+    exportableM05(){if(this.rebutja)throw Error(this.rebutja);return {entry:this.buildM05(),downgraded:[]}},
+    loaded(){return Boolean(this.comercial)||Object.keys(this.fets).length>0},
     buildM05(){return this.m05||JSON.parse(input.m05.entrada)},buildM06(){if(!this.m06)throw Error('munta primer l’entrada');return this.m06},
     attachM05(entrada,resultat,expedient){this.muntats.push([entrada===JSON.stringify(JSON.parse(input.m05.entrada),null,2),resultat===input.m05.resultat,expedient]);return 'Entrada M06 preparada.'}};
 }
@@ -930,11 +936,11 @@ const out={};
   out.revisioTrencada={carregats:c.carregats.map(valor=>valor.format),revisio:p.desat().revisio,status:p.text('status')};
 
   // --- Avaluar M05: només el que el revisor exportaria; el resultat i la revisió queden a la sessió -----------
-  c=revisor({fets:{Q01:{}},falten:['es_software: l’estat ha de ser «verificat»']});
+  c=revisor({fets:{Q01:{}},rebutja:'es_software: revisió verificada incompleta'});
   p=pagina({revisor:c});
   await p.id('pontM05').onclick();
   out.incomplet={estat:p.text('pontEstat'),fils:fils.length,moduls:Object.keys((p.desat()||{moduls:{}}).moduls)};
-  c.falten=[];
+  c.rebutja=null;
   resposta=()=>({codi:2,stdout:'',stderr:'No s’ha completat l’avaluació: falta el fet «es_software».\n',fitxers:{}});
   await p.id('pontM05').onclick();
   out.rebutjat={estat:p.text('pontEstat'),classe:p.id('pontEstat').className,moduls:Object.keys((p.desat()||{moduls:{}}).moduls),resultat:p.id('pontResultat').hidden};
@@ -988,6 +994,10 @@ const out={};
   p=pagina({revisor:c});
   escoltes.pagehide();
   out.sortidaBuida={desat:p.desat()};
+  c=revisor();c.comercial=true;
+  p=pagina({revisor:c});
+  escoltes.pagehide();
+  out.sortidaComercial={revisio:(p.desat()||{}).revisio===JSON.stringify(c.build())};
 
   // --- Amb les carpetes del servidor: cada pàgina hi recull el que li cal i hi desa el que produeix ------------
   const espera=async()=>{for(let i=0;i<12;i++)await tick()};
@@ -1161,7 +1171,7 @@ class PontTests(unittest.TestCase):
         self.assertEqual(
             incomplet,
             {
-                'estat': 'No es pot avaluar M05: Falta completar: es_software: l’estat ha de ser «verificat»',
+                'estat': 'No es pot avaluar M05: es_software: revisió verificada incompleta',
                 'fils': 0,
                 'moduls': [],
             },
@@ -1258,6 +1268,8 @@ class PontTests(unittest.TestCase):
     def test_leaving_the_page_saves_the_review_only_if_there_is_one(self):
         self.assertEqual(self.out['sortida'], {'revisio': True})
         self.assertEqual(self.out['sortidaBuida'], {'desat': None})
+        # Una revisió de software comercial no té files de fets, però també és una revisió en curs.
+        self.assertEqual(self.out['sortidaComercial'], {'revisio': True})
         # Els enllaços de la barra també la desen; a la pestanya no han d’esperar res, i el pas actual no en té.
         self.assertEqual(self.out['pestanya'], {'aturat': False, 'revisio': 'string', 'primer': 'undefined'})
 
