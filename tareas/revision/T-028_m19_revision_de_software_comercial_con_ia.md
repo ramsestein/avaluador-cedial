@@ -74,6 +74,7 @@ Sigue `AGENTS.md` §4, "Al terminar".
 ## Registro de ejecuciones
 | Fecha | Log | Resultado propuesto |
 |---|---|---|
+| 2026-12-17 | [`T-028_20261217-1301.md`](../../docs/logs/T-028_20261217-1301.md) | Implementada con test primero: rojo dcc3a2b → verde bbfb8d8, y 8257a4f para el motor del navegador; batería completa en verde al final de P-006 (682 pruebas sobre e9dd31e). Puerta de calidad pendiente del CI. |
 
 ## Revisión del responsable técnico
 | Fecha | Decisión (terminada / vuelve a pendientes) | Comentario |
