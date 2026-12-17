@@ -22,7 +22,16 @@ ROOT = Path(__file__).resolve().parents[1]
 DOM = ROOT / 'tests' / 'dom_minim.js'
 PAGINA = 'regles/index.html'
 CATALEG = 'regles/cataleg-regles.js'
-MODULS = ['M%02d' % numero for numero in range(19)]
+# M00–M18 són la cadena del mapa del motor; M19, la revisió del software comercial, és una ruta pròpia i va al final.
+MODULS = ['M%02d' % numero for numero in range(20)]
+TAULA_M19 = 'disseny/M19-revisio-comercial-ia/taules-decisio.json'
+# Quan cita el dictamen de M19 cada grup de condicions de la seva taula (motor_cedial/m19.py, `_conditions`).
+GRUPS_CONDICIONS = {
+    'condicions_transversals': 'En tot dictamen favorable',
+    'condicions_internes': 'Quan la petició és d’una prova pilot, d’un desplegament o de recerca',
+    'condicions_alt_risc': 'Quan el sistema és d’alt risc',
+    'condicions_annex_iii': 'Quan la via és l’annex III',
+}
 # Paraules del codi i de les taules que un jurista no ha de llegir a l’explicació: estats en majúscules,
 # camps amb valor i valors de programació.
 TECNIC = re.compile(r'\b[A-Z]{3,}_[A-Z_]+\b|\b[a-z]+_[a-z_]+\b|=\s*(?:true|false)|\b(?:null|true|false)\b')
@@ -90,7 +99,7 @@ def text_de(html):
 class ExplicacionsTests(unittest.TestCase):
     def test_every_rule_has_a_title_and_a_plain_explanation_and_no_other_rule_is_explained(self):
         regles = {regla['id'] for llista in taules().values() for regla in llista}
-        self.assertEqual(len(regles), 93)
+        self.assertEqual(len(regles), 106)
         escrites = explicacions()['regles']
         self.assertEqual(set(escrites), regles)
         for id_, text in escrites.items():
@@ -130,8 +139,60 @@ class CatalegTests(unittest.TestCase):
                 self.assertEqual([regla['id'] for regla in modul['regles']], [regla['id'] for regla in regles])
                 # La redacció de la taula hi és tal com és: el que s’aprova és la regla.
                 for escrita, regla in zip(modul['regles'], regles):
-                    self.assertEqual(escrita['literal']['condicio'], regla['condicio'])
-                    self.assertEqual(escrita['literal']['resultat'], regla.get('resultat') or regla['efecte'])
+                    literal = escrita['literal']
+                    self.assertEqual(literal['condicio'], regla.get('condicio', ''))
+                    self.assertEqual(literal['text'], regla.get('text', ''))
+                    efectes = [clau for clau in regla if clau.startswith('efecte')]
+                    if 'resultat' in regla or efectes == ['efecte']:
+                        self.assertEqual(literal['resultat'], regla.get('resultat') or regla['efecte'])
+                    else:
+                        # M16: un efecte per a cada cas, tots a la redacció. M19: la taula només en diu l’apartat.
+                        for clau in efectes:
+                            self.assertIn(regla[clau], literal['resultat'])
+                        if not efectes:
+                            self.assertEqual(literal['resultat'], '')
+
+    def test_m19_is_a_route_of_its_own_whose_rules_are_sections_of_an_internal_decision(self):
+        cataleg = cataleg_de((ROOT / CATALEG).read_text(encoding='utf-8'))
+        m19 = cataleg['moduls'][-1]
+        self.assertEqual((m19['id'], m19['antecedents'], m19['apartat']), ('M19', [], None))
+        self.assertEqual(cataleg['grups'][-1]['moduls'], ['M19'])
+        taula = json.loads((ROOT / TAULA_M19).read_text(encoding='utf-8'))
+        self.assertEqual(m19['taula'], {'versio': taula['versio'], 'estat': taula['estat']})
+        for escrita, regla in zip(m19['regles'], taula['regles']):
+            with self.subTest(regla=regla['id']):
+                self.assertEqual(escrita['origen'], 'Criteri intern de l’eina')
+                self.assertEqual(
+                    escrita['fonts'],
+                    [{'titol': 'P-M19-001 — Revisió de software comercial amb IA', 'lloc': regla['localitzador']}],
+                )
+
+    def test_the_m16_clauses_and_the_m19_conditions_are_in_the_catalogue_with_their_rule(self):
+        cataleg = cataleg_de((ROOT / CATALEG).read_text(encoding='utf-8'))
+        regles = {regla['id']: regla for modul in cataleg['moduls'] for regla in modul['regles']}
+        m16 = {regla['id']: regla for regla in taules()['M16']}
+        for id_, font in [('M16-R01', 'P-M16-002 — Clàusula interna d’ús hospitalari'),
+                          ('M16-R02', 'P-M16-003 — Registre del sistema i del seu ús en la via Annex III')]:
+            with self.subTest(regla=id_):
+                self.assertEqual(regles[id_]['literal']['text'], m16[id_]['text'])
+                self.assertEqual(regles[id_]['fonts'], [{'titol': font, 'lloc': ''}])
+                self.assertEqual(regles[id_]['condicions'], [])
+        # Les condicions dels articles 4, 26, 27 i 49 i la interna són de M19-R09, que les incorpora al dictamen.
+        taula = json.loads((ROOT / TAULA_M19).read_text(encoding='utf-8'))
+        esperades = [
+            {'grup': grup, 'article': condicio['article'], 'text': condicio['text']}
+            for clau, grup in GRUPS_CONDICIONS.items()
+            for condicio in taula[clau]
+        ]
+        self.assertEqual(regles['M19-R09']['condicions'], esperades)
+        self.assertEqual(
+            sorted({condicio['article'].split('(')[0] for condicio in esperades if condicio['article']}),
+            ['26', '27', '4', '49'],
+        )
+        for id_, regla in regles.items():
+            if id_ != 'M19-R09':
+                with self.subTest(regla=id_):
+                    self.assertEqual(regla['condicions'], [])
 
     def test_each_rule_lists_the_questions_that_feed_it(self):
         cataleg = cataleg_de((ROOT / CATALEG).read_text(encoding='utf-8'))
@@ -165,6 +226,9 @@ class CatalegTests(unittest.TestCase):
             'Q-M07-inventada': lambda textos: textos['regles']['M07-O01'].update({'dades': ['Q-M07-inventada']}),
             'M18': lambda textos: textos['regles']['M11-G01'].update({'antecedents': ['M18']}),
             'M14': lambda textos: textos['moduls']['M14'].update({'revisio': ''}),
+            'condicions_inventades': lambda textos: textos['regles']['M19-R09'].update(
+                {'condicions': ['condicions_inventades']}
+            ),
         }
         for esperat, canvi in casos.items():
             with self.subTest(cas=esperat), mock.patch.object(genera, 'llegeix', amb(canvi)):
@@ -227,6 +291,25 @@ class PaginaTests(unittest.TestCase):
                         self.assertIn(escape(font['lloc'], quote=False), desplegable)
                         if font['titol']:
                             self.assertIn(escape(font['titol'], quote=False), desplegable)
+
+    def test_a_clause_shows_its_text_and_the_conditions_show_their_article(self):
+        regles = {regla['id']: regla for modul in self.cataleg['moduls'] for regla in modul['regles']}
+        for id_ in ('M16-R01', 'M16-R02'):
+            with self.subTest(regla=id_):
+                desplegable = bloc(self.html, id_)
+                clausula = '<blockquote class="clausula">' + escape(regles[id_]['literal']['text'], quote=False)
+                # El text que s’afegeix a la proposta es llegeix obert, abans del recorregut de les dades.
+                self.assertLess(desplegable.index(clausula), desplegable.index('Recorregut de les dades'))
+        desplegable = bloc(self.html, 'M19-R09')
+        self.assertIn('<h4>Condicions que cita el dictamen</h4>', desplegable)
+        for condicio in regles['M19-R09']['condicions']:
+            with self.subTest(condicio=condicio['text'][:30]):
+                self.assertIn(escape(condicio['grup'], quote=False), desplegable)
+                article = 'Article ' + condicio['article'] if condicio['article'] else 'Criteri intern'
+                self.assertIn(article + ': ' + escape(condicio['text'], quote=False), desplegable)
+        # Una regla que la taula només anomena ho diu a la redacció, en comptes de deixar-la buida.
+        self.assertIn('la taula de decisió només en dona l’apartat de la font', bloc(self.html, 'M19-R01'))
+        self.assertNotIn('<dt>Condició</dt>', bloc(self.html, 'M19-R01'))
 
     def test_the_explanation_comes_first_and_the_table_text_stays_folded(self):
         desplegable = bloc(self.html, 'M06-D01')

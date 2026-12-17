@@ -174,6 +174,24 @@ class CanvisTests(unittest.TestCase):
         self.assertEqual(resultat['desats'], [])
         self.assertEqual(resultat['errors'], [[True, NOM]] * 4)
 
+    def test_approving_a_clause_writes_its_text_and_a_rule_the_table_only_names_writes_its_source(self):
+        resultat = en_node(r"""
+            return [['M16-R01', '0.4.0'], ['M19-R01', '1.0.13']].map(([regla, taula], lloc) => ({
+              literal: C.trobaRegla(cataleg, regla).regla.literal,
+              text: C.escriuCanvi({ n: lloc + 1, data: DATA(lloc), persona: 'Jurista A',
+                                    op: C.validaOp({ tipus: 'aprova', regla, taula }) }, cataleg, C.buit()),
+            }));
+        """)
+        clausula, m19 = resultat
+        self.assertIn('- **Condició:** ' + clausula['literal']['condicio'] + '\n', clausula['text'])
+        self.assertIn('- **Text de la clàusula:** ' + clausula['literal']['text'] + '\n', clausula['text'])
+        self.assertNotIn('- **Condició:**', m19['text'])
+        self.assertIn(
+            '- **Font:** P-M19-001 — Revisió de software comercial amb IA — '
+            'Abast comercial amb IA i exclusió de codi obert\n',
+            m19['text'],
+        )
+
     def test_approving_withdrawing_and_commenting_write_who_when_what_and_the_operation(self):
         resultat = en_node(r"""
             const ops = [
