@@ -152,9 +152,14 @@ class M16ClausulesTests(unittest.TestCase):
         lock, _ = m16.load_package()
         self.assertEqual(lock['versio'], '0.4.0')
         paths = {row['ruta'] for row in lock['fitxers']}
-        self.assertTrue({'disseny/decisions/P-M16-002-clausula-us-hospitalari.md',
-                         'disseny/decisions/P-M16-003-registre-annex-iii.md',
-                         'motor_cedial/paquet-m15.lock.json'} <= paths)
+        self.assertTrue(
+            {
+                'disseny/decisions/P-M16-002-clausula-us-hospitalari.md',
+                'disseny/decisions/P-M16-003-registre-annex-iii.md',
+                'motor_cedial/paquet-m15.lock.json',
+            }
+            <= paths
+        )
 
 
 if __name__ == '__main__':

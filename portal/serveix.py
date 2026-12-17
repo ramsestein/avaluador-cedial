@@ -119,7 +119,16 @@ CARPETES = {
     'formulari': ('formulari.json', 'pendent-de-revisio.txt'),
     'revisio': ('revisio.json',),
     **{modul: ('entrada.json', 'resultat.json', 'informe.md', 'resum.txt') for modul in MODULS[:-1]},
-    'M19': ('entrada.json', 'resultat.json', 'informe.md', 'resum.txt', 'dictamen.md', 'orientacio.md', 'dictamen-signat.md', 'signatura.json'),
+    'M19': (
+        'entrada.json',
+        'resultat.json',
+        'informe.md',
+        'resum.txt',
+        'dictamen.md',
+        'orientacio.md',
+        'dictamen-signat.md',
+        'signatura.json',
+    ),
 }
 # La correcció de les regles (P-005, ADR-011): a part de la llista tancada, una sèrie de canvis que només creix,
 # regles/canvi-0001.md, canvi-0002.md… S’hi afegeix el número següent; no se sobreescriu ni es treu res, i buidar

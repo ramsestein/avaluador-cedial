@@ -267,7 +267,10 @@ class PipelineTests(unittest.TestCase):
     def test_the_commercial_route_leads_to_m19_and_to_its_signature(self):
         entrada = self.views['entrada-M19']
         self.assertEqual(entrada['module'], 'M19-INPUT')
-        self.assertEqual(entrada['lines'], ['python3 -m motor_cedial baix-risc.json --modul M19 --sortida sortides/M19/prova-m19-001'])
+        self.assertEqual(
+            entrada['lines'],
+            ['python3 -m motor_cedial baix-risc.json --modul M19 --sortida sortides/M19/prova-m19-001'],
+        )
         resultat = self.views['resultat-M19']
         self.assertEqual((resultat['module'], resultat['next'], resultat['command']), ('M19', [], '—'))
         # El dictamen favorable es pot signar: la firma interna és un pas a part, amb la seva ordre o a l’expedient.

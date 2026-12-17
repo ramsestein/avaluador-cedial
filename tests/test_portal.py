@@ -204,10 +204,18 @@ class PortalTests(unittest.TestCase):
 
     def test_the_home_page_names_m19_and_says_that_its_prepared_dictamen_needs_signing(self):
         original = (ROOT / construeix.PORTADA).read_text(encoding='utf-8')
-        for nom, text in [('original', original), ('publicada', (self.site / 'index.html').read_text(encoding='utf-8'))]:
+        for nom, text in [
+            ('original', original),
+            ('publicada', (self.site / 'index.html').read_text(encoding='utf-8')),
+        ]:
             with self.subTest(portada=nom):
                 avis = re.search(r'<aside class="notice" role="note">(.*?)</aside>', text, re.S).group(1)
-                for frase in ('M19', 'software comercial amb IA', 'necessita la firma', 'no és una firma electrònica qualificada'):
+                for frase in (
+                    'M19',
+                    'software comercial amb IA',
+                    'necessita la firma',
+                    'no és una firma electrònica qualificada',
+                ):
                     self.assertIn(frase, avis)
         inici, fi = construeix.CIRCUIT
         passos = re.findall(r'<li>(.*?)</li>', original.split(inici, 1)[1].split(fi, 1)[0], re.S)

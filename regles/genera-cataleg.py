@@ -227,8 +227,7 @@ def construeix():
         if modul not in al_mapa and (carpeta / 'taules-decisio.json').exists()
     ]
     moduls = [
-        modul_de(entrada, carpetes.get(entrada['id']), explicacions, apartats, titols)
-        for entrada in mapa + propies
+        modul_de(entrada, carpetes.get(entrada['id']), explicacions, apartats, titols) for entrada in mapa + propies
     ]
     amb_regla = {regla['id'] for modul in moduls for regla in modul['regles']}
     sobreres = sorted(set(explicacions['regles']) - amb_regla)

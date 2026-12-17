@@ -99,14 +99,20 @@ class CliTests(unittest.TestCase):
         consulta = copy.deepcopy(entrada)
         consulta['identitat']['tipus_peticio_comercial'] = 'consulta_inicial'
         # Tot dictamen favorable porta la condició de l’article 4: el cas de baix risc surt «condicionado».
-        for dades, esperat, estat in [(entrada, 'dictamen.md', 'dictamen_favorable_condicionado'), (consulta, 'orientacio.md', 'orientacion_favorable')]:
+        for dades, esperat, estat in [
+            (entrada, 'dictamen.md', 'dictamen_favorable_condicionado'),
+            (consulta, 'orientacio.md', 'orientacion_favorable'),
+        ]:
             with self.subTest(fitxer=esperat), tempfile.TemporaryDirectory() as tmp:
                 origen = Path(tmp) / 'entrada.json'
                 origen.write_text(json.dumps(dades, ensure_ascii=False), encoding='utf-8')
                 resultat = run(origen, '--modul', 'M19', '--sortida', Path(tmp) / 'sortida')
                 self.assertEqual(resultat.returncode, 0, resultat.stderr)
                 self.assertTrue(resultat.stdout.startswith(estat + ': ' + estat + ' / '), resultat.stdout)
-                self.assertEqual(sorted(f.name for f in (Path(tmp) / 'sortida').iterdir()), sorted(['entrada.json', 'resultat.json', esperat]))
+                self.assertEqual(
+                    sorted(f.name for f in (Path(tmp) / 'sortida').iterdir()),
+                    sorted(['entrada.json', 'resultat.json', esperat]),
+                )
 
     def test_refuses_an_existing_output_folder_and_invalid_input(self):
         with tempfile.TemporaryDirectory() as tmp:

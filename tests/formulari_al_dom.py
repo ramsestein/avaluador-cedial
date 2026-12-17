@@ -69,8 +69,14 @@ def obre(accions):
     pagina = (ROOT / FORM).read_text(encoding='utf-8').replace('</body>', SONDA + '</body>')
     entrada = {'html': pagina, 'pagina': FORM, 'arrel': str(ROOT), 'accions': accions}
     acabat = subprocess.run(
-        ['node', str(DOM)], cwd=ROOT, input=json.dumps(entrada), capture_output=True, text=True,
-        encoding='utf-8', timeout=180, check=True,
+        ['node', str(DOM)],
+        cwd=ROOT,
+        input=json.dumps(entrada),
+        capture_output=True,
+        text=True,
+        encoding='utf-8',
+        timeout=180,
+        check=True,
     )
     informe = json.loads(acabat.stdout)
     trobat = re.search(r'<pre id="prova-resultats">(.*?)</pre>', informe['html'], re.S)
