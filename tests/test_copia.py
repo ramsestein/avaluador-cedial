@@ -685,8 +685,9 @@ class CopiaTests(AmbCarpetes):
                 self.assertEqual(expedient(dades), {ruta: EXPEDIENT[ruta] for ruta in sorted(EXPEDIENT)[:2]})
 
     def test_a_whole_expedient_and_its_way_back_fit_within_the_write_limit(self):
-        # El disseny compta 80 escriptures per restaurar (un buidat i 79 fitxers) i 160 si cal tornar enrere.
-        self.assertEqual(len(RUTES), 79)
+        # El disseny comptava 80 escriptures per restaurar (un buidat i 79 fitxers) i 160 si calia tornar enrere.
+        # Amb els quatre fitxers propis de M19 i els seus quatre de sempre (ADR-012), en són 88 i 176.
+        self.assertEqual(len(RUTES), 87)
         self.assertLess(3 * (1 + len(RUTES)), serveix.LIMIT_ESCRIPTURES[0])
         sencer = {ruta: ('{"fitxer": "%s"}\n' % ruta).encode() for ruta in RUTES}
         self.desa(omple(self.tmp / 'sencer', sencer))
@@ -697,7 +698,7 @@ class CopiaTests(AmbCarpetes):
             codi, _, errors = executa('restaura', '--copia', self.copia, '--desti', adreca)
             self.assertEqual((codi, errors), (0, ''))
             self.assertEqual(expedient(dades), sencer)
-            # Una segona restauració que falla al darrer fitxer i torna enrere: 240 escriptures en total.
+            # Una segona restauració que falla al darrer fitxer i torna enrere: 264 escriptures en total.
             with disc_que(lambda numero, octets: disc_ple() if numero == len(RUTES) else octets):
                 codi, _, errors = executa('restaura', '--copia', self.copia, '--desti', adreca, '--substitueix')
             self.assertEqual(codi, 1)

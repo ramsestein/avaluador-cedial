@@ -47,6 +47,7 @@ Es la única opción que guarda exactamente los ficheros de la línea de órdene
 
 - **Sin disco persistente, cada despliegue vacía la carpeta M19**, firma incluida, como el resto del expediente (`P-002`). El expediente guardado en un fichero la conserva.
 - **La copia (`portal/copia.py`, RF-030) incluye los ficheros nuevos** sin cambios: recorre `serveix.CARPETES` (`portal/copia.py:73-74`).
+- **El expediente pasa de 21 carpetas y 79 ficheros a 22 carpetas y 87 ficheros** (cuatro de siempre y cuatro propios en `M19/`). Restaurar una copia entera son 88 escrituras, y 176 si hay que volver atrás; una restauración y otra que vuelve atrás suman 264, por debajo de las 300 por minuto del servidor (`portal/serveix.py:226`; `tests/test_copia.py`, `test_a_whole_expedient_and_its_way_back_fit_within_the_write_limit`). Los documentos que dicen 79 ficheros o 21 carpetas los pone al día `T-034`.
 - **La firma es interna y no cualificada** (`tipus_firma: confirmacio_interna_no_qualificada`). No identifica a la persona: el nombre lo escribe ella misma y la aplicación no tiene cuentas (ADR-006).
 - **La prueba de humo cuenta 20 módulos** (`portal/fum.py`, `--exigeix-moduls` de 0 a 20; flujo `desplegament.yml`).
 - **Otro módulo con documentos propios** tendría que ampliar su lista igual, con un ADR que lo justifique.

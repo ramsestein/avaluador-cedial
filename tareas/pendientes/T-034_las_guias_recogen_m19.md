@@ -30,6 +30,7 @@ Cuando `T-033` está en `tareas/revision/` (ritmo de `P-001` §6).
 
 ## Alcance
 - **Puede modificar:** `README.md`, `MANUAL-CEDIAL.md`, `GUIA-VALIDACIO.md`, `motor/README.md`, `portal/README.md`, `formulari/README.md`, pipeline/ (solo su guía), la prueba que vigila las guías (`T-018`)
+- **Ampliado antes de la ejecución (`T-032`, ADR-012):** los documentos que cuentan los ficheros o las carpetas del expediente (79 ficheros y 21 carpetas pasan a 87 y 22) o los módulos (19 pasan a 20): `docs/specs/modelo_datos.md`, `docs/specs/arquitectura.md`, `docs/specs/api/README.md`, `docs/specs/api/openapi.yaml`, y en `docs/generada/` `api.md`, `modelo_datos.md`, `manual_operacion.md`, `backups_y_restauracion.md` (solo la descripción del expediente; la prueba fechada queda como se hizo), `runbooks/disco_o_volumen_lleno.md`, `despliegue.md` y `evidencia_staging.md` (solo lo que cuenta módulos). Los logs y las auditorías no se tocan: dicen lo que había en su commit.
 - **No debe modificar:** el código, `docs/RESUMEN_PROYECTO.md` (lo cubre `Q-223`), `docs/basic_specs/`, y cualquier fichero que no esté en la lista anterior
 
 ## Fuentes que debe leer
