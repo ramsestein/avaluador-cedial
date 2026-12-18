@@ -104,8 +104,8 @@
 
   // --- La revisió de cada regla ----------------------------------------------------------------------------------
 
-  // El bloc de revisió d’una regla, que pagina.js deixa buit dins del seu desplegable.
-  function bloc(contenidor, regla, taula) {
+  // El bloc de revisió d’una regla o d’una condició de M19 (`tipus`), que pagina.js deixa buit dins del seu desplegable.
+  function bloc(contenidor, regla, taula, tipus) {
     const casella = el('input', { type: 'checkbox', id: 'aprova-' + regla });
     casella.addEventListener('change', () => canviaAprovacio(casella, regla, taula));
     const camp = el('textarea', { id: 'comentari-' + regla, rows: 3, maxlength: 8000 });
@@ -114,7 +114,8 @@
     contenidor.replaceChildren(
       el('h4', null, 'La teva revisió'),
       el('p', { class: 'tic' }, casella, ' ', el('label', { for: 'aprova-' + regla },
-        taula ? 'Aprovo aquesta regla tal com és a la taula de decisió' : 'Aprovo aquesta regla nova tal com està redactada')),
+        tipus === 'condicio' ? 'Aprovo aquesta condició tal com és a la taula de decisió'
+          : taula ? 'Aprovo aquesta regla tal com és a la taula de decisió' : 'Aprovo aquesta regla nova tal com està redactada')),
       el('p', { class: 'meta', id: 'estat-' + regla }),
       el('ul', { class: 'comentaris', id: 'comentaris-' + regla }),
       el('p', { class: 'camp' }, el('label', { for: 'comentari-' + regla }, 'Comentari'), camp),
@@ -221,15 +222,19 @@
     ara = C.reconstrueix(canvis, cataleg);
     vistes.forEach(vista => vista(ara));
     document.querySelectorAll('.revisio[data-regla]:not([data-preparat])').forEach(contenidor => {
-      bloc(contenidor, contenidor.getAttribute('data-regla'), contenidor.getAttribute('data-taula') || null);
+      bloc(contenidor, contenidor.getAttribute('data-regla'), contenidor.getAttribute('data-taula') || null,
+        contenidor.getAttribute('data-tipus'));
       contenidor.setAttribute('data-preparat', '');
     });
     document.querySelectorAll('.revisio[data-regla]').forEach(mostraRegla);
     const regles = cataleg.moduls.flatMap(modul => modul.regles);
     const aprovades = regles.filter(una => aprovacioDe(una.id)).length;
+    const condicions = cataleg.moduls.flatMap(modul => modul.condicions || []);
+    const condicionsAprovades = condicions.filter(una => aprovacioDe(una.id)).length;
     const comentaris = Object.values(ara.estat.regles).reduce((suma, una) => suma + una.comentaris.length, 0);
     const noves = Object.values(ara.estat.noves).filter(nova => !nova.retirada).length;
     $('recompte-correccio').textContent = aprovades + ' de ' + regles.length + ' regles aprovades · '
+      + (condicions.length ? condicionsAprovades + ' de ' + condicions.length + ' condicions aprovades · ' : '')
       + (comentaris === 1 ? '1 comentari' : comentaris + ' comentaris') + ' · '
       + (!noves ? '' : noves === 1 ? '1 regla nova · ' : noves + ' regles noves · ')
       + (ara.historial.length === 1 ? '1 canvi desat' : ara.historial.length + ' canvis desats') + '.';

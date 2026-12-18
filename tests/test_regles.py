@@ -29,6 +29,19 @@ TAULA_M19 = 'disseny/M19-revisio-comercial-ia/taules-decisio.json'
 EQUIP = 'revisor/regles.html'
 # La font de les condicions dels articles: el Reglament d’IA (referencies/cataleg-fonts.json).
 AI_ACT = 'AI Act — Regulation (EU) 2024/1689'
+# Els apartats de la fitxa d’una regla de M19 a la pàgina de regles.
+APARTATS_FITXA = [
+    'Objectiu de la regla',
+    'Com s’aplica',
+    'Dades d’entrada',
+    'Què contrasta',
+    'Què activa',
+    'Branca de risc',
+    'Límit explícit',
+    'Branca',
+    'Naturalesa',
+    'Fonts',
+]
 # Paraules del codi i de les taules que un jurista no ha de llegir a l’explicació: estats en majúscules,
 # camps amb valor i valors de programació.
 TECNIC = re.compile(r'\b[A-Z]{3,}_[A-Z_]+\b|\b[a-z]+_[a-z_]+\b|=\s*(?:true|false)|\b(?:null|true|false)\b')
@@ -91,7 +104,7 @@ def condicions_esperades():
     for grup in [clau for clau in taula if clau.startswith('condicions_')]:
         for condicio in taula[grup]:
             article = condicio['article']
-            esperades.append({
+            esperada = {
                 'id': condicio['id'],
                 'titol': 'Article ' + article if article else 'Criteri intern',
                 'article': article,
@@ -100,7 +113,8 @@ def condicions_esperades():
                 'quan': abast[condicio['id']]['trigger'],
                 'origen': 'Norma' if article else 'Criteri intern de l’eina',
                 'fonts': [{'titol': AI_ACT, 'lloc': 'article ' + article}] if article else [],
-            })
+            }
+            esperades.append(esperada)
     return esperades
 
 
@@ -185,9 +199,8 @@ class ExplicacionsTests(unittest.TestCase):
                     fitxa_equip(regla, equip['ruleFlow'][regla['id']]),
                 )
                 # La font i el localitzador de la pàgina són els de la taula, que el catàleg ja mostra.
-                self.assertEqual(
-                    (regla['source'], regla['locator']), (taula[regla['id']]['font'], taula[regla['id']]['localitzador'])
-                )
+                fila = taula[regla['id']]
+                self.assertEqual((regla['source'], regla['locator']), (fila['font'], fila['localitzador']))
                 fitxa = escrita['com_s_aplica']
                 for text in (escrita['limit'], fitxa['contrasta'], fitxa['activa'], fitxa['branca_risc']):
                     self.assertIsNone(TECNIC.search(text))
@@ -422,11 +435,10 @@ class PaginaTests(unittest.TestCase):
             with self.subTest(regla=regla['id']):
                 desplegable, fitxa = textos[regla['id']], regla['com_s_aplica']
                 self.assertIn(escape(regla['titol'], quote=False), desplegable[: desplegable.index('</summary>')])
-                for titol in ('Objectiu de la regla', 'Com s’aplica', 'Dades d’entrada', 'Què contrasta', 'Què activa',
-                              'Branca de risc', 'Límit explícit', 'Branca', 'Naturalesa', 'Fonts'):
+                for titol in APARTATS_FITXA:
                     self.assertIn('>' + titol + '<', desplegable)
-                for text in (regla['explicacio'], regla['limit'], regla['branca'], regla['origen'],
-                             fitxa['contrasta'], fitxa['activa'], fitxa['branca_risc']):
+                textos_fitxa = [fitxa['contrasta'], fitxa['activa'], fitxa['branca_risc']]
+                for text in [regla['explicacio'], regla['limit'], regla['branca'], regla['origen'], *textos_fitxa]:
                     self.assertIn(escape(text, quote=False), desplegable)
                 for entrada in fitxa['entrades']:
                     self.assertIn('<span class="dada">' + escape(entrada['dada'], quote=False) + '</span>', desplegable)
@@ -440,11 +452,11 @@ class PaginaTests(unittest.TestCase):
                 for camp in ('dades', 'revisio', 'despres'):
                     self.assertNotIn(escape(m19[camp], quote=False), desplegable)
         # Cap regla no diu el mateix que una altra, tret del títol i l’objectiu.
-        sense_objectiu = {
-            id_: text.replace(escape(regla['explicacio'], quote=False), '').split('</summary>', 1)[1]
-            for id_, (text, regla) in ((r['id'], (textos[r['id']], r)) for r in m19['regles'])
-        }
-        self.assertEqual(len(set(sense_objectiu.values())), len(m19['regles']))
+        sense_objectiu = set()
+        for regla in m19['regles']:
+            cos = textos[regla['id']].split('</summary>', 1)[1]
+            sense_objectiu.add(cos.replace(escape(regla['explicacio'], quote=False), ''))
+        self.assertEqual(len(sense_objectiu), len(m19['regles']))
         inici = self.html.index('<section class="modul" id="M19"')
         capcalera = self.html[inici : self.html.index('<details class="regla"', inici)]
         self.assertIn('Fonts i límits de la revisió', capcalera)
@@ -458,9 +470,8 @@ class PaginaTests(unittest.TestCase):
         seccio = self.html[inici:]
         self.assertIn('<section class="condicions" id="condicions-M19"', seccio)
         self.assertIn('Condicions prospectives a contrastar', seccio)
-        self.assertEqual(
-            re.findall(r'<details class="condicio" id="condicio-([^"]+)"', self.html), [c['id'] for c in m19['condicions']]
-        )
+        ordre = re.findall(r'<details class="condicio" id="condicio-([^"]+)"', self.html)
+        self.assertEqual(ordre, [condicio['id'] for condicio in m19['condicions']])
         for condicio in m19['condicions']:
             with self.subTest(condicio=condicio['id']):
                 desplegable = bloc_condicio(self.html, condicio['id'])
@@ -473,12 +484,10 @@ class PaginaTests(unittest.TestCase):
                 for text in (condicio['text'], condicio['classificacio'], condicio['quan'], condicio['origen']):
                     self.assertIn(escape(text, quote=False), desplegable)
                 for font in condicio['fonts']:
-                    self.assertIn('<cite>' + escape(font['titol'], quote=False) + '</cite> — ' + font['lloc'], desplegable)
-                self.assertIn(
-                    '<div class="revisio" data-regla="%s" data-taula="%s" data-tipus="condicio"'
-                    % (condicio['id'], m19['taula']['versio']),
-                    desplegable,
-                )
+                    citada = '<cite>' + escape(font['titol'], quote=False) + '</cite> — ' + font['lloc']
+                    self.assertIn(citada, desplegable)
+                revisio = '<div class="revisio" data-regla="%s" data-taula="%s" data-tipus="condicio"'
+                self.assertIn(revisio % (condicio['id'], m19['taula']['versio']), desplegable)
 
     def test_a_clause_shows_its_text_and_a_rule_the_table_only_names_says_so(self):
         regles = {regla['id']: regla for modul in self.cataleg['moduls'] for regla in modul['regles']}
@@ -539,14 +548,14 @@ class GuiesTests(unittest.TestCase):
             with self.subTest(guia=guia):
                 for paraula in ['Revisió de les regles', 'comentari', 'regles noves', 'marc lògic', 'md o pdf']:
                     self.assertIn(paraula, text)
+                self.assertRegex(text, r'\btic\b')
+                self.assertIn('es perd a cada desplegament', text)
         # P-007: les regles de M19 tenen la fitxa de la pàgina de l’equip i les seves condicions també es revisen.
         for guia in ['GUIA-VALIDACIO.md', 'MANUAL-CEDIAL.md', 'regles/README.md']:
             text = (ROOT / guia).read_text(encoding='utf-8')
             with self.subTest(guia=guia):
                 for paraula in ['Com s’aplica', 'Límit explícit', 'Condicions prospectives a contrastar']:
                     self.assertIn(paraula, text)
-                self.assertRegex(text, r'\btic\b')
-                self.assertIn('es perd a cada desplegament', text)
         # El servidor anomena el pas com la portada.
         self.assertNotIn('Revisa les regles', (ROOT / 'portal/README.md').read_text(encoding='utf-8'))
         self.assertIn('«Revisió de les regles»', (ROOT / 'portal/README.md').read_text(encoding='utf-8'))

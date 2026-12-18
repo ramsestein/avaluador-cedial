@@ -500,7 +500,10 @@ class DescarregaTests(unittest.TestCase):
         """)
         self.assertEqual(
             resultat['fets'],
-            ['Ha aprovat la condició «M19-A26-01 · Article 26(1)».', 'Ha comentat la condició «M19-A27-01 · Article 27».'],
+            [
+                'Ha aprovat la condició «M19-A26-01 · Article 26(1)».',
+                'Ha comentat la condició «M19-A27-01 · Article 27».',
+            ],
         )
         self.assertEqual(resultat['trobada']['modul'], 'M19')
         self.assertIsNone(resultat['regla'])
@@ -522,7 +525,8 @@ class DescarregaTests(unittest.TestCase):
             md,
         )
         self.assertIn(
-            '- M19-A27-01 · Article 27 — pendent d’aprovació\n  - Jurista B, 15/12/2026 10:01 UTC: Cal dir qui la coordina.\n',
+            '- M19-A27-01 · Article 27 — pendent d’aprovació\n'
+            '  - Jurista B, 15/12/2026 10:01 UTC: Cal dir qui la coordina.\n',
             md,
         )
         self.assertIn('- M19-INT-INV · Criteri intern — pendent d’aprovació\n', md)
@@ -621,7 +625,8 @@ class PaginaTests(unittest.TestCase):
             with self.subTest(condicio=id_):
                 self.assertIn('<input type="checkbox" id="aprova-%s">' % id_, html)
                 self.assertIn(
-                    '<label for="aprova-%s">Aprovo aquesta condició tal com és a la taula de decisió</label>' % id_, html
+                    '<label for="aprova-%s">Aprovo aquesta condició tal com és a la taula de decisió</label>' % id_,
+                    html,
                 )
                 self.assertIn('<textarea id="comentari-%s"' % id_, html)
                 self.assertIn('<button type="button" id="comenta-%s">Afegeix el comentari</button>' % id_, html)

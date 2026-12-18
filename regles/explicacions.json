@@ -1,6 +1,6 @@
 {
   "format": "cedial-explicacions-regles-1.0",
-  "nota": "Explicacions per a juristes de les regles de les taules de decisió (disseny/M*/taules-decisio.json) i del recorregut de les dades de cada mòdul. No aproven cap regla: les regles continuen pendents d’aprovació. regles/genera-cataleg.py les uneix amb les taules, les preguntes i les fonts a regles/cataleg-regles.js.",
+  "nota": "Explicacions per a juristes de les regles de les taules de decisió (disseny/M*/taules-decisio.json) i del recorregut de les dades de cada mòdul. No aproven cap regla: les regles continuen pendents d’aprovació. regles/genera-cataleg.py les uneix amb les taules, les preguntes i les fonts a regles/cataleg-regles.js. Les regles de M19 porten, a més, la fitxa de la pàgina de revisió de M19 de la branca de l’equip (revisor/regles.html, commit d424dba): el límit, la branca i com s’aplica; i el mòdul, les fonts i els límits de la revisió (P-007).",
   "cadena": "Els mòduls són una cadena d’informació, no una cadena de respostes positives: un mòdul pot concloure «no aplicable», quedar pendent o derivar a revisió experta.",
   "grups": [
     {
@@ -208,7 +208,21 @@
       "decideix": "Per al software comercialitzat amb IA, contrasta la via que declara la persona sol·licitant (annex I, annex III o baix risc) amb la documentació que ha revisat la persona revisora, i en treu una sola classificació final. Prepara un dictamen favorable condicionat per signar, una orientació si és una consulta inicial, o deriva el cas a subsanació o a revisió manual. És una ruta pròpia: no passa per M16 ni per M17, i el codi obert en queda fora.",
       "dades": "La persona sol·licitant omple la ruta de software comercialitzat del formulari; la persona revisora en revisa la documentació al revisor i en desa la revisió a l’expedient. A la pàgina de l’expedient, «Avalua M19» la porta al motor.",
       "revisio": "Cal comprovar la documentació del proveïdor (declaració UE de conformitat, instruccions d’ús, certificat de l’organisme notificat, EUDAMED o registre d’IA d’alt risc), l’adequació a l’ús hospitalari, els actors de la Llei d’IA i que la classificació final coincideix amb els fets revisats.",
-      "despres": "Un dictamen favorable necessita la firma interna de la persona responsable, a la pàgina de l’expedient; la firma que s’hi registra és una confirmació interna, no una firma electrònica qualificada. Una orientació no es firma, i la subsanació i la revisió manual tornen el cas a les persones."
+      "despres": "Un dictamen favorable necessita la firma interna de la persona responsable, a la pàgina de l’expedient; la firma que s’hi registra és una confirmació interna, no una firma electrònica qualificada. Una orientació no es firma, i la subsanació i la revisió manual tornen el cas a les persones.",
+      "fonts_i_limits": [
+        {
+          "titol": "Criteri intern",
+          "text": "P-M19-001 · Revisió de software comercial amb IA. És un esborrany executable, no una font normativa ni una aprovació."
+        },
+        {
+          "titol": "Normativa de contrast",
+          "text": "AI Act, articles 4, 6, 26, 27, 49 i 113. La fitxa REF-DOC-007 documenta una verificació parcial; cal confirmar vigència, versió i aplicabilitat abans de l’aprovació."
+        },
+        {
+          "titol": "Pendents",
+          "text": "Consulta els pendents de verificació de les fonts. El motor ha d’usar només el paquet versionat i aprovat; mai consultes web durant l’execució."
+        }
+      ]
     }
   },
   "regles": {
@@ -881,54 +895,383 @@
       "explicacio": "Si la revisió comercial és de la via de l’annex III, la proposta condiciona l’ús del sistema a comprovar que correspon a la seva fitxa del registre d’alt risc i, quan s’aplica l’article 49.3, a registrar l’hospital com a desplegador públic i l’ús a la base de dades de la UE; per al punt 2 de l’annex III, a comprovar el registre nacional de l’article 49.5. Si el registre no correspon al producte o no s’ha pogut comprovar, la proposta queda pendent i no es pot preparar."
     },
     "M19-R01": {
-      "titol": "Abast: software comercial amb IA, sense codi obert",
-      "explicacio": "M19 només s’aplica al software comercial amb IA. Les peticions de codi obert es deriven fora de M19, on s’examina per separat el tractament de qui posa a disposició eines o components amb llicència lliure i oberta (article 25.4 del Reglament d’IA). La regla no requalifica el producte com a IA."
+      "titol": "Abast comercial amb IA i exclusió de codi obert",
+      "explicacio": "Confirma que la via només s’aplica a software comercial amb IA. Les peticions de codi obert es deriven fora de M19 per examinar separadament el tractament dels tercers que posen a disposició eines, serveis o components amb una llicència lliure i oberta, previst a l’article 25(4) del Reglament d’IA. L’aplicabilitat del Reglament al sistema es determina en aquesta altra via.",
+      "limit": "No requalifica el producte com a IA ni tracta codi obert.",
+      "branca": "Abast",
+      "com_s_aplica": {
+        "entrades": [
+          {
+            "dada": "Tipus de software",
+            "camp": "identitat.tipus_software"
+          },
+          {
+            "dada": "Tipus de petició comercial",
+            "camp": "identitat.tipus_peticio_comercial"
+          }
+        ],
+        "contrasta": "Comprova si la petició és de software comercial amb IA i separa les solucions de codi obert.",
+        "activa": "Deixa el codi obert fora de l’abast de M19; una via comercial desconeguda passa a revisió manual. Si és dins l’abast, continua l’avaluació.",
+        "branca_risc": "Totes les branques; encara no classifica el risc."
+      }
     },
     "M19-R02": {
       "titol": "Capçalera obligatòria i traçabilitat de la revisió",
-      "explicacio": "Exigeix la capçalera mínima de l’expedient i les dades de la revisió que permeten atribuir cada comprovació a qui l’ha feta i quan. Per si sola, no valida l’autenticitat dels documents."
+      "explicacio": "Exigeix la capçalera mínima de l’expedient i les metadades de revisió necessàries per atribuir cada comprovació.",
+      "limit": "No valida l’autenticitat documental per si sola.",
+      "branca": "Traçabilitat",
+      "com_s_aplica": {
+        "entrades": [
+          {
+            "dada": "Número d’expedient",
+            "camp": "identitat.expedient"
+          },
+          {
+            "dada": "Data d’avaluació",
+            "camp": "identitat.data_avaluacio"
+          },
+          {
+            "dada": "Nom de la solució",
+            "camp": "identitat.solucio"
+          },
+          {
+            "dada": "Versió",
+            "camp": "identitat.versio"
+          },
+          {
+            "dada": "Fabricant",
+            "camp": "identitat.nom_fabricant"
+          }
+        ],
+        "contrasta": "Valida el número d’expedient i la data d’avaluació en l’entrada, i comprova que solució, versió i fabricant constin a la capçalera.",
+        "activa": "Un expedient absent o una data invàlida impedeixen avaluar l’entrada. La manca de solució, versió o fabricant afegeix una incidència subsanable.",
+        "branca_risc": "Totes les branques; control transversal de traçabilitat."
+      }
     },
     "M19-R03": {
-      "titol": "Una sola classificació final, contrastada amb la via declarada",
-      "explicacio": "Conserva la via que declara la persona sol·licitant i hi registra una sola classificació final. Per a MDR classe I o IVDR classe A, separa la classe del fet revisat sobre si l’avaluació de conformitat demana la intervenció d’un tercer. Si la classificació no coincideix amb els fets revisats, el cas va a revisió manual: la regla no reclassifica el producte."
+      "titol": "Classificació final explícita i traçabilitat de la via",
+      "explicacio": "Conserva la via declarada i registra una sola conclusió final. Per a MDR I o IVDR A, separa la classe del fet revisat sobre intervenció de tercer en l’avaluació de conformitat.",
+      "limit": "La conclusió ha de coincidir amb els fets revisats; una discrepància produeix revisió manual i no reclassifica el producte.",
+      "branca": "Classificació",
+      "com_s_aplica": {
+        "entrades": [
+          {
+            "dada": "Annex I declarat",
+            "camp": "identitat.annex_i_ai_act"
+          },
+          {
+            "dada": "Annex III declarat",
+            "camp": "identitat.annex_iii_ai_act"
+          },
+          {
+            "dada": "Classificació confirmada pel revisor",
+            "camp": "revisio_comercial.entrades.classificacio_via_reguladora_ia.classificacio"
+          },
+          {
+            "dada": "Classe MDR/IVDR",
+            "camp": "revisio_comercial.entrades.informacio_eudamed_producte.classe_risc"
+          },
+          {
+            "dada": "Intervenció de tercer",
+            "camp": "revisio_comercial.entrades.validacio_avaluacio_conformitat_tercer_annex_i.avaluacio_conformitat_tercer_exigida"
+          },
+          {
+            "dada": "Exclusió d’Annex III",
+            "camp": "revisio_comercial.entrades.validacio_exclusio_annex_iii"
+          }
+        ],
+        "contrasta": "Compara la via declarada amb una única classificació final coherent amb els fets revisats. Si Annex I és afirmatiu, aquesta via té prioritat.",
+        "activa": "Fixa la classificació que es mostra al resultat. Una classificació absent, indeterminada o contradictòria activa revisió manual.",
+        "branca_risc": "Alt risc (Annex I o III), baix risc (classe I/A, Annex III exclòs pel proveïdor o baix risc general)."
+      }
     },
     "M19-R04": {
       "titol": "Annex I: documentació, EUDAMED i dades de risc",
-      "explicacio": "Per a la via de l’annex I, contrasta la declaració UE de conformitat, les instruccions d’ús, l’adequació a l’ús hospitalari i les dades d’EUDAMED. Si l’ús a l’hospital no coincideix amb la indicació del proveïdor, el cas va a revisió manual, no a subsanació. La persona revisora no assigna noves dades de risc."
+      "explicacio": "Contrasta la Declaració UE de conformitat, les instruccions d’ús, l’adequació de l’ús hospitalari i les dades d’EUDAMED.",
+      "limit": "Una discrepància entre l’ús hospitalari i la indicació del proveïdor porta a revisió manual; no es tracta com a subsanació documental. El revisor no assigna noves dades de risc.",
+      "branca": "Annex I",
+      "com_s_aplica": {
+        "entrades": [
+          {
+            "dada": "UDI-DI declarat",
+            "camp": "identitat.udi_di_producte"
+          },
+          {
+            "dada": "Basic UDI-DI a EUDAMED",
+            "camp": "revisio_comercial.entrades.informacio_eudamed_producte.basic_udi_di"
+          },
+          {
+            "dada": "UDI-DI a EUDAMED",
+            "camp": "revisio_comercial.entrades.informacio_eudamed_producte.udi_di"
+          },
+          {
+            "dada": "Codi EMDN",
+            "camp": "revisio_comercial.entrades.informacio_eudamed_producte.codi_emdn"
+          },
+          {
+            "dada": "Legislació aplicable",
+            "camp": "revisio_comercial.entrades.informacio_eudamed_producte.legislacio_aplicable"
+          },
+          {
+            "dada": "Classe de risc MDR/IVDR",
+            "camp": "revisio_comercial.entrades.informacio_eudamed_producte.classe_risc"
+          },
+          {
+            "dada": "Declaració UE de conformitat",
+            "camp": "documents.declaracio_conformitat"
+          },
+          {
+            "dada": "Instruccions d’ús",
+            "camp": "documents.instruccions_us"
+          },
+          {
+            "dada": "Adequació de l’ús hospitalari",
+            "camp": "revisio_comercial.entrades.validacio_adequacio_us_hospitalari.context_i_finalitat_alineats"
+          }
+        ],
+        "contrasta": "Compara producte i UDI-DI amb EUDAMED, comprova la traça i correspondència dels documents i verifica que la finalitat i el context d’ús s’alineïn.",
+        "activa": "Pot afegir subsanació per dades o documents absents o desfavorables, i revisió manual per dades registrals, traça incoherent o discrepància de l’ús hospitalari. Alimenta la classificació Annex I.",
+        "branca_risc": "Annex I: alt risc o baix risc MDR classe I / IVDR classe A, segons la classe i la intervenció de tercer."
+      }
     },
     "M19-R05": {
-      "titol": "Annex I: certificat de l’organisme notificat segons la classe",
-      "explicacio": "Exigeix un certificat validat de l’organisme notificat per a MDR IIa, IIb i III o IVDR B, C i D, i per a MDR I o IVDR A quan el fet revisat confirma que hi intervé un tercer. També cal corroborar la classe I o A. Un «no» documental es pot esmenar; una resposta buida, pendent o indeterminada porta a revisió manual."
+      "titol": "Annex I: certificat notificat i classes MDR/IVDR",
+      "explicacio": "Exigeix un certificat d’organisme notificat validat per a MDR IIa/IIb/III o IVDR B/C/D i, per a MDR I/IVDR A, quan el fet revisat confirma intervenció de tercer. També exigeix corroborar la classificació I/A.",
+      "limit": "Un «no» documental és subsanable; un valor buit, pendent o indeterminat porta a revisió manual.",
+      "branca": "Annex I",
+      "com_s_aplica": {
+        "entrades": [
+          {
+            "dada": "Legislació EUDAMED",
+            "camp": "revisio_comercial.entrades.informacio_eudamed_producte.legislacio_aplicable"
+          },
+          {
+            "dada": "Classe EUDAMED",
+            "camp": "revisio_comercial.entrades.informacio_eudamed_producte.classe_risc"
+          },
+          {
+            "dada": "Intervenció de tercer exigida",
+            "camp": "revisio_comercial.entrades.validacio_avaluacio_conformitat_tercer_annex_i.avaluacio_conformitat_tercer_exigida"
+          },
+          {
+            "dada": "Certificat d’organisme notificat",
+            "camp": "documents.certificat_ce_organisme_notificat"
+          },
+          {
+            "dada": "Validació del certificat",
+            "camp": "revisio_comercial.entrades.validacio_certificat_ce_organisme_notificat"
+          },
+          {
+            "dada": "Corroboració de classe I/A",
+            "camp": "revisio_comercial.entrades.validacio_classificacio_sense_organisme_notificat.classificacio_correcta"
+          }
+        ],
+        "contrasta": "Determina quan cal certificat: MDR IIa/IIb/III, IVDR B/C/D o classe I/A amb tercer exigible. Si s’aporta un certificat en la resta de casos, també en revisa la correspondència.",
+        "activa": "Un certificat obligatori absent o no corresponent genera subsanació; una validació pendent o sense traça exigeix revisió manual. La classe I/A amb tercer exigible pot ser alt risc Annex I.",
+        "branca_risc": "Annex I: alt risc i baix risc MDR classe I / IVDR classe A."
+      }
     },
     "M19-R06": {
       "titol": "Annex III: documentació, registre i exclusió del MDR i de l’IVDR",
-      "explicacio": "Per a la via de l’annex III, exigeix documentació favorable, adequació a l’ús hospitalari i correspondència amb el registre d’IA d’alt risc. Si es declara que el programari queda fora del MDR i de l’IVDR, cal validar-ne la justificació. El certificat de l’organisme notificat és opcional, però si s’aporta s’ha de revisar. L’excepció de l’article 6.3 es tracta a M19-R07."
+      "explicacio": "Exigeix documentació favorable, adequació d’ús i correspondència amb el registre d’IA d’alt risc. Si el sol·licitant declara que el programari queda fora del MDR i de l’IVDR, cal validar-ne la justificació.",
+      "limit": "Una discrepància d’ús hospitalari porta a revisió manual. El certificat de l’organisme notificat és opcional; si s’aporta, cal revisar-lo. L’excepció de l’article 6(3) es tracta a M19-R07.",
+      "branca": "Annex III",
+      "com_s_aplica": {
+        "entrades": [
+          {
+            "dada": "Identificador del producte Annex III",
+            "camp": "annex_iii.identificador_producte"
+          },
+          {
+            "dada": "Declaració de conformitat",
+            "camp": "annex_iii.documents.declaracio_conformitat"
+          },
+          {
+            "dada": "Instruccions d’ús",
+            "camp": "annex_iii.documents.instruccions_us"
+          },
+          {
+            "dada": "Adequació de l’ús hospitalari",
+            "camp": "revisio_comercial.entrades.validacio_adequacio_us_hospitalari.context_i_finalitat_alineats"
+          },
+          {
+            "dada": "Validació del registre d’IA d’alt risc",
+            "camp": "revisio_comercial.entrades.validacio_registre_ia_alt_risc.registre_correspon_producte"
+          },
+          {
+            "dada": "Exclusió MDR/IVDR, si escau",
+            "camp": "revisio_comercial.entrades.validacio_exclusio_mdr_ivdr.exclusio_justificada"
+          },
+          {
+            "dada": "Certificat aportat, si n’hi ha",
+            "camp": "annex_iii.documents.certificat_ce_organisme_notificat"
+          }
+        ],
+        "contrasta": "Revisa correspondència documental i registral i adequació de l’ús. El certificat d’organisme notificat no és obligatori en aquesta branca, però s’ha de validar si s’aporta.",
+        "activa": "Les absències o respostes documentals desfavorables poden portar a subsanació; la discrepància de l’ús hospitalari, els fets pendents o la traça insuficient porten a revisió manual. Si tot és favorable, continua cap al dictamen d’alt risc.",
+        "branca_risc": "Alt risc (Annex III)."
+      }
     },
     "M19-R07": {
-      "titol": "Baix risc: contrast de l’annex III i declaració del proveïdor",
-      "explicacio": "Per al baix risc, exigeix justificar l’exclusió del MDR i de l’IVDR, i que la persona revisora confirmi que el programari queda fora de l’annex III o que, si hi encaixa, el proveïdor el comercialitza com a sistema que no és d’alt risc. El motor no consulta ni autentica registres externs: l’identificador, l’enllaç i els agents econòmics només conserven la traça del contrast que fa la persona."
+      "titol": "Baix risc: contrast de l’Annex III i declaració del proveïdor",
+      "explicacio": "Exigeix justificar l’exclusió del MDR i de l’IVDR. El revisor també ha de confirmar que el programari queda fora de l’Annex III o que, si hi encaixa, el proveïdor el comercialitza com a sistema que no és d’alt risc.",
+      "limit": "El motor no consulta ni autentica registres externs; identificador, enllaç i agents econòmics només conserven la traça del contrast humà.",
+      "branca": "Baix risc",
+      "com_s_aplica": {
+        "entrades": [
+          {
+            "dada": "Exclusió MDR/IVDR",
+            "camp": "revisio_comercial.entrades.validacio_exclusio_mdr_ivdr.exclusio_justificada"
+          },
+          {
+            "dada": "Encaix formal en Annex III",
+            "camp": "revisio_comercial.entrades.validacio_exclusio_annex_iii.encaixa_formalment_annex_iii"
+          },
+          {
+            "dada": "Declaració comercial del proveïdor",
+            "camp": "revisio_comercial.entrades.validacio_exclusio_annex_iii.proveidor_comercialitza_alt_risc"
+          }
+        ],
+        "contrasta": "Confirma que el producte queda fora de MDR/IVDR i que no encaixa en Annex III, o que el proveïdor no el comercialitza com a alt risc quan sí que hi encaixa.",
+        "activa": "Permet la branca de baix risc general o d’Annex III exclòs pel proveïdor. Una declaració comercial d’alt risc impedeix el favorable de baix risc; les respostes pendents exigeixen revisió manual.",
+        "branca_risc": "Baix risc general o baix risc (Annex III, exclòs pel proveïdor)."
+      }
     },
     "M19-R08": {
-      "titol": "Què preval: revisió manual, subsanació o resultat favorable",
-      "explicacio": "Si hi ha alguna dada indeterminada, el cas va a revisió manual encara que també hi hagi un incompliment que es podria esmenar; si no n’hi ha, un incompliment esmenable porta a subsanació, i només sense cap de les dues coses el resultat és favorable. El motor no prepara automàticament la llista de requeriments per a la persona sol·licitant."
+      "titol": "Precedència entre revisió manual, subsanació i sortida favorable",
+      "explicacio": "Prioritza la revisió manual davant d’una indeterminació, fins i tot si també hi ha un incompliment subsanable.",
+      "limit": "No genera automàticament una llista de requeriments per al sol·licitant.",
+      "branca": "Resultat",
+      "com_s_aplica": {
+        "entrades": [
+          {
+            "dada": "Incidències de revisió manual",
+            "camp": "revisio_manual"
+          },
+          {
+            "dada": "Incidències subsanables",
+            "camp": "pendents"
+          },
+          {
+            "dada": "Tipus de petició",
+            "camp": "identitat.tipus_peticio_comercial"
+          }
+        ],
+        "contrasta": "Resol el resultat amb precedència: revisió manual, després incidències subsanables i, si no n’hi ha, sortida favorable. A la consulta inicial, les incidències solen requerir revisió manual, excepte la manca d’actors obligatoris d’alt risc.",
+        "activa": "Activa revisió manual, pendent de subsanació, orientació favorable per a consulta inicial sense incidències o dictamen favorable per a la resta.",
+        "branca_risc": "Totes les branques; consolida l’estat, no canvia la classificació de risc."
+      }
     },
     "M19-R09": {
-      "titol": "Condicions del desplegador i data d’aplicació",
-      "explicacio": "Incorpora al dictamen les condicions que ha de complir l’hospital com a desplegador: la formació en IA de l’article 4 en tot dictamen favorable, l’inventari institucional segons la petició, i per a l’alt risc les de l’article 26 i, a l’annex III, el registre de l’article 49.3 i l’avaluació d’impacte de l’article 27. Les condicions no impedeixen per si soles el dictamen favorable condicionat, i la data d’aplicació es resol a la data de la firma.",
-      "condicions": [
-        "condicions_transversals",
-        "condicions_internes",
-        "condicions_alt_risc",
-        "condicions_annex_iii"
-      ]
+      "titol": "Condicions prospectives del desplegador i aplicabilitat temporal",
+      "explicacio": "Incorpora la condició transversal de l’article 4 per a tots els dictàmens i, quan pertoqui, l’article 26, el registre d’Annex III, la FRIA i l’inventari institucional.",
+      "limit": "Les condicions no bloquegen per si soles el dictamen favorable condicionat; l’aplicabilitat es resol a la data de signatura.",
+      "branca": "Obligacions",
+      "com_s_aplica": {
+        "entrades": [
+          {
+            "dada": "Risc final",
+            "camp": "qualificacio_risc_ia"
+          },
+          {
+            "dada": "Via revisada",
+            "camp": "via_revisada"
+          },
+          {
+            "dada": "Tipus de petició",
+            "camp": "identitat.tipus_peticio_comercial"
+          },
+          {
+            "dada": "Condicions transversals",
+            "camp": "condicions_transversals"
+          },
+          {
+            "dada": "Condicions d’alt risc",
+            "camp": "condicions_alt_risc"
+          },
+          {
+            "dada": "Condicions d’Annex III",
+            "camp": "condicions_annex_iii"
+          },
+          {
+            "dada": "Condicions internes",
+            "camp": "condicions_internes"
+          }
+        ],
+        "contrasta": "Selecciona alfabetització en IA (article 4) per a tot dictamen; en alt risc, condicions de l’article 26; en Annex III, registre i FRIA; segons la petició, inventari institucional.",
+        "activa": "Afegeix condicions al dictamen favorable condicionat. La consulta inicial genera orientació sense la condició transversal de l’article 4; les condicions no bloquegen per si soles la sortida.",
+        "branca_risc": "Totes les branques per a l’article 4; alt risc per a l’article 26; Annex III per als articles 49(3) i 27."
+      }
     },
     "M19-R10": {
-      "titol": "Dictamen, orientació i firma interna",
-      "explicacio": "Prepara en català un dictamen, o una orientació si és una consulta inicial, i separa la firma com a pas propi, amb les empremtes del resultat i dels documents. Només es pot signar un resultat favorable; la firma és una confirmació interna, i la integració amb un certificat electrònic queda per a una fase posterior."
+      "titol": "Dictamen, orientació i signatura interna",
+      "explicacio": "Prepara dictamen o orientació en català i separa la signatura M19 com a pas propi, amb empremtes dels artefactes.",
+      "limit": "La signatura és disponible només per als resultats favorables; la integració amb certificat electrònic resta per a una fase posterior.",
+      "branca": "Sortida",
+      "com_s_aplica": {
+        "entrades": [
+          {
+            "dada": "Estat resolt",
+            "camp": "estat"
+          },
+          {
+            "dada": "Classificació reguladora",
+            "camp": "classificacio_reguladora_ia"
+          },
+          {
+            "dada": "Capçalera de l’expedient",
+            "camp": "capcalera"
+          },
+          {
+            "dada": "Actors verificats",
+            "camp": "actors_llei_ia"
+          },
+          {
+            "dada": "Condicions aplicables",
+            "camp": "condicions_implementacio"
+          },
+          {
+            "dada": "Tipus de petició",
+            "camp": "tipus_peticio_comercial"
+          }
+        ],
+        "contrasta": "Escull entre dictamen i orientació en català i separa la signatura interna de la generació de l’artefacte.",
+        "activa": "Prepara dictamen favorable (amb condicions si escau) o orientació favorable de consulta inicial; la signatura només s’habilita per a dictàmens favorables.",
+        "branca_risc": "Totes les branques quan el resultat és favorable."
+      }
     },
     "M19-R11": {
-      "titol": "Actors de la Llei d’IA per al software d’alt risc",
-      "explicacio": "Per a l’alt risc, exigeix exactament un proveïdor i el Consorci Hospital Clínic de Barcelona com a desplegador i organisme públic; admet també representant autoritzat, importador, distribuïdor i fabricant, cadascun amb nom, identificador, enllaç i rol complets. Si en falta algun, es pot esmenar; una estructura, un rol o una identitat del desplegador que no són conformes porten a revisió manual."
+      "titol": "Actors obligatoris de la Llei d’IA en alt risc",
+      "explicacio": "Per a alt risc exigeix exactament un proveïdor i el Consorci Hospital Clínic de Barcelona com a desplegador organisme públic; admet també representant autoritzat, importador, distribuïdor i fabricant, amb nom, identificador, enllaç URL i rol complets.",
+      "limit": "L’absència és subsanable; una estructura, versió, rol no admès, duplicació dels rols obligatoris o identitat del desplegador no conformes exigeixen revisió manual. No s’interpreten esquemes anteriors.",
+      "branca": "Actors",
+      "com_s_aplica": {
+        "entrades": [
+          {
+            "dada": "Versió dels actors de la Llei d’IA",
+            "camp": "revisio_comercial.actors_ia.versio"
+          },
+          {
+            "dada": "Nom",
+            "camp": "revisio_comercial.actors_ia.actors[].nom"
+          },
+          {
+            "dada": "Identificador de l’agent econòmic",
+            "camp": "revisio_comercial.actors_ia.actors[].identificador_agent_economic"
+          },
+          {
+            "dada": "Enllaç URL",
+            "camp": "revisio_comercial.actors_ia.actors[].enllac"
+          },
+          {
+            "dada": "Rol",
+            "camp": "revisio_comercial.actors_ia.actors[].rol_declarat"
+          }
+        ],
+        "contrasta": "Exigeix exactament un proveïdor i un desplegador que sigui el Consorci (NIF Q0802070C). Verifica els quatre camps, URL i rols admesos; marca el Consorci com a organisme públic.",
+        "activa": "La manca de dades o de la parella obligatòria genera subsanació; identitat, duplicació o estructura incoherents exigeixen revisió manual. Els actors verificats passen al dictamen.",
+        "branca_risc": "Només alt risc (Annex I o Annex III)."
+      }
     }
   }
 }
