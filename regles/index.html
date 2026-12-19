@@ -48,9 +48,21 @@
     ul.preguntes, ul.antecedents, ul.fonts { margin:.3rem 0; padding-left:1.2rem; }
     ul.preguntes li, ul.antecedents li, ul.fonts li { margin:.3rem 0; }
     blockquote.clausula { margin:.4rem 0 .6rem; padding:.55rem .9rem; border-left:4px solid var(--green, #8dc971); background:#f6faf3; }
-    p.grup-condicions { margin:.5rem 0 .1rem; font-weight:650; }
-    ul.condicions { margin:.2rem 0 .4rem; padding-left:1.2rem; }
-    ul.condicions li { margin:.25rem 0; }
+    div.com-s-aplica { margin:.8rem 0; padding:.2rem .9rem .5rem; border:1px solid var(--line); border-radius:6px; background:#fbfcfc; }
+    div.com-s-aplica dl { display:grid; grid-template-columns:max-content minmax(0,1fr); gap:.35rem 1rem; margin:.4rem 0; }
+    div.com-s-aplica dt { color:var(--muted); font-weight:700; font-size:.85rem; }
+    div.com-s-aplica dd { margin:0; overflow-wrap:anywhere; }
+    ul.entrades { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:.45rem .6rem; }
+    ul.entrades li { display:flex; flex-direction:column; max-width:100%; }
+    ul.entrades .dada { color:var(--muted); font-size:.8rem; }
+    ul.entrades code { padding:.1rem .45rem; border:1px solid var(--line); border-radius:6px; background:var(--wash); font-size:.8rem; overflow-wrap:anywhere; }
+    section.condicions { margin-top:1.2rem; padding-top:.4rem; border-top:2px solid var(--line); }
+    section.condicions > h4 { font-size:1.05rem; }
+    details.condicio { border-top:1px solid var(--line); }
+    details.condicio > summary { cursor:pointer; padding:.6rem 0; }
+    details.condicio > summary:focus-visible { outline:3px solid var(--focus); outline-offset:2px; }
+    details.condicio .text-condicio { display:block; margin-top:.2rem; color:var(--muted); font-size:.93rem; }
+    details.condicio[open] .text-condicio { display:none; }
     .evidencia, .qui { display:block; color:var(--muted); font-size:.9rem; }
     details.literal { margin:.8rem 0 0; padding:.5rem .8rem; border:1px solid var(--line); border-radius:6px; background:#fbfcfc; }
     details.literal > summary { cursor:pointer; font-weight:650; font-size:.92rem; }
@@ -94,7 +106,7 @@
     #lectura { padding:.6rem .9rem; border:1px dashed var(--brand); border-radius:6px; background:#fbfcfc; }
     #lectura ul { margin:.2rem 0; padding-left:1.2rem; }
     @media (max-width:720px) {
-      .index-grups, dl.recorregut, details.literal dl { grid-template-columns:1fr; }
+      .index-grups, dl.recorregut, details.literal dl, div.com-s-aplica dl { grid-template-columns:1fr; }
       .cos { padding-left:0; }
     }
   </style>

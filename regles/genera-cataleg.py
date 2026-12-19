@@ -7,10 +7,13 @@ Uneix, sense canviar-ne res, el que ja hi ha al repositori:
   disseny amb taula de decisió que no és al mapa és una ruta pròpia (M19, el software comercial) i va al final;
 - les decisions internes (`disseny/decisions/P-*.md`), que són la font de les regles de criteri intern;
 - els apartats del formulari (`formulari/index.html`) i els títols de les fonts (`referencies/`);
-- les explicacions per a juristes de cada regla i de cada mòdul (`regles/explicacions.json`).
+- les explicacions per a juristes de cada regla i de cada mòdul (`regles/explicacions.json`); les de M19 porten la
+  fitxa de la pàgina de revisió de l’equip (límit, branca i com s’aplica) i les fonts i els límits de la revisió;
+- les condicions prospectives de la taula de M19, que es revisen com les regles (P-007).
 
 No aprova ni canvia cap regla. Si una regla no té explicació, una explicació no té regla, una pregunta o un mòdul
-citats no existeixen o una font no es reconeix, s’atura i ho diu.
+citats no existeixen, una font no es reconeix, una fitxa o una condició estan incompletes o un grup de condicions no es
+reconeix, s’atura i ho diu.
 
     python regles/genera-cataleg.py            # escriu el catàleg a la sortida
     python regles/genera-cataleg.py --escriu   # el desa a regles/cataleg-regles.js
@@ -45,13 +48,18 @@ CASOS = {
     'efecte_si_registre_no_coincident': 'Si el registre no correspon al producte',
     'efecte_si_registre_pendent': 'Si no s’ha pogut comprovar el registre',
 }
-# Els grups de condicions de la taula de M19 i quan les cita el dictamen (motor_cedial/m19.py, `_conditions`).
+# Els grups de condicions de la taula de M19: la classificació que les activa i quan s’incorporen al dictamen, tal com
+# ho diu la pàgina de revisió de M19 de la branca de l’equip (revisor/regles.html, `conditionScope`; P-007).
 GRUPS_CONDICIONS = {
-    'condicions_transversals': 'En tot dictamen favorable',
-    'condicions_internes': 'Quan la petició és d’una prova pilot, d’un desplegament o de recerca',
-    'condicions_alt_risc': 'Quan el sistema és d’alt risc',
-    'condicions_annex_iii': 'Quan la via és l’annex III',
+    'condicions_transversals': ('Totes les classificacions', 'Dictamen favorable (condició transversal)'),
+    'condicions_alt_risc': ('Alt risc (Annex I i Annex III)', 'Sortida favorable d’alt risc'),
+    'condicions_annex_iii': ('Alt risc (Annex III)', 'Sortida favorable de la branca Annex III'),
+    'condicions_internes': ('Totes les classificacions', 'Sol·licituds de prova pilot, desplegament o recerca'),
 }
+# Les condicions amb article són del Reglament d’IA (referencies/cataleg-fonts.json).
+FONT_CONDICIONS = 'REF-DOC-007'
+# La fitxa d’una regla de M19 (P-007): què ha de tenir «Com s’aplica».
+CAMPS_FITXA = ('contrasta', 'activa', 'branca_risc')
 DECISIO = re.compile(r'# (P-[A-Z0-9]+-\d{3}) — (.+)')
 CAMPS_MODUL = ('funcio', 'control', 'decideix', 'dades', 'revisio', 'despres')
 APARTAT = re.compile(r'<summary>(\d+)\. (M\d\d) · ([^<]+)</summary>')
@@ -153,20 +161,87 @@ def literal_de(regla):
     return {'condicio': regla.get('condicio', ''), 'resultat': resultat, 'text': regla.get('text', '')}
 
 
-def condicions_de(regla, explicacio, taula):
-    """Les condicions de la taula que incorpora la regla (M19-R09), en l’ordre en què les cita el dictamen."""
+def text_ple(valor):
+    return isinstance(valor, str) and bool(valor.strip())
+
+
+def entrada_completa(entrada):
+    return isinstance(entrada, dict) and text_ple(entrada.get('dada')) and text_ple(entrada.get('camp'))
+
+
+def entrades_de(fitxa):
+    """Les dades d’entrada de la fitxa d’una regla, o res si no en té o n’hi ha alguna d’incompleta."""
+    entrades = fitxa.get('entrades') if isinstance(fitxa, dict) else None
+    if not isinstance(entrades, list) or not entrades or not all(entrada_completa(una) for una in entrades):
+        return None
+    return [{'dada': una['dada'], 'camp': una['camp']} for una in entrades]
+
+
+def fitxa_de(regla, explicacio):
+    """El límit, la branca i com s’aplica una regla (M19), o res si l’explicació no en porta."""
+    if not {'limit', 'branca', 'com_s_aplica'} & set(explicacio):
+        return {'limit': '', 'branca': '', 'com_s_aplica': None}
+    fitxa = explicacio.get('com_s_aplica')
+    entrades = entrades_de(fitxa)
+    textos = [explicacio.get('limit'), explicacio.get('branca')]
+    if entrades is None or not all(text_ple(text) for text in textos + [fitxa.get(camp) for camp in CAMPS_FITXA]):
+        raise ErrorCataleg(f'{regla["id"]}: la fitxa (límit, branca i com s’aplica) està incompleta.')
+    return {
+        'limit': explicacio['limit'],
+        'branca': explicacio['branca'],
+        'com_s_aplica': {'entrades': entrades, **{camp: fitxa[camp] for camp in CAMPS_FITXA}},
+    }
+
+
+def condicions_de(modul, taula, titols):
+    """Les condicions prospectives de la taula (M19), en el seu ordre: es revisen com les regles (P-007).
+
+    Una taula en té si porta algun dels grups de `GRUPS_CONDICIONS`; llavors qualsevol altre grup `condicions_…` és
+    un error. Les altres taules poden tenir camps amb aquest prefix que no són condicions del dictamen (M07,
+    `condicions_in_house`).
+    """
     condicions = []
-    for grup in explicacio.get('condicions', []):
-        if grup not in GRUPS_CONDICIONS or not isinstance(taula.get(grup), list):
-            raise ErrorCataleg(f'{regla["id"]}: la taula no té el grup de condicions «{grup}».')
-        condicions += [
-            {'grup': GRUPS_CONDICIONS[grup], 'article': condicio.get('article'), 'text': condicio['text']}
-            for condicio in taula[grup]
-        ]
+    grups = [clau for clau in (taula or {}) if clau.startswith('condicions_')]
+    if not set(grups) & set(GRUPS_CONDICIONS):
+        return condicions
+    for grup in grups:
+        if grup not in GRUPS_CONDICIONS or not isinstance(taula[grup], list):
+            raise ErrorCataleg(f'{modul}: no es reconeix el grup de condicions «{grup}».')
+        condicions += [condicio_de(modul, condicio, grup, titols) for condicio in taula[grup]]
     return condicions
 
 
-def regla_de(regla, explicacio, preguntes, dependencies, titols, taula):
+def condicio_de(modul, condicio, grup, titols):
+    """Una condició de la taula, amb la classificació que l’activa, quan s’incorpora i la font."""
+    article = condicio.get('article')
+    if not (text_ple(condicio.get('id')) and text_ple(condicio.get('text')) and (article is None or text_ple(article))):
+        raise ErrorCataleg(f'{modul}: la condició {condicio.get("id")} està incompleta.')
+    classificacio, quan = GRUPS_CONDICIONS[grup]
+    return {
+        'id': condicio['id'],
+        'titol': 'Article ' + article if article else 'Criteri intern',
+        'article': article,
+        'text': condicio['text'],
+        'classificacio': classificacio,
+        'quan': quan,
+        'origen': ORIGENS['normativa'] if article else ORIGENS['criteri_intern'],
+        'fonts': [{'titol': titols[FONT_CONDICIONS], 'lloc': 'article ' + article}] if article else [],
+    }
+
+
+def font_completa(font):
+    return isinstance(font, dict) and text_ple(font.get('titol')) and text_ple(font.get('text'))
+
+
+def fonts_i_limits_de(modul, textos):
+    """Les fonts i els límits de la revisió d’un mòdul (M19): un títol i un text cadascun."""
+    fonts = textos.get('fonts_i_limits', [])
+    if not isinstance(fonts, list) or not all(font_completa(una) for una in fonts):
+        raise ErrorCataleg(f'{modul}: les fonts_i_limits del mòdul estan incompletes.')
+    return [{'titol': una['titol'], 'text': una['text']} for una in fonts]
+
+
+def regla_de(regla, explicacio, preguntes, dependencies, titols):
     antecedents = explicacio.get('antecedents', [])
     for modul in antecedents:
         if modul not in dependencies:
@@ -183,7 +258,7 @@ def regla_de(regla, explicacio, preguntes, dependencies, titols, taula):
         'preguntes': preguntes_de_la_regla(regla, explicacio, preguntes),
         'antecedents': antecedents,
         'si_falta': regla.get('si_desconegut', ''),
-        'condicions': condicions_de(regla, explicacio, taula),
+        **fitxa_de(regla, explicacio),
         # El text de la taula tal com és: el que s’aprova és la regla, no l’explicació.
         'literal': literal_de(regla),
     }
@@ -195,14 +270,14 @@ def modul_de(entrada, carpeta, explicacions, apartats, titols):
     if textos is None or any(not textos.get(camp) for camp in CAMPS_MODUL):
         raise ErrorCataleg(f'{modul}: falten textos del mòdul a regles/explicacions.json.')
     taula_json = carpeta / 'taules-decisio.json' if carpeta else None
-    taula = json.loads(taula_json.read_text(encoding='utf-8')) if taula_json and taula_json.exists() else None
+    taula = llegeix(taula_json.relative_to(ROOT).as_posix()) if taula_json and taula_json.exists() else None
     preguntes = preguntes_de(carpeta) if carpeta else {}
     regles = []
     for regla in (taula or {}).get('regles', []):
         explicacio = explicacions['regles'].get(regla['id'])
         if explicacio is None:
             raise ErrorCataleg(f'{regla["id"]}: no té explicació a regles/explicacions.json.')
-        regles.append(regla_de(regla, explicacio, preguntes, entrada['dependencies'], titols, taula))
+        regles.append(regla_de(regla, explicacio, preguntes, entrada['dependencies'], titols))
     return {
         'id': modul,
         **{camp: textos[camp] for camp in CAMPS_MODUL},
@@ -211,6 +286,8 @@ def modul_de(entrada, carpeta, explicacions, apartats, titols):
         'taula': {'versio': taula['versio'], 'estat': taula['estat']} if taula else None,
         'preguntes': {id_: {k: v for k, v in pregunta.items() if k != 'regles'} for id_, pregunta in preguntes.items()},
         'regles': regles,
+        'condicions': condicions_de(modul, taula, titols),
+        'fonts_i_limits': fonts_i_limits_de(modul, textos),
     }
 
 

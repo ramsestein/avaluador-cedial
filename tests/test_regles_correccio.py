@@ -454,7 +454,11 @@ class DescarregaTests(unittest.TestCase):
         md = resultat['md']
         self.assertTrue(md.startswith('# Correcció de les regles del motor CEDIAL\n\nEstat després del canvi 0003. '))
         self.assertIn('Descarregada el 15/12/2026 12:00 UTC.', md)
-        self.assertIn('- Regles aprovades a la revisió: 2 de 106.\n- Comentaris: 1.\n', md)
+        self.assertIn(
+            '- Regles aprovades a la revisió: 2 de 106.\n- Condicions aprovades a la revisió: 0 de 10.\n'
+            '- Comentaris: 1.\n',
+            md,
+        )
         self.assertIn('- Canvis desats: 3.', md)
         self.assertIn(
             '- M05-R03 · %s — aprovada per Jurista A el 15/12/2026 10:00 UTC (taula 0.2.0)\n' % resultat['r03'], md
@@ -467,7 +471,11 @@ class DescarregaTests(unittest.TestCase):
         # D’un punt anterior: el que hi havia llavors, i l’historial fins llavors.
         abans = resultat['abans']
         self.assertIn('Estat després del canvi 0001.', abans)
-        self.assertIn('- Regles aprovades a la revisió: 1 de 106.\n- Comentaris: 0.\n', abans)
+        self.assertIn(
+            '- Regles aprovades a la revisió: 1 de 106.\n- Condicions aprovades a la revisió: 0 de 10.\n'
+            '- Comentaris: 0.\n',
+            abans,
+        )
         self.assertNotIn('- 0002 ·', abans)
         self.assertEqual(
             resultat['errors'],
@@ -476,6 +484,58 @@ class DescarregaTests(unittest.TestCase):
                 'La regla no té un identificador vàlid.',
             ],
         )
+
+    def test_a_condition_is_approved_and_commented_by_its_name_and_the_correction_lists_the_conditions(self):
+        resultat = en_node(r"""
+            const canvis = serie([
+              ['Jurista A', { tipus: 'aprova', regla: 'M19-A26-01', taula: '1.0.13' }],
+              ['Jurista B', { tipus: 'comenta', regla: 'M19-A27-01', text: 'Cal dir qui la coordina.' }],
+            ]);
+            const r = C.reconstrueix(canvis, cataleg);
+            const dades = { estat: r.estat, historial: r.historial, cataleg, fins: 2, ara: DATA(20) };
+            const blocs = C.documentCorreccio(dades);
+            return { aprova: canvis['canvi-0001.md'], fets: r.historial.map(canvi => canvi.fet), md: C.mdCorreccio(dades),
+              pdf: Buffer.from(P.pdf(blocs, 'Correcció de les regles')).toString('base64'), blocs: blocs.map(b => b.text),
+              trobada: C.trobaCondicio(cataleg, 'M19-A26-01'), regla: C.trobaCondicio(cataleg, 'M19-R01') };
+        """)
+        self.assertEqual(
+            resultat['fets'],
+            [
+                'Ha aprovat la condició «M19-A26-01 · Article 26(1)».',
+                'Ha comentat la condició «M19-A27-01 · Article 27».',
+            ],
+        )
+        self.assertEqual(resultat['trobada']['modul'], 'M19')
+        self.assertIsNone(resultat['regla'])
+        text = resultat['trobada']['condicio']['text']
+        self.assertIn(
+            '## Condició aprovada\n\nA la taula de decisió de M19, versió 1.0.13:\n\n- **Text:** %s\n' % text,
+            resultat['aprova'],
+        )
+        md = resultat['md']
+        self.assertIn(
+            '- Regles aprovades a la revisió: 0 de 106.\n- Condicions aprovades a la revisió: 1 de 10.\n'
+            '- Comentaris: 1.\n',
+            md,
+        )
+        self.assertIn(
+            '## Condicions prospectives\n\n### M19 · Revisar el software comercial amb IA (taula 1.0.13)\n\n'
+            '- M19-A04-01 · Article 4 — pendent d’aprovació\n'
+            '- M19-A26-01 · Article 26(1) — aprovada per Jurista A el 15/12/2026 10:00 UTC (taula 1.0.13)\n',
+            md,
+        )
+        self.assertIn(
+            '- M19-A27-01 · Article 27 — pendent d’aprovació\n'
+            '  - Jurista B, 15/12/2026 10:01 UTC: Cal dir qui la coordina.\n',
+            md,
+        )
+        self.assertIn('- M19-INT-INV · Criteri intern — pendent d’aprovació\n', md)
+        # Una condició no és una regla que ja no és a les taules.
+        self.assertNotIn('ja no són a les taules', md)
+        linies, _ = textos_del_pdf(self, base64.b64decode(resultat['pdf']))
+        seguit = re.sub(r'\s+', '', ''.join(linies))
+        for text in ['Condicions prospectives', 'M19-A26-01 · Article 26(1) — aprovada per Jurista A']:
+            self.assertIn(re.sub(r'\s+', '', en_winansi(text)), seguit)
 
     def test_loading_a_downloaded_correction_is_one_more_change(self):
         resultat = en_node(
@@ -558,6 +618,40 @@ class PaginaTests(unittest.TestCase):
                 self.assertIn('<textarea id="comentari-%s"' % id_, html)
                 self.assertIn('<button type="button" id="comenta-%s">Afegeix el comentari</button>' % id_, html)
         self.assertIn('0 de 106 regles aprovades', text_de(element(html, 'recompte-correccio')))
+        # Les condicions de M19 també tenen el seu tic i els seus comentaris (P-007).
+        condicions = re.findall(r'<details class="condicio" id="condicio-([^"]+)"', html)
+        self.assertEqual(len(condicions), 10)
+        for id_ in condicions:
+            with self.subTest(condicio=id_):
+                self.assertIn('<input type="checkbox" id="aprova-%s">' % id_, html)
+                self.assertIn(
+                    '<label for="aprova-%s">Aprovo aquesta condició tal com és a la taula de decisió</label>' % id_,
+                    html,
+                )
+                self.assertIn('<textarea id="comentari-%s"' % id_, html)
+                self.assertIn('<button type="button" id="comenta-%s">Afegeix el comentari</button>' % id_, html)
+        self.assertIn('0 de 10 condicions aprovades', text_de(element(html, 'recompte-correccio')))
+
+    def test_in_the_tab_the_reviewer_approves_and_comments_a_condition(self):
+        informe = escrita(
+            amb_nom(
+                {'clic': '#aprova-M19-A26-01'},
+                {'escriu': '#comentari-M19-A49-03', 'valor': 'Cal concretar el <b>termini</b>.'},
+                {'clic': '#comenta-M19-A49-03'},
+            )
+        )
+        self.sense_errors(informe)
+        html = informe['html']
+        self.assertIn('checked', element(html, 'aprova-M19-A26-01'))
+        self.assertEqual(text_de(element(html, 'insignia-M19-A26-01')), 'Aprovada a la revisió')
+        self.assertEqual(text_de(element(html, 'insignia-M19-A49-03')), 'Pendent d’aprovació')
+        self.assertEqual(text_de(element(html, 'quants-M19-A49-03')), '1 comentari')
+        self.assertIn('Cal concretar el &lt;b&gt;termini&lt;/b&gt;.', element(html, 'comentaris-M19-A49-03'))
+        historial = text_de(element(html, 'llista-canvis'))
+        self.assertIn('Ha aprovat la condició «M19-A26-01 · Article 26(1)»', historial)
+        self.assertIn('Ha comentat la condició «M19-A49-03 · Article 49(3)»', historial)
+        recompte = text_de(element(html, 'recompte-correccio'))
+        self.assertIn('0 de 106 regles aprovades · 1 de 10 condicions aprovades · 1 comentari', recompte)
 
     def test_without_a_name_the_tick_saves_nothing(self):
         informe = escrita([{'clic': '#aprova-M05-R03'}])

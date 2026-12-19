@@ -134,12 +134,12 @@
     return d + '/' + mes + '/' + any + ' ' + hora.slice(0, 5) + ' UTC';
   }
 
-  // El nom amb què la correcció mostra una regla: «M05-R03 · títol».
+  // El nom amb què la correcció mostra una regla o una condició: «M05-R03 · títol», «M19-A26-01 · Article 26(1)».
   function nomRegla(regla, cataleg, estat) {
     const nova = estat && estat.noves[regla];
     if (nova) return regla + ' · ' + nova.titol;
-    const trobada = cataleg && trobaRegla(cataleg, regla);
-    return trobada ? regla + ' · ' + trobada.regla.titol : regla;
+    const trobada = cataleg && (trobaRegla(cataleg, regla) || trobaCondicio(cataleg, regla));
+    return trobada ? regla + ' · ' + (trobada.regla || trobada.condicio).titol : regla;
   }
 
   function trobaRegla(cataleg, regla) {
@@ -150,10 +150,19 @@
     return null;
   }
 
+  // Les condicions prospectives de la taula d’un mòdul (M19, P-007) es revisen com les regles.
+  function trobaCondicio(cataleg, id) {
+    for (const modul of cataleg.moduls) {
+      const trobada = (modul.condicions || []).find(una => una.id === id);
+      if (trobada) return { modul: modul.id, condicio: trobada };
+    }
+    return null;
+  }
+
   const resums = {
-    aprova: (op, nom) => 'Ha aprovat la regla ' + nom(op.regla) + '.',
-    'treu-aprovacio': (op, nom) => 'Ha tret l’aprovació de la regla ' + nom(op.regla) + '.',
-    comenta: (op, nom) => 'Ha comentat la regla ' + nom(op.regla) + '.',
+    aprova: (op, nom, estat, que) => 'Ha aprovat ' + que(op.regla) + ' ' + nom(op.regla) + '.',
+    'treu-aprovacio': (op, nom, estat, que) => 'Ha tret l’aprovació de ' + que(op.regla) + ' ' + nom(op.regla) + '.',
+    comenta: (op, nom, estat, que) => 'Ha comentat ' + que(op.regla) + ' ' + nom(op.regla) + '.',
     recupera: op => 'Ha recuperat la correcció tal com era després del canvi ' + quatre(op.fins) + '.',
     importa: op => 'Ha carregat una correcció descarregada' + (op.origen ? ' («' + op.origen + '»)' : '') + '.',
   };
@@ -161,11 +170,17 @@
   // Què ha fet una operació, en una frase. `estat` és el d’abans del canvi (hi són les regles noves).
   function resum(op, cataleg, estat) {
     const nom = regla => '«' + nomRegla(regla, cataleg, estat) + '»';
-    return resums[op.tipus](op, nom, estat);
+    const que = regla => (cataleg && !(estat && estat.noves[regla]) && trobaCondicio(cataleg, regla) ? 'la condició' : 'la regla');
+    return resums[op.tipus](op, nom, estat, que);
   }
 
   const detalls = {
     aprova(op, cataleg) {
+      const condicio = cataleg && trobaCondicio(cataleg, op.regla);
+      if (condicio) {
+        return ['## Condició aprovada', '', 'A la taula de decisió de ' + condicio.modul
+          + (op.taula ? ', versió ' + op.taula : '') + ':', '', '- **Text:** ' + condicio.condicio.text];
+      }
       const trobada = cataleg && trobaRegla(cataleg, op.regla);
       if (!trobada) return [];
       const literal = trobada.regla.literal;
@@ -367,8 +382,10 @@
     const blocs = [];
     const afegeix = (tipus, text, nivell = 0) => blocs.push({ tipus, text, nivell });
     const regles = cataleg.moduls.flatMap(modul => modul.regles);
+    const condicions = cataleg.moduls.flatMap(modul => modul.condicions || []);
     const revisions = Object.values(estat.regles);
-    const aprovades = regles.filter(una => estat.regles[una.id] && estat.regles[una.id].aprovacio).length;
+    const aprovada = una => Boolean(estat.regles[una.id] && estat.regles[una.id].aprovacio);
+    const aprovades = regles.filter(aprovada).length;
     const comentaris = revisions.reduce((suma, una) => suma + una.comentaris.length, 0);
     const noves = Object.entries(estat.noves);
     const comptats = historial.filter(canvi => canvi.n <= fins);
@@ -379,6 +396,10 @@
       + 'jurídica que se n’ha fet amb l’Avaluador CEDIAL i no canvia el motor.');
     afegeix('apartat', 'Resum');
     afegeix('element', 'Regles aprovades a la revisió: ' + aprovades + ' de ' + regles.length + '.');
+    if (condicions.length) {
+      afegeix('element', 'Condicions aprovades a la revisió: ' + condicions.filter(aprovada).length + ' de '
+        + condicions.length + '.');
+    }
     afegeix('element', 'Comentaris: ' + comentaris + '.');
     afegeix('element', 'Regles noves proposades: ' + noves.filter(([, nova]) => !nova.retirada).length + '.');
     afegeix('element', 'Canvis desats: ' + comptats.length + '.');
@@ -387,7 +408,15 @@
       afegeix('subapartat', modul.id + ' · ' + modul.funcio + ' (taula ' + modul.taula.versio + ')');
       for (const regla of modul.regles) blocsRegla(afegeix, regla.id + ' · ' + regla.titol, estat.regles[regla.id]);
     }
-    const sobreres = Object.keys(estat.regles).filter(regla => !estat.noves[regla] && !trobaRegla(cataleg, regla));
+    if (condicions.length) {
+      afegeix('apartat', 'Condicions prospectives');
+      for (const modul of cataleg.moduls.filter(un => (un.condicions || []).length)) {
+        afegeix('subapartat', modul.id + ' · ' + modul.funcio + ' (taula ' + modul.taula.versio + ')');
+        for (const una of modul.condicions) blocsRegla(afegeix, una.id + ' · ' + una.titol, estat.regles[una.id]);
+      }
+    }
+    const sobreres = Object.keys(estat.regles)
+      .filter(regla => !estat.noves[regla] && !trobaRegla(cataleg, regla) && !trobaCondicio(cataleg, regla));
     if (sobreres.length) {
       afegeix('subapartat', 'Regles revisades que ja no són a les taules');
       for (const regla of sobreres) blocsRegla(afegeix, regla, estat.regles[regla]);
@@ -458,7 +487,7 @@
 
   const api = {
     FORMAT_CANVI, FORMAT_CORRECCIO, MAXIM, ErrorCorreccio, operacions,
-    buit, nomCanvi, numeroDe, dataLlegible, validaOp, validaEstat, aplica, resum, nomRegla, trobaRegla,
+    buit, nomCanvi, numeroDe, dataLlegible, validaOp, validaEstat, aplica, resum, nomRegla, trobaRegla, trobaCondicio,
     escriuCanvi, llegeixCanvi, reconstrueix, magatzemServidor, magatzemPestanya, desa,
     documentCorreccio, md, mdCorreccio, llegeixCorreccio,
     set descriuNova(funcio) { descriuNova = funcio; },

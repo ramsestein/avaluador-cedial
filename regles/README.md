@@ -11,6 +11,19 @@ Cada regla és un desplegable amb:
 
 Els mòduls que encara no tenen regles (M00–M04, sense taula, i M14–M18, amb la taula buida) també hi són, amb el que fan i el recorregut de les seves dades.
 
+### M19: la fitxa de cada regla i les condicions
+
+Les regles de M19 (software comercial amb IA) no tenen preguntes del formulari associades, i el recorregut les faria dir totes el mateix. Per això hi tenen, en lloc del recorregut, la fitxa de la pàgina de revisió de M19 de la branca de l’equip (`revisor/regles.html`, commit `d424dba`; P-007):
+
+- **l’objectiu de la regla**;
+- **Com s’aplica**: les dades d’entrada (què són i el camp de l’entrada que les porta), què contrasta, què activa i la branca de risc;
+- **el Límit explícit**, la branca i la naturalesa;
+- les fonts i la redacció a la taula de decisió, com les altres.
+
+El que és comú a les onze (què decideix M19, d’on surten les dades, què es revisa i què passa després) és a dalt del mòdul, una sola vegada, amb **les fonts i els límits de la revisió**.
+
+Després de les regles, **Condicions prospectives a contrastar** recull les deu condicions de la taula de M19: les obligacions que el dictamen imposa a l’hospital com a desplegador (articles 4, 26, 27 i 49 del Reglament d’IA) i la condició interna de l’inventari. Cadascuna diu la classificació que l’activa, quan s’incorpora al dictamen i la font, i s’aprova amb el tic («Aprovo aquesta condició tal com és a la taula de decisió») i es comenta com una regla. La correcció en md o pdf les dona en un apartat propi. Aprovar-ne una és la revisió de la seva redacció: no comprova si l’hospital ja l’ha complerta en cap expedient.
+
 ## La revisió
 
 La persona revisora escriu el seu nom a dalt de la pàgina (el navegador el recorda) i, al final de cada regla:
@@ -52,8 +65,8 @@ Aprovar una regla aquí és la revisió jurídica de la seva redacció: no canvi
 | [revisio.js](revisio.js) | El que hi fa la persona revisora: el nom, el tic i els comentaris de cada regla, l’historial, les descàrregues i la càrrega d’un md. |
 | [noves.js](noves.js) | El model de les regles noves: què ha de tenir una regla, les variables i el marc lògic, la lectura en paraules i les operacions per proposar-la, editar-la i retirar-la. |
 | [editor.js](editor.js) | L’editor de regles noves de la pàgina i la llista de les que s’han proposat. |
-| [explicacions.json](explicacions.json) | Els textos escrits a mà: el títol i l’explicació de cada regla, el que fa cada mòdul (la funció i el control principal són els de la taula que hi havia a la portada) i el recorregut de les seves dades. Per a les regles de M07 a M13, també quines preguntes l’alimenten (`dades`) i de quins mòduls anteriors fa servir el resultat (`antecedents`). |
-| [genera-cataleg.py](genera-cataleg.py) | Uneix les taules, les preguntes (`disseny/M*/formulari.json`), el mapa del motor, els apartats del formulari, els títols de les fonts (`referencies/`) i les explicacions. No canvia res de les taules. |
+| [explicacions.json](explicacions.json) | Els textos escrits a mà: el títol i l’explicació de cada regla, el que fa cada mòdul (la funció i el control principal són els de la taula que hi havia a la portada) i el recorregut de les seves dades. Per a les regles de M07 a M13, també quines preguntes l’alimenten (`dades`) i de quins mòduls anteriors fa servir el resultat (`antecedents`). Per a les de M19, la fitxa de la pàgina de l’equip (`limit`, `branca` i `com_s_aplica`), i per a M19, les fonts i els límits de la revisió (`fonts_i_limits`). |
+| [genera-cataleg.py](genera-cataleg.py) | Uneix les taules, les preguntes (`disseny/M*/formulari.json`), el mapa del motor, els apartats del formulari, els títols de les fonts (`referencies/`) i les explicacions, i treu de la taula de M19 les condicions prospectives, amb la classificació que les activa i quan s’incorporen (els de la pàgina de l’equip). No canvia res de les taules. |
 | [cataleg-regles.js](cataleg-regles.js) | El que genera `genera-cataleg.py` i carrega la pàgina. Es publica tal com és al repositori. |
 
 ## Canviar una explicació o actualitzar-la després de canviar una taula
